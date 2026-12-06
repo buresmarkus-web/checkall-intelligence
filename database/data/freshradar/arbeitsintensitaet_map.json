@@ -1,0 +1,50 @@
+{
+    "erdbeere": {
+        "stufe": "hoch",
+        "begruendung": "Vollständig Handpflücke, hoher Saisonarbeitskräftebedarf in kurzem Fenster"
+    },
+    "marille": {
+        "stufe": "hoch",
+        "begruendung": "Handpflücke, empfindliche Frucht"
+    },
+    "kirsche": {
+        "stufe": "hoch",
+        "begruendung": "Handpflücke, sehr kurzes Erntefenster"
+    },
+    "himbeere": {
+        "stufe": "hoch",
+        "begruendung": "Mehrfache Handpflücke pro Saison nötig"
+    },
+    "heidelbeere": {
+        "stufe": "hoch",
+        "begruendung": "Handpflücke bei Frischware"
+    },
+    "ribisel": {
+        "stufe": "hoch",
+        "begruendung": "Handpflücke bzw. arbeitsintensive Maschinenernte"
+    },
+    "spargel": {
+        "stufe": "hoch",
+        "begruendung": "Ausschließlich Handstich, klassischer Erntehelfer-Engpassbereich"
+    },
+    "fisole": {
+        "stufe": "mittel",
+        "begruendung": "Teilweise Handpflücke bei Frischware"
+    },
+    "kopfsalat": {
+        "stufe": "mittel",
+        "begruendung": "Schnittarbeit, mehrere Erntedurchgänge"
+    },
+    "erdapfel": {
+        "stufe": "niedrig",
+        "begruendung": "Weitgehend maschinelle Ernte"
+    },
+    "zwiebel": {
+        "stufe": "niedrig",
+        "begruendung": "Weitgehend maschinelle Ernte"
+    },
+    "karotte": {
+        "stufe": "niedrig",
+        "begruendung": "Weitgehend maschinelle Ernte"
+    }
+}

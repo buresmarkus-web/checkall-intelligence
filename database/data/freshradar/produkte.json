@@ -1,0 +1,1420 @@
+[
+    {
+        "id": "apfel",
+        "name": "Apfel",
+        "at_saison": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Steirisches Vulkanland",
+            "lat": 46.75,
+            "lon": 15.6
+        },
+        "region_import": {
+            "label": "Trentino/Südtirol (IT)",
+            "land": "Italien",
+            "lat": 46.07,
+            "lon": 11.12,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "birne",
+        "name": "Birne",
+        "at_saison": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            1,
+            2
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Steiermark",
+            "lat": 46.8,
+            "lon": 15.5
+        },
+        "region_import": {
+            "label": "Emilia-Romagna (IT)",
+            "land": "Italien",
+            "lat": 44.5,
+            "lon": 11.3,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "marille",
+        "name": "Marille (Aprikose)",
+        "at_saison": [
+            7,
+            8
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Wachau",
+            "lat": 48.35,
+            "lon": 15.5
+        },
+        "region_import": {
+            "label": "Murcia (ES)",
+            "land": "Spanien",
+            "lat": 37.98,
+            "lon": -1.13,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "pfirsich",
+        "name": "Pfirsich/Nektarine",
+        "at_saison": [
+            7,
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Südsteiermark",
+            "lat": 46.7,
+            "lon": 15.55
+        },
+        "region_import": {
+            "label": "Murcia (ES)",
+            "land": "Spanien",
+            "lat": 37.98,
+            "lon": -1.13,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "erdbeere",
+        "name": "Erdbeere",
+        "at_saison": [
+            5,
+            6,
+            7
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Huelva (ES)",
+            "land": "Spanien",
+            "lat": 37.26,
+            "lon": -6.95,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "kirsche",
+        "name": "Kirsche",
+        "at_saison": [
+            6,
+            7
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Wachau",
+            "lat": 48.35,
+            "lon": 15.5
+        },
+        "region_import": {
+            "label": "Adana (TR)",
+            "land": "Türkei",
+            "lat": 37,
+            "lon": 35.32,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "weintraube",
+        "name": "Weintraube (Tafeltraube)",
+        "at_saison": [
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": {
+            "label": "Südsteiermark",
+            "lat": 46.7,
+            "lon": 15.55
+        },
+        "region_import": {
+            "label": "Región de Valparaíso (CL)",
+            "land": "Chile",
+            "lat": -33.05,
+            "lon": -71.55,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "zwetschke",
+        "name": "Zwetschke/Pflaume",
+        "at_saison": [
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Wachau",
+            "lat": 48.35,
+            "lon": 15.5
+        },
+        "region_import": {
+            "label": "Batschka (RS)",
+            "land": "Serbien",
+            "lat": 45.25,
+            "lon": 19.35,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "ribisel",
+        "name": "Ribisel (Johannisbeere)",
+        "at_saison": [
+            7
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Steiermark",
+            "lat": 47,
+            "lon": 15.4
+        },
+        "region_import": {
+            "label": "Niederrhein (DE)",
+            "land": "Deutschland",
+            "lat": 51.6,
+            "lon": 6.4,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "himbeere",
+        "name": "Himbeere",
+        "at_saison": [
+            6,
+            7,
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Steiermark",
+            "lat": 47,
+            "lon": 15.4
+        },
+        "region_import": {
+            "label": "Souss-Massa (MA)",
+            "land": "Marokko",
+            "lat": 30.4,
+            "lon": -9.55,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "heidelbeere",
+        "name": "Heidelbeere",
+        "at_saison": [
+            7,
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Kärnten",
+            "lat": 46.85,
+            "lon": 14.3
+        },
+        "region_import": {
+            "label": "Huelva (ES)",
+            "land": "Spanien",
+            "lat": 37.26,
+            "lon": -6.95,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "holunder",
+        "name": "Holunder",
+        "at_saison": [
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Steiermark",
+            "lat": 46.9,
+            "lon": 15.45
+        },
+        "region_import": {
+            "label": "—",
+            "land": "—",
+            "lat": 46.9,
+            "lon": 15.45,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "banane",
+        "name": "Banane",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Guayas (EC)",
+            "land": "Ecuador",
+            "lat": -2.2,
+            "lon": -79.9,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "orange",
+        "name": "Orange",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Valencia (ES)",
+            "land": "Spanien",
+            "lat": 39.47,
+            "lon": -0.38,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "zitrone",
+        "name": "Zitrone",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Andalusien (ES)",
+            "land": "Spanien",
+            "lat": 37.2,
+            "lon": -4.7,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "mandarine",
+        "name": "Mandarine/Clementine",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Andalusien (ES)",
+            "land": "Spanien",
+            "lat": 37.2,
+            "lon": -4.7,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "kiwi",
+        "name": "Kiwi",
+        "at_saison": [
+            10,
+            11,
+            12,
+            1,
+            2,
+            3,
+            4
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Südsteiermark",
+            "lat": 46.7,
+            "lon": 15.55
+        },
+        "region_import": {
+            "label": "Latina (IT)",
+            "land": "Italien",
+            "lat": 41.47,
+            "lon": 12.9,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "ananas",
+        "name": "Ananas",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Limón (CR)",
+            "land": "Costa Rica",
+            "lat": 10,
+            "lon": -83.1,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "wassermelone",
+        "name": "Wassermelone",
+        "at_saison": [
+            7,
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": {
+            "label": "Seewinkel",
+            "lat": 47.75,
+            "lon": 16.85
+        },
+        "region_import": {
+            "label": "Andalusien (ES)",
+            "land": "Spanien",
+            "lat": 37.2,
+            "lon": -4.7,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "honigmelone",
+        "name": "Honigmelone",
+        "at_saison": [
+            7,
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": {
+            "label": "Seewinkel",
+            "lat": 47.75,
+            "lon": 16.85
+        },
+        "region_import": {
+            "label": "Brasilien (Nordosten)",
+            "land": "Brasilien",
+            "lat": -5.2,
+            "lon": -37.3,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "erdapfel",
+        "name": "Erdapfel (Kartoffel)",
+        "at_saison": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            1,
+            2,
+            3,
+            4
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Waldviertel",
+            "lat": 48.75,
+            "lon": 15.3
+        },
+        "region_import": {
+            "label": "Nordfrankreich",
+            "land": "Frankreich",
+            "lat": 50.3,
+            "lon": 2.8,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "zwiebel",
+        "name": "Zwiebel",
+        "at_saison": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            1,
+            2,
+            3
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Westland (NL)",
+            "land": "Niederlande",
+            "lat": 52,
+            "lon": 4.25,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "karotte",
+        "name": "Karotte (Möhre)",
+        "at_saison": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            1,
+            2,
+            3
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Westland (NL)",
+            "land": "Niederlande",
+            "lat": 52,
+            "lon": 4.25,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "paradeiser",
+        "name": "Paradeiser (Tomate)",
+        "at_saison": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Gänserndorf (Glashaus)",
+            "lat": 48.34,
+            "lon": 16.71
+        },
+        "region_import": {
+            "label": "Almería (ES)",
+            "land": "Spanien",
+            "lat": 36.84,
+            "lon": -2.47,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "gurke",
+        "name": "Gurke",
+        "at_saison": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld (Glashaus)",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Almería (ES)",
+            "land": "Spanien",
+            "lat": 36.84,
+            "lon": -2.47,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "paprika",
+        "name": "Paprika",
+        "at_saison": [
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Burgenland",
+            "lat": 47.85,
+            "lon": 16.85
+        },
+        "region_import": {
+            "label": "Almería (ES)",
+            "land": "Spanien",
+            "lat": 36.84,
+            "lon": -2.47,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "kraut",
+        "name": "Kraut (Weißkohl)",
+        "at_saison": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            1,
+            2
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Niederlande",
+            "land": "Niederlande",
+            "lat": 52,
+            "lon": 4.25,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "kohlrabi",
+        "name": "Kohlrabi",
+        "at_saison": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": {
+            "label": "ganz Österreich",
+            "lat": 48.2,
+            "lon": 14.5
+        },
+        "region_import": {
+            "label": "Süddeutschland",
+            "land": "Deutschland",
+            "lat": 48.5,
+            "lon": 10,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "kopfsalat",
+        "name": "Kopfsalat",
+        "at_saison": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Murcia (ES)",
+            "land": "Spanien",
+            "lat": 37.98,
+            "lon": -1.13,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "spinat",
+        "name": "Spinat",
+        "at_saison": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Emilia-Romagna (IT)",
+            "land": "Italien",
+            "lat": 44.5,
+            "lon": 11.3,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "brokkoli",
+        "name": "Brokkoli",
+        "at_saison": [
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Murcia (ES)",
+            "land": "Spanien",
+            "lat": 37.98,
+            "lon": -1.13,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "karfiol",
+        "name": "Karfiol (Blumenkohl)",
+        "at_saison": [
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Bretagne (FR)",
+            "land": "Frankreich",
+            "lat": 48.2,
+            "lon": -2.9,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "spargel",
+        "name": "Spargel",
+        "at_saison": [
+            4,
+            5,
+            6
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Ica (PE)",
+            "land": "Peru",
+            "lat": -14.07,
+            "lon": -75.73,
+            "eu": false
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "fisole",
+        "name": "Fisole (grüne Bohne)",
+        "at_saison": [
+            7,
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Souss-Massa (MA)",
+            "land": "Marokko",
+            "lat": 30.4,
+            "lon": -9.55,
+            "eu": false
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "erbse",
+        "name": "Erbse",
+        "at_saison": [
+            6,
+            7
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Flandern (BE)",
+            "land": "Belgien",
+            "lat": 51.05,
+            "lon": 3.7,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "rote_ruebe",
+        "name": "Rote Rübe",
+        "at_saison": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            1,
+            2
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Niederlande",
+            "land": "Niederlande",
+            "lat": 52,
+            "lon": 4.25,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "sellerie",
+        "name": "Sellerie",
+        "at_saison": [
+            9,
+            10,
+            11,
+            12,
+            1,
+            2
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Waldviertel",
+            "lat": 48.75,
+            "lon": 15.3
+        },
+        "region_import": {
+            "label": "Niederlande",
+            "land": "Niederlande",
+            "lat": 52,
+            "lon": 4.25,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "lauch",
+        "name": "Lauch (Porree)",
+        "at_saison": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+        ],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.3,
+            "lon": 16.75
+        },
+        "region_import": {
+            "label": "Bretagne (FR)",
+            "land": "Frankreich",
+            "lat": 48.2,
+            "lon": -2.9,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "champignon",
+        "name": "Champignon",
+        "at_saison": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Kulturzucht (verteilt AT)",
+            "lat": 48.2,
+            "lon": 14.5
+        },
+        "region_import": {
+            "label": "Limburg (NL)",
+            "land": "Niederlande",
+            "lat": 51.2,
+            "lon": 5.9,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "radieschen",
+        "name": "Radieschen",
+        "at_saison": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "ganz Österreich",
+            "lat": 48.2,
+            "lon": 14.5
+        },
+        "region_import": {
+            "label": "Süddeutschland",
+            "land": "Deutschland",
+            "lat": 48.5,
+            "lon": 10,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "avocado",
+        "name": "Avocado",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Ica (PE)",
+            "land": "Peru",
+            "lat": -14.07,
+            "lon": -75.73,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "mango",
+        "name": "Mango",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Petrolina/Vale do São Francisco (BR)",
+            "land": "Brasilien",
+            "lat": -9.4,
+            "lon": -40.5,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "rhabarber",
+        "name": "Rhabarber",
+        "at_saison": [
+            4,
+            5,
+            6
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.34,
+            "lon": 16.71
+        },
+        "region_import": {
+            "label": "Betuwe (NL)",
+            "land": "Niederlande",
+            "lat": 51.9,
+            "lon": 5.6,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "grapefruit",
+        "name": "Pampelmuse (Grapefruit)",
+        "at_saison": [],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": null,
+        "region_import": {
+            "label": "Western Cape (ZA)",
+            "land": "Südafrika",
+            "lat": -33.9,
+            "lon": 18.9,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "limette",
+        "name": "Limette",
+        "at_saison": [],
+        "lagerware": true,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Veracruz (MX)",
+            "land": "Mexiko",
+            "lat": 19.2,
+            "lon": -96.1,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "kaki",
+        "name": "Kaki (Persimone)",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Ribera del Xúquer (ES)",
+            "land": "Spanien",
+            "lat": 39,
+            "lon": -0.5,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "feige",
+        "name": "Feige",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": null,
+        "region_import": {
+            "label": "Aydın (TR)",
+            "land": "Türkei",
+            "lat": 37.85,
+            "lon": 27.85,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "maroni",
+        "name": "Maroni (Esskastanie)",
+        "at_saison": [
+            9,
+            10,
+            11
+        ],
+        "lagerware": true,
+        "haltbarkeit": "mittel",
+        "region_at": {
+            "label": "Südkärnten (Jauntal)",
+            "lat": 46.55,
+            "lon": 14.5
+        },
+        "region_import": {
+            "label": "Piemont (IT)",
+            "land": "Italien",
+            "lat": 44.4,
+            "lon": 7.5,
+            "eu": true
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "papaya",
+        "name": "Papaya",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": null,
+        "region_import": {
+            "label": "Ceará (BR)",
+            "land": "Brasilien",
+            "lat": -5.2,
+            "lon": -39.3,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "physalis",
+        "name": "Physalis (Andenbeere)",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": null,
+        "region_import": {
+            "label": "Boyacá (CO)",
+            "land": "Kolumbien",
+            "lat": 5.5,
+            "lon": -73.4,
+            "eu": false
+        },
+        "kategorie": "obst"
+    },
+    {
+        "id": "knoblauch",
+        "name": "Knoblauch",
+        "at_saison": [
+            7,
+            8,
+            9
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.34,
+            "lon": 16.71
+        },
+        "region_import": {
+            "label": "Korça (AL)",
+            "land": "Albanien",
+            "lat": 40.6,
+            "lon": 20.77,
+            "eu": false
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "zucchini",
+        "name": "Zucchini",
+        "at_saison": [
+            6,
+            7,
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.34,
+            "lon": 16.71
+        },
+        "region_import": {
+            "label": "Kampanien (IT)",
+            "land": "Italien",
+            "lat": 40.85,
+            "lon": 14.3,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "melanzani",
+        "name": "Melanzani (Aubergine)",
+        "at_saison": [
+            7,
+            8,
+            9
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Gänserndorf (Glashaus)",
+            "lat": 48.34,
+            "lon": 16.71
+        },
+        "region_import": {
+            "label": "Antalya (TR)",
+            "land": "Türkei",
+            "lat": 36.9,
+            "lon": 30.7,
+            "eu": false
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "kuerbis",
+        "name": "Kürbis (Hokkaido/Steirisch)",
+        "at_saison": [
+            9,
+            10,
+            11
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Südoststeiermark",
+            "lat": 46.85,
+            "lon": 15.9
+        },
+        "region_import": {
+            "label": "Südtransdanubien (HU)",
+            "land": "Ungarn",
+            "lat": 46.3,
+            "lon": 17.9,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "rotkraut",
+        "name": "Rotkraut",
+        "at_saison": [
+            9,
+            10,
+            11,
+            12,
+            1,
+            2,
+            3
+        ],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.34,
+            "lon": 16.71
+        },
+        "region_import": {
+            "label": "Bayern (DE)",
+            "land": "Deutschland",
+            "lat": 48.5,
+            "lon": 11.5,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "chinakohl",
+        "name": "Chinakohl",
+        "at_saison": [],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": null,
+        "region_import": {
+            "label": "Venetien (IT)",
+            "land": "Italien",
+            "lat": 45.4,
+            "lon": 12,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "rucola",
+        "name": "Rucola",
+        "at_saison": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "kurz",
+        "region_at": {
+            "label": "Gänserndorf (Glashaus)",
+            "lat": 48.34,
+            "lon": 16.71
+        },
+        "region_import": {
+            "label": "Apulien (IT)",
+            "land": "Italien",
+            "lat": 41.1,
+            "lon": 16.9,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "chicoree",
+        "name": "Chicorée",
+        "at_saison": [
+            10,
+            11,
+            12,
+            1,
+            2,
+            3
+        ],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.34,
+            "lon": 16.71
+        },
+        "region_import": {
+            "label": "Venetien (IT)",
+            "land": "Italien",
+            "lat": 45.67,
+            "lon": 12.24,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "fenchel",
+        "name": "Fenchel",
+        "at_saison": [
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "lagerware": false,
+        "haltbarkeit": "mittel",
+        "region_at": {
+            "label": "Marchfeld",
+            "lat": 48.34,
+            "lon": 16.71
+        },
+        "region_import": {
+            "label": "Sizilien (IT)",
+            "land": "Italien",
+            "lat": 37.6,
+            "lon": 14,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    },
+    {
+        "id": "suesskartoffel",
+        "name": "Süßkartoffel",
+        "at_saison": [],
+        "lagerware": true,
+        "haltbarkeit": "lang",
+        "region_at": null,
+        "region_import": {
+            "label": "Málaga (ES)",
+            "land": "Spanien",
+            "lat": 36.7,
+            "lon": -4.4,
+            "eu": true
+        },
+        "kategorie": "gemuese"
+    }
+]

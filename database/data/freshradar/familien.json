@@ -1,0 +1,88 @@
+{
+    "Kernobst": [
+        "apfel",
+        "birne"
+    ],
+    "Steinobst": [
+        "marille",
+        "pfirsich",
+        "kirsche",
+        "zwetschke"
+    ],
+    "Beeren": [
+        "erdbeere",
+        "ribisel",
+        "himbeere",
+        "heidelbeere",
+        "holunder"
+    ],
+    "Trauben": [
+        "weintraube"
+    ],
+    "Zitrus": [
+        "orange",
+        "zitrone",
+        "mandarine",
+        "grapefruit",
+        "limette"
+    ],
+    "Exotik & Melonen": [
+        "banane",
+        "kiwi",
+        "ananas",
+        "wassermelone",
+        "honigmelone",
+        "avocado",
+        "mango",
+        "kaki",
+        "feige",
+        "papaya",
+        "physalis"
+    ],
+    "Wurzel- & Knollengemüse": [
+        "erdapfel",
+        "zwiebel",
+        "karotte",
+        "rote_ruebe",
+        "sellerie",
+        "radieschen",
+        "knoblauch",
+        "suesskartoffel"
+    ],
+    "Fruchtgemüse": [
+        "paradeiser",
+        "gurke",
+        "paprika",
+        "zucchini",
+        "melanzani",
+        "kuerbis"
+    ],
+    "Kohlgemüse": [
+        "kraut",
+        "kohlrabi",
+        "karfiol",
+        "brokkoli",
+        "rotkraut",
+        "chinakohl"
+    ],
+    "Blattgemüse": [
+        "kopfsalat",
+        "spinat",
+        "lauch",
+        "rucola",
+        "chicoree"
+    ],
+    "Sonstiges Gemüse": [
+        "spargel",
+        "fisole",
+        "erbse",
+        "champignon",
+        "fenchel"
+    ],
+    "Nüsse": [
+        "maroni"
+    ],
+    "Sonstiges Obst": [
+        "rhabarber"
+    ]
+}

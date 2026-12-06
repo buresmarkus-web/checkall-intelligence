@@ -1,0 +1,115 @@
+{
+    "marille": [
+        {
+            "label": "Murcia (ES)",
+            "land": "Spanien",
+            "lat": 37.98,
+            "lon": -1.13,
+            "eu": true
+        }
+    ],
+    "erdbeere": [
+        {
+            "label": "Souss-Massa (MA)",
+            "land": "Marokko",
+            "lat": 30.4,
+            "lon": -9.55,
+            "eu": false
+        }
+    ],
+    "kirsche": [
+        {
+            "label": "Región de Valparaíso (CL)",
+            "land": "Chile",
+            "lat": -33.05,
+            "lon": -71.55,
+            "eu": false
+        }
+    ],
+    "paradeiser": [
+        {
+            "label": "Westland (NL)",
+            "land": "Niederlande",
+            "lat": 52,
+            "lon": 4.25,
+            "eu": true
+        },
+        {
+            "label": "Souss-Massa (MA)",
+            "land": "Marokko",
+            "lat": 30.4,
+            "lon": -9.55,
+            "eu": false
+        }
+    ],
+    "gurke": [
+        {
+            "label": "Westland (NL)",
+            "land": "Niederlande",
+            "lat": 52,
+            "lon": 4.25,
+            "eu": true
+        }
+    ],
+    "paprika": [
+        {
+            "label": "Westland (NL)",
+            "land": "Niederlande",
+            "lat": 52,
+            "lon": 4.25,
+            "eu": true
+        },
+        {
+            "label": "Antalya (TR)",
+            "land": "Türkei",
+            "lat": 36.9,
+            "lon": 30.7,
+            "eu": false
+        }
+    ],
+    "mandarine": [
+        {
+            "label": "Souss-Massa (MA)",
+            "land": "Marokko",
+            "lat": 30.4,
+            "lon": -9.55,
+            "eu": false
+        }
+    ],
+    "orange": [
+        {
+            "label": "Nil-Delta (EG)",
+            "land": "Ägypten",
+            "lat": 30.8,
+            "lon": 31,
+            "eu": false
+        }
+    ],
+    "spargel": [
+        {
+            "label": "Peloponnes (GR)",
+            "land": "Griechenland",
+            "lat": 37.5,
+            "lon": 22,
+            "eu": true
+        }
+    ],
+    "weintraube": [
+        {
+            "label": "Apulien (IT)",
+            "land": "Italien",
+            "lat": 40.8,
+            "lon": 17.1,
+            "eu": true
+        }
+    ],
+    "himbeere": [
+        {
+            "label": "Huelva (ES)",
+            "land": "Spanien",
+            "lat": 37.26,
+            "lon": -6.95,
+            "eu": true
+        }
+    ]
+}

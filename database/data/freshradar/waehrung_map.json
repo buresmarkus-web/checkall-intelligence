@@ -1,0 +1,23 @@
+{
+    "Italien": "EUR",
+    "Spanien": "EUR",
+    "Niederlande": "EUR",
+    "Frankreich": "EUR",
+    "Deutschland": "EUR",
+    "Belgien": "EUR",
+    "Griechenland": "EUR",
+    "—": "EUR",
+    "Türkei": "TRY",
+    "Serbien": "RSD",
+    "Marokko": "MAD",
+    "Peru": "PEN",
+    "Ecuador": "USD",
+    "Chile": "CLP",
+    "Südafrika": "ZAR",
+    "Costa Rica": "CRC",
+    "Brasilien": "BRL",
+    "Mexiko": "MXN",
+    "Kolumbien": "COP",
+    "Albanien": "ALL",
+    "Ungarn": "HUF"
+}

@@ -1,0 +1,302 @@
+{
+    "apfel": {
+        "code": "080810",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "birne": {
+        "code": "080830",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "marille": {
+        "code": "080910",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "pfirsich": {
+        "code": "080930",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "erdbeere": {
+        "code": "081010",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "kirsche": {
+        "code": "080929",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Tafelkirschen (ohne Sauerkirschen 080921)"
+    },
+    "weintraube": {
+        "code": "080610",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "zwetschke": {
+        "code": "080940",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "ribisel": {
+        "code": "081030",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "himbeere": {
+        "code": "081020",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Himbeeren/Brombeeren/Maulbeeren zusammen"
+    },
+    "heidelbeere": {
+        "code": "081040",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "holunder": {
+        "code": null,
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "banane": {
+        "code": "080390",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "orange": {
+        "code": "080510",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "zitrone": {
+        "code": "080550",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "mandarine": {
+        "code": "080521",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Clementinen (weitere Mandarinensorten unter 080522/29)"
+    },
+    "kiwi": {
+        "code": "081050",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "ananas": {
+        "code": "080430",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "wassermelone": {
+        "code": "080711",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "honigmelone": {
+        "code": "080719",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "erdapfel": {
+        "code": "070190",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "zwiebel": {
+        "code": "070310",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "karotte": {
+        "code": "070610",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Karotten/Speiserüben zusammen"
+    },
+    "paradeiser": {
+        "code": "070200",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "gurke": {
+        "code": "070700",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "paprika": {
+        "code": "070960",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "kraut": {
+        "code": "070490",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Kohl/Kohlrabi/Wirsing zusammen"
+    },
+    "kohlrabi": {
+        "code": "070490",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Kohl/Kohlrabi/Wirsing zusammen"
+    },
+    "kopfsalat": {
+        "code": "070511",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "spinat": {
+        "code": "070970",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "brokkoli": {
+        "code": "070410",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Blumenkohl/Brokkoli zusammen"
+    },
+    "karfiol": {
+        "code": "070410",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Blumenkohl/Brokkoli zusammen"
+    },
+    "spargel": {
+        "code": "070920",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "fisole": {
+        "code": "070820",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "erbse": {
+        "code": "070810",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "rote_ruebe": {
+        "code": "070690",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Rote Rüben/Sellerie/Radieschen (sonstige Wurzelgemüse) zusammen"
+    },
+    "sellerie": {
+        "code": "070690",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Rote Rüben/Sellerie/Radieschen (sonstige Wurzelgemüse) zusammen"
+    },
+    "lauch": {
+        "code": "070390",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "champignon": {
+        "code": "070951",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "radieschen": {
+        "code": "070690",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Rote Rüben/Sellerie/Radieschen (sonstige Wurzelgemüse) zusammen"
+    },
+    "avocado": {
+        "code": "080440",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "mango": {
+        "code": "080450",
+        "sammelposition": true,
+        "hinweis": "Sammelposition mit Guaven/Mangostanen (HS 080450)"
+    },
+    "rhabarber": {
+        "code": null,
+        "sammelposition": false,
+        "hinweis": "Kein eigener KN-Code; fiele unter die breite Sammelposition „sonstiges Gemüse\" (0709.99), zu unspezifisch für eine belastbare Herkunftsauswertung – daher bewusst nicht hinterlegt"
+    },
+    "grapefruit": {
+        "code": "080540",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "limette": {
+        "code": "080550",
+        "sammelposition": true,
+        "hinweis": "Sammelposition mit Zitrone (HS 080550), am Sechssteller nicht trennbar"
+    },
+    "kaki": {
+        "code": "081070",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "feige": {
+        "code": "080420",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "maroni": {
+        "code": "080241",
+        "sammelposition": false,
+        "hinweis": "Nur frische/getrocknete Kastanien mit Schale (HS 080241); geschälte Ware separat unter 080242"
+    },
+    "papaya": {
+        "code": "080720",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "physalis": {
+        "code": "081090",
+        "sammelposition": true,
+        "hinweis": "Sammelposition „anderes Fruchtobst\" (u.a. Physalis, Passionsfrucht, Litschi), nicht separat ausweisbar"
+    },
+    "knoblauch": {
+        "code": "070320",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "zucchini": {
+        "code": "07099310",
+        "sammelposition": false,
+        "hinweis": "CN8-Code (0709.93.10) speziell für Zucchini/Courgetten, getrennt von anderen Kürbisgewächsen"
+    },
+    "melanzani": {
+        "code": "070930",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "kuerbis": {
+        "code": "07099390",
+        "sammelposition": false,
+        "hinweis": "CN8-Code (0709.93.90) für Kürbisse/Speisekürbisse, grenzt Zucchini (0709.93.10) aus"
+    },
+    "rotkraut": {
+        "code": "070490",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Kohl/Kohlrabi/Wirsing/Rotkraut zusammen (wie Kraut/Kohlrabi)"
+    },
+    "chinakohl": {
+        "code": "070490",
+        "sammelposition": true,
+        "hinweis": "Sammelposition Kohl/Kohlrabi/Wirsing/Chinakohl zusammen (wie Kraut/Kohlrabi)"
+    },
+    "rucola": {
+        "code": "07099910",
+        "sammelposition": false,
+        "hinweis": "CN8-Code (0709.99.10) für Salate außer Kopfsalat (Lactuca sativa) und Chicorée"
+    },
+    "chicoree": {
+        "code": "070521",
+        "sammelposition": false,
+        "hinweis": null
+    },
+    "fenchel": {
+        "code": "07099950",
+        "sammelposition": false,
+        "hinweis": "CN8-Code (0709.99.50) speziell für Fenchel"
+    },
+    "suesskartoffel": {
+        "code": "071420",
+        "sammelposition": false,
+        "hinweis": null
+    }
+}

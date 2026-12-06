@@ -1,0 +1,194 @@
+{
+    "Österreich": {
+        "meteoalarm": "austria",
+        "iso3": "AUT",
+        "iso2": "AT",
+        "en": "Austria"
+    },
+    "Italien": {
+        "meteoalarm": "italy",
+        "iso3": "ITA",
+        "iso2": "IT",
+        "en": "Italy"
+    },
+    "Spanien": {
+        "meteoalarm": "spain",
+        "iso3": "ESP",
+        "iso2": "ES",
+        "en": "Spain"
+    },
+    "Niederlande": {
+        "meteoalarm": "netherlands",
+        "iso3": "NLD",
+        "iso2": "NL",
+        "en": "Netherlands"
+    },
+    "Frankreich": {
+        "meteoalarm": "france",
+        "iso3": "FRA",
+        "iso2": "FR",
+        "en": "France"
+    },
+    "Deutschland": {
+        "meteoalarm": "germany",
+        "iso3": "DEU",
+        "iso2": "DE",
+        "en": "Germany"
+    },
+    "Belgien": {
+        "meteoalarm": "belgium",
+        "iso3": "BEL",
+        "iso2": "BE",
+        "en": "Belgium"
+    },
+    "Griechenland": {
+        "meteoalarm": "greece",
+        "iso3": "GRC",
+        "iso2": "GR",
+        "en": "Greece"
+    },
+    "Serbien": {
+        "meteoalarm": "serbia",
+        "iso3": "SRB",
+        "iso2": "RS",
+        "en": "Serbia"
+    },
+    "Türkei": {
+        "meteoalarm": null,
+        "iso3": "TUR",
+        "iso2": "TR",
+        "en": "Türkiye"
+    },
+    "Marokko": {
+        "meteoalarm": null,
+        "iso3": "MAR",
+        "iso2": "MA",
+        "en": "Morocco"
+    },
+    "Peru": {
+        "meteoalarm": null,
+        "iso3": "PER",
+        "iso2": "PE",
+        "en": "Peru"
+    },
+    "Ecuador": {
+        "meteoalarm": null,
+        "iso3": "ECU",
+        "iso2": "EC",
+        "en": "Ecuador"
+    },
+    "Chile": {
+        "meteoalarm": null,
+        "iso3": "CHL",
+        "iso2": "CL",
+        "en": "Chile"
+    },
+    "Südafrika": {
+        "meteoalarm": null,
+        "iso3": "ZAF",
+        "iso2": "ZA",
+        "en": "South Africa"
+    },
+    "Costa Rica": {
+        "meteoalarm": null,
+        "iso3": "CRI",
+        "iso2": "CR",
+        "en": "Costa Rica"
+    },
+    "Brasilien": {
+        "meteoalarm": null,
+        "iso3": "BRA",
+        "iso2": "BR",
+        "en": "Brazil"
+    },
+    "Ägypten": {
+        "meteoalarm": null,
+        "iso3": "EGY",
+        "iso2": "EG",
+        "en": "Egypt"
+    },
+    "Mexiko": {
+        "meteoalarm": null,
+        "iso3": "MEX",
+        "iso2": "MX",
+        "en": "Mexico"
+    },
+    "Kolumbien": {
+        "meteoalarm": null,
+        "iso3": "COL",
+        "iso2": "CO",
+        "en": "Colombia"
+    },
+    "Albanien": {
+        "meteoalarm": null,
+        "iso3": "ALB",
+        "iso2": "AL",
+        "en": "Albania"
+    },
+    "Ungarn": {
+        "meteoalarm": "hungary",
+        "iso3": "HUN",
+        "iso2": "HU",
+        "en": "Hungary"
+    },
+    "Polen": {
+        "meteoalarm": "poland",
+        "iso3": "POL",
+        "iso2": "PL",
+        "en": "Poland"
+    },
+    "Portugal": {
+        "meteoalarm": "portugal",
+        "iso3": "PRT",
+        "iso2": "PT",
+        "en": "Portugal"
+    },
+    "Schweiz": {
+        "meteoalarm": "switzerland",
+        "iso3": "CHE",
+        "iso2": "CH",
+        "en": "Switzerland"
+    },
+    "Slowenien": {
+        "meteoalarm": "slovenia",
+        "iso3": "SVN",
+        "iso2": "SI",
+        "en": "Slovenia"
+    },
+    "Kroatien": {
+        "meteoalarm": "croatia",
+        "iso3": "HRV",
+        "iso2": "HR",
+        "en": "Croatia"
+    },
+    "Tschechien": {
+        "meteoalarm": "czechia",
+        "iso3": "CZE",
+        "iso2": "CZ",
+        "en": "Czechia"
+    },
+    "Slowakei": {
+        "meteoalarm": "slovakia",
+        "iso3": "SVK",
+        "iso2": "SK",
+        "en": "Slovakia"
+    },
+    "Rumänien": {
+        "meteoalarm": "romania",
+        "iso3": "ROU",
+        "iso2": "RO",
+        "en": "Romania"
+    },
+    "Bulgarien": {
+        "meteoalarm": "bulgaria",
+        "iso3": "BGR",
+        "iso2": "BG",
+        "en": "Bulgaria"
+    },
+    "—": {
+        "meteoalarm": null,
+        "iso3": null,
+        "iso2": null,
+        "en": null
+    }
+}

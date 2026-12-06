@@ -1,0 +1,54 @@
+{
+    "Türkei": {
+        "stufe": "erhöhte Aufmerksamkeit",
+        "begruendung": "Hohe Inflation/Währungsvolatilität (siehe Wechselkursrisiko), wiederkehrende regionale Erdbebenrisiken"
+    },
+    "Marokko": {
+        "stufe": "erhöhte Aufmerksamkeit",
+        "begruendung": "Strukturelle Wasserknappheit, wiederkehrende Dürrejahre"
+    },
+    "Peru": {
+        "stufe": "erhöhte Aufmerksamkeit",
+        "begruendung": "Politische Instabilität der letzten Jahre, El-Niño-bedingte Wetterrisiken"
+    },
+    "Südafrika": {
+        "stufe": "erhöhte Aufmerksamkeit",
+        "begruendung": "Energieversorgungsengpässe (Lastabschaltungen) können Kühlketten/Häfen beeinträchtigen"
+    },
+    "Chile": {
+        "stufe": "stabil",
+        "begruendung": "Politisch/wirtschaftlich vergleichsweise stabil, aber lange Transportwege"
+    },
+    "Serbien": {
+        "stufe": "stabil",
+        "begruendung": "EU-Beitrittskandidat, enge wirtschaftliche Verflechtung mit der EU"
+    },
+    "Costa Rica": {
+        "stufe": "stabil",
+        "begruendung": "Politisch stabil in der Region, gut etablierte Exportinfrastruktur"
+    },
+    "Ecuador": {
+        "stufe": "erhöhte Aufmerksamkeit",
+        "begruendung": "Phasenweise innenpolitische Spannungen, Sicherheitslage in Teilen des Landes"
+    },
+    "Brasilien": {
+        "stufe": "erhöhte Aufmerksamkeit",
+        "begruendung": "Große Distanz, klimatische Extremereignisse (Dürre/Starkregen) nehmen zu"
+    },
+    "Mexiko": {
+        "stufe": "stabil",
+        "begruendung": "EU-Mexiko-Freihandelsabkommen, regional unterschiedliche Sicherheitslage in Transitregionen"
+    },
+    "Kolumbien": {
+        "stufe": "erhöhte Aufmerksamkeit",
+        "begruendung": "Tropische Wetterextreme (El Niño/La Niña) und Infrastrukturengpässe können Ernte/Logistik beeinträchtigen"
+    },
+    "Albanien": {
+        "stufe": "stabil",
+        "begruendung": "EU-Beitrittskandidat, enge wirtschaftliche Anbindung an die EU, kurze Transportwege"
+    },
+    "Ungarn": {
+        "stufe": "stabil",
+        "begruendung": "EU-Binnenmarkt, keine besonderen Handelsrisiken bekannt"
+    }
+}

@@ -1,0 +1,162 @@
+{
+    "apfel": {
+        "stufe": "niedrig",
+        "begruendung": "Breit diversifiziert: mehrere AT-Regionen, IT, PL, saisonal Südhalbkugel"
+    },
+    "birne": {
+        "stufe": "mittel",
+        "begruendung": "AT + Italien dominant, wenige Alternativquellen"
+    },
+    "marille": {
+        "stufe": "hoch",
+        "begruendung": "Stark auf Wachau konzentriert, sehr kurzes Zeitfenster"
+    },
+    "pfirsich": {
+        "stufe": "mittel",
+        "begruendung": "AT Steiermark + Spanien/Italien/Griechenland"
+    },
+    "erdbeere": {
+        "stufe": "hoch",
+        "begruendung": "Winterware fast ausschließlich aus Huelva/Spanien"
+    },
+    "kirsche": {
+        "stufe": "mittel",
+        "begruendung": "AT + Türkei/Spanien/Chile, aber enges Erntefenster"
+    },
+    "weintraube": {
+        "stufe": "mittel",
+        "begruendung": "Kaum AT-Anbau, mehrere Importländer im Wechsel"
+    },
+    "zwetschke": {
+        "stufe": "mittel",
+        "begruendung": "AT + Italien/Serbien"
+    },
+    "ribisel": {
+        "stufe": "niedrig",
+        "begruendung": "Regional AT, kaum Importabhängigkeit"
+    },
+    "himbeere": {
+        "stufe": "mittel",
+        "begruendung": "AT + Marokko/Spanien außerhalb der Saison"
+    },
+    "heidelbeere": {
+        "stufe": "niedrig",
+        "begruendung": "Diversifiziert über AT/ES/PL/MA/Peru"
+    },
+    "holunder": {
+        "stufe": "mittel",
+        "begruendung": "Praktisch nur Steiermark – regionales Klumpenrisiko, kaum Import-Ausweichoption"
+    },
+    "banane": {
+        "stufe": "niedrig",
+        "begruendung": "Mehrere große Lieferländer (Ecuador, Costa Rica, Kolumbien)"
+    },
+    "orange": {
+        "stufe": "mittel",
+        "begruendung": "Spanien dominant, Ausweichoptionen ZA/Ägypten vorhanden"
+    },
+    "zitrone": {
+        "stufe": "mittel",
+        "begruendung": "Spanien dominant, Argentinien als Gegensaison-Option"
+    },
+    "mandarine": {
+        "stufe": "hoch",
+        "begruendung": "Spanien/Marokko sehr dominant im Kernfenster Nov–Feb"
+    },
+    "kiwi": {
+        "stufe": "niedrig",
+        "begruendung": "AT-Anbau wächst, Italien breit aufgestellt, NZ als Gegensaison"
+    },
+    "ananas": {
+        "stufe": "niedrig",
+        "begruendung": "Mehrere zentralamerikanische Lieferländer"
+    },
+    "wassermelone": {
+        "stufe": "mittel",
+        "begruendung": "AT eng + Spanien dominant"
+    },
+    "honigmelone": {
+        "stufe": "mittel",
+        "begruendung": "AT eng + Brasilien Gegensaison"
+    },
+    "erdapfel": {
+        "stufe": "niedrig",
+        "begruendung": "Breite AT-Produktion, Frankreich als Ausweichoption"
+    },
+    "zwiebel": {
+        "stufe": "niedrig",
+        "begruendung": "Breite AT-Produktion + Niederlande"
+    },
+    "karotte": {
+        "stufe": "niedrig",
+        "begruendung": "Breite AT-Produktion + Niederlande"
+    },
+    "paradeiser": {
+        "stufe": "hoch",
+        "begruendung": "Winterware stark von Almería/Spanien abhängig"
+    },
+    "gurke": {
+        "stufe": "mittel",
+        "begruendung": "AT Glashaus + Spanien/Niederlande"
+    },
+    "paprika": {
+        "stufe": "mittel",
+        "begruendung": "AT + Spanien/Niederlande/Türkei"
+    },
+    "kraut": {
+        "stufe": "niedrig",
+        "begruendung": "AT-Produktion dominant"
+    },
+    "kohlrabi": {
+        "stufe": "niedrig",
+        "begruendung": "AT-Produktion dominant"
+    },
+    "kopfsalat": {
+        "stufe": "mittel",
+        "begruendung": "AT + Spanien/Italien im Winter"
+    },
+    "spinat": {
+        "stufe": "mittel",
+        "begruendung": "AT + Italien im Winter"
+    },
+    "brokkoli": {
+        "stufe": "mittel",
+        "begruendung": "AT + Spanien im Winter"
+    },
+    "karfiol": {
+        "stufe": "mittel",
+        "begruendung": "AT + Frankreich/Spanien"
+    },
+    "spargel": {
+        "stufe": "hoch",
+        "begruendung": "Sehr kurzes AT-Zeitfenster (~8 Wochen), sonst Peru/Griechenland"
+    },
+    "fisole": {
+        "stufe": "mittel",
+        "begruendung": "AT + Marokko/Kenia/Ägypten"
+    },
+    "erbse": {
+        "stufe": "niedrig",
+        "begruendung": "AT + Belgien/Ungarn, meist Tiefkühlware mit Puffer"
+    },
+    "rote_ruebe": {
+        "stufe": "niedrig",
+        "begruendung": "AT-Produktion dominant"
+    },
+    "sellerie": {
+        "stufe": "niedrig",
+        "begruendung": "AT-Produktion dominant"
+    },
+    "lauch": {
+        "stufe": "niedrig",
+        "begruendung": "AT ganzjährig verfügbar"
+    },
+    "champignon": {
+        "stufe": "niedrig",
+        "begruendung": "AT-Kulturzucht wetterunabhängig, breit verteilt"
+    },
+    "radieschen": {
+        "stufe": "niedrig",
+        "begruendung": "AT-Produktion dominant"
+    }
+}

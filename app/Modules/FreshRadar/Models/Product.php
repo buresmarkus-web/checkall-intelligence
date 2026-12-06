@@ -10,5 +10,23 @@ class Product extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['is_group_position' => 'boolean', 'active' => 'boolean'];
+    protected $casts = [
+        'is_group_position' => 'boolean', 'active' => 'boolean', 'storable' => 'boolean',
+        'season_months' => 'array', 'editorial' => 'array',
+    ];
+
+    public function regionAt()
+    {
+        return $this->belongsTo(Region::class, 'region_at_id');
+    }
+
+    public function regionImport()
+    {
+        return $this->belongsTo(Region::class, 'region_import_id');
+    }
+
+    public function alternatives()
+    {
+        return $this->belongsToMany(Region::class, 'fresh_product_alternatives', 'product_id', 'region_id');
+    }
 }
