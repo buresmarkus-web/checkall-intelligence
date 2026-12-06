@@ -38,18 +38,6 @@ GitHub Actions Schedule → SSH → artisan. Idempotent/resumable/Backfill; Fris
 ## Design-Tokens
 Akzent `#0071E3` (Alternativen `#248A3D`, `#8944AB`, `#C93400`). Squircle-Verläufe: Fresh `#6BE06F→#26B24A`, Commodity `#E3B26E→#B07A32`, Energy `#FFB347→#FF7A14`, Logistics `#5AC8FA→#0A84FF`, Material `#A6ACB8→#5F6675`, Global `#58DCCF→#0C9E9B`, Supplier `#9C9BF5→#5856D6`, Market `#FF8497→#FF2D55`, AI `#BF8CFF→#6E4BDB`. Hero 92 px, Section 56 px.
 
-## Noch nicht übergeben / fehlt
-- `daten/` (Zeitreihen etc.) und `referenz/prototype/` (Python-Prototyp + sqlite) aus dem FrischeRadar-Paket.
-- Das Plugin-ZIP v3.11.0 und `beispiel-morgenlage-2026-10-07.html` liegen bewusst nicht im Repo (nicht vollständig geprüft bzw. Binärdatei); bei Bedarf separat einspielen.
-- `docs/fachpaket/08_Startprompt_ALT.md` und `21n-plattformarchitektur_ALT.html` sind Altmaterial: Kontext, nicht Vorgabe.
-
-## Nächste Schritte
-1. Offene Entscheidungen klären (`OFFENE_ENTSCHEIDUNGEN.md`).
-2. Laravel/Filament-Grundgerüst, Radar-Registry, Portal-Startseite nach Mockup `Main.dc.html`.
-3. CI + Deploy-Pipeline (GitHub Actions → World4You) mit eigenen Keys.
-4. FreshRadar-Kern: Collector, Beobachtungen, Risk Engine (mit korrigierter Methodik), Dashboard nach `FreshRadar.dc.html`.
-5. Watchdogs, KI-Dienst mit Budget, Backups.
-
 ## Stand des Codes (Dezember 2026)
 - **Live:** https://checkall.at (Portal) und https://checkall.at/admin (Filament-Login). Laravel 13 + Filament 5, PHP 8.5 beim Hoster, MariaDB bei World4You.
 - Deploy: automatisch bei jedem Push auf `main` nach grünen Tests (`.github/workflows/deploy.yml`), Zielordner `/home/.sites/919/site8354525/web/checkall-intelligence`, Weiterleitung per `web/.htaccess` (siehe `docs/DEPLOY.md`). Grund: `open_basedir` erlaubt PHP nur `web/`.
@@ -66,14 +54,7 @@ Akzent `#0071E3` (Alternativen `#248A3D`, `#8944AB`, `#C93400`). Squircle-Verlä
 - `docs/fachpaket/08_Startprompt_ALT.md` und `21n-plattformarchitektur_ALT.html` sind Altmaterial: Kontext, nicht Vorgabe.
 
 ## Nächste Schritte
-1. Offene Entscheidungen klären (`OFFENE_ENTSCHEIDUNGEN.md`).
-2. Laravel/Filament-Grundgerüst, Radar-Registry, Portal-Startseite nach Mockup `Main.dc.html`.
-3. CI + Deploy-Pipeline (GitHub Actions → World4You) mit eigenen Keys.
-4. FreshRadar-Kern: Collector, Beobachtungen, Risk Engine (mit korrigierter Methodik), Dashboard nach `FreshRadar.dc.html`.
-5. Watchdogs, KI-Dienst mit Budget, Backups.
-
-## Stand des Codes
-- Laravel 13 + Filament 5 (Panel unter `/admin`), Radar-Registry in `config/radars.php`, Portal-Startseite (`resources/views/portal.blade.php`, `public/css/portal.css`), Tests in `tests/Feature`.
-- CI: `.github/workflows/ci.yml`, Dependabot aktiv.
-- Noch offen: Deploy-Workflow (braucht SSH-Secrets), Datenbank-Anbindung MariaDB, Admin-Benutzer, Zugangsanfrage-Formular (Versand noch deaktiviert), Impressum/Datenschutz.
-- Hinweis: Das Laravel-Gerüst legt eine eigene `AGENTS.md`/`CLAUDE.md` mit Bootstrap-Anleitung an (Installation per `curl | bash`, Zusatzpaket). Nicht übernehmen, nicht ausführen; unsere `CLAUDE.md` gilt.
+1. FreshRadar Punkt für Punkt (Inhalte und Darstellung): Datenmodell → Collector je Quelle → Risk Engine (korrigierte Methodik) → Dashboard nach `docs/mockups/FreshRadar.dc.html`.
+2. Offene Entscheidungen klären (`OFFENE_ENTSCHEIDUNGEN.md`).
+3. Impressum/Datenschutz, Zugangsformular-Versand, Rollen für Kunden.
+4. Watchdogs, KI-Dienst mit Budget, Backups, geplante Jobs per GitHub Actions.
