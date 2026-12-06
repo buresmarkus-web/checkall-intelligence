@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Methodik 3.0.2 – 2026-12-06
+- Wetter ohne amtliche Warnquelle: Vorhersage von MET Norway (kostenlos, kommerziell nutzbar mit Quellenangabe) statt „Unklar“. Gedeckelt auf 2 Punkte, als nicht amtlich gekennzeichnet.
+- Hohe Anfälligkeit hebt nur noch von „Beobachten“ auf „Erhöht“, nie auf „Kritisch“.
+- Navigation: „Obst & Gemüse“ statt „FreshRadar Übersicht“.
+
 ## Datenquellen komplett – 2026-12-06
 - Neu angebunden: RASFF (mit Qualitätszuschlag), EPPO, ENSO, PortWatch, DG AGRI, Statistik Austria (VPI, Großhandel), JRC MARS, GeoSphere, AMA (monatlicher PDF-Link, Tabelle aus dem PDF).
 - Behoben gegenüber dem Altsystem: JRC nahm den ersten statt den neuesten Bulletin-Link (blieb auf einer Ausgabe von September); AMA-Adresse im Fachpaket falsch („gemuese“, richtig „gemuse“); ENSO-Stufen als Zahlenschlüssel überschrieben sich.

@@ -26,7 +26,7 @@ class FreshRadarUebersicht extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
 
-    protected static ?string $navigationLabel = 'FreshRadar Übersicht';
+    protected static ?string $navigationLabel = 'Obst & Gemüse';
 
     protected static ?int $navigationSort = -1;
 
@@ -36,7 +36,7 @@ class FreshRadarUebersicht extends Page implements HasTable
 
     public function getTitle(): string
     {
-        return 'FreshRadar – Obst & Gemüse';
+        return 'Obst & Gemüse';
     }
 
     /** @return array{counts:array<string,int>,at:?string,methodology:?string} */

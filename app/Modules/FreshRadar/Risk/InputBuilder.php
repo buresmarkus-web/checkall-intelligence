@@ -37,6 +37,7 @@ class InputBuilder
         $imports = Observation::where('source_key', 'comext_imports')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
         $importGaps = Observation::where('source_key', 'comext_imports')->where('status', 'gap')->get()->keyBy('subject_key');
         $crops = Observation::where('source_key', 'apro_crops')->get()->groupBy('subject_key');
+        $met = Observation::where('source_key', 'met_norway')->get()->keyBy('subject_key');
         $rasff = Observation::where('source_key', 'rasff')->where('status', 'ok')->get()->keyBy('subject_key');
         $eppo = Observation::where('source_key', 'eppo')->orderByDesc('period')->get()->groupBy('subject_key');
 
@@ -76,7 +77,7 @@ class InputBuilder
                     'type' => $useAt ? 'at' : 'import', 'label' => $region->label, 'country' => $iso,
                     'country_name' => $c?->name_de ?? $iso, 'lat' => $region->lat, 'lon' => $region->lon, 'eu' => $region->eu,
                 ];
-                $in['weather'] = $this->weatherInput($c, $meteo);
+                $in['weather'] = $this->weatherInput($c, $meteo, $region->label, $met);
                 $in['events'] = $this->eventsInput($iso, $gdacs);
                 $in['fx'] = $this->fxInput($useAt, $c, $fx, $fx30);
             }
@@ -94,10 +95,10 @@ class InputBuilder
 
     // ------------------------------------------------------------ Einzelne Eingänge
 
-    private function weatherInput(?Country $c, $meteo): array
+    private function weatherInput(?Country $c, $meteo, string $regionLabel, $met): array
     {
         if ($c === null || $c->meteoalarm_slug === null) {
-            return ['gap' => 'Land nicht bei MeteoAlarm abgedeckt (Ersatz über beobachtetes Wetter noch nicht angebunden)'];
+            return $this->forecastInput($regionLabel, $met);
         }
         $o = $meteo[$c->iso2] ?? null;
         if ($o === null) {
@@ -111,6 +112,27 @@ class InputBuilder
         }
 
         return ['severity' => (int) $o->value, 'active_count' => (int) ($o->payload['active_count'] ?? 0), 'asof' => $o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i')];
+    }
+
+    /** Ersatz bei Ländern ohne amtliche Warnquelle: Vorhersage von MET Norway (nicht amtlich). */
+    private function forecastInput(string $label, $met): array
+    {
+        $o = $met[$label] ?? null;
+        if ($o === null) {
+            return ['gap' => 'Land nicht bei MeteoAlarm abgedeckt, Wettervorhersage noch nicht abgerufen'];
+        }
+        if ($o->status === 'gap') {
+            return ['gap' => 'Land nicht bei MeteoAlarm abgedeckt; '.($o->gap_reason ?? 'Vorhersage nicht abrufbar')];
+        }
+        if (! $this->fresh('met_norway', $o->fetched_at)) {
+            return ['gap' => 'Wettervorhersage veraltet (letzter Abruf '.$o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i').')'];
+        }
+        $p = $o->payload;
+
+        return ['forecast' => [
+            'frost_days' => (int) $p['frost_days'], 'heat_days' => (int) $p['heat_days'], 'max_wind_ms' => (float) $p['max_wind_ms'],
+            'tmin' => $p['tmin'], 'tmax' => $p['tmax'], 'asof' => $o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i'),
+        ]];
     }
 
     private function eventsInput(string $iso, $gdacs): array

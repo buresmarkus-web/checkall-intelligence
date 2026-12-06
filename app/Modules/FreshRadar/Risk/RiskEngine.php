@@ -82,6 +82,9 @@ class RiskEngine
         if (! is_array($w) || isset($w['gap'])) {
             return $this->gap($w['gap'] ?? 'keine Wetterwarndaten', 'MeteoAlarm');
         }
+        if (isset($w['forecast'])) {
+            return $this->forecastWeather($w['forecast'], $in);
+        }
         $pts = $this->cfg['weather']['severity_points'][(int) $w['severity']] ?? 0;
         $names = [1 => 'gelb (Moderate)', 2 => 'orange (Severe)', 3 => 'rot (Extreme)'];
 
@@ -89,6 +92,31 @@ class RiskEngine
             ? "Amtliche Wetterwarnung bis Stufe {$names[(int) $w['severity']]} in {$in['active']['country_name']}".(($w['active_count'] ?? 0) ? " ({$w['active_count']} aktiv)" : '')
             : "Keine gültigen Wetterwarnungen in {$in['active']['country_name']}",
             'MeteoAlarm', $w['asof'] ?? null);
+    }
+
+    /** Ersatz ohne amtliche Warnquelle: Vorhersage der nächsten 7 Tage, nicht amtlich, gedeckelt. */
+    private function forecastWeather(array $f, array $in): array
+    {
+        $c = $this->cfg['weather']['forecast'];
+        $frost = $this->step((float) $f['frost_days'], $c['frost_days']);
+        $heat = $this->step((float) $f['heat_days'], $c['heat_days']);
+        $wind = $this->step((float) $f['max_wind_ms'], $c['wind_ms']);
+        $pts = min($c['cap'], $frost + $heat + $wind);
+
+        $parts = [];
+        $f['frost_days'] > 0 && $parts[] = "Frost an {$f['frost_days']} Tag(en) (bis {$f['tmin']} °C)";
+        $f['heat_days'] > 0 && $parts[] = "Hitze ≥ 35 °C an {$f['heat_days']} Tag(en) (bis {$f['tmax']} °C)";
+        $this->step((float) $f['max_wind_ms'], $c['wind_ms']) > 0 && $parts[] = sprintf('starker Wind bis %d km/h (Mittel)', round($f['max_wind_ms'] * 3.6));
+        $where = $in['active']['label'] ?? '';
+        $d = $this->ok($pts, $parts
+            ? 'Wettervorhersage (nicht amtlich) für '.$where.', nächste 7 Tage: '.implode(', ', $parts)
+            : "Wettervorhersage (nicht amtlich) für $where: kein Frost, keine Hitze, kein Sturm in den nächsten 7 Tagen",
+            'MET Norway (Vorhersage, keine amtliche Warnung)', $f['asof'] ?? null);
+        $d['status'] = 'partial';
+        $d['kind'] = 'forecast';
+        $d['missing'] = ['Keine amtliche Warnquelle für dieses Land – Ersatz durch Wettervorhersage, auf 2 Punkte begrenzt'];
+
+        return $d;
     }
 
     private function events(array $in): array
@@ -279,7 +307,8 @@ class RiskEngine
         if ($thin && $i === 0) {
             return 'unclear';
         }
-        if ($i > 0 && $i < 3 && $structural !== null && $structural >= $this->cfg['vulnerability']['high']) {
+        // Anfälligkeit hebt nur von „Beobachten“ auf „Erhöht“. „Kritisch“ braucht ein starkes aktuelles Signal allein.
+        if ($i === 1 && $structural !== null && $structural >= $this->cfg['vulnerability']['high']) {
             $i++;
         }
         $level = $order[$i];
@@ -349,6 +378,9 @@ class RiskEngine
         $country = $in['active']['country_name'] ?? '';
         if (($dims['weather']['status'] ?? '') === 'ok' && $dims['weather']['score'] === 0.0) {
             $p[] = "Keine amtlichen Wetterwarnungen in {$country}";
+        }
+        if (($dims['weather']['kind'] ?? '') === 'forecast' && $dims['weather']['score'] === 0.0) {
+            $p[] = 'Wettervorhersage ohne Frost, Hitze oder Sturm (nicht amtlich)';
         }
         if (($dims['events']['status'] ?? '') === 'ok' && $dims['events']['score'] === 0.0) {
             $p[] = "Keine laufenden Katastrophen-Ereignisse in {$country}";

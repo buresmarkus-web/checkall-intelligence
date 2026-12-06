@@ -29,7 +29,7 @@
 
     @php $clim = $this->climate(); @endphp
     @if ($clim['enso'] || $clim['chokepoints'])
-        <x-filament::section collapsible collapsed heading="Klima und Seewege (Referenz, nicht im Score)">
+        <x-filament::section collapsible heading="Klima und Seewege (Referenz, nicht im Score)">
             @if ($clim['enso'])
                 <p style="margin:0 0 10px;">
                     <strong>El Niño / La Niña (NOAA):</strong>

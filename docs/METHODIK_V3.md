@@ -7,7 +7,7 @@ Der Anwendertext (für die Methodik-Seite) wird daraus abgeleitet; Zahlen wie �
 
 | # | Befund (Altsystem) | Wirkung für den Nutzer | Änderung in v3 |
 |---|---|---|---|
-| 1 | **Ein Gesamtwert aus allem**, dauerhafte Eigenschaften (weiter Weg, wenige Lieferländer, kurze Haltbarkeit) zählten gleich wie ein aktuelles Wetter- oder Katastrophensignal. | Banane/Mango/Kirsche waren immer „kritisch“, ohne dass etwas passiert war. Echte Warnungen gingen im Durchschnitt unter. | **Lage** (aktuelle Signale) und **Anfälligkeit** (dauerhafte Eigenschaften) sind getrennt. Hohe Anfälligkeit verstärkt ein vorhandenes Signal um eine Stufe und wird als „stabil, aber anfällig“ ausgewiesen. |
+| 1 | **Ein Gesamtwert aus allem**, dauerhafte Eigenschaften (weiter Weg, wenige Lieferländer, kurze Haltbarkeit) zählten gleich wie ein aktuelles Wetter- oder Katastrophensignal. | Banane/Mango/Kirsche waren immer „kritisch“, ohne dass etwas passiert war. Echte Warnungen gingen im Durchschnitt unter. | **Lage** (aktuelle Signale) und **Anfälligkeit** (dauerhafte Eigenschaften) sind getrennt. Hohe Anfälligkeit hebt ein vorhandenes Signal von „Beobachten“ auf „Erhöht“ (nie auf „Kritisch“, das braucht ein starkes aktuelles Signal) und wird als „stabil, aber anfällig“ ausgewiesen. |
 | 2 | **Skala und Schwellen** passten nicht: reale Werte lagen bei 0,7–5,4 von 10, „rot“ ab 4,4 kaum erreichbar, Schwellen auf 40 statt 60 Sorten kalibriert. „Sofort prüfen“ war rechnerisch fast unerreichbar (Priorität maximal ca. 54 von 100). | Fast alles „gelb“, kein Unterschied sichtbar. | Lage in **fünf Worten mit Farbe**: Stabil · Beobachten · Erhöht · Kritisch · Unklar. Schwellen sind Startwerte auf der neuen Skala und werden nach 4 Wochen Echtdaten kalibriert. |
 | 3 | **Zwei parallele Prioritätsbegriffe** (Risiko × Geschäftsgewicht und Decision Priority). | Unklar, was gilt. | **Eine** Handlungsstufe aus Lage × Wichtigkeit (Matrix): Sofort prüfen · Hohe Aufmerksamkeit · Beobachten · Normal · Datenlage prüfen. „Sofort prüfen“ ist erreichbar. |
 | 4 | **Stille Nullen**: Strompreis-, Kurs- und Preisindex-Ausfall zählten als 0; „Preise“ hatte dadurch immer einen Wert. | Datenausfall sah wie „kein Risiko“ aus. | Fehlende Eingänge sind **Lücken**. Teilwerte einzeln; fehlen alle, ist die Dimension Lücke. Teilweise belegte Dimensionen sind markiert (zählt in der Datenlage halb) und werden **nicht** hochgerechnet. |
@@ -31,9 +31,12 @@ Der Anwendertext (für die Methodik-Seite) wird daraus abgeleitet; Zahlen wie �
 - **Wichtigkeit (0–100):** Marktgröße 40 % (Geschäftsgewicht 1–5 aus Perzentil Importwert und AT-Erntemenge), Herkunftskonzentration 25 %, Saison 15 %, Alternativen 20 %. Proxy, keine Umsatzmessung; fehlende Anteile neutral 0,5 und gekennzeichnet.
 - **Handlung:** Matrix in der Konfiguration (`urgency`).
 
+## Wetter ohne amtliche Warnquelle (Methodik 3.0.2)
+Für Herkunftsländer ohne MeteoAlarm (Türkei, Marokko, Peru, Ecuador, Chile, Südafrika, Costa Rica, Brasilien, Ägypten, Mexiko, Kolumbien, Albanien) gilt die **Wettervorhersage der nächsten 7 Tage** von MET Norway (kostenlos, Lizenz NLOD 2.0 / CC BY 4.0, Quellenangabe Pflicht). Nur Frost (Tmin < 0 °C), Hitze (≥ 35 °C) und starker Wind (mittlerer Wind ≥ 14 m/s ≈ 50 km/h), höchstens **2 von 4 Punkten**, in der Oberfläche als „Vorhersage, nicht amtlich“ gekennzeichnet und als „teilweise belegt“ gezählt. Bekannte Schwäche: Absolute Schwellen berücksichtigen kein regionales Klima (heiße Regionen wie Nordost-Brasilien erreichen Hitzetage regelmäßig).
+
 ## Noch nicht enthalten (ehrlich benannt)
 
-- Beobachtetes Wetter als Ersatz für Länder ohne MeteoAlarm (Open-Meteo, Lizenzfrage offen): bis dahin bei außereuropäischen Importen Lage „Unklar“.
+- Beobachtetes Wetter der letzten Tage (nur die Vorhersage ist angebunden), Hitze in Wien.
 - GeoSphere Österreich, EPPO, RASFF, Hitze in Wien: Qualität bleibt „teilweise belegt“.
 - Importabhängigkeit misst die Konzentration der Importquellen, nicht den Importanteil am Verbrauch. Verbesserung geplant mit den Comext-Jahresmengen (Inlandsanteil).
 - Kein Verlauf/Trend (kein Historienbestand aus dem Altsystem übernommen).

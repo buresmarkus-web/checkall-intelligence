@@ -6,7 +6,7 @@
  * Die Risikoberechnung ist reine Rechnung auf diesen Werten (kein Netzzugriff).
  */
 return [
-    'version' => '3.0.1',
+    'version' => '3.0.2',
     'since' => '2026-12-06',
 
     // Obergrenze je Dimension (Punktebudget). 'group': acute = aktuelles Signal, structural = dauerhafte Verwundbarkeit.
@@ -24,7 +24,7 @@ return [
     'levels' => ['watch' => 0.20, 'elevated' => 0.40, 'critical' => 0.60],
 
     // ANFÄLLIGKEIT = dauerhafte Eigenschaften (Herkunftskonzentration, Weg, Haltbarkeit). Sie ändert die Lage nicht von allein,
-    // verstärkt aber ein vorhandenes Signal um eine Stufe und wird getrennt ausgewiesen („stabil, aber anfällig“).
+    // verstärkt aber ein vorhandenes Signal von „Beobachten“ auf „Erhöht“ (nie auf „Kritisch“) und wird getrennt ausgewiesen („stabil, aber anfällig“).
     'vulnerability' => ['high' => 0.60, 'medium' => 0.40],
 
     // Treiber-Regel: ein einzelnes akutes Signal darf nicht im Durchschnitt untergehen.
@@ -39,7 +39,16 @@ return [
     // Datenabdeckung: Anteil belegter Dimensionen (teilweise belegt zählt halb). Darunter nie „Stabil“, sondern „Unklar“.
     'coverage' => ['high' => 0.9, 'medium' => 0.6],
 
-    'weather' => ['severity_points' => [0 => 0, 1 => 1, 2 => 2, 3 => 3]],
+    'weather' => [
+        'severity_points' => [0 => 0, 1 => 1, 2 => 2, 3 => 3],
+        // Ersatz bei Ländern ohne amtliche Warnquelle: Vorhersage (nicht amtlich), nur Frost/Hitze/Sturm, auf 2 Punkte gedeckelt.
+        'forecast' => [
+            'cap' => 2,
+            'frost_days' => [2 => 3, 1 => 2],        // Frosttage in 7 Tagen => Punkte
+            'heat_days' => [4 => 3, 2 => 2, 1 => 1],
+            'wind_ms' => [19.5 => 3, 14.0 => 1],      // mittlerer Wind (≈ 70 bzw. 50 km/h)
+        ],
+    ],
     'events' => ['red' => 2, 'orange' => 1, 'cap' => 4, 'factor' => 0.5],
     'import' => [
         'hhi_factor' => 5, 'max_age_months' => 6,
