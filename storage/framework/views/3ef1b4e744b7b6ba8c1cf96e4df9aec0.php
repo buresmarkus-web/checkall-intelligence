@@ -1,0 +1,2 @@
+<path d="M12 21V9" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M12 9C9.5 9 8 7.3 8 5c2.5 0 4 1.7 4 4zM12 9c2.5 0 4-1.7 4-4-2.5 0-4 1.7-4 4zM12 15c-2.5 0-4-1.7-4-4 2.5 0 4 1.7 4 4zM12 15c2.5 0 4-1.7 4-4-2.5 0-4 1.7-4 4zM12 7.5C11 6 11 4.5 12 2.5c1 2 1 3.5 0 5z" fill="#FFFFFF"/>
+<?php /**PATH /home/user/checkall-intelligence/resources/views/icons/commodity.blade.php ENDPATH**/ ?>

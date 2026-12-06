@@ -1,0 +1,1 @@
+<path d="M20 4C11 4 5.5 8.5 5.5 15c0 1.9.7 3.6 1.9 5C15 20 20 14.5 20 4z" fill="#FFFFFF"/><path d="M8 20c1.2-5.2 4.2-9.2 9-12" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.5" stroke-linecap="round"/>

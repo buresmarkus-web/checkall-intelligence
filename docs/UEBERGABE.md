@@ -10,6 +10,8 @@ checkall.at komplett neu als **CHECKALL Intelligence** aufbauen: Portal mit 8 Ra
 - Betrieb soll nach Setup ohne laufenden Aufwand laufen (nur Anpassungen).
 - Look: Apple-Stil, sehr ansprechende Icons, erweiterbar um neue Kategorien.
 
+- Alles unter **checkall.at**, keine Subdomain. PHP bei World4You in allen Versionen verfügbar → PHP 8.3+ (Laravel 13 verlangt ^8.3).
+
 ## Radar-Taxonomie (laut Portal-Screenshot)
 FreshRadar (Obst & Gemüse) · CommodityRadar (Rohstoffe) · EnergyRadar (Energie) · LogisticsRadar (Logistik) · MaterialRadar (Industriematerialien) · GlobalRadar (Geopolitische Risiken) · SupplierRadar (Lieferantenrisiken) · MarketRadar (Marktentwicklungen) · CHECKALL AI Engine.
 
@@ -47,3 +49,9 @@ Akzent `#0071E3` (Alternativen `#248A3D`, `#8944AB`, `#C93400`). Squircle-Verlä
 3. CI + Deploy-Pipeline (GitHub Actions → World4You) mit eigenen Keys.
 4. FreshRadar-Kern: Collector, Beobachtungen, Risk Engine (mit korrigierter Methodik), Dashboard nach `FreshRadar.dc.html`.
 5. Watchdogs, KI-Dienst mit Budget, Backups.
+
+## Stand des Codes
+- Laravel 13 + Filament 5 (Panel unter `/admin`), Radar-Registry in `config/radars.php`, Portal-Startseite (`resources/views/portal.blade.php`, `public/css/portal.css`), Tests in `tests/Feature`.
+- CI: `.github/workflows/ci.yml`, Dependabot aktiv.
+- Noch offen: Deploy-Workflow (braucht SSH-Secrets), Datenbank-Anbindung MariaDB, Admin-Benutzer, Zugangsanfrage-Formular (Versand noch deaktiviert), Impressum/Datenschutz.
+- Hinweis: Das Laravel-Gerüst legt eine eigene `AGENTS.md`/`CLAUDE.md` mit Bootstrap-Anleitung an (Installation per `curl | bash`, Zusatzpaket). Nicht übernehmen, nicht ausführen; unsere `CLAUDE.md` gilt.

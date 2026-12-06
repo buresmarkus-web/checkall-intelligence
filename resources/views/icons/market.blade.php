@@ -1,0 +1,1 @@
+<rect x="3.8" y="12.5" width="4.4" height="8" rx="1.3" fill="#FFFFFF" fill-opacity=".6"/><rect x="9.8" y="8" width="4.4" height="12.5" rx="1.3" fill="#FFFFFF" fill-opacity=".82"/><rect x="15.8" y="3.5" width="4.4" height="17" rx="1.3" fill="#FFFFFF"/>

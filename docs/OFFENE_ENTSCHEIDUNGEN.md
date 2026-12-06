@@ -1,6 +1,6 @@
 # Offene Entscheidungen
 
-1. **Subdomain für die App** (Login-Bereich): z. B. `app.checkall.at` oder alles unter checkall.at?
+1. ~~Subdomain für die App~~ **Entschieden: alles unter checkall.at** (Portal öffentlich, Login/Admin unter `/admin`).
 2. **Repo-Name** final: `checkall-intelligence` (Vorschlag).
 3. **Zeitreihen-Export** aus dem Live-System 21n.at: ja/nein (Backtesting, Kalibrierung).
 4. **21n.at**: wird das FrischeRadar dort abgelöst oder läuft es parallel?
