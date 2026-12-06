@@ -1,0 +1,28 @@
+name: Deploy
+# Manuell startbar (Actions → Deploy → Run workflow). Erst nach Anlegen der Secrets verwenden.
+on:
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
+      - name: Paket schnüren
+        run: tar --exclude=.git --exclude=.github --exclude=tests --exclude=docs --exclude=.env -czf /tmp/release.tgz .
+      - name: SSH vorbereiten
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Hochladen und entpacken
+        run: |
+          SSH="ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
+          scp -i ~/.ssh/id_deploy -P ${{ secrets.SSH_PORT }} /tmp/release.tgz ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:release.tgz
+          $SSH "mkdir -p '${{ secrets.DEPLOY_PATH }}' && tar -xzf release.tgz -C '${{ secrets.DEPLOY_PATH }}' && rm release.tgz && cd '${{ secrets.DEPLOY_PATH }}' && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache"
