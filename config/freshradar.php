@@ -93,6 +93,16 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\CropProductionCollector::class,
         ],
         // Noch nicht verbundene Quellen: erscheinen im Admin mit Grund und Anleitung (kein Collector = nicht abrufbar).
+        'rasff' => [
+            'name' => 'RASFF – Lebensmittel-Schnellwarnsystem',
+            'provider' => 'EU-Kommission',
+            'role' => 'score',
+            'cadence_minutes' => 1440,
+            'website' => 'https://webgate.ec.europa.eu/rasff-window/screen/list',
+            'url' => 'https://webgate.ec.europa.eu/rasff-window/backend/public/notification/search/consolidated/en/',
+            'license' => 'Öffentliche Notifikationsliste, ohne Konto.',
+            'collector' => \App\Modules\FreshRadar\Collectors\RasffCollector::class,
+        ],
         'eppo' => [
             'name' => 'EPPO Global Database – Pflanzenschutz',
             'provider' => 'EPPO',

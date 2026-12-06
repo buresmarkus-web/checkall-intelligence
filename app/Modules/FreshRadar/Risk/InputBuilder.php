@@ -37,6 +37,7 @@ class InputBuilder
         $imports = Observation::where('source_key', 'comext_imports')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
         $importGaps = Observation::where('source_key', 'comext_imports')->where('status', 'gap')->get()->keyBy('subject_key');
         $crops = Observation::where('source_key', 'apro_crops')->get()->groupBy('subject_key');
+        $rasff = Observation::where('source_key', 'rasff')->where('status', 'ok')->get()->keyBy('subject_key');
         $eppo = Observation::where('source_key', 'eppo')->orderByDesc('period')->get()->groupBy('subject_key');
 
         $market = $this->marketWeights($products, $imports, $crops);
@@ -81,6 +82,7 @@ class InputBuilder
             }
 
             $in['eppo'] = $this->eppoInput($p->family, $eppo);
+            $in['rasff'] = $this->rasffInput($region?->country_iso2, $rasff);
             $in['hhi'] = $this->hhiInput($p->hs_code, $imports, $importGaps);
             $in['hicp'] = $this->hicpInput($p->category);
             $in['power'] = $this->powerInput($power, $power7);
@@ -189,6 +191,22 @@ class InputBuilder
             'period' => $periods->first() === $periods->last() ? $periods->first() : $periods->first().' bis '.$periods->last(),
             'partners' => count($shares), 'top' => array_slice($shares, 0, 3, true),
         ];
+    }
+
+    private function rasffInput(?string $iso, $rasff): array
+    {
+        if ($iso === null) {
+            return ['gap' => 'kein Herkunftsland'];
+        }
+        $o = $rasff[$iso] ?? null;
+        if ($o === null) {
+            return ['gap' => 'noch nicht abgerufen'];
+        }
+        if (! $this->fresh('rasff', $o->fetched_at)) {
+            return ['gap' => 'RASFF-Daten veraltet (letzter Abruf '.$o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y').')'];
+        }
+
+        return ['count' => (int) $o->value, 'asof' => $o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i')];
     }
 
     private function eppoInput(?string $family, $eppo): array

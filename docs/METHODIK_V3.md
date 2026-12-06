@@ -25,7 +25,7 @@ Der Anwendertext (für die Methodik-Seite) wird daraus abgeleitet; Zahlen wie �
 
 - **Akute Signale (Lage):** Wetterwarnungen (0–4), Globale Ereignisse (0–2), Preise & Kosten (0–4).
 - **Anfälligkeit:** Importabhängigkeit = HHI × 5 (0–5), Logistik & Transit (0–4), Qualität & Haltbarkeit (0–3, teilweise belegt, bis Hitze/EPPO/RASFF angebunden sind).
-- **Lage-Wert 0–10** = Punkte der akuten Dimensionen ÷ deren verfügbare Obergrenzen × 10. Stufen: ab 20 % Beobachten, ab 40 % Erhöht, ab 60 % Kritisch; ein Wetter-/Ereignissignal ≥ 50 % → mindestens Beobachten, ≥ 75 % → mindestens Erhöht, zwei davon → Kritisch.
+- **Lage-Wert 0–100** (wie die Wichtigkeit) = Punkte der akuten Dimensionen ÷ deren verfügbare Obergrenzen × 100. Die Worte und die Farbe sind die Hauptaussage, die Zahl steht ergänzend dabei. Stufen: ab 20 % Beobachten, ab 40 % Erhöht, ab 60 % Kritisch; ein Wetter-/Ereignissignal ≥ 50 % → mindestens Beobachten, ≥ 75 % → mindestens Erhöht, zwei davon → Kritisch.
 - **Anfälligkeit:** ab 60 % der strukturellen Obergrenzen „hoch“, ab 40 % „mittel“.
 - **Datenlage:** Anteil belegter Dimensionen; unter 60 % nie „Stabil“, sondern „Unklar“.
 - **Wichtigkeit (0–100):** Marktgröße 40 % (Geschäftsgewicht 1–5 aus Perzentil Importwert und AT-Erntemenge), Herkunftskonzentration 25 %, Saison 15 %, Alternativen 20 %. Proxy, keine Umsatzmessung; fehlende Anteile neutral 0,5 und gekennzeichnet.

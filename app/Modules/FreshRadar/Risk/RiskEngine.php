@@ -46,7 +46,7 @@ class RiskEngine
 
         $acute = $this->groupShare($dims, 'acute');
         $structural = $this->groupShare($dims, 'structural');
-        $score = $acute !== null ? round($acute * 10, 1) : null;
+        $score = $acute !== null ? round($acute * 100) : null;   // Lage-Wert 0–100
         $coverage = round($coverage / count($dims), 2);
         $level = $this->level($acute, $structural, $dims, $coverage);
         $impact = $this->impact($in);
@@ -212,7 +212,7 @@ class RiskEngine
         $text = 'Haltbarkeit '.$in['durability'];
         $source = 'Stammdaten';
         $asof = null;
-        $missing = ['Hitze-Wetter (Open-Meteo) und RASFF-Meldungen sind noch nicht angebunden'];
+        $missing = ['Hitze-Wetter (Open-Meteo) ist noch nicht angebunden'];
 
         $e = $in['eppo'] ?? null;
         if (is_array($e) && ! isset($e['gap'])) {
@@ -225,6 +225,19 @@ class RiskEngine
             $asof = $e['asof'] ?? null;
         } else {
             $missing[] = 'Pflanzenschutz (EPPO): '.($e['gap'] ?? 'keine Daten');
+        }
+
+        $r = $in['rasff'] ?? null;
+        if (is_array($r) && ! isset($r['gap'])) {
+            $c = $this->cfg['quality']['rasff'];
+            $points += min($c['cap'], ((int) $r['count']) * $c['per_notification']);
+            $text .= ', RASFF: '.($r['count'] > 0
+                ? $r['count'].' Meldung(en) für '.$in['active']['country_name'].' in 30 Tagen (nur Länderzuordnung, nicht sortenscharf)'
+                : 'keine Meldungen für '.$in['active']['country_name'].' in 30 Tagen');
+            $source .= ', RASFF';
+            $asof ??= $r['asof'] ?? null;
+        } else {
+            $missing[] = 'Lebensmittelwarnungen (RASFF): '.($r['gap'] ?? 'keine Daten');
         }
 
         $d = $this->ok($points, $text, $source, $asof);

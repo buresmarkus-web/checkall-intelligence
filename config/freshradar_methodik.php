@@ -6,7 +6,7 @@
  * Die Risikoberechnung ist reine Rechnung auf diesen Werten (kein Netzzugriff).
  */
 return [
-    'version' => '3.0.0',
+    'version' => '3.0.1',
     'since' => '2026-12-06',
 
     // Obergrenze je Dimension (Punktebudget). 'group': acute = aktuelles Signal, structural = dauerhafte Verwundbarkeit.
@@ -19,7 +19,7 @@ return [
         'quality'   => ['label' => 'Qualität & Haltbarkeit',     'max' => 3, 'group' => 'structural'],
     ],
 
-    // LAGE = aktuelle Signale (Wetter, Ereignisse, Preise). Lage-Wert 0–10 = Punkte der akuten Dimensionen ÷ deren Obergrenzen × 10.
+    // LAGE = aktuelle Signale (Wetter, Ereignisse, Preise). Lage-Wert 0–100 = Punkte der akuten Dimensionen ÷ deren Obergrenzen × 100.
     // Grenzen als Anteil der akuten Obergrenzen. Startwerte, nach 4 Wochen Echtdaten neu kalibrieren (im CHANGELOG festhalten).
     'levels' => ['watch' => 0.20, 'elevated' => 0.40, 'critical' => 0.60],
 
@@ -63,7 +63,8 @@ return [
     ],
     'quality' => [
         'durability' => ['kurz' => 2, 'mittel' => 1, 'lang' => 0],
-        'eppo' => ['per_pest' => 0.3, 'cap' => 1.0],   // je neu reguliertem Schädling (letzte 2 Jahre), höchstens +1,0
+        'eppo' => ['per_pest' => 0.3, 'cap' => 1.0],
+        'rasff' => ['per_notification' => 0.1, 'cap' => 0.5],   // je Meldung für das Herkunftsland (30 Tage), höchstens +0,5   // je neu reguliertem Schädling (letzte 2 Jahre), höchstens +1,0
     ],
 
     // Business Impact (Wichtigkeit, 0–100) – proxy-basiert, keine Umsatzmessung.

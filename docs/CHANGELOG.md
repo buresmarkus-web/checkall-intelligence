@@ -2,6 +2,9 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Methodik 3.0.1 – 2026-12-06
+- Lage-Wert wird als 0–100 ausgewiesen (einheitlich mit der Wichtigkeit). Berechnung und Schwellen unverändert.
+
 ## Zugänge im Admin – 2026-12-06
 - API-Zugänge Dritter werden im Admin eingetragen (verschlüsselt, nur schreibend, nie angezeigt, aus Fehlermeldungen entfernt). Projektregel in `CLAUDE.md` entsprechend angepasst.
 
