@@ -39,5 +39,7 @@ return [
     // FreshRadar: Zugänge nur über .env auf dem Server, nie im Code
     'eppo' => ['key' => env('EPPO_API_KEY')],
     'asfinag' => ['url' => env('ASFINAG_SRTI_URL')],
+    'open_meteo' => ['key' => env('OPEN_METEO_API_KEY')],
+    'anthropic' => ['key' => env('ANTHROPIC_API_KEY')],
 
 ];

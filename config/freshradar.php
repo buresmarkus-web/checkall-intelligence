@@ -10,6 +10,8 @@ return [
     'credentials' => [
         'eppo' => ['label' => 'EPPO API-Key', 'config' => 'services.eppo.key'],
         'asfinag' => ['label' => 'ASFINAG persönlicher Link', 'config' => 'services.asfinag.url'],
+        'open_meteo' => ['label' => 'Open-Meteo API-Key (kommerzieller Plan)', 'config' => 'services.open_meteo.key'],
+        'anthropic' => ['label' => 'Anthropic API-Key (KI)', 'config' => 'services.anthropic.key'],
     ],
 
     'sources' => [
@@ -132,6 +134,28 @@ return [
             'license' => 'Offene Daten.',
             'not_connected' => 'Datenlücke: Kartenebene ist laut Capabilities nicht punktabfragbar.',
             'howto' => 'Kein Zugang möglich. Als Ersatz wird Bodenfeuchte über Open-Meteo geprüft (offene Entscheidung).',
+        ],
+        'open_meteo' => [
+            'name' => 'Open-Meteo – Wetter weltweit',
+            'provider' => 'Open-Meteo',
+            'role' => 'score',
+            'cadence_minutes' => 60,
+            'website' => 'https://open-meteo.com/en/pricing',
+            'license' => 'Kostenlos nur nicht-kommerziell; für den Betrieb ist ein kommerzieller Plan nötig (Entscheidung offen).',
+            'credential' => 'open_meteo',
+            'not_connected' => 'Abruf noch nicht gebaut; Lizenzentscheidung offen. Ohne Wetter bleibt die Lage bei außereuropäischen Importen „Unklar“.',
+            'howto' => 'Auf open-meteo.com/en/pricing einen kommerziellen Plan wählen, den API-Key hier bei „Zugang eintragen“ hinterlegen.',
+        ],
+        'anthropic' => [
+            'name' => 'Anthropic – KI-Funktionen',
+            'provider' => 'Anthropic',
+            'role' => 'reference',
+            'cadence_minutes' => 1440,
+            'website' => 'https://console.anthropic.com',
+            'license' => 'Kostenpflichtig nach Verbrauch; Tagesbudget mit automatischer Abschaltung ist Pflicht (Betrag offen).',
+            'credential' => 'anthropic',
+            'not_connected' => 'KI-Funktionen noch nicht gebaut. KI nur mit Quellenbeleg, nie im Score.',
+            'howto' => 'Key in der Anthropic Console erzeugen, hier bei „Zugang eintragen“ hinterlegen. Vorher das Tagesbudget festlegen.',
         ],
     ],
 ];

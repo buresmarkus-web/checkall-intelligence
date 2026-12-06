@@ -57,4 +57,24 @@ class DatenquellenPageTest extends TestCase
         $this->assertSame('set', SourceStatus::keyState('eppo'));
         $this->assertNull(SourceStatus::keyState('gdacs'));
     }
+
+    public function test_page_shows_stored_record_counts_per_source(): void
+    {
+        $this->actingAs(User::factory()->create());
+        \App\Modules\FreshRadar\Models\Observation::create(['source_key' => 'fx', 'subject_type' => 'currency', 'subject_key' => 'USD', 'metric' => 'fx_rate_eur',
+            'period' => '2026-12-05', 'value' => 1.08, 'status' => 'ok', 'fetched_at' => now()]);
+
+        $this->get('/admin/datenquellen')->assertOk()->assertSee('Gespeicherte Daten')->assertSee('1 Werte');
+    }
+
+    public function test_future_credentials_can_be_entered_before_the_collector_exists(): void
+    {
+        $this->actingAs(User::factory()->create());
+        SourceStatus::syncWithConfig();
+
+        \Livewire\Livewire::test(Datenquellen::class)
+            ->assertTableActionVisible('credential', 'open_meteo')
+            ->assertTableActionVisible('credential', 'anthropic')
+            ->assertTableActionHidden('run', 'open_meteo');
+    }
 }

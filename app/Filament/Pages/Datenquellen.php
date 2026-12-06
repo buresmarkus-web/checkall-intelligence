@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Modules\FreshRadar\Collectors\CollectorRunner;
 use App\Modules\FreshRadar\Models\SourceStatus;
 use BackedEnum;
+use App\Modules\FreshRadar\Models\Observation;
 use App\Modules\FreshRadar\Services\Credentials;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -87,6 +88,18 @@ class Datenquellen extends Page implements HasTable
                 TextColumn::make('last_ok_at')->label('Letzte erfolgreiche Aktualisierung')
                     ->dateTime('d.m.Y H:i', 'Europe/Vienna')->placeholder('Datenlücke – noch nie')
                     ->description(fn (SourceStatus $r) => $r->last_ok_at?->diffForHumans()),
+                TextColumn::make('records')->label('Gespeicherte Daten')
+                    ->state(function (SourceStatus $r) {
+                        $ok = Observation::where('source_key', $r->key)->where('status', 'ok')->count();
+                        $gap = Observation::where('source_key', $r->key)->where('status', 'gap')->count();
+
+                        return SourceStatus::isConnectable($r->key) ? number_format($ok, 0, ',', '.').' Werte'.($gap ? ", $gap Lücke(n)" : '') : '–';
+                    })
+                    ->description(function (SourceStatus $r) {
+                        $t = Observation::where('source_key', $r->key)->max('fetched_at');
+
+                        return $t ? 'Stand '.\Illuminate\Support\Carbon::parse($t)->timezone('Europe/Vienna')->format('d.m.Y H:i') : null;
+                    }),
                 TextColumn::make('last_run_at')->label('Letzter Versuch')
                     ->dateTime('d.m.Y H:i', 'Europe/Vienna')->placeholder('–'),
                 TextColumn::make('cadence')->label('Takt')
