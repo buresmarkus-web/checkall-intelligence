@@ -25,4 +25,4 @@ jobs:
         run: |
           SSH="ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
           scp -i ~/.ssh/id_deploy -P ${{ secrets.SSH_PORT }} /tmp/release.tgz ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:release.tgz
-          $SSH "mkdir -p '${{ secrets.DEPLOY_PATH }}' && tar -xzf release.tgz -C '${{ secrets.DEPLOY_PATH }}' && rm release.tgz && cd '${{ secrets.DEPLOY_PATH }}' && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache"
+          $SSH "mkdir -p '${{ secrets.DEPLOY_PATH }}' && tar -xzf release.tgz -C '${{ secrets.DEPLOY_PATH }}' && rm release.tgz && cd '${{ secrets.DEPLOY_PATH }}' && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache && if [ -f .env ]; then php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache; else echo 'Hinweis: keine .env auf dem Server, Migration und Caches uebersprungen'; fi"
