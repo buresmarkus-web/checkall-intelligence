@@ -44,7 +44,7 @@
                             @endif
                             @forelse ($ok->items ?? [] as $it)
                                 <div style="margin:.5rem 0; padding-top:.5rem; border-top:1px solid var(--gray-100);">
-                                    <div><strong>{{ $it['title'] ?? '' }}</strong>
+                                    <div><strong>{{ $it['title'] ?? (($it['horizon'] ?? '').(! empty($it['direction']) ? ' · '.$it['direction'] : '')) }}</strong>
                                         @if (! empty($it['product'])) <span style="color: var(--gray-500);">· {{ $it['product'] }}</span>@endif
                                         @if (! empty($it['priority'])) <span style="color: var(--gray-500);">· {{ $it['priority'] }}</span>@endif
                                     </div>

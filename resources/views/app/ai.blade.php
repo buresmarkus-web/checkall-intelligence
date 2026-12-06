@@ -1,34 +1,59 @@
 @extends('layouts.app', ['title' => 'KI-Einschätzung'])
+@php
+    $prio = ['hoch' => ['Hoch', '#C0261E'], 'mittel' => ['Mittel', '#C93400'], 'niedrig' => ['Niedrig', '#6E6E73']];
+    $dir = ['besser' => ['↗ Besser', '#248A3D'], 'gleich' => ['→ Gleichbleibend', '#6E6E73'], 'schlechter' => ['↘ Schlechter', '#C0261E'], 'unklar' => ['? Unklar', '#6E6E73']];
+    $name = fn ($k) => $names[$k] ?? null;
+@endphp
 @section('content')
 <h1 class="page">KI-Einschätzung</h1>
-<p class="sub"><strong>KI-generiert und nicht Teil des Scores.</strong> Jede Aussage ist im Code gegen die vorliegenden Daten bzw. echte Suchtreffer geprüft; ohne Beleg wird sie verworfen.</p>
+<p class="sub"><strong>KI-generiert, nicht Teil des Scores.</strong> Jede Aussage wird im Code gegen die vorliegenden Daten bzw. echte Suchtreffer geprüft. Wo der Beleg fehlt, wird sie nicht gezeigt.</p>
+
 @foreach ($groups as $g)
-    <h2 style="margin:32px 0 12px">{{ $g['name'] }}</h2>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+    <h2 class="sec">{{ $g['name'] }}</h2>
+    <div class="ai-grid">
     @foreach ($g['functions'] as $fn => $run)
-        <div class="panel" style="margin:0">
-            <strong>{{ config('freshradar_ki.functions')[$fn]['label'] }}</strong>
-            @if ($run)
-                <div class="note">Stand {{ $run->started_at->timezone('Europe/Vienna')->format('d.m.Y H:i') }}</div>
+        <article class="ai-card">
+            <h3>{{ ['achtung' => 'Achtung', 'ausblick' => 'Ausblick', 'nachrichten' => 'Nachrichten'][$fn] }}</h3>
+            @if (! $run)
+                <p class="empty">Noch keine Einschätzung vorhanden.</p>
+            @else
+                <div class="stand">Stand {{ $run->started_at->timezone('Europe/Vienna')->format('d.m.Y H:i') }}</div>
+
                 @if ($fn === 'ausblick' && ! empty($run->meta['summary']))
-                    <p>{{ $run->meta['summary'] }}</p>
-                    @if (! empty($run->meta['uncertainty']))<p class="note">Unsicherheit: {{ $run->meta['uncertainty'] }}</p>@endif
+                    <p class="lead2">{{ $run->meta['summary'] }}</p>
                 @endif
+
                 @forelse ($run->items ?? [] as $it)
-                    <div style="margin:10px 0;padding-top:10px;border-top:1px solid #E8E8ED">
-                        <div><strong>{{ $it['title'] ?? '' }}</strong>@if (! empty($it['product'])) <span class="note">· {{ $it['product'] }}</span>@endif</div>
-                        <div>{{ $it['text'] ?? $it['summary'] ?? '' }}</div>
-                        @if (! empty($it['relevance']))<div class="note">Warum relevant: {{ $it['relevance'] }}</div>@endif
-                        @foreach ($it['evidence'] ?? [] as $e)<div class="note">Beleg: „{{ $e['quote'] ?? '' }}“</div>@endforeach
-                        @if (! empty($it['url']))<div class="note"><a href="{{ $it['url'] }}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Quelle öffnen</a>@if (! empty($it['published'])) · {{ $it['published'] }}@endif</div>@endif
+                    <div class="ai-item">
+                        @if ($fn === 'achtung')
+                            <div class="t">{{ $it['title'] ?? '' }}
+                                @if (! empty($it['priority']) && isset($prio[$it['priority']]))<span class="chip" style="background:{{ $prio[$it['priority']][1] }}18;color:{{ $prio[$it['priority']][1] }};margin-left:6px">{{ $prio[$it['priority']][0] }}</span>@endif</div>
+                            <p>{{ $it['text'] ?? '' }}</p>
+                            @if (! empty($it['product']))<div class="src">Sorte: <a class="l" href="{{ route('app.product', $it['product']) }}">{{ $name($it['product']) ?? $it['product'] }}</a></div>@endif
+                        @elseif ($fn === 'ausblick')
+                            <div class="t">{{ $it['horizon'] ?? '' }}
+                                @if (! empty($it['direction']) && isset($dir[$it['direction']]))<span class="chip" style="background:{{ $dir[$it['direction']][1] }}18;color:{{ $dir[$it['direction']][1] }};margin-left:6px">{{ $dir[$it['direction']][0] }}</span>@endif</div>
+                            <p>{{ $it['text'] ?? '' }}</p>
+                        @else
+                            <div class="t">{{ $it['title'] ?? '' }}</div>
+                            <p>{{ $it['summary'] ?? '' }}</p>
+                            @if (! empty($it['relevance']))<p class="src">Warum relevant: {{ $it['relevance'] }}</p>@endif
+                            <div class="src">@if (! empty($it['url']))<a class="l" href="{{ $it['url'] }}" target="_blank" rel="noopener noreferrer">Quelle öffnen</a>@endif{{ ! empty($it['published']) ? ' · '.$it['published'] : '' }}</div>
+                        @endif
+
+                        @if (! empty($it['evidence']))
+                            <details class="proof"><summary>Beleg anzeigen</summary>
+                                @foreach ($it['evidence'] as $e)<div>„{{ $e['quote'] ?? '' }}“ <span>(aus unseren Daten)</span></div>@endforeach
+                            </details>
+                        @endif
                     </div>
                 @empty
-                    <p class="note">Keine belegte Aussage – nichts Auffälliges.</p>
+                    <p class="empty">Nichts Auffälliges mit Beleg.</p>
                 @endforelse
-            @else
-                <p class="note">Noch keine Einschätzung vorhanden.</p>
+
+                @if ($fn === 'ausblick' && ! empty($run->meta['uncertainty']))<p class="src" style="margin-top:10px">Was unsicher bleibt: {{ $run->meta['uncertainty'] }}</p>@endif
             @endif
-        </div>
+        </article>
     @endforeach
     </div>
 @endforeach

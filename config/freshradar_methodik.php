@@ -6,7 +6,7 @@
  * Die Risikoberechnung ist reine Rechnung auf diesen Werten (kein Netzzugriff).
  */
 return [
-    'version' => '3.0.3',
+    'version' => '3.0.4',
     'since' => '2026-12-06',
 
     // Obergrenze je Dimension (Punktebudget). 'group': acute = aktuelles Signal, structural = dauerhafte Verwundbarkeit.
@@ -83,6 +83,9 @@ return [
         'levels' => ['high' => 70, 'mid' => 40],
         'min_months_for_market' => 9,
     ],
+
+    // Regionen-Sicht: ein Herkunftsland mit mindestens so vielen Sorten gilt als Klumpen (Ausfall träfe viele Sorten zugleich). Startwert.
+    'regions' => ['cluster_min_products' => 5],
 
     // Handlungsdringlichkeit = Lage × Wichtigkeit (ersetzt „Decision Priority“ und die alte Risiko×Gewicht-Priorität).
     'urgency' => [

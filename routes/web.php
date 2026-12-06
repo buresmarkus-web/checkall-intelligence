@@ -15,6 +15,7 @@ Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
 Route::middleware(['auth', ActiveUser::class])->prefix('app')->group(function () {
     Route::get('/', [AppController::class, 'overview'])->name('app.overview');
     Route::get('/entscheidungen', [AppController::class, 'decisions'])->name('app.decisions');
+    Route::get('/regionen', [AppController::class, 'regions'])->name('app.regions');
     Route::get('/sorte/{key}', [AppController::class, 'product'])->where('key', '[a-z0-9_-]+')->name('app.product');
     Route::get('/ki', [AppController::class, 'ai'])->name('app.ai');
 });

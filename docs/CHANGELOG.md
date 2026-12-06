@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Regionen, Methodik-Seite (Admin), überarbeitete Benutzerseite, Methodik 3.0.4 – 2026-12-08
+- Neu: Benutzerseite „Regionen“ (Sorten je Herkunftsland, Lage, Klumpenrisiko ab 5 Sorten je Land – Startwert in `freshradar_methodik.php`).
+- Neu: Admin-Seite „Methodik“ (nur Administratoren), alle Werte live aus der Konfiguration.
+- Entscheidung des Auftraggebers: Preisrichtung bleibt „nur Anstieg zählt“.
+- Benutzerseite: Sortendetail und KI-Einschätzung neu gestaltet (Ausblick mit Zeitraum und Richtung, Sortennamen statt Schlüssel, Belege aufklappbar); „Lage-Wert“ wird bei „Unklar“ nicht mehr gezeigt.
+
 ## Benutzerseite, Benutzerverwaltung, Entscheidungen, Methodik 3.0.3 – 2026-12-08
 - Neu: Benutzerseite unter `/app` (Anmeldung unter `/anmelden`): Obst & Gemüse, Entscheidungen, KI-Einschätzung, Sortendetail mit Quelle und Stand. Alle angemeldeten Benutzer sehen derzeit alle Dashboards; Einschränkungen folgen später.
 - Neu: Benutzerverwaltung im Admin (Benutzer anlegen, bearbeiten, sperren, löschen; Rollen Benutzer/Administrator). Keine Selbstregistrierung. Der letzte Administrator kann nicht gelöscht, herabgestuft oder gesperrt werden. Alle bisherigen Konten wurden Administratoren. Das Admin-Panel ist nur noch für aktive Administratoren offen.

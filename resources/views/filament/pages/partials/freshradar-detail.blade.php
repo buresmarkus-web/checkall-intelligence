@@ -7,7 +7,7 @@
 <div style="display:flex; flex-direction:column; gap:18px;">
     <div style="border-radius:16px; padding:16px 18px; background:{{ $color }}18; border:1px solid {{ $color }}55;">
         <div style="font-size:1.5rem; font-weight:700; color:{{ $color }};">{{ Labels::LEVEL[$level] }}
-            @if (($r['score'] ?? null) !== null)<span style="font-size:1rem; font-weight:500;"> · Lage-Wert {{ round($r['score']) }} von 100</span>@endif
+            @if ($level !== 'unclear' && ($r['score'] ?? null) !== null)<span style="font-size:1rem; font-weight:500;"> · Lage-Wert {{ round($r['score']) }} von 100</span>@endif
         </div>
         <div style="margin-top:4px;">{{ $r['headline'] ?? '' }}</div>
         <div style="margin-top:8px; font-size:.9rem;">

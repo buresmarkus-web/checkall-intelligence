@@ -160,4 +160,33 @@ class UserAreaTest extends TestCase
         $m = User::factory()->member()->create(['name' => 'Max Muster']);
         Livewire::test(ListUsers::class)->assertCanSeeTableRecords([$m])->assertSee('Max Muster');
     }
+
+    public function test_regions_page_groups_by_country_and_marks_clusters(): void
+    {
+        $this->scores();
+        $list = app(\App\Modules\FreshRadar\Services\RegionBoard::class)->countries();
+        $this->assertNotEmpty($list);
+        $at = collect($list)->firstWhere('iso', 'AT');
+        $this->assertSame($at['count'] >= 5, $at['cluster']);
+        $this->actingAs(User::factory()->member()->create());
+        $this->get('/app/regionen')->assertOk()->assertSee('Österreich')->assertSee('Klumpen');
+    }
+
+    public function test_ai_page_shows_outlook_horizon_and_product_names(): void
+    {
+        $this->scores();
+        AiRun::create(['group' => 'obst_heimisch', 'function' => 'ausblick', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'meta' => ['summary' => 'Ruhig.', 'uncertainty' => 'Wetter'], 'items' => [['horizon' => '3-4 Wochen', 'direction' => 'schlechter', 'text' => 'Frostgefahr', 'evidence' => [['fact_id' => 'F1', 'quote' => 'x']]]]]);
+        AiRun::create(['group' => 'obst_heimisch', 'function' => 'achtung', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'items' => [['product' => 'apfel', 'title' => 'T', 'text' => 'x', 'priority' => 'hoch']]]);
+        $this->actingAs(User::factory()->member()->create());
+        $this->get('/app/ki')->assertOk()->assertSee('3-4 Wochen')->assertSee('Schlechter')->assertSee('Beleg anzeigen')->assertSee('Apfel')->assertDontSee('>apfel<', false);
+    }
+
+    public function test_methodik_page_is_admin_only(): void
+    {
+        $this->actingAs(User::factory()->member()->create());
+        $this->get('/admin/methodik')->assertForbidden();
+        $this->actingAs(User::factory()->create());
+        $this->get('/admin/methodik')->assertOk()->assertSee('increase_only');
+        $this->get('/app')->assertDontSee('Methodik');
+    }
 }

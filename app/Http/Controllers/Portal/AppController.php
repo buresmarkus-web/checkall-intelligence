@@ -8,6 +8,7 @@ use App\Modules\FreshRadar\Models\Product;
 use App\Modules\FreshRadar\Models\Score;
 use App\Modules\FreshRadar\Services\DecisionBoard;
 use App\Modules\FreshRadar\Services\ReferenceData;
+use App\Modules\FreshRadar\Services\RegionBoard;
 use Illuminate\Http\Request;
 
 /** Benutzerseite (Lesezugriff). Alle angemeldeten Benutzer sehen derzeit alle Dashboards; Einschränkungen folgen später. */
@@ -38,6 +39,11 @@ class AppController extends Controller
         return view('app.decisions', ['groups' => $board->grouped($role), 'role' => $role, 'roles' => DecisionBoard::ROLES, 'at' => Score::max('calculated_at')]);
     }
 
+    public function regions(RegionBoard $regions)
+    {
+        return view('app.regions', ['countries' => $regions->countries(), 'at' => Score::max('calculated_at')]);
+    }
+
     public function product(string $key)
     {
         $p = Product::where('key', $key)->where('active', true)->firstOrFail();
@@ -61,6 +67,6 @@ class AppController extends Controller
             $groups[] = ['key' => $key, 'name' => $g['name'], 'functions' => $fns];
         }
 
-        return view('app.ai', ['groups' => $groups]);
+        return view('app.ai', ['groups' => $groups, 'names' => Product::pluck('name_de', 'key')]);
     }
 }

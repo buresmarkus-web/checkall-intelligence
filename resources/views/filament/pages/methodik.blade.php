@@ -1,0 +1,71 @@
+@php
+    $c = $this->cfg();
+    $L = \App\Modules\FreshRadar\Risk\Labels::class;
+    $pct = fn ($v) => number_format($v * 100, 0, ',', '.').' %';
+@endphp
+<x-filament-panels::page>
+    <p style="color: var(--gray-500); max-width: 62rem;">
+        Interne Dokumentation – nur für Administratoren, nicht für Benutzer sichtbar. Alle Zahlen stammen live aus <code>config/freshradar_methodik.php</code>;
+        jede Änderung dort erhöht die Version und wird im CHANGELOG festgehalten. Version <strong>{{ $c['version'] }}</strong> (seit {{ $c['since'] }}).
+    </p>
+
+    <x-filament::section heading="Grundidee">
+        <ul style="line-height:1.7; padding-left:1.2rem; list-style:disc;">
+            <li><strong>Lage</strong> = aktuelle Signale (Wetter, Ereignisse, Preise). <strong>Anfälligkeit</strong> = dauerhafte Eigenschaften (Herkunftskonzentration, Weg, Haltbarkeit). Beides wird getrennt ausgewiesen.</li>
+            <li><strong>Datenlücke statt Ersatzwert:</strong> Fehlt eine Quelle, steht „Datenlücke“, nie 0. Bei dünner Basis lautet die Lage „Unklar“ – nie eine Entwarnung.</li>
+            <li><strong>KI ist nie Teil des Scores.</strong> Sie erscheint getrennt, nur mit Beleg, mit Tagesbudget.</li>
+            <li><strong>Handlung</strong> = Lage × Wichtigkeit. Wichtigkeit ist eine Näherung (Marktgröße, Herkunftskonzentration, Saison, Alternativen), keine Umsatzmessung.</li>
+        </ul>
+    </x-filament::section>
+
+    <x-filament::section heading="Dimensionen (Punktebudget)">
+        <table style="width:100%; border-collapse:collapse;"><thead><tr style="text-align:left;color:#6E6E73"><th>Dimension</th><th>Gruppe</th><th>Obergrenze</th></tr></thead><tbody>
+        @foreach ($c['dimensions'] as $k => $d)
+            <tr style="border-top:1px solid #E8E8ED"><td>{{ $d['label'] }}</td><td>{{ $d['group'] === 'acute' ? 'Lage (aktuell)' : 'Anfälligkeit (dauerhaft)' }}</td><td>{{ $d['max'] }} Punkte</td></tr>
+        @endforeach
+        </tbody></table>
+        <p style="color:#6E6E73;font-size:.85rem;margin-top:8px">Lage-Wert 0–100 = Punkte der belegten akuten Dimensionen ÷ deren Obergrenzen × 100. Fehlende Dimensionen zählen nicht mit (kein stiller Nullwert).</p>
+    </x-filament::section>
+
+    <x-filament::section heading="Lagestufen und Schwellen">
+        <ul style="line-height:1.7; padding-left:1.2rem; list-style:disc;">
+            <li>Beobachten ab {{ $pct($c['levels']['watch']) }}, Erhöht ab {{ $pct($c['levels']['elevated']) }}, Kritisch ab {{ $pct($c['levels']['critical']) }} der akuten Obergrenzen.</li>
+            <li>Einzelnes Signal (nur Wetter/Ereignisse): ab {{ $pct($c['escalation']['watch_share']) }} mindestens Beobachten, ab {{ $pct($c['escalation']['elevated_share']) }} mindestens Erhöht, {{ $c['escalation']['critical_count'] }} Signale ab {{ $pct($c['escalation']['elevated_share']) }} = Kritisch. Preise gelten für alle Sorten gleich und eskalieren nicht allein.</li>
+            <li>Dünne Basis (kein Wetter oder weniger als {{ $c['escalation']['min_acute_dimensions'] }} akute Dimensionen) = Unklar, außer ein einzelnes starkes Signal.</li>
+            <li>Anfälligkeit hoch ab {{ $pct($c['vulnerability']['high']) }}, mittel ab {{ $pct($c['vulnerability']['medium']) }}. Hohe Anfälligkeit hebt nur „Beobachten“ auf „Erhöht“, nie auf „Kritisch“.</li>
+            <li>Datenabdeckung unter {{ $pct($c['coverage']['medium']) }} = nie „Stabil“.</li>
+        </ul>
+    </x-filament::section>
+
+    <x-filament::section heading="Wichtigkeit (0–100)">
+        <p>Gewichte: Marktgröße {{ $pct($c['impact']['weights']['market']) }}, Herkunftskonzentration {{ $pct($c['impact']['weights']['concentration']) }}, Saison {{ $pct($c['impact']['weights']['season']) }}, Ersetzbarkeit {{ $pct($c['impact']['weights']['substitution']) }}.
+            Hoch ab {{ $c['impact']['levels']['high'] }}, Mittel ab {{ $c['impact']['levels']['mid'] }}.</p>
+    </x-filament::section>
+
+    <x-filament::section heading="Handlung = Lage × Wichtigkeit">
+        <table style="width:100%; border-collapse:collapse;"><thead><tr style="text-align:left;color:#6E6E73"><th>Lage</th><th>Wichtigkeit hoch</th><th>mittel</th><th>niedrig</th></tr></thead><tbody>
+        @foreach ($c['urgency'] as $lvl => $row)
+            <tr style="border-top:1px solid #E8E8ED"><td>{{ $L::LEVEL[$lvl] }}</td>@foreach (['high', 'mid', 'low'] as $i)<td>{{ $L::URGENCY[$row[$i]] }}</td>@endforeach</tr>
+        @endforeach
+        </tbody></table>
+    </x-filament::section>
+
+    <x-filament::section heading="Weitere Regeln" collapsible collapsed>
+        <ul style="line-height:1.7; padding-left:1.2rem; list-style:disc;">
+            <li><strong>Preise:</strong> Modus „{{ $c['prices']['mode'] }}“ – nur Anstiege zählen als Risiko (Entscheidung bestätigt 08.12.2026); Rückgang ist neutral.</li>
+            <li><strong>Import:</strong> Herkunftskonzentration (HHI × {{ $c['import']['hhi_factor'] }}) über die letzten {{ $c['import']['window_months'] }} vollständigen Monate; Monat vollständig ab {{ $pct($c['import']['complete_share']) }} der üblichen Partnerzahl (mindestens {{ $c['import']['min_partners'] }}).</li>
+            <li><strong>Wetter ohne amtliche Warnung:</strong> Vorhersage (MET Norway), höchstens {{ $c['weather']['forecast']['cap'] }} Punkte, als „nicht amtlich“ gekennzeichnet.</li>
+            <li><strong>Qualität:</strong> EPPO +{{ $c['quality']['eppo']['per_pest'] }} je Schädling (max. {{ $c['quality']['eppo']['cap'] }}), RASFF +{{ $c['quality']['rasff']['per_notification'] }} je Meldung (max. {{ $c['quality']['rasff']['cap'] }}).</li>
+            <li><strong>Regionen:</strong> Klumpen ab {{ $c['regions']['cluster_min_products'] }} Sorten je Herkunftsland (Startwert).</li>
+            <li>Schwellen sind Startwerte und werden nach 4 Wochen Echtdaten neu kalibriert (im CHANGELOG festhalten).</li>
+        </ul>
+    </x-filament::section>
+
+    <x-filament::section heading="Datenquellen und ihre Rolle" collapsible collapsed>
+        <table style="width:100%; border-collapse:collapse;"><thead><tr style="text-align:left;color:#6E6E73"><th>Quelle</th><th>Rolle</th><th>Internetseite</th></tr></thead><tbody>
+        @foreach ($this->sources() as $k => $s)
+            <tr style="border-top:1px solid #E8E8ED"><td>{{ $s['name'] }}</td><td>{{ ($s['role'] ?? '') === 'score' ? 'Im Score' : 'Referenz' }}</td><td>@if (! empty($s['website']))<a href="{{ $s['website'] }}" target="_blank" rel="noopener noreferrer" style="color:#0071E3">{{ parse_url($s['website'], PHP_URL_HOST) }}</a>@endif</td></tr>
+        @endforeach
+        </tbody></table>
+    </x-filament::section>
+</x-filament-panels::page>

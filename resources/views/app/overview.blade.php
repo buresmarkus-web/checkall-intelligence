@@ -35,7 +35,7 @@
             <tr>
                 <td><a href="{{ route('app.product', $x['product']->key) }}" style="color:var(--accent);font-weight:600">{{ trim(($x['product']->icon ?? '').' '.$x['product']->name_de) }}</a><small>{{ $x['product']->family }}</small></td>
                 <td>@include('partials.level-chip', ['level' => $r['level'] ?? 'unclear'])
-                    @if (($r['score'] ?? null) !== null)<small>Lage-Wert {{ round($r['score']) }} von 100</small>@endif
+                    @if (($r['level'] ?? '') !== 'unclear' && ($r['score'] ?? null) !== null)<small>Lage-Wert {{ round($r['score']) }} von 100</small>@endif
                     <small>{{ $r['headline'] ?? '' }}</small></td>
                 <td>{{ ucfirst($r['vulnerability']['label'] ?? '–') }}</td>
                 <td>@if (! empty($r['region'])){{ Labels::flag($r['region']['country'] ?? null) }} {{ $r['region']['label'] }}<small>{{ ($r['region']['type'] ?? '') === 'at' ? 'Österreich (Saison)' : 'Import' }}</small>@else –@endif</td>

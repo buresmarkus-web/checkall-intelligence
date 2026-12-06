@@ -13,6 +13,7 @@
     <nav aria-label="Hauptnavigation">
         <a href="{{ route('app.overview') }}" @class(['on' => request()->routeIs('app.overview', 'app.product')])>Obst &amp; Gemüse</a>
         <a href="{{ route('app.decisions') }}" @class(['on' => request()->routeIs('app.decisions')])>Entscheidungen</a>
+        <a href="{{ route('app.regions') }}" @class(['on' => request()->routeIs('app.regions')])>Regionen</a>
         <a href="{{ route('app.ai') }}" @class(['on' => request()->routeIs('app.ai')])>KI-Einschätzung</a>
         @if (auth()->user()?->isAdmin())<a href="/admin">Admin</a>@endif
         <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">Abmelden</button></form>
