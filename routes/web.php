@@ -16,7 +16,8 @@ Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
 Route::middleware(['auth', ActiveUser::class])->prefix('app')->group(function () {
     Route::get('/', [AppController::class, 'home'])->name('app.home');
     Route::prefix('obst-gemuese')->group(function () {
-        Route::get('/', [AppController::class, 'overview'])->name('app.overview');
+        Route::get('/', [AppController::class, 'today'])->name('app.today');
+        Route::get('/sorten', [AppController::class, 'overview'])->name('app.overview');
         Route::get('/entscheidungen', [AppController::class, 'decisions'])->name('app.decisions');
         Route::get('/regionen', [AppController::class, 'regions'])->name('app.regions');
         Route::get('/markt', [AppController::class, 'market'])->name('app.market');

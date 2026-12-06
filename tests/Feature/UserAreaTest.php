@@ -61,9 +61,9 @@ class UserAreaTest extends TestCase
     public function test_blocked_user_with_running_session_is_logged_out(): void
     {
         $u = User::factory()->member()->create();
-        $this->actingAs($u)->get('/app/obst-gemuese')->assertOk();
+        $this->actingAs($u)->get('/app/obst-gemuese/sorten')->assertOk();
         $u->update(['active' => false]);
-        $this->get('/app/obst-gemuese')->assertRedirect('/anmelden');
+        $this->get('/app/obst-gemuese/sorten')->assertRedirect('/anmelden');
     }
 
     public function test_member_sees_all_dashboards_but_not_admin(): void
@@ -72,7 +72,7 @@ class UserAreaTest extends TestCase
         AiRun::create(['group' => 'beeren', 'function' => 'achtung', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'items' => [['title' => 'Frost droht', 'text' => 'Prüfen', 'product' => 'erdbeere']]]);
         $this->actingAs(User::factory()->member()->create());
 
-        $this->get('/app/obst-gemuese')->assertOk()->assertSee('Obst &amp; Gemüse', false)->assertSee('Apfel')->assertSee('Lage jetzt')->assertDontSee('>Admin<', false);
+        $this->get('/app/obst-gemuese/sorten')->assertOk()->assertSee('Obst &amp; Gemüse', false)->assertSee('Apfel')->assertSee('Lage jetzt')->assertDontSee('>Admin<', false);
         $this->get('/app/obst-gemuese/entscheidungen')->assertOk()->assertSee('Entscheidungen');
         $this->get('/app/obst-gemuese/sorte/apfel')->assertOk()->assertSee('Apfel')->assertSee('Quelle:', false);
         $this->get('/app/obst-gemuese/ki')->assertOk()->assertSee('Frost droht')->assertSee('nicht Teil des Scores');
@@ -84,7 +84,7 @@ class UserAreaTest extends TestCase
     public function test_admin_sees_admin_link_and_can_use_admin_panel(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->get('/app/obst-gemuese')->assertOk()->assertSee('>Admin<', false);
+        $this->get('/app/obst-gemuese/sorten')->assertOk()->assertSee('>Admin<', false);
         $this->get('/admin/users')->assertOk();
     }
 
@@ -119,7 +119,7 @@ class UserAreaTest extends TestCase
     {
         $this->actingAs(User::factory()->member()->create());
         $this->get('/app/obst-gemuese/entscheidungen')->assertOk()->assertSee('Noch keine Berechnung');
-        $this->get('/app/obst-gemuese')->assertOk()->assertSee('Noch keine Berechnung');
+        $this->get('/app/obst-gemuese/sorten')->assertOk()->assertSee('Noch keine Berechnung');
     }
 
     public function test_admin_creates_user_with_hashed_password_and_member_cannot_manage_users(): void
@@ -187,7 +187,7 @@ class UserAreaTest extends TestCase
         $this->get('/admin/methodik')->assertForbidden();
         $this->actingAs(User::factory()->create());
         $this->get('/admin/methodik')->assertOk()->assertSee('increase_only');
-        $this->get('/app/obst-gemuese')->assertDontSee('Methodik');
+        $this->get('/app/obst-gemuese/sorten')->assertDontSee('Methodik');
     }
 
     public function test_home_goes_straight_to_the_only_available_group_and_old_urls_redirect(): void
@@ -196,7 +196,7 @@ class UserAreaTest extends TestCase
         $this->get('/app')->assertRedirect('/app/obst-gemuese');
         $this->get('/app/entscheidungen')->assertRedirect('/app/obst-gemuese/entscheidungen');
         $this->get('/app/sorte/apfel')->assertRedirect('/app/obst-gemuese/sorte/apfel');
-        $this->get('/app/obst-gemuese')->assertSee('class="radarname"', false)->assertSee('Entscheidungen')->assertSee('Regionen');
+        $this->get('/app/obst-gemuese/sorten')->assertSee('class="radarname"', false)->assertSee('Entscheidungen')->assertSee('Regionen');
     }
 
     public function test_group_picker_appears_when_a_second_group_becomes_available(): void
@@ -204,6 +204,6 @@ class UserAreaTest extends TestCase
         config(['radars' => array_map(fn ($r) => $r['key'] === 'energy' ? ['status' => 'available', 'home' => 'app.overview'] + $r : $r, config('radars'))]);
         $this->actingAs(User::factory()->member()->create());
         $this->get('/app')->assertOk()->assertSee('Warengruppen')->assertSee('Energie');
-        $this->get('/app/obst-gemuese')->assertSee('aria-label="Warengruppe"', false);
+        $this->get('/app/obst-gemuese/sorten')->assertSee('aria-label="Warengruppe"', false);
     }
 }

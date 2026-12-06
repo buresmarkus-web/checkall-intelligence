@@ -17,6 +17,7 @@
     <div class="hero2" style="background:{{ $col }}14">
         <div class="big" style="color:{{ $col }}">{{ Labels::LEVEL[$level] }}@if ($level !== 'unclear' && ($r['score'] ?? null) !== null)<span style="font-size:20px;font-weight:500;color:var(--muted)"> · Lage-Wert {{ round($r['score']) }} von 100</span>@endif</div>
         <p class="headline">{{ $r['headline'] ?? '' }}</p>
+        <div class="trendrow">@include('partials.trend', ['trend' => $trend]) <span class="note">{{ $trend['label'] }}</span><span class="sparkbox">@include('partials.spark', ['series' => $series])</span><span class="note">Lage-Wert, letzte 7 Tage</span></div>
         @if (! empty($r['region_note']))<p class="note" style="margin:10px 0 0">ℹ️ {{ $r['region_note'] }}</p>@endif
     </div>
     <div class="stats">

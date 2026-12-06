@@ -9,6 +9,7 @@ use App\Modules\FreshRadar\Models\Score;
 use App\Modules\FreshRadar\Services\DecisionBoard;
 use App\Modules\FreshRadar\Services\MarketBoard;
 use App\Modules\FreshRadar\Services\ReferenceData;
+use App\Modules\FreshRadar\Services\TrendService;
 use App\Modules\FreshRadar\Services\RegionBoard;
 use App\Modules\FreshRadar\Services\WeatherBoard;
 use App\Modules\FreshRadar\Services\WeatherMap;
@@ -28,6 +29,37 @@ class AppController extends Controller
         return view('app.home', ['radars' => collect(config('radars'))]);
     }
 
+    public function today(DecisionBoard $board, TrendService $trend, WeatherBoard $weather)
+    {
+        $rows = $board->rows();
+        $snap = $trend->snapshots();
+        $byId = $rows->keyBy(fn ($x) => $x['product']->id);
+        $changes = collect($trend->changes())->filter(fn ($c) => $byId->has($c['product_id']))->map(fn ($c) => $c + ['row' => $byId[$c['product_id']]])->values();
+
+        $warnings = collect($weather->countries())->filter(fn ($c) => $c['kind'] !== 'gap' && ($c['rank'] ?? 0) >= 1)->values();
+        $chokepoints = collect(app(ReferenceData::class)->climate()['chokepoints'])->where('flag', true)->values();
+
+        $ai = [];
+        foreach (array_keys(config('freshradar_ki.groups')) as $g) {
+            $run = AiRun::where('group', $g)->where('function', 'achtung')->where('status', 'ok')->latest('started_at')->first();
+            foreach ($run?->items ?? [] as $it) {
+                $ai[] = $it + ['_at' => $run->started_at];
+            }
+        }
+        $names = Product::pluck('name_de', 'key');
+        $prio = ['hoch' => 0, 'mittel' => 1, 'niedrig' => 2];
+        usort($ai, fn ($a, $b) => ($prio[$a['priority'] ?? 'niedrig'] ?? 2) <=> ($prio[$b['priority'] ?? 'niedrig'] ?? 2));
+
+        $act = $rows->filter(fn ($x) => in_array($x['r']['urgency'] ?? '', ['now', 'high'], true))->take(5);
+
+        return view('app.today', [
+            'rows' => $rows, 'snap' => $snap, 'changes' => $changes, 'act' => $act, 'warnings' => $warnings, 'chokepoints' => $chokepoints,
+            'ai' => array_slice($ai, 0, 5), 'names' => $names,
+            'counts' => $rows->groupBy(fn ($x) => $x['r']['level'] ?? 'unclear')->map->count(),
+            'staleSources' => \App\Modules\FreshRadar\Models\SourceStatus::all()->filter(fn ($s) => \App\Modules\FreshRadar\Models\SourceStatus::isConnectable($s->key) && in_array($s->health(), ['stale', 'error'], true))->pluck('key')->all(),
+        ]);
+    }
+
     public function overview(Request $request, DecisionBoard $board)
     {
         $rows = $board->rows();
@@ -39,8 +71,11 @@ class AppController extends Controller
         $counts = $rows->groupBy(fn ($x) => $x['r']['level'] ?? 'unclear')->map->count();
         $at = $rows->first()['at'] ?? null;
 
+        $trend = app(TrendService::class);
+
         return view('app.overview', [
             'rows' => $list->values(), 'counts' => $counts, 'at' => $at, 'q' => $q, 'cat' => $cat,
+            'trends' => $list->mapWithKeys(fn ($x) => [$x['product']->id => $trend->trend($x['product']->id)])->all(),
             'climate' => app(ReferenceData::class)->climate(),
         ]);
     }
@@ -93,6 +128,7 @@ class AppController extends Controller
 
         return view('app.product', [
             'product' => $p, 'r' => $r, 'at' => $s?->calculated_at,
+            'trend' => app(TrendService::class)->trend($p->id), 'series' => app(TrendService::class)->series()[$p->id] ?? [],
             'reference' => $r ? app(ReferenceData::class)->forProduct($p, $r) : [],
         ]);
     }

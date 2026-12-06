@@ -106,3 +106,9 @@ h1.page{font-size:56px;margin:56px 0 10px;letter-spacing:-.04em}
 .wlabel{font-size:12px;font-weight:600;fill:#1D1D1F;paint-order:stroke;stroke:#fff;stroke-width:3px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 4px;font-size:13px;color:var(--muted)}.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
 details.panel summary::-webkit-details-marker{display:none}
+/* Heute, Trend */
+.trend{font-weight:700;font-size:15px;margin-left:4px}
+.spark{width:110px;height:30px;vertical-align:middle}.sparkbox{display:inline-block;margin:0 8px 0 18px}
+.trendrow{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.row.today{grid-template-columns:minmax(170px,1.1fr) auto minmax(200px,1.2fr) minmax(200px,2fr)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 20px}
