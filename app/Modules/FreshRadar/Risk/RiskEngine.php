@@ -240,7 +240,7 @@ class RiskEngine
         $text = 'Haltbarkeit '.$in['durability'];
         $source = 'Stammdaten';
         $asof = null;
-        $missing = ['Hitze-Wetter (Open-Meteo) ist noch nicht angebunden'];
+        $missing = [];
 
         $e = $in['eppo'] ?? null;
         if (is_array($e) && ! isset($e['gap'])) {

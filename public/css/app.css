@@ -112,3 +112,6 @@ details.panel summary::-webkit-details-marker{display:none}
 .trendrow{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .row.today{grid-template-columns:minmax(170px,1.1fr) auto minmax(200px,1.2fr) minmax(200px,2fr)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 20px}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;max-width:520px}.months span{text-align:center;padding:6px 0;border-radius:10px;background:#E8E8ED;color:var(--muted);font-size:13px;font-weight:600}
+.months span.on{background:#0071E3;color:#fff}.months span.now{outline:2px solid #1D1D1F;outline-offset:1px}
+.fc14{width:100%;max-width:640px;height:auto}

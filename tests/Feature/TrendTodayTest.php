@@ -95,4 +95,37 @@ class TrendTodayTest extends TestCase
         $this->get('/app/obst-gemuese/sorten')->assertOk()->assertSee('Lage-Wert +25 seit gestern');
         $this->get('/app/obst-gemuese/sorte/apfel')->assertOk()->assertSee('Verlauf Lage-Wert', false)->assertSee('Lage-Wert +25 seit gestern');
     }
+
+    public function test_role_tabs_show_their_information_and_honest_gaps(): void
+    {
+        app(StammdatenImporter::class)->import();
+        app(ScoreRunner::class)->run();
+        $this->actingAs(User::factory()->member()->create());
+        $base = '/app/obst-gemuese/sorte/apfel';
+
+        $this->get($base)->assertOk()->assertSee('Überblick')->assertSee('Einkauf')->assertSee('Disposition')->assertSee('Qualität');
+
+        $this->get("$base?rolle=einkauf")->assertOk()->assertSee('Alternativen bei Ausfall')->assertSee('Saison in Österreich')->assertSee('Markt und Herkunft')->assertSee('Datenlücke');
+        $this->get("$base?rolle=dispo")->assertOk()->assertSee('Wetter in der Herkunftsregion')->assertSee('Seewege')->assertSee('Transit-Hinweise');
+        $this->get("$base?rolle=qs")->assertOk()->assertSee('Lebensmittelwarnungen (RASFF)')->assertSee('Pflanzenschutz (EPPO)')->assertSee('Regelwerk und Handel');
+        $this->get("$base?rolle=hacker")->assertOk()->assertSee('Gute Nachrichten');   // ungültig → Überblick
+    }
+
+    public function test_qs_tab_lists_rasff_notifications_with_country_only_notice_and_dispo_shows_forecast(): void
+    {
+        app(StammdatenImporter::class)->import();
+        app(ScoreRunner::class)->run();
+        $apfel = Product::where('key', 'apfel')->first();
+        $res = Score::where('product_id', $apfel->id)->first()->result;
+        $iso = $res['region']['country'];
+        $label = $res['region']['label'];
+        \App\Modules\FreshRadar\Models\Observation::create(['source_key' => 'rasff', 'subject_type' => 'country', 'subject_key' => $iso, 'metric' => 'rasff_30d_count', 'period' => 'rolling30', 'value' => 1, 'status' => 'ok', 'fetched_at' => now(),
+            'payload' => ['latest' => [['reference' => '2026.1234', 'date' => '01-12-2026 10:00:00', 'subject' => 'Pesticide residues in apples', 'category' => 'x']]]]);
+        \App\Modules\FreshRadar\Models\Observation::create(['source_key' => 'open_meteo', 'subject_type' => 'region', 'subject_key' => $label, 'metric' => 'forecast14d', 'period' => 'next14d', 'value' => 14, 'status' => 'ok', 'fetched_at' => now(),
+            'payload' => ['days' => array_map(fn ($i) => now()->addDays($i)->format('Y-m-d'), range(0, 13)), 'precip' => array_fill(0, 14, 1.0), 'tmax' => array_fill(0, 14, 15.0), 'tmin' => array_fill(0, 14, 5.0), 'current' => null, 'precip14' => 14.0, 'country' => $iso, 'plan' => 'free']]);
+        $this->actingAs(User::factory()->member()->create());
+
+        $this->get('/app/obst-gemuese/sorte/apfel?rolle=qs')->assertOk()->assertSee('Pesticide residues in apples')->assertSee('nicht dieser Sorte');
+        $this->get('/app/obst-gemuese/sorte/apfel?rolle=dispo')->assertOk()->assertSee('Regen und Höchsttemperatur', false)->assertSee('Summe 14 Tage: 14,0 mm');
+    }
 }

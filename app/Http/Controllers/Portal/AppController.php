@@ -120,17 +120,55 @@ class AppController extends Controller
         return view('app.weather', ['countries' => $weather->countries(), 'map' => $map->build($m, $when, $val), 'sel' => ['karte' => $m, 'zeit' => $when, 'wert' => $val]]);
     }
 
-    public function product(string $key)
+    public function product(Request $request, string $key)
     {
-        $p = Product::where('key', $key)->where('active', true)->firstOrFail();
+        $p = Product::where('key', $key)->where('active', true)->with('alternatives')->firstOrFail();
         $s = Score::where('product_id', $p->id)->latest('calculated_at')->first();
         $r = $s ? (is_array($s->result) ? $s->result : (json_decode($s->result, true) ?: [])) : [];
+        $tab = in_array($request->query('rolle'), ['einkauf', 'dispo', 'qs'], true) ? $request->query('rolle') : 'ueberblick';
+        $reference = $r ? app(ReferenceData::class)->forProduct($p, $r) : [];
+        $only = fn (array $titles) => array_values(array_filter($reference, fn ($x) => collect($titles)->contains(fn ($t) => str_starts_with($x['title'], $t))));
+        $label = $r['region']['label'] ?? null;
+        $iso = $r['region']['country'] ?? null;
+        $dims = collect($r['dimensions'] ?? [])->keyBy('key');
+        $extra = [];
+
+        if ($tab === 'einkauf') {
+            $extra = [
+                'dims' => $dims->only(['prices', 'import'])->all(),
+                'refs' => $only(['Großhandelspreis', 'EU-Preismeldung', 'Verbraucherpreisindex', 'Großhandelspreisindex']),
+                'market' => app(MarketBoard::class)->rows()->firstWhere(fn ($x) => $x['product']->id === $p->id),
+            ];
+        } elseif ($tab === 'dispo') {
+            $fc = $label ? \App\Modules\FreshRadar\Models\Observation::where('source_key', 'open_meteo')->where('subject_key', $label)->where('status', 'ok')->first() : null;
+            $extra = [
+                'dims' => $dims->only(['weather', 'events', 'logistics'])->all(),
+                'refs' => $only(['Klima-Treiber', 'EU-Agrarmeteorologie', 'Wetterwarnungen Region']),
+                'forecast' => $fc,
+                'chokepoints' => app(ReferenceData::class)->climate()['chokepoints'],
+                'transit' => $this->jsonRef('transit_referenz'),
+            ];
+        } elseif ($tab === 'qs') {
+            $rasff = $iso ? \App\Modules\FreshRadar\Models\Observation::where('source_key', 'rasff')->where('subject_key', $iso)->where('status', 'ok')->first() : null;
+            $extra = [
+                'dims' => $dims->only(['quality'])->all(),
+                'rasff' => $rasff,
+                'eppo' => $r ? (array) (($s->input['eppo'] ?? null)) : [],
+                'regs' => $this->jsonRef('regulatorik_referenz'),
+            ];
+        }
 
         return view('app.product', [
-            'product' => $p, 'r' => $r, 'at' => $s?->calculated_at,
+            'product' => $p, 'r' => $r, 'at' => $s?->calculated_at, 'tab' => $tab, 'extra' => $extra,
             'trend' => app(TrendService::class)->trend($p->id), 'series' => app(TrendService::class)->series()[$p->id] ?? [],
-            'reference' => $r ? app(ReferenceData::class)->forProduct($p, $r) : [],
+            'reference' => $reference,
         ]);
+    }
+
+    /** @return list<array<string,mixed>> kuratierte Referenzliste (Quelle steht im Eintrag) */
+    private function jsonRef(string $name): array
+    {
+        return (array) json_decode((string) @file_get_contents(database_path("data/freshradar/$name.json")), true);
     }
 
     public function ai()
