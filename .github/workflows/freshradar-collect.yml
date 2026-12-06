@@ -1,0 +1,39 @@
+name: FreshRadar Datenabruf
+# Kein Cron beim Hoster: GitHub Actions ruft per SSH "php artisan freshradar:collect" auf.
+# Der Befehl holt nur fällige Quellen (Takt je Quelle in config/freshradar.php) und ist idempotent.
+on:
+  schedule:
+    - cron: '17 * * * *'   # stündlich (Entscheidung zum Takt offen, siehe docs/OFFENE_ENTSCHEIDUNGEN.md Nr. 8)
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Nur diese Quelle (leer = alle fälligen)'
+        required: false
+        default: ''
+      force:
+        description: 'Auch wenn nicht fällig'
+        type: boolean
+        default: false
+concurrency: freshradar-collect
+env:
+  PHP: /usr/bin/php85
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - name: SSH vorbereiten
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Quellen abrufen
+        env:
+          SRC: ${{ github.event.inputs.source }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          ARGS=""
+          [[ "$SRC" =~ ^[a-z0-9_-]+$ ]] && ARGS="$SRC"
+          [ "$FORCE" = "true" ] && ARGS="$ARGS --force"
+          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:collect $ARGS"
