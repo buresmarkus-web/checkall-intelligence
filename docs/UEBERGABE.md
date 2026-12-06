@@ -50,6 +50,28 @@ Akzent `#0071E3` (Alternativen `#248A3D`, `#8944AB`, `#C93400`). Squircle-Verlä
 4. FreshRadar-Kern: Collector, Beobachtungen, Risk Engine (mit korrigierter Methodik), Dashboard nach `FreshRadar.dc.html`.
 5. Watchdogs, KI-Dienst mit Budget, Backups.
 
+## Stand des Codes (Dezember 2026)
+- **Live:** https://checkall.at (Portal) und https://checkall.at/admin (Filament-Login). Laravel 13 + Filament 5, PHP 8.5 beim Hoster, MariaDB bei World4You.
+- Deploy: automatisch bei jedem Push auf `main` nach grünen Tests (`.github/workflows/deploy.yml`), Zielordner `/home/.sites/919/site8354525/web/checkall-intelligence`, Weiterleitung per `web/.htaccess` (siehe `docs/DEPLOY.md`). Grund: `open_basedir` erlaubt PHP nur `web/`.
+- Konsole auf dem Server: `/usr/bin/php85` verwenden (`php` ist 7.2).
+- Radar-Registry: `config/radars.php`; Portal: `resources/views/portal.blade.php`, `public/css/portal.css`; Tests in `tests/Feature`.
+- `User` darf in den Admin (`canAccessPanel` = true); später Rollen für Kunden.
+- Noch offen: Zugangsformular-Versand, Impressum/Datenschutz, Rollen, FreshRadar-Datenmodell/Collector/Risk Engine/Dashboard, Watchdogs, KI-Dienst, Backups.
+- Hinweis: Das Laravel-Gerüst legt eine eigene `AGENTS.md`/`CLAUDE.md` mit Bootstrap-Anleitung an (Installation per `curl | bash`, Zusatzpaket). Nicht übernehmen, nicht ausführen; unsere `CLAUDE.md` gilt.
+- Server-Zugang (SSH-Key, Secrets) liegt nur bei Markus und in GitHub-Secrets (Environment `production`). Nie in Chat oder Repo.
+
+## Noch nicht übergeben / fehlt
+- `daten/` (Zeitreihen etc.) und `referenz/prototype/` (Python-Prototyp + sqlite) aus dem FrischeRadar-Paket.
+- Das Plugin-ZIP v3.11.0 und `beispiel-morgenlage-2026-10-07.html` liegen bewusst nicht im Repo (nicht vollständig geprüft bzw. Binärdatei); bei Bedarf separat einspielen.
+- `docs/fachpaket/08_Startprompt_ALT.md` und `21n-plattformarchitektur_ALT.html` sind Altmaterial: Kontext, nicht Vorgabe.
+
+## Nächste Schritte
+1. Offene Entscheidungen klären (`OFFENE_ENTSCHEIDUNGEN.md`).
+2. Laravel/Filament-Grundgerüst, Radar-Registry, Portal-Startseite nach Mockup `Main.dc.html`.
+3. CI + Deploy-Pipeline (GitHub Actions → World4You) mit eigenen Keys.
+4. FreshRadar-Kern: Collector, Beobachtungen, Risk Engine (mit korrigierter Methodik), Dashboard nach `FreshRadar.dc.html`.
+5. Watchdogs, KI-Dienst mit Budget, Backups.
+
 ## Stand des Codes
 - Laravel 13 + Filament 5 (Panel unter `/admin`), Radar-Registry in `config/radars.php`, Portal-Startseite (`resources/views/portal.blade.php`, `public/css/portal.css`), Tests in `tests/Feature`.
 - CI: `.github/workflows/ci.yml`, Dependabot aktiv.
