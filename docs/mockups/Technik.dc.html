@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Technikwahl und Anbindung – Entwurf</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FAFAF7}</style>
+</helmet>
+<div style="width:100%;background:#FAFAF7;color:#12151A;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55">
+<div style="max-width:1280px;margin:0 auto;padding:64px 32px 96px">
+  <h1 style="margin:0 0 14px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;letter-spacing:-0.03em;line-height:1.1">Technikwahl und Anbindung</h1>
+  <p style="margin:0 0 48px;max-width:760px;font-size:18px;color:#4A4F57">Vorbild ist die Transportbörse, aber nur als Muster. checkall.at ist ein eigenes Projekt mit eigener Domain, eigenem Repository und eigenen Zugängen. Laut dem Repository der Transportbörse: Laravel 13, Filament 5, React mit Inertia, MariaDB, World4You-Webhosting, Veröffentlichung über GitHub Actions. Das ist eine Empfehlung, die Entscheidung triffst du.</p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:20px;margin-bottom:64px">
+    <article style="flex:1 1 360px;min-width:0;background:#FFFFFF;border:1px solid #E4E2D9;border-radius:22px;padding:30px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:34px"></div>
+      <h3 style="margin:8px 0 6px;font-family:'Space Grotesk',sans-serif;font-size:24px;line-height:1.2">A · WordPress neu, modular</h3>
+      <p style="margin:0 0 20px;color:#4A4F57;font-size:15px">Wie das Altsystem, aber schlanker.</p>
+      <h4 style="margin:0 0 8px;font-size:14px;color:#0B5A41">Spricht dafür</h4>
+      <ul style="margin:0 0 18px;padding-left:20px;font-size:15px"><li style="margin:0 0 8px">Bekannte Umgebung, Benutzerverwaltung vorhanden</li><li style="margin:0 0 8px">Texte und Seiten im Editor pflegbar</li></ul>
+      <h4 style="margin:0 0 8px;font-size:14px;color:#8A3B00">Spricht dagegen</h4>
+      <ul style="margin:0 0 18px;padding-left:20px;font-size:15px"><li style="margin:0 0 8px">Geplante Läufe nur bei Seitenaufrufen oder mit echtem Server-Cron</li><li style="margin:0 0 8px">PHP-Zeitlimits bei langen Abrufen, Filter beschädigten Skripte (siehe Stolpersteine)</li><li style="margin:0 0 8px">Updates von WordPress und Plugins sind eine eigene Fehlerquelle</li></ul>
+      <h4 style="margin:0 0 8px;font-size:14px">Updates durch Claude</h4>
+      <p style="margin:0;font-size:15px;color:#4A4F57">Nur über den Plugin-Code im Repository. Inhalte und Einstellungen liegen im WordPress-Admin.</p>
+    </article>
+    <article style="flex:1 1 360px;min-width:0;background:#FFFFFF;border:2px solid #0E6B4F;border-radius:22px;padding:30px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:34px"><span style="background:#0E6B4F;color:#FFFFFF;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600">Empfehlung</span></div>
+      <h3 style="margin:8px 0 6px;font-family:'Space Grotesk',sans-serif;font-size:24px;line-height:1.2">B · Laravel und Filament, wie die Transportbörse</h3>
+      <p style="margin:0 0 20px;color:#4A4F57;font-size:15px">Gleicher Aufbau, gleiche Pipeline, gleiche Regeln.</p>
+      <h4 style="margin:0 0 8px;font-size:14px;color:#0B5A41">Spricht dafür</h4>
+      <ul style="margin:0 0 18px;padding-left:20px;font-size:15px"><li style="margin:0 0 8px">Dieselbe Technik wie bei dir im Betrieb: Tests bei jedem Push, Deploy bei Push auf main, tägliche Sicherung, Zwei-Faktor im Admin</li><li style="margin:0 0 8px">Gewichte, Schwellen, Texte und Schlüssel im Admin statt im Code, das verlangt auch das FrischeRadar-Regelwerk</li><li style="margin:0 0 8px">Öffentliche Seiten serverseitig (gut für Suchmaschinen), Login-Bereich getrennt</li><li style="margin:0 0 8px">Die Logik des Altsystems liegt bereits als PHP vor</li></ul>
+      <h4 style="margin:0 0 8px;font-size:14px;color:#8A3B00">Spricht dagegen</h4>
+      <ul style="margin:0 0 18px;padding-left:20px;font-size:15px"><li style="margin:0 0 8px">Das Hosting (Webhosting Complete 3) hat keinen Cron und keine Dauerprozesse. Geplante Abrufe müssen über GitHub Actions per SSH starten, wie bei der Transportbörse</li><li style="margin:0 0 8px">Lange Abrufe müssen in kleinen, fortsetzbaren Schritten laufen</li><li style="margin:0 0 8px">Speicherplatz für Rohdaten und Zeitreihe auf dem Webspace prüfen</li></ul>
+      <h4 style="margin:0 0 8px;font-size:14px">Updates durch Claude</h4>
+      <p style="margin:0;font-size:15px;color:#4A4F57">Ich ändere auf einem Branch, Tests und Code-Stil laufen automatisch, du gibst frei, der Push auf main veröffentlicht. Genau wie bei der Transportbörse.</p>
+    </article>
+    <article style="flex:1 1 360px;min-width:0;background:#FFFFFF;border:1px solid #E4E2D9;border-radius:22px;padding:30px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:34px"></div>
+      <h3 style="margin:8px 0 6px;font-family:'Space Grotesk',sans-serif;font-size:24px;line-height:1.2">C · Python-Dienst (FastAPI und PostgreSQL)</h3>
+      <p style="margin:0 0 20px;color:#4A4F57;font-size:15px">Eigenständige Anwendung auf eigenem Server.</p>
+      <h4 style="margin:0 0 8px;font-size:14px;color:#0B5A41">Spricht dafür</h4>
+      <ul style="margin:0 0 18px;padding-left:20px;font-size:15px"><li style="margin:0 0 8px">Abrufe ohne Zeitlimit, echte Job-Planung</li><li style="margin:0 0 8px">Starke Werkzeuge für Daten und PDF, der Prototyp war schon Python</li></ul>
+      <h4 style="margin:0 0 8px;font-size:14px;color:#8A3B00">Spricht dagegen</h4>
+      <ul style="margin:0 0 18px;padding-left:20px;font-size:15px"><li style="margin:0 0 8px">Eigener Server oder Container: Betrieb, Updates, Sicherung und Login neu aufbauen</li><li style="margin:0 0 8px">Zwei Technikwelten neben der Transportbörse</li><li style="margin:0 0 8px">Mehr Aufwand, bevor die erste Seite steht</li></ul>
+      <h4 style="margin:0 0 8px;font-size:14px">Updates durch Claude</h4>
+      <p style="margin:0;font-size:15px;color:#4A4F57">Möglich, aber Deploy und Betrieb müssen erst gebaut werden.</p>
+    </article>
+  </div>
+
+  <h2 style="margin:0 0 20px;font-family:'Space Grotesk',sans-serif;font-size:30px;letter-spacing:-0.02em">Was bei CHECKALL Intelligence anders ist als bei der Transportbörse</h2>
+  <ul style="margin:0 0 64px;padding-left:22px;max-width:900px"><li style="margin:0 0 12px"><b>Viele geplante Läufe.</b> Das Altsystem rechnet alle 15 Minuten und hat sieben Tagesläufe. Ohne Cron auf dem Server und mit GitHub Actions wäre der 15-Minuten-Takt bei einer Minute je Lauf rund 2.900 Laufminuten im Monat. Das kann das Kontingent für private Repos übersteigen (im eigenen Tarif prüfen). Besser: stündlich oder nur bei neuen Daten rechnen, die meisten Quellen aktualisieren ohnehin höchstens stündlich oder täglich.</li><li style="margin:0 0 12px"><b>Rohdaten und Zeitreihe wachsen.</b> Das Altsystem legte alle 15 Minuten 60 Zeilen ab. Im Neubau braucht es von Anfang an Aufbewahrungsregeln.</li><li style="margin:0 0 12px"><b>Schlüssel für Anthropic und EPPO</b> gehören nur in die .env auf dem Server, nie in Code oder Chat. Das Tagesbudget für die KI ist noch festzulegen.</li><li style="margin:0 0 12px"><b>Zwei Bereiche:</b> öffentliches Portal (indexiert) und App hinter Login (nicht indexiert). Technisch geht das in einer Laravel-Anwendung, auf einer Domain oder mit Subdomain.</li></ul>
+
+  <div style="display:flex;flex-wrap:wrap;gap:48px">
+    <section style="flex:1 1 560px;min-width:0">
+      <h2 style="margin:0 0 12px;font-family:'Space Grotesk',sans-serif;font-size:30px;letter-spacing:-0.02em">So binden wir mich an die Seite an</h2>
+      <ol style="list-style:none;margin:0;padding:0;border-bottom:1px solid #E4E2D9"><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#0E6B4F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700">1</span><span><b style="font-size:17px">Eigenes privates Repository auf GitHub</b><br><span style="color:#4A4F57;font-size:15px">Zum Beispiel „checkall-intelligence“, getrennt von der Transportbörse. Danach starte ich eine Cloud-Session nur mit diesem Repo und der Umgebung „CHECKALL Intelligence“. Sie erscheint als eigener Ordner in der Seitenleiste.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#0E6B4F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700">2</span><span><b style="font-size:17px">Hosting für checkall.at klären</b><br><span style="color:#4A4F57;font-size:15px">Webhosting Complete 3 bei World4You, SSH, PHP und Datenbank wie bei der Transportbörse. Zugangsdaten kommen nur als GitHub-Secrets oder in die .env auf dem Server, nie in den Chat.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#0E6B4F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700">3</span><span><b style="font-size:17px">Pipeline aus der Transportbörse übernehmen</b><br><span style="color:#4A4F57;font-size:15px">Tests bei jedem Push, Deploy bei Push auf main, tägliche Sicherung. Ich baue das Muster im neuen Repository nach. Eigene SSH-Schlüssel und Secrets nur für checkall.at, nichts wird mit der Transportbörse geteilt.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#0E6B4F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700">4</span><span><b style="font-size:17px">Projektregeln in eine CLAUDE.md schreiben</b><br><span style="color:#4A4F57;font-size:15px">Die festen Regeln aus dem FrischeRadar-Paket (Datenlücke statt Schätzung, Belegpflicht, Version und Changelog bei jeder Auslieferung) gelten dann in jeder Session.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#0E6B4F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700">5</span><span><b style="font-size:17px">Arbeitsweise</b><br><span style="color:#4A4F57;font-size:15px">Änderung auf Branch, Tests grün, Version und Changelog, du gibst frei, dann geht es live. Neue Quellen zuerst als Referenz, wie vereinbart.</span></span></li></ol>
+    </section>
+    <section style="flex:1 1 360px;min-width:0;align-self:flex-start;background:#FFFFFF;border:1px solid #E4E2D9;border-radius:22px;padding:30px">
+      <h2 style="margin:0 0 16px;font-family:'Space Grotesk',sans-serif;font-size:24px">Offene Fragen</h2>
+      <ul style="margin:0;padding-left:20px;font-size:15px"><li style="margin:0 0 10px">Geklärt: Hosting ist Webhosting Complete 3 bei World4You. Alles wie bei der Transportbörse, nur ohne Cron.</li><li style="margin:0 0 10px">Soll alles unter checkall.at laufen oder die App auf einer Subdomain (zum Beispiel app.checkall.at)?</li><li style="margin:0 0 10px">Wie heißt das Repository?</li><li style="margin:0 0 10px">Bleibt 21n.at bestehen oder geht darin auf? (In der Transportbörse ist 21n.at ausdrücklich tabu, daran halte ich mich, solange du nichts anderes sagst.)</li></ul>
+    </section>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1850}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

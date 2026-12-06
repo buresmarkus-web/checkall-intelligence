@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>FreshRadar – Dashboard (Entwurf)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F7}
+a{color:inherit;text-decoration:none}
+a:hover{opacity:.75}
+</style>
+</helmet>
+<div id="top" style="width:100%;background:#F5F5F7;color:#1D1D1F;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.55">
+
+<header style="background:#FFFFFF;border-bottom:1px solid #E8E8ED">
+  <div style="max-width:1280px;margin:0 auto;padding:16px 32px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <span style="width:30px;height:30px;border-radius:9px;background:{{accent}};display:inline-flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+      <b style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:19px">CHECKALL Intelligence</b>
+      <span style="display:inline-flex;align-items:center;gap:8px;border:1px solid #D2D2D7;border-radius:999px;padding:4px 14px 4px 6px;font-weight:600;font-size:14px"><div style="flex:none;width:24px;height:24px;border-radius:5px;background:linear-gradient(180deg,#6BE06F,#26B24A);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 3px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24"><path d="M20 4C11 4 5.5 8.5 5.5 15c0 1.9.7 3.6 1.9 5C15 20 20 14.5 20 4z" fill="#FFFFFF"/><path d="M8 20c1.2-5.2 4.2-9.2 9-12" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.5" stroke-linecap="round"/></svg></div>FreshRadar ▾</span>
+    </div>
+    <div style="display:flex;gap:20px;align-items:center;font-size:15px;color:#6E6E73"><span>[Nutzername]</span><a href="#top" style="font-weight:600;color:#1D1D1F">Abmelden</a></div>
+  </div>
+  <nav aria-label="FreshRadar" style="max-width:1280px;margin:0 auto;padding:0 32px;display:flex;flex-wrap:wrap;gap:4px 28px;font-size:15px"><a href="#top" style="padding:12px 4px;border-bottom:3px solid {{accent}};font-weight:600">Dashboard</a><a href="#top" style="padding:12px 4px;color:#6E6E73;border-bottom:3px solid transparent">Morgenlage</a><a href="#top" style="padding:12px 4px;color:#6E6E73;border-bottom:3px solid transparent">Entscheidungen</a><a href="#top" style="padding:12px 4px;color:#6E6E73;border-bottom:3px solid transparent">Regionen</a><a href="#top" style="padding:12px 4px;color:#6E6E73;border-bottom:3px solid transparent">Markt &amp; Relevanz</a><a href="#top" style="padding:12px 4px;color:#6E6E73;border-bottom:3px solid transparent">Wochenbriefing</a><a href="#top" style="padding:12px 4px;color:#6E6E73;border-bottom:3px solid transparent">Methodik</a></nav>
+</header>
+
+<div style="max-width:1280px;margin:0 auto;padding:28px 32px 80px">
+  <p style="margin:0 0 28px;background:#FFF4D6;color:#8A5A00;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:500">Layoutentwurf: Alle Zahlen und Namen sind Platzhalter, keine Echtdaten. Im Betrieb steht an jeder Stelle, die keine Quelle hat, „Datenlücke“.</p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:44px"><div style="flex:1 1 200px;min-width:0;background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:20px 22px"><div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:34px;font-weight:700;line-height:1.1">[60]</div><div style="color:#6E6E73;font-size:15px;margin-top:4px">Sorten bewertet</div></div><div style="flex:1 1 200px;min-width:0;background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:20px 22px"><div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:34px;font-weight:700;line-height:1.1">[0]</div><div style="color:#6E6E73;font-size:15px;margin-top:4px">Rot</div></div><div style="flex:1 1 200px;min-width:0;background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:20px 22px"><div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:34px;font-weight:700;line-height:1.1">[0]</div><div style="color:#6E6E73;font-size:15px;margin-top:4px">Gelb</div></div><div style="flex:1 1 200px;min-width:0;background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:20px 22px"><div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:34px;font-weight:700;line-height:1.1">[0] von [25]</div><div style="color:#6E6E73;font-size:15px;margin-top:4px">Quellen ohne Fehler</div></div></div>
+
+  <h2 style="margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:26px;letter-spacing:-0.02em">Was braucht heute Aufmerksamkeit?</h2>
+  <p style="margin:0 0 18px;color:#6E6E73;font-size:15px">Bis zu fünf Sorten nach Priorität, dazu bis zu drei mit starker Veränderung seit gestern. Jede Karte nennt ihren Aufnahmegrund.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:48px">
+      <article style="flex:1 1 240px;min-width:0;background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:22px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:20px">[Sorte 1]</b><span style="background:#FDECEA;color:#C4261D;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600">Rot 0,0</span></div>
+        <p style="margin:0;color:#6E6E73;font-size:15px">Aufnahmegrund: [höchste Priorität]</p>
+      </article>
+      <article style="flex:1 1 240px;min-width:0;background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:22px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:20px">[Sorte 2]</b><span style="background:#FFF4D6;color:#8A5A00;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600">Gelb 0,0</span></div>
+        <p style="margin:0;color:#6E6E73;font-size:15px">Aufnahmegrund: [Veränderung seit gestern]</p>
+      </article>
+      <article style="flex:1 1 240px;min-width:0;background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:22px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:20px">[Sorte 3]</b><span style="background:#FFF4D6;color:#8A5A00;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600">Gelb 0,0</span></div>
+        <p style="margin:0;color:#6E6E73;font-size:15px">Aufnahmegrund: [höchste Priorität]</p>
+      </article>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+    <section style="flex:999 1 640px;min-width:0">
+      <h2 style="margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:26px;letter-spacing:-0.02em">Alle Sorten</h2>
+      <p style="margin:0 0 18px;color:#6E6E73;font-size:15px">Skala 0–10 · gelb ab 2,7 · rot ab 4,4</p>
+      <div style="overflow-x:auto;background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px">
+      <table style="width:100%;border-collapse:collapse;font-size:15px;min-width:760px">
+        <thead><tr style="text-align:left;font-size:13px;color:#6E6E73"><th style="padding:14px 20px;font-weight:600">Sorte</th><th style="padding:14px 20px;font-weight:600">Risiko</th><th style="padding:14px 20px;font-weight:600">Ampel</th><th style="padding:14px 20px;font-weight:600">Trend</th><th style="padding:14px 20px;font-weight:600">Haupttreiber</th><th style="padding:14px 20px;font-weight:600">Region</th><th style="padding:14px 20px;font-weight:600">Datenabdeckung</th></tr></thead>
+        <tbody>
+        <tr style="border-top:1px solid #E8E8ED">
+          <td style="padding:16px 20px;font-weight:600">Heidelbeeren</td>
+          <td style="padding:16px 20px;min-width:190px"><div style="display:flex;align-items:center;gap:12px"><span style="font-variant-numeric:tabular-nums;font-weight:600;min-width:30px">5,1</span><span style="flex:1;height:8px;border-radius:4px;background:#E8E8ED;position:relative;display:block"><span style="position:absolute;left:0;top:0;bottom:0;width:82%;border-radius:4px;background:#C4261D"></span></span></div></td>
+          <td style="padding:16px 20px"><span style="background:#FDECEA;color:#C4261D;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600">Rot</span></td>
+          <td style="padding:16px 20px">▲</td>
+          <td style="padding:16px 20px;color:#6E6E73">Importabhängigkeit</td>
+          <td style="padding:16px 20px;color:#6E6E73">Peru</td>
+          <td style="padding:16px 20px;color:#6E6E73">Hoch</td>
+        </tr>
+        <tr style="border-top:1px solid #E8E8ED">
+          <td style="padding:16px 20px;font-weight:600">Tomaten</td>
+          <td style="padding:16px 20px;min-width:190px"><div style="display:flex;align-items:center;gap:12px"><span style="font-variant-numeric:tabular-nums;font-weight:600;min-width:30px">4,6</span><span style="flex:1;height:8px;border-radius:4px;background:#E8E8ED;position:relative;display:block"><span style="position:absolute;left:0;top:0;bottom:0;width:74%;border-radius:4px;background:#C4261D"></span></span></div></td>
+          <td style="padding:16px 20px"><span style="background:#FDECEA;color:#C4261D;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600">Rot</span></td>
+          <td style="padding:16px 20px">▲</td>
+          <td style="padding:16px 20px;color:#6E6E73">Wetterwarnungen</td>
+          <td style="padding:16px 20px;color:#6E6E73">Spanien</td>
+          <td style="padding:16px 20px;color:#6E6E73">Hoch</td>
+        </tr>
+        <tr style="border-top:1px solid #E8E8ED">
+          <td style="padding:16px 20px;font-weight:600">Bananen</td>
+          <td style="padding:16px 20px;min-width:190px"><div style="display:flex;align-items:center;gap:12px"><span style="font-variant-numeric:tabular-nums;font-weight:600;min-width:30px">3,4</span><span style="flex:1;height:8px;border-radius:4px;background:#E8E8ED;position:relative;display:block"><span style="position:absolute;left:0;top:0;bottom:0;width:54%;border-radius:4px;background:#8A5A00"></span></span></div></td>
+          <td style="padding:16px 20px"><span style="background:#FFF4D6;color:#8A5A00;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600">Gelb</span></td>
+          <td style="padding:16px 20px">▬</td>
+          <td style="padding:16px 20px;color:#6E6E73">Logistik &amp; Transit</td>
+          <td style="padding:16px 20px;color:#6E6E73">Ecuador</td>
+          <td style="padding:16px 20px;color:#6E6E73">Mittel</td>
+        </tr>
+        <tr style="border-top:1px solid #E8E8ED">
+          <td style="padding:16px 20px;font-weight:600">Äpfel</td>
+          <td style="padding:16px 20px;min-width:190px"><div style="display:flex;align-items:center;gap:12px"><span style="font-variant-numeric:tabular-nums;font-weight:600;min-width:30px">2,2</span><span style="flex:1;height:8px;border-radius:4px;background:#E8E8ED;position:relative;display:block"><span style="position:absolute;left:0;top:0;bottom:0;width:35%;border-radius:4px;background:#1E7A3C"></span></span></div></td>
+          <td style="padding:16px 20px"><span style="background:#E6F5EA;color:#1E7A3C;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600">Grün</span></td>
+          <td style="padding:16px 20px">▼</td>
+          <td style="padding:16px 20px;color:#6E6E73">Preise &amp; Kosten</td>
+          <td style="padding:16px 20px;color:#6E6E73">Österreich</td>
+          <td style="padding:16px 20px;color:#6E6E73">Hoch</td>
+        </tr>
+        <tr style="border-top:1px solid #E8E8ED">
+          <td style="padding:16px 20px;font-weight:600">Kiwi</td>
+          <td colspan="6" style="padding:16px 20px"><span style="background:#E8E8ED;color:#1D1D1F;padding:4px 12px;border-radius:8px;font-size:14px;font-weight:600">Datenlücke</span> <span style="color:#6E6E73;font-size:15px;margin-left:8px">[Grund, zum Beispiel: Quelle nicht erreichbar. Kein Score, keine Schätzung.]</span></td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+    <aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px">
+      <section style="background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:22px">
+        <h3 style="margin:0 0 8px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:19px">Auffälligkeiten im Scan</h3>
+        <p style="margin:0;color:#6E6E73;font-size:15px">[Risiko-Sprung, Preissprung oder regionales Cluster. Fehlt die Historie, steht hier ein Hinweis statt einer leeren Liste.]</p>
+      </section>
+      <section style="background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:22px">
+        <h3 style="margin:0 0 8px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:19px">Quellen &amp; Gesundheit</h3>
+        <ul style="list-style:none;margin:0;padding:0;font-size:15px"><li style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #E8E8ED"><span>Open-Meteo</span><span style="background:#E6F5EA;color:#1E7A3C;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap">OK</span></li><li style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #E8E8ED"><span>MeteoAlarm</span><span style="background:#FFF4D6;color:#8A5A00;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap">Teilweise</span></li><li style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #E8E8ED"><span>Eurostat Preisindex</span><span style="background:#FFF4D6;color:#8A5A00;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap">Lücke</span></li><li style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #E8E8ED"><span>GDACS</span><span style="background:#E6F5EA;color:#1E7A3C;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap">OK</span></li></ul>
+      </section>
+      <section style="background:#FFFFFF;border:1px solid #E8E8ED;border-radius:18px;padding:22px">
+        <h3 style="margin:0 0 8px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Arial,sans-serif;font-size:19px">Meine Watchlist</h3>
+        <p style="margin:0;color:#6E6E73;font-size:15px">[Gemerkte Sorten, je Konto gespeichert.]</p>
+      </section>
+    </aside>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0071E3","options":["#0071E3","#248A3D","#8944AB","#C93400"]},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#0071E3' };
+  }
+}
+</script>
+</body>
+</html>

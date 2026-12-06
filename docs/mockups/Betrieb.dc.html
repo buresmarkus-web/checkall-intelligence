@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Autonomer Betrieb und neue Kategorien – Entwurf</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FAFAF7}</style>
+</helmet>
+<div style="width:100%;background:#FAFAF7;color:#12151A;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55">
+<div style="max-width:1280px;margin:0 auto;padding:64px 32px 96px">
+  <h1 style="margin:0 0 14px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;letter-spacing:-0.03em;line-height:1.1">Autonomer Betrieb und neue Kategorien</h1>
+  <p style="margin:0 0 56px;max-width:780px;font-size:18px;color:#4A4F57">Ziel: Nach der Einrichtung läuft alles von selbst. Du wirst nur benachrichtigt, wenn etwas deine Entscheidung braucht.</p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:48px;margin-bottom:64px">
+    <section style="flex:1 1 640px;min-width:0">
+      <h2 style="margin:0 0 8px;font-family:'Space Grotesk',sans-serif;font-size:30px;letter-spacing:-0.02em">So bleiben Daten aktuell</h2>
+      <ol style="list-style:none;margin:0;padding:0;border-bottom:1px solid #E4E2D9"><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#12151A;color:#C6F432;display:flex;align-items:center;justify-content:center;font-weight:700">1</span><span><b style="font-size:17px">Zeitplan für alle Abrufe</b><br><span style="color:#4A4F57;font-size:15px">Das Hosting hat keinen Cron. GitHub Actions startet die Läufe deshalb per SSH, so wie bei der Transportbörse die Sicherung. Jede Quelle hat ihren eigenen Takt im Quellenregister, nicht alles alle 15 Minuten.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#12151A;color:#C6F432;display:flex;align-items:center;justify-content:center;font-weight:700">2</span><span><b style="font-size:17px">Wiederholbar und nachholbar</b><br><span style="color:#4A4F57;font-size:15px">Jeder Lauf kann gefahrlos erneut laufen. Nach einem Ausfall holt der nächste Lauf Versäumtes nach, wenn die Quelle Historie liefert. Reine Momentaufnahmen wie Prognosen bleiben dann eine ausgewiesene Datenlücke.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#12151A;color:#C6F432;display:flex;align-items:center;justify-content:center;font-weight:700">3</span><span><b style="font-size:17px">Frische-Wächter</b><br><span style="color:#4A4F57;font-size:15px">Ein Endpunkt meldet je Quelle, ob die Daten nach ihrem eigenen Takt noch aktuell sind. Ein externer, kostenloser Überwachungsdienst fragt ihn regelmäßig ab und schickt dir bei Störung eine E-Mail. So fällt auch auf, wenn der Zeitplan selbst ausfällt.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#12151A;color:#C6F432;display:flex;align-items:center;justify-content:center;font-weight:700">4</span><span><b style="font-size:17px">Format-Wächter je Quelle</b><br><span style="color:#4A4F57;font-size:15px">Ein täglicher Test prüft, ob jede Quelle noch das erwartete Format liefert. Der Preisindex von Eurostat lieferte 2026 unbemerkt zehn Monate alte Werte, weil der Datensatz umgestellt wurde. Künftig steht dann „Datenlücke“ und du bekommst eine Meldung, statt dass eine falsche Zahl erscheint.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#12151A;color:#C6F432;display:flex;align-items:center;justify-content:center;font-weight:700">5</span><span><b style="font-size:17px">KI läuft selbstständig, aber mit Bremse</b><br><span style="color:#4A4F57;font-size:15px">Die KI-Läufe stehen im selben Zeitplan. Es gibt ein festes Tagesbudget mit automatischer Abschaltung. Bei Fehler oder leerem Guthaben bekommst du eine E-Mail, und die Seite zeigt eine Lücke statt eines Ersatztexts.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#12151A;color:#C6F432;display:flex;align-items:center;justify-content:center;font-weight:700">6</span><span><b style="font-size:17px">Updates und Sicherheit</b><br><span style="color:#4A4F57;font-size:15px">Abhängigkeiten werden automatisch als Vorschläge angelegt, die Tests laufen von selbst. Nur bei grünen Tests würde ich Sicherheits-Updates automatisch übernehmen. Dazu die tägliche Datenbanksicherung wie bei der Transportbörse.</span></span></li></ol>
+    </section>
+    <section style="flex:1 1 360px;min-width:0;align-self:flex-start;background:#FFFFFF;border:1px solid #E4E2D9;border-radius:22px;padding:30px">
+      <h2 style="margin:0 0 8px;font-family:'Space Grotesk',sans-serif;font-size:24px">Ehrlich gesagt: nicht ganz null</h2>
+      <p style="margin:0 0 16px;color:#4A4F57;font-size:15px">Ein Betrieb ganz ohne Arbeit ist bei 25 fremden Datenquellen nicht zu versprechen. Was realistisch bei dir ankommt:</p>
+      <ul style="margin:0;padding-left:20px;font-size:15px"><li style="margin:0 0 10px"><b>Störungsmeldungen</b> per E-Mail, voraussichtlich selten.</li><li style="margin:0 0 10px"><b>KI-Guthaben</b> bei Anthropic aufladen, wenn es zur Neige geht.</li><li style="margin:0 0 10px"><b>Einmalige Registrierungen</b> für EPPO und ASFINAG, falls diese Quellen aktiv werden sollen.</li><li style="margin:0 0 10px"><b>Quelle ändert sich:</b> dann passe ich den Abruf an. Bis dahin zeigt die Seite die Lücke.</li><li style="margin:0 0 10px"><b>Fachliche Entscheidungen</b> wie die Preislogik oder die Neukalibrierung der Ampelschwellen nach einem Jahr Daten.</li><li style="margin:0 0 10px"><b>Rechtstexte</b> für Impressum und Datenschutz.</li></ul>
+    </section>
+  </div>
+
+  <h2 style="margin:0 0 8px;font-family:'Space Grotesk',sans-serif;font-size:30px;letter-spacing:-0.02em">So kommen neue Kategorien dazu</h2>
+  <p style="margin:0 0 8px;max-width:760px;color:#4A4F57">Die Plattform kennt keine feste Zahl von Radaren. Es gibt ein Register, aus dem Portal, Navigation und Umschalter entstehen.</p>
+  <ol style="list-style:none;margin:0;padding:0;border-bottom:1px solid #E4E2D9;max-width:900px"><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#12151A;color:#C6F432;display:flex;align-items:center;justify-content:center;font-weight:700">1</span><span><b style="font-size:17px">Kachel anlegen, ohne Code</b><br><span style="color:#4A4F57;font-size:15px">Im Admin: Name, Symbol, Texte auf Deutsch und Englisch, Status (In Planung, Beta, Verfügbar) und Reihenfolge. Portal-Kachel und Radar-Umschalter entstehen daraus automatisch. Die acht Radare sind schon nur Einträge in diesem Register.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#12151A;color:#C6F432;display:flex;align-items:center;justify-content:center;font-weight:700">2</span><span><b style="font-size:17px">Inhalt entwickeln, mit mir</b><br><span style="color:#4A4F57;font-size:15px">Jedes Radar ist ein eigenes Modul mit Konfiguration: Entitäten, Dimensionen, Gewichte, Schwellen und Quellen. Gemeinsame Quellen wie Wetter, GDACS oder Wechselkurse werden wiederverwendet, es gibt sie nur einmal.</span></span></li><li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #E4E2D9"><span style="width:36px;height:36px;border-radius:50%;background:#12151A;color:#C6F432;display:flex;align-items:center;justify-content:center;font-weight:700">3</span><span><b style="font-size:17px">Zuerst als Referenz starten</b><br><span style="color:#4A4F57;font-size:15px">Neue Quellen laufen zuerst ohne Einfluss auf Scores, wie vereinbart. Erst nach Prüfung geht ein Radar auf „Verfügbar“.</span></span></li></ol>
+  <p style="margin:20px 0 0;max-width:900px;color:#4A4F57;font-size:15px">Wichtig: Die Kachel braucht keinen Code. Ein Radar mit echten Daten und eigener Bewertung braucht Entwicklung, die der gemeinsame Kern aber stark verkürzt.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

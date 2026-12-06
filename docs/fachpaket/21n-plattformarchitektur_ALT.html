@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>21n Plattformarchitektur</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F6F7FA; --surface:#FFFFFF; --surface-2:#EDEFF4;
+  --text:#12151C; --text-muted:#5B6472; --text-faint:#8790A0;
+  --border:#DFE3EA; --border-strong:#C7CDD8;
+  --accent:#3949E0; --accent-soft:#E9EAFB; --accent-soft-fg:#2E3AC0;
+  --good:#1C7A34; --good-soft:#E3F5E7;
+  --warn:#946C00; --warn-soft:#FBF1D8;
+  --risk:#B8271F; --risk-soft:#FBE5E3;
+  --new:#5B6472; --new-soft:#EDEFF4;
+  --shadow:0 1px 2px rgba(20,24,34,.04), 0 8px 24px rgba(20,24,34,.06);
+  --radius:14px;
+  --font-display:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono','SF Mono',Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0D0F14; --surface:#161922; --surface-2:#1C202B;
+    --text:#EDEFF3; --text-muted:#9AA3B2; --text-faint:#6B7385;
+    --border:#2A2F3A; --border-strong:#3A4152;
+    --accent:#7C87FF; --accent-soft:#1E2240; --accent-soft-fg:#AEB6FF;
+    --good:#5FCB7C; --good-soft:#132A1B;
+    --warn:#E8C158; --warn-soft:#2C230C;
+    --risk:#F0837A; --risk-soft:#301715;
+    --new:#9AA3B2; --new-soft:#1C202B;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:var(--font-display);text-wrap:balance;margin:0;color:var(--text);}
+.mono{font-family:var(--font-mono);}
+p{margin:0 0 12px;}
+a{color:var(--accent);}
+.masthead{border-bottom:1px solid var(--border);background:var(--surface);}
+.masthead-inner{max-width:1280px;margin:0 auto;padding:28px 28px 26px;display:flex;flex-direction:column;gap:6px;}
+.eyebrow{font-family:var(--font-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:500;}
+.masthead h1{font-size:30px;font-weight:800;letter-spacing:-.01em;}
+.masthead .sub{color:var(--text-muted);font-size:15px;max-width:60ch;}
+.masthead .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-family:var(--font-mono);font-size:12px;color:var(--text-faint);}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:36px 28px 100px;max-width:1280px;margin:0 auto;align-items:start;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;gap:20px;padding:20px 18px 70px;}}
+.toc{position:sticky;top:20px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 40px);overflow-y:auto;}
+.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--text-muted);text-decoration:none;font-size:12.5px;line-height:1.4;}
+.toc a:hover{background:var(--surface-2);color:var(--text);}
+.toc .toc-num{font-family:var(--font-mono);color:var(--text-faint);margin-right:6px;}
+.toc-group-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);font-weight:600;margin:14px 0 4px;padding:0 10px;}
+.toc-group-label:first-child{margin-top:0;}
+@media (max-width:900px){
+  .toc{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+  .toc a{padding:5px 10px;background:var(--surface-2);border-radius:999px;}
+  .toc-group-label{display:none;}
+}
+main{min-width:0;}
+.lede{font-size:16.5px;color:var(--text-muted);max-width:68ch;margin-bottom:28px;}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:44px;}
+.summary-tile{background:var(--surface);padding:16px 18px;}
+.summary-tile .num{font-family:var(--font-mono);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;}
+.summary-tile .num .unit{font-size:13px;color:var(--text-faint);margin-left:2px;}
+.summary-tile .label{font-size:11.5px;color:var(--text-muted);margin-top:3px;}
+.summary-tile.flag .num{color:var(--risk);}
+section.doc-section{padding-top:46px;margin-top:46px;border-top:1px solid var(--border);scroll-margin-top:20px;}
+section.doc-section:first-of-type{border-top:none;margin-top:0;padding-top:0;}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;}
+.sec-num{font-family:var(--font-mono);font-size:13px;color:var(--accent);font-weight:500;min-width:22px;}
+.sec-head h2{font-size:21px;font-weight:700;}
+.sec-intro{color:var(--text-muted);margin-bottom:18px;max-width:68ch;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);}
+.card + .card{margin-top:12px;}
+.card h3{font-size:14px;font-weight:700;margin-bottom:6px;}
+.card h3 .mono{font-weight:500;color:var(--text-muted);font-size:12.5px;margin-left:8px;}
+.finding{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--border);}
+.finding:first-child{border-top:none;padding-top:0;}
+.finding .mark{width:6px;border-radius:3px;flex-shrink:0;background:var(--border-strong);}
+.finding.risk .mark{background:var(--risk);}
+.finding.warn .mark{background:var(--warn);}
+.finding-body h4{font-size:14px;font-weight:700;margin-bottom:4px;}
+.finding-body p{font-size:13.5px;color:var(--text-muted);margin-bottom:6px;}
+.evidence{font-family:var(--font-mono);font-size:12px;color:var(--text-faint);background:var(--surface-2);border-radius:6px;padding:6px 9px;display:inline-block;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);}
+th{text-align:left;font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);font-weight:500;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+td.mono{font-family:var(--font-mono);font-size:12.5px;}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.pill-keep{background:var(--good-soft);color:var(--good);}
+.pill-refactor{background:var(--warn-soft);color:var(--warn);}
+.pill-new{background:var(--new-soft);color:var(--new);}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.codeblock{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;overflow-x:auto;}
+.codeblock pre{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.65;white-space:pre;}
+.dim{color:var(--text-faint);}
+.hl{color:var(--accent-soft-fg);}
+.roadmap{display:flex;flex-direction:column;counter-reset:step;}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding:14px 0;position:relative;}
+.step:not(:last-child)::after{content:"";position:absolute;left:15px;top:38px;bottom:-14px;width:1px;background:var(--border);}
+.step-num{counter-increment:step;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-soft-fg);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;font-weight:600;z-index:1;}
+.step-num::before{content:counter(step);}
+.step h4{font-size:14.5px;font-weight:700;margin-bottom:3px;}
+.step p{font-size:13.5px;color:var(--text-muted);margin:0;}
+.step .why{font-size:12px;color:var(--text-faint);margin-top:5px;font-style:italic;}
+.diagram{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;overflow-x:auto;}
+.qa{background:var(--accent-soft);border-radius:var(--radius);padding:18px 20px;margin:18px 0;}
+.qa .q{font-weight:700;font-size:14px;margin-bottom:6px;}
+.qa .a{font-size:13.5px;}
+.qa .a strong{color:var(--accent-soft-fg);}
+.hint{font-size:12.5px;color:var(--text-faint);margin-top:8px;}
+ul.tight{margin:0;padding-left:18px;}
+ul.tight li{margin-bottom:6px;font-size:13.5px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (max-width:640px){.two-col{grid-template-columns:1fr;}}
+footer.doc-footer{max-width:1280px;margin:0 auto;padding:0 28px 60px;color:var(--text-faint);font-size:12px;}
+</style>
+</head>
+<body>
+<div class="masthead">
+  <div class="masthead-inner">
+    <span class="eyebrow">IST-Analyse &amp; Zielarchitektur-Vorschlag · Phase 1–2</span>
+    <h1>21n Plattformarchitektur</h1>
+    <p class="sub">Von FrischeRadar als Einzellösung zu 21n als modularer Supply-Chain-Risk-Intelligence-Plattform — ohne das Bestehende zu verlieren.</p>
+    <div class="meta">
+      <span>21n.at · WordPress + Elementor 4.2.3</span>
+      <span>Plugin „frischeradar“ v2.0.0</span>
+      <span>Stand 07.09.2026</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc">
+    <div class="toc-group-label">Bestandsaufnahme</div>
+    <a href="#s1"><span class="toc-num">01</span>IST-Architektur</a>
+    <a href="#s2"><span class="toc-num">02</span>Schwachstellen</a>
+    <div class="toc-group-label">Zielbild</div>
+    <a href="#s3"><span class="toc-num">03</span>Zielarchitektur</a>
+    <a href="#s4"><span class="toc-num">04</span>Navigation</a>
+    <a href="#s5"><span class="toc-num">05</span>Frontend-Komponenten</a>
+    <a href="#s6"><span class="toc-num">06</span>Backend-Module</a>
+    <a href="#s7"><span class="toc-num">07</span>Shared Data Layer</a>
+    <a href="#s8"><span class="toc-num">08</span>Datenbankmodell</a>
+    <a href="#s9"><span class="toc-num">09</span>API &amp; Caching</a>
+    <a href="#s10"><span class="toc-num">10</span>Risk Engine</a>
+    <a href="#s11"><span class="toc-num">11</span>Branchenmodule</a>
+    <div class="toc-group-label">Prozess &amp; Governance</div>
+    <a href="#s12"><span class="toc-num">12</span>Versionierung</a>
+    <a href="#s13"><span class="toc-num">13</span>Git &amp; Release</a>
+    <a href="#s14"><span class="toc-num">14</span>DB-Migrationen</a>
+    <div class="toc-group-label">Umsetzung</div>
+    <a href="#s15"><span class="toc-num">15</span>Migrationsplan</a>
+    <a href="#s16"><span class="toc-num">16</span>Risiken</a>
+    <a href="#s17"><span class="toc-num">17</span>Schritte nach Priorität</a>
+    <a href="#s18"><span class="toc-num">18</span>Keep / Refactor / New</a>
+  </nav>
+
+  <main>
+    <p class="lede">Diese Analyse beruht auf dem tatsächlichen, laufenden Code hinter 21n.at — nicht auf Annahmen. Alle Zahlen unten sind gegen das echte Repository geprüft.</p>
+
+    <div class="summary-grid">
+      <div class="summary-tile"><div class="num">14.810</div><div class="label">Zeilen PHP, 29 Dateien</div></div>
+      <div class="summary-tile"><div class="num">1<span class="unit">Branche</span></div><div class="label">Fresh Produce, keine weitere</div></div>
+      <div class="summary-tile"><div class="num">20+</div><div class="label">externe APIs, je eigener Aufruf</div></div>
+      <div class="summary-tile"><div class="num">13</div><div class="label">REST-Endpunkte, 1 Namespace</div></div>
+      <div class="summary-tile"><div class="num">15</div><div class="label">Git-Commits, ein Branch</div></div>
+      <div class="summary-tile flag"><div class="num">0</div><div class="label">Git-Remote (kein Backup)</div></div>
+      <div class="summary-tile flag"><div class="num">2.0.0</div><div class="label">Plugin-Version seit Monaten unverändert</div></div>
+    </div>
+
+    <section class="doc-section" id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>IST-Architektur von 21n</h2></div>
+      <p class="sec-intro">21n.at ist heute technisch identisch mit „FrischeRadar“ — es gibt noch keine Plattformebene, keine zweite Branche, keine getrennte Marketingseite.</p>
+      <div class="card"><h3>Stack</h3><p>WordPress (Theme „Twenty Twenty-Five“, unverändert) · Elementor 4.2.3 als Page-Builder · ein einziges Custom-Plugin <span class="mono">frischeradar</span> (v2.0.0) · kein Build-Step, kein npm, kein Composer, kein JS-Framework — serverseitiges PHP + eingebettetes Vanilla-JS pro Seite.</p></div>
+      <div class="card"><h3>Seitenstruktur <span class="mono">6 Elementor-Widgets → 6 Seiten</span></h3><p>Live-Dashboard, Entscheidungen, Regionen, Markt &amp; Relevanz, Wochenbriefing, Methodik. Jede Seite = ein monolithisches <span class="mono">template-*.php</span> mit eigenem <span class="mono">&lt;style&gt;</span>-Block, eigenem Vanilla-JS, eigenem Satz CSS-Variablen (bis zu 1.902 Zeilen: <span class="mono">template-dashboard.php</span>).</p></div>
+      <div class="card"><h3>Risk Engine <span class="mono">includes/scoring.php · 1.211 Zeilen</span></h3><p>Eine zentrale Funktion (<span class="mono">frr_compute_alle_ergebnisse()</span>) berechnet alle 60 Sorten neu, alle 15 Minuten. Acht Risikodimensionen → Gesamtrisiko → Business Impact Score → Decision Priority → Handlungsempfehlung. Gewichte und Schwellenwerte liegen als PHP-Konstanten direkt im Code.</p></div>
+      <div class="card"><h3>Datenquellen <span class="mono">6 Dateien, je eigene Fetch-Funktionen</span></h3><p>Open-Meteo, GeoSphere Austria, MeteoAlarm, GDACS, Eurostat (Comext, Preisindex, Agrarproduktion), DG AGRI, AMA-Marktbericht, JRC MARS, RASFF, EPPO, Frankfurter.app, aWATTar, Anthropic (3× separat) — jede Quelle mit eigenem Transient-Cache, eigenem <span class="mono">frr_set_source_status()</span>-Aufruf, direkt aus der jeweiligen Fachdatei heraus aufgerufen.</p></div>
+      <div class="card"><h3>Persistenz</h3><p><strong>3 eigene Tabellen:</strong> <span class="mono">wp_frr_snapshots</span> (Zeitreihe, wächst unbegrenzt), <span class="mono">wp_frr_annotations</span>, <span class="mono">wp_frr_gewichte</span>. <strong>Sehr viele <span class="mono">wp_options</span>-Einträge</strong> für Caches, Quellenstatus, KI-Ergebnisse und Archive (u. a. das 7-Tage-Nachrichtenarchiv, RASFF-Cache mit aktuell ~120 Einträgen). <strong>WP-Transients</strong> für kurzlebige API-Antworten.</p></div>
+      <div class="card"><h3>Betrieb</h3><p>7 WP-Cron-Events: 15-Min-Haupttakt + 6 tägliche Läufe, gestaffelt 06:00–07:15. REST-API unter einem Namespace <span class="mono">frischeradar/v1</span>, 13 Endpunkte, ausschließlich produktbezogen.</p></div>
+    </section>
+
+    <section class="doc-section" id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Schwachstellen der aktuellen Architektur</h2></div>
+      <p class="sec-intro">Keine davon ist ein Fehler im heutigen Sinn — FrischeRadar funktioniert. Es sind Annahmen, die nur so lange stimmen, wie es genau eine Branche gibt.</p>
+      <div class="card">
+        <div class="finding risk"><div class="mark"></div><div class="finding-body"><h4>Kein geteilter Komponenten-Layer</h4><p>Ampelfarben, Radien, Card-Stile sind in jeder Template-Datei separat definiert. Neue Ampelstufen (z. B. „Beobachten“, „Kritisch“) mussten wiederholt manuell in 3–4 Dateien synchron nachgezogen werden.</p><span class="evidence">--green-bg, --yellow-bg, --red-bg dupliziert in 4+ template-*.php</span></div></div>
+        <div class="finding risk"><div class="mark"></div><div class="finding-body"><h4>Externe APIs ohne geteilten Cache</h4><p>Jede Quelle wird direkt aus der jeweiligen Fachdatei angefragt. Bräuchte eine zweite Branche dieselben Wetterdaten für Spanien, gäbe es keinen Mechanismus, das zu erkennen — dieselbe Open-Meteo-Anfrage würde unabhängig ein zweites Mal gestellt.</p></div></div>
+        <div class="finding warn"><div class="mark"></div><div class="finding-body"><h4><span class="mono">wp_options</span> als De-facto-Datenbank</h4><p>Für Konfiguration gedacht, wird aber zunehmend für wachsende, strukturierte Datensätze genutzt (Nachrichtenarchiv, RASFF-Cache) — ohne Indizierung, ohne Abfragemöglichkeit außer PHP-seitigem Filtern.</p></div></div>
+        <div class="finding warn"><div class="mark"></div><div class="finding-body"><h4>Unbegrenzt wachsende Zeitreihe</h4><p><span class="mono">wp_frr_snapshots</span> erhält alle 15 Minuten × 60 Produkte neue Zeilen (~5.760/Tag) ohne erkennbare Aufräum-Logik.</p></div></div>
+        <div class="finding risk"><div class="mark"></div><div class="finding-body"><h4>Branchenlogik hartkodiert</h4><p>Gewichte wie <span class="mono">FRR_IMPACT_GEWICHT_MARKTGROESSE</span> sind PHP-Konstanten in <span class="mono">scoring.php</span>. Für eine zweite Branche müsste diese Datei kopiert oder aufwändig verzweigt werden — genau das, was vermieden werden soll.</p></div></div>
+        <div class="finding"><div class="mark"></div><div class="finding-body"><h4>„Ein Widget = eine Seite = eine Branche“</h4><p>Die Elementor-Widget-Struktur kennt kein Konzept für „eine Navigation, mehrere Branchen per Switcher“.</p></div></div>
+        <div class="finding risk"><div class="mark"></div><div class="finding-body"><h4>Keine Versionierung, kein Backup</h4><p>Plugin-Version seit Beginn unverändert (2.0.0) trotz Dutzender funktionaler Erweiterungen. Git-Repository lokal, 15 Commits, <strong>kein Remote</strong> — der gesamte Code existiert nur auf einem Rechner.</p></div></div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Empfohlene Zielarchitektur</h2></div>
+      <p class="sec-intro">Leitprinzip: <strong>extrahieren und umhüllen, nicht neu bauen</strong> (Strangler-Fig-Pattern). FrischeRadar bleibt bestehen und wird schrittweise an eine neue, dünne Plattformschicht angeschlossen — nie umgekehrt.</p>
+      <div class="diagram">
+<pre class="mono" style="margin:0;font-size:12.5px;line-height:1.75;">
+                              <span class="hl">21n Plattform</span>
+                                    │
+                 ┌──────────────────┴──────────────────┐
+                 │                                      │
+          <span class="hl">Platform Core</span>                      <span class="hl">21n Intelligence Engine</span>
+   Solution Switcher · Nav · Auth              Signal → Risk → Exposure →
+                                            Business Impact → Decision → Action
+                 │                                      │
+                 └──────────────────┬──────────────────┘
+                                    │
+                          <span class="hl">Shared Data Layer</span>
+              Countries · Regions · Weather · Events · Market Data
+                                    │
+            ┌───────────────────────┼───────────────────────┐
+            │                       │                       │
+      <span class="hl">Fresh Produce</span>           <span class="dim">Food Manufacturing</span>            <span class="dim">Packaging</span>
+      (FrischeRadar,                (später, gleiches               (später)
+       bleibt bestehen)              Muster)
+      Dashboard · Entscheidungen · Regionen · Markt · Briefing · Methodik</pre>
+      </div>
+      <h3 style="font-size:15px;margin:26px 0 10px;">Marketing-Seite vs. Anwendung trennen</h3>
+      <div class="qa">
+        <div class="q">www.21n.at + app.21n.at (Subdomain) — nicht /app als Pfad</div>
+        <div class="a">Subdomains lassen sich in WordPress sauberer trennen als ein Pfad-Präfix innerhalb einer Installation. <strong>SEO:</strong> die Marketingseite wird voll indexiert, die App sauber per <span class="mono">robots.txt</span> ausgeschlossen. <strong>Sicherheit:</strong> getrennte Subdomains erlauben unterschiedliche Security-Header/Sessions. <strong>Skalierbarkeit:</strong> weitere Branchen werden Pfade unter <span class="mono">app.21n.at</span> (<span class="mono">/fresh-produce</span>, <span class="mono">/food-manufacturing</span>). <strong>Wartbarkeit:</strong> die heutige FrischeRadar-Installation kann nahezu unverändert zu <span class="mono">app.21n.at</span> werden, während <span class="mono">www.21n.at</span> neu und schlank als Plattform-Schaufenster entsteht.</div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Navigationsstruktur</h2></div>
+      <p class="sec-intro">Dreistufig wie gefordert. Stufe 3 ist bereits vorhanden und bleibt unverändert — nur Stufe 1 und 2 sind neu.</p>
+      <div class="table-wrap"><table>
+        <tr><th style="width:110px;">Ebene</th><th>Inhalt</th><th>Status</th></tr>
+        <tr><td><strong>1 — Plattform</strong></td><td>21n-Header mit Solution Switcher</td><td><span class="pill pill-new">Neu</span></td></tr>
+        <tr><td><strong>2 — Branche</strong></td><td>Fresh Produce · Food Manufacturing · Packaging</td><td><span class="pill pill-new">Neu</span></td></tr>
+        <tr><td><strong>3 — Module</strong></td><td>Dashboard · Entscheidungen · Regionen · Markt &amp; Relevanz · Wochenbriefing · Methodik</td><td><span class="pill pill-keep">Bleibt exakt so</span></td></tr>
+      </table></div>
+      <p class="hint">Der Solution Switcher verlinkt auf die jeweilige Branchen-Startseite — kein Umbau der bestehenden <span class="mono">frr_seiten_nav_html()</span> nötig, nur eine zusätzliche Ebene darüber.</p>
+    </section>
+
+    <section class="doc-section" id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Frontend-Komponentenarchitektur</h2></div>
+      <p class="sec-intro">Größtes Refactoring-Potenzial — aber in kleinen, risikoarmen Schritten, kein Rewrite.</p>
+      <div class="roadmap">
+        <div class="step"><div class="step-num"></div><div><h4>CSS-Tokens konsolidieren</h4><p>Ampelfarben und Basiswerte in eine gemeinsame <span class="mono">shared/tokens.css</span> auslagern, alle Templates binden sie per <span class="mono">wp_enqueue_style</span> ein.</p><p class="why">Sofort machbar, kein Architekturumbau — behebt genau das Problem aus Abschnitt 2.</p></div></div>
+        <div class="step"><div class="step-num"></div><div><h4>Wiederkehrende Bausteine zentralisieren</h4><p>Risk-Pill, Confidence-Zeile, Quellen-Badge als PHP-Helper (z. B. <span class="mono">frr_render_pill()</span>) statt wiederholtem Inline-HTML.</p><p class="why">Das Muster existiert stellenweise schon (<span class="mono">renderConfidenceZeile()</span>), nur nicht konsequent.</p></div></div>
+        <div class="step"><div class="step-num"></div><div><h4>Kein Wechsel zu React/Vue</h4><p>Für den aktuellen Umfang wäre das ein Rewrite ohne echten Mehrwert.</p><p class="why">Verstößt gegen die Vorgabe „FrischeRadar nicht verschlechtern“.</p></div></div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Backend-Modulstruktur</h2></div>
+      <p class="sec-intro">Die vorgeschlagene Ordnerstruktur (<span class="mono">/core</span>, <span class="mono">/data</span> …) ist im Prinzip richtig, passt aber nicht 1:1 auf WordPress — WP lädt Plugins als eigenständige Einheiten, es gibt kein zentrales App-Bootstrapping wie bei Laravel/Symfony. Sinnvoller für diesen Stack:</p>
+      <div class="codeblock"><pre>wp-content/plugins/
+├── <span class="hl">21n-platform/</span>          <span class="dim"># NEU — Shared Layer, ein eigenständiges Plugin</span>
+│   └── includes/
+│       ├── data/           <span class="dim"># zentrale Fetch-Funktionen: Wetter, Länder, GDACS …</span>
+│       ├── risk-engine/     <span class="dim"># konfigurierbare Scoring-Bausteine</span>
+│       ├── ui/              <span class="dim"># gemeinsame Render-Helfer, CSS-Tokens</span>
+│       └── config/          <span class="dim"># Branchen-Gewichtungen als PHP/JSON</span>
+├── <span class="hl">frischeradar/</span>          <span class="dim"># BESTEHEND — bleibt eigenständiges Plugin</span>
+│   └── ...                  <span class="dim"># wie heute, schrittweise auf 21n-platform/data umgestellt</span>
+└── <span class="hl">food-manufacturing/</span>    <span class="dim"># SPÄTER, gleiches Muster wie frischeradar/</span></pre></div>
+      <p class="hint">Jede Branche bleibt ein eigenes WP-Plugin und referenziert <span class="mono">21n-platform</span> als Abhängigkeit — vergleichbar mit WooCommerce-Erweiterungen, die von WooCommerce selbst abhängen.</p>
+    </section>
+
+    <section class="doc-section" id="s7">
+      <div class="sec-head"><span class="sec-num">07</span><h2>Shared Data Layer</h2></div>
+      <p class="sec-intro">Eigene Tabellen im <span class="mono">21n-platform</span>-Plugin — nicht <span class="mono">wp_options</span>.</p>
+      <div class="codeblock"><pre>wp_21n_countries       <span class="dim">(id, name, iso2, iso3, meteoalarm_slug, …)</span>
+wp_21n_weather_cache   <span class="dim">(location_key, fetched_at, ttl_seconds, payload_json)</span>
+wp_21n_source_status   <span class="dim">(source_name, module, kind, status, last_ok, last_error, …)</span></pre></div>
+      <p style="margin-top:14px;">Idealer erster Kandidat: <span class="mono">frr_land_codes_map()</span> — bereits heute eine saubere, zentrale Referenztabelle als PHP-Array, von mehreren Modulen genutzt (RASFF, JRC MARS, Wetter, Länderrisiko) und inhaltlich nicht FrischeRadar-spezifisch.</p>
+    </section>
+
+    <section class="doc-section" id="s8">
+      <div class="sec-head"><span class="sec-num">08</span><h2>Datenbankmodell &amp; Single Source of Truth</h2></div>
+      <p class="sec-intro">Master-IDs wie gefordert (Country ID, Region ID, Supplier ID, Product ID …). Länder-/Regionsdaten sind der einzige Bereich, der heute schon faktisch branchenübergreifend gedacht ist. Risikoarmer erster Schritt:</p>
+      <p><span class="mono">frr_land_codes_map()</span> → Aufruf einer neuen <span class="mono">21n_land_codes_map()</span>, Signatur bleibt gleich, nur die Quelle wandert in <span class="mono">wp_21n_countries</span>. Für FrischeRadar unsichtbar, ab dann für jede neue Branche wiederverwendbar.</p>
+    </section>
+
+    <section class="doc-section" id="s9">
+      <div class="sec-head"><span class="sec-num">09</span><h2>API- &amp; Caching-Architektur</h2></div>
+      <div class="diagram" style="padding:18px 24px;"><pre class="mono" style="margin:0;font-size:12.5px;line-height:2;">External API → <span class="hl">Central Data Service</span> → DB / Cache → <span class="hl">21n Intelligence Engine</span> → Fresh Produce / Food Mfg. / Packaging</pre></div>
+      <p style="margin-top:14px;">Ein zentraler Fetch-Wrapper: prüft zuerst einen gültigen Cache-Eintrag (DB-Tabelle statt Transient — übersteht auch versehentliche Cache-Flushes), ruft bei Miss die externe API auf, speichert Ergebnis + Quelle + Zeitstempel, gibt immer dieselbe Struktur zurück — unabhängig vom aufrufenden Modul.</p>
+      <p class="hint">Bereits vorhandenes, verallgemeinerbares Muster: <span class="mono">frr_anthropic_messages_api()</span> (Retry-Wrapper für die KI-Aufrufe) ist strukturell schon genau dieses Prinzip, nur für einen einzelnen Anbieter.</p>
+    </section>
+
+    <section class="doc-section" id="s10">
+      <div class="sec-head"><span class="sec-num">10</span><h2>Zentrale Risk Engine</h2></div>
+      <p class="sec-intro">SIGNAL → RISK → EXPOSURE → BUSINESS IMPACT → DECISION → ACTION ist genau das Muster, das <span class="mono">scoring.php</span> schon implementiert (8 Dimensionen → Gesamtrisiko → Business Impact Score → Decision Priority → Handlungsempfehlung).</p>
+      <p>Was fehlt, ist Konfigurierbarkeit: Gewichte sind aktuell PHP-Konstanten direkt im Code. Vorschlag: dieselbe Pipeline-Struktur beibehalten, Gewichte pro Branche aus einer ladbaren Konfiguration beziehen (<span class="mono">config/</span>).</p>
+    </section>
+
+    <section class="doc-section" id="s11">
+      <div class="sec-head"><span class="sec-num">11</span><h2>Branchenmodule</h2></div>
+      <div class="two-col">
+        <div class="card"><h3>Fresh Produce</h3><p>= FrischeRadar, 1:1 bestehend. Sorten, Herkunftsregionen, Saisonalität.</p></div>
+        <div class="card"><h3>Food Manufacturing / Packaging</h3><p>Gleiches Grundgerüst (Signal → Risk → Decision), eigenes Datenmodell (Rohstoffe/Lieferanten/Werke statt Sorten), eigene Gewichtung. Kopplung an gemeinsame Signale über die Shared Data Layer, nicht über eigene Fetches.</p></div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="s12">
+      <div class="sec-head"><span class="sec-num">12</span><h2>Versionierungsstrategie</h2></div>
+      <p class="sec-intro">Semantic Versioning, wie gewünscht — unabhängig von allem anderen sofort einführbar.</p>
+      <div class="qa"><div class="q">Baseline: v3.0.0, nicht 2.0.0 fortschreiben</div><div class="a">Der tatsächliche Funktionsumfang (Decision Intelligence, JRC MARS, RASFF, AMA, drei KI-Features) liegt weit über dem, was der Header seit Monaten behauptet. <strong>MAJOR</strong>, weil „Decision Intelligence“ ein grundlegend neues Konzept gegenüber der reinen Risiko-Anzeige war. Ab v3.0.0: jede inhaltliche Änderung bekommt Versionssprung + Commit + CHANGELOG-Eintrag, <em>bevor</em> sie deployt wird.</div></div>
+    </section>
+
+    <section class="doc-section" id="s13">
+      <div class="sec-head"><span class="sec-num">13</span><h2>Git- &amp; Release-Strategie</h2></div>
+      <p class="sec-intro">Für die aktuelle Größe kein volles GitFlow — für Solo-/Zweier-Teams oft mehr Prozess-Overhead als Nutzen.</p>
+      <ul class="tight">
+        <li><span class="mono">main</span> = was auf 21n.at läuft, wie bisher.</li>
+        <li>Für größere, mehrstufige Arbeiten (wie diese Plattform-Migration) ein Feature-Branch (<span class="mono">feature/21n-platform</span>), erst nach Test gemergt.</li>
+        <li>Bugfixes/kleine Ergänzungen: weiterhin direkt auf <span class="mono">main</span>.</li>
+      </ul>
+      <div class="qa"><div class="q">Wichtiger als jedes Branching-Modell: einen Remote einrichten</div><div class="a">Ein privates GitHub-Repository reicht. Aktuell existiert der gesamte Code nur auf einem einzigen Rechner — das größte akute Risiko, unabhängig von der Plattform-Frage.</div></div>
+    </section>
+
+    <section class="doc-section" id="s14">
+      <div class="sec-head"><span class="sec-num">14</span><h2>Datenbank-Migrationen</h2></div>
+      <p>Ein funktionierendes Muster existiert bereits: <span class="mono">FRR_DB_SCHEMA_VERSION</span> + <span class="mono">init</span>-Hook-Selbstkorrektur in <span class="mono">db.php</span>. Vorschlag: dasselbe Muster für <span class="mono">21n-platform</span> übernehmen (<span class="mono">21N_DB_SCHEMA_VERSION</span>), jede Änderung als eigener, kommentierter <span class="mono">dbDelta</span>-Block — keine manuellen Änderungen an Produktivtabellen ohne dokumentierten Schritt.</p>
+    </section>
+
+    <section class="doc-section" id="s15">
+      <div class="sec-head"><span class="sec-num">15</span><h2>Migrationsplan</h2></div>
+      <p class="sec-intro">Schrittweise, kein Big Bang. FrischeRadar bleibt in <strong>jedem einzelnen Schritt</strong> voll funktionsfähig und live.</p>
+      <div class="roadmap">
+        <div class="step"><div class="step-num"></div><div><h4><span class="mono">21n-platform</span>-Plugin anlegen</h4><p>Leeres Grundgerüst, keinerlei Einfluss auf FrischeRadar.</p></div></div>
+        <div class="step"><div class="step-num"></div><div><h4>CSS-Tokens auslagern</h4><p>FrischeRadar bindet sie per Enqueue ein statt eigener Duplikate.</p><p class="why">Sofort sichtbarer Nutzen.</p></div></div>
+        <div class="step"><div class="step-num"></div><div><h4>Länder-Referenzdaten verschieben</h4><p><span class="mono">frr_land_codes_map()</span> in die Shared-Data-Tabelle, FrischeRadar liest über einen dünnen Kompatibilitäts-Wrapper.</p><p class="why">Für FrischeRadar unsichtbar.</p></div></div>
+        <div class="step"><div class="step-num"></div><div><h4>Fetch-Funktionen hinter den zentralen Cache legen</h4><p>Wetter, GDACS, RASFF — eine Funktion nach der anderen, jede einzeln testbar.</p></div></div>
+        <div class="step"><div class="step-num"></div><div><h4>Solution Switcher + Plattform-Navigation</h4><p>Rein additiv, ändert nichts an bestehenden Seiten.</p></div></div>
+        <div class="step"><div class="step-num"></div><div><h4>Zweite Branche als Proof-of-Concept</h4><p>Food Manufacturing, komplett auf der Shared Layer aufgesetzt.</p></div></div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="s16">
+      <div class="sec-head"><span class="sec-num">16</span><h2>Risiken der Umstellung</h2></div>
+      <ul class="tight">
+        <li><strong>Kein Remote-Backup</strong> — vor allem anderen beheben, kostet Minuten.</li>
+        <li><strong><span class="mono">wp_options</span>-Wachstum</strong>, falls Shared-Layer-Caches naiv dort statt in eigenen Tabellen landen.</li>
+        <li><strong>Über-Konfiguration</strong> — keine Branchen-Sonderfälle in die Risk Engine einbauen, bevor eine zweite Branche real existiert (YAGNI).</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="s17">
+      <div class="sec-head"><span class="sec-num">17</span><h2>Umsetzungsschritte nach Priorität</h2></div>
+      <div class="table-wrap"><table>
+        <tr><th style="width:40px;">#</th><th>Schritt</th><th style="width:130px;">Aufwand</th></tr>
+        <tr><td class="mono">1</td><td>Git-Remote einrichten</td><td>Minuten</td></tr>
+        <tr><td class="mono">2</td><td>CHANGELOG.md + Versionssprung auf v3.0.0</td><td>&lt; 1 Tag</td></tr>
+        <tr><td class="mono">3</td><td>CSS-Tokens-Konsolidierung</td><td>klein</td></tr>
+        <tr><td class="mono">4</td><td><span class="mono">21n-platform</span>-Grundgerüst</td><td>mittel</td></tr>
+        <tr><td class="mono">5</td><td>Länder-Referenzdaten + Wetter-Cache in Shared Layer</td><td>mittel</td></tr>
+        <tr><td class="mono">6</td><td>Solution Switcher + Plattform-Navigation</td><td>mittel</td></tr>
+        <tr><td class="mono">7</td><td>Zweite Branche als Proof-of-Concept</td><td>groß</td></tr>
+      </table></div>
+    </section>
+
+    <section class="doc-section" id="s18">
+      <div class="sec-head"><span class="sec-num">18</span><h2>Keep / Refactor / New</h2></div>
+      <p class="sec-intro">Im direkten Vergleich wird sichtbar, wie klein der „Neu“-Anteil gegenüber dem funktionierenden Bestand tatsächlich ist.</p>
+      <div class="table-wrap"><table>
+        <tr><th style="width:110px;">Status</th><th>Komponente</th></tr>
+        <tr><td><span class="pill pill-keep">Unverändert</span></td><td>scoring.php-Kernlogik · alle 6 FrischeRadar-Seiten · <span class="mono">wp_frr_*</span>-Tabellen · REST-Endpunkte · alle Cron-Jobs · alle Datenquellen-Integrationen (JRC MARS, RASFF, AMA, EPPO, DG AGRI)</td></tr>
+        <tr><td><span class="pill pill-refactor">Refactor</span></td><td>CSS-Tokens (Konsolidierung) · Länder-Referenzdaten (Verschiebung, gleiche Funktionssignatur) · externe Fetch-Funktionen (Cache-Wrapper drumherum, Logik bleibt)</td></tr>
+        <tr><td><span class="pill pill-new">Neu</span></td><td>Solution Switcher · 21n-Plattformnavigation · Shared-Data-Tabellen · zentraler Cache-/API-Wrapper · Food-Manufacturing-/Packaging-Module (nach demselben Muster wie FrischeRadar)</td></tr>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<footer class="doc-footer">21n Plattformarchitektur · Analyse-Basis: laufender Code auf 21n.at, geprüft 07.09.2026 · Phase 3 (Migrationsdetails) und Phase 4 (Umsetzung) folgen nach Freigabe dieses Vorschlags.</footer>
+</body>
+</html>
