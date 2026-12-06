@@ -64,3 +64,12 @@ details.proof summary::-webkit-details-marker{display:none}
 .empty{color:var(--muted);font-size:15px;margin:0}
 .rtable td b{font-weight:600}
 .prodchips{display:flex;flex-wrap:wrap;gap:6px}.prodchips a{background:#fff;border-radius:999px;padding:3px 11px;font-size:13px}
+/* Gliederung: Warengruppe → Bereiche */
+.subnav{border-top:1px solid rgba(0,0,0,.05)}
+.subnav .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;padding-top:8px;padding-bottom:8px;font-size:14px}
+.subnav .radarname{font-size:15px;font-weight:600}
+.subnav .radars{display:flex;gap:6px}.subnav .radars a{padding:3px 12px;border-radius:999px;background:var(--surface);color:var(--text)}.subnav .radars a.on{background:var(--accent);color:#fff}
+.subnav nav{display:flex;flex-wrap:wrap;gap:4px 22px}.subnav nav a{color:var(--muted)}.subnav nav a.on,.subnav nav a:hover{color:var(--text);font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tile{background:var(--surface);border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:14px;min-height:200px}
+.tile.off{opacity:.55}.tile h3{font-size:22px;font-weight:600}.tile p{margin:0;color:var(--muted)}

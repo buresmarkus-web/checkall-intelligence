@@ -14,6 +14,17 @@ use Illuminate\Http\Request;
 /** Benutzerseite (Lesezugriff). Alle angemeldeten Benutzer sehen derzeit alle Dashboards; Einschränkungen folgen später. */
 class AppController extends Controller
 {
+    public function home()
+    {
+        $available = collect(config('radars'))->where('status', 'available');
+        // Nur eine Warengruppe verfügbar: direkt dorthin, sonst Auswahl.
+        if ($available->count() === 1 && ! empty($available->first()['home'])) {
+            return redirect()->route($available->first()['home']);
+        }
+
+        return view('app.home', ['radars' => collect(config('radars'))]);
+    }
+
     public function overview(Request $request, DecisionBoard $board)
     {
         $rows = $board->rows();

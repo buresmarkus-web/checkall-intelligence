@@ -13,7 +13,7 @@ class LoginController extends Controller
 {
     public function show()
     {
-        return Auth::check() ? redirect()->route('app.overview') : view('app.login');
+        return Auth::check() ? redirect()->route('app.home') : view('app.login');
     }
 
     public function login(Request $request)
@@ -28,7 +28,7 @@ class LoginController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        return redirect()->intended(route('app.overview'));
+        return redirect()->intended(route('app.home'));
     }
 
     public function logout(Request $request)

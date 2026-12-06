@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Gliederung nach Warengruppe, KI-Läufe von Hand – 2026-12-08
+- Benutzerseite: `/app` = Warengruppen-Auswahl (bei nur einer verfügbaren Gruppe direkt weiter), darunter je Gruppe die Bereiche. Adressen jetzt `/app/obst-gemuese/…` (alte Adressen leiten weiter). Die Auswahl erscheint automatisch, sobald ein zweites Radar in `config/radars.php` auf „available“ steht und eine `home`-Route hat.
+- Admin: Navigation gegliedert in „Obst & Gemüse“ (Übersicht, KI-Einschätzung, Datenquellen, Methodik) und „Verwaltung“ (Benutzer).
+- KI-Einschätzung: „Alle 18 jetzt erzeugen“ und „Diese Gruppe erzeugen“ (Warteschlange, ein Lauf je Anfrage, stoppt bei Tagesbudget).
+- Entscheidung: Klumpen-Startwert bleibt 5 Sorten; Überprüfung nach 4 Wochen Echtdaten, danach Gewichtung nach Wichtigkeit statt reiner Zählung.
+
 ## Regionen, Methodik-Seite (Admin), überarbeitete Benutzerseite, Methodik 3.0.4 – 2026-12-08
 - Neu: Benutzerseite „Regionen“ (Sorten je Herkunftsland, Lage, Klumpenrisiko ab 5 Sorten je Land – Startwert in `freshradar_methodik.php`).
 - Neu: Admin-Seite „Methodik“ (nur Administratoren), alle Werte live aus der Konfiguration.

@@ -6,7 +6,7 @@
  * Neue Kategorie = neuer Eintrag + Icon unter resources/views/icons/<icon>.blade.php.
  */
 return [
-    ['key' => 'fresh',     'name' => 'FreshRadar',     'subtitle' => 'Obst & Gemüse',          'status' => 'available', 'icon' => 'fresh',     'from' => '#6BE06F', 'to' => '#26B24A'],
+    ['key' => 'fresh',     'slug' => 'obst-gemuese', 'home' => 'app.overview', 'name' => 'FreshRadar',     'subtitle' => 'Obst & Gemüse',          'status' => 'available', 'icon' => 'fresh',     'from' => '#6BE06F', 'to' => '#26B24A'],
     ['key' => 'commodity', 'name' => 'CommodityRadar', 'subtitle' => 'Rohstoffe',              'status' => 'planned',   'icon' => 'commodity', 'from' => '#E3B26E', 'to' => '#B07A32'],
     ['key' => 'energy',    'name' => 'EnergyRadar',    'subtitle' => 'Energie',                'status' => 'planned',   'icon' => 'energy',    'from' => '#FFB347', 'to' => '#FF7A14'],
     ['key' => 'logistics', 'name' => 'LogisticsRadar', 'subtitle' => 'Logistik',               'status' => 'planned',   'icon' => 'logistics', 'from' => '#5AC8FA', 'to' => '#0A84FF'],
