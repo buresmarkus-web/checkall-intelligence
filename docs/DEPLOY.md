@@ -10,11 +10,11 @@ Eigene Zugangsdaten nur für dieses Projekt, nichts von der Transportbörse mitv
 | `SSH_USER` | SSH-Benutzer |
 | `SSH_PRIVATE_KEY` | Privater Schlüssel (nur für dieses Projekt) |
 | `SSH_KNOWN_HOSTS` | Ausgabe von `ssh-keyscan -p <Port> <Host>` |
-| `DEPLOY_PATH` | Zielordner auf dem Server (Projektwurzel; Webroot muss auf `public/` zeigen) |
+| `DEPLOY_PATH` | `/home/.sites/919/site8354525/web/checkall-intelligence` (muss **in** `web/` liegen: open_basedir erlaubt PHP nur `web/` und `tmp/`) |
 
 ## Auf dem Server einmalig
 - `.env` im Projektordner anlegen (aus `.env.example`), mit `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, Datenbankdaten. Die `.env` wird nie vom Deploy überschrieben.
-- Domain checkall.at: Dokumentenstamm auf `<DEPLOY_PATH>/public` stellen.
+- Der Deploy kopiert `deploy/root.htaccess` nach `web/.htaccess`; sie leitet alle Aufrufe intern an `checkall-intelligence/public` weiter.
 - PHP für die Domain auf 8.3 oder 8.4.
 
 ## Geplante Jobs

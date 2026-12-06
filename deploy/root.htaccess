@@ -1,0 +1,5 @@
+# Liegt in web/ (Dokumentenstamm). Das Projekt liegt in web/checkall-intelligence,
+# weil open_basedir bei World4You nur web/ erlaubt. Alle Aufrufe gehen intern an public/.
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/checkall-intelligence/public/
+RewriteRule ^(.*)$ checkall-intelligence/public/$1 [L]
