@@ -65,9 +65,10 @@ class CollectorRunner
                 'status' => 'ok', 'last_run_at' => $now, 'last_ok_at' => $now, 'last_error' => null,
             ]);
         } catch (Throwable $e) {
-            $run->update(['status' => 'error', 'message' => $e->getMessage(), 'finished_at' => now()]);
+            $msg = \App\Modules\FreshRadar\Services\Credentials::redact($e->getMessage());
+            $run->update(['status' => 'error', 'message' => $msg, 'finished_at' => now()]);
             SourceStatus::updateOrCreate(['key' => $key], [
-                'status' => 'error', 'last_run_at' => now(), 'last_error' => $e->getMessage(),
+                'status' => 'error', 'last_run_at' => now(), 'last_error' => $msg,
             ]);
         }
 

@@ -50,10 +50,10 @@ class DatenquellenPageTest extends TestCase
             ->assertSee('data.eppo.int')
             ->assertSee('Nicht verbunden')
             ->assertSee('Key fehlt')
-            ->assertSee('EPPO_API_KEY');
+            ->assertSee('Zugang eintragen');
 
         $this->assertSame('missing', SourceStatus::keyState('eppo'));
-        config(['services.eppo.key' => 'dummy']);
+        \App\Modules\FreshRadar\Services\Credentials::set('eppo', 'dummy-wert-1234');
         $this->assertSame('set', SourceStatus::keyState('eppo'));
         $this->assertNull(SourceStatus::keyState('gdacs'));
     }

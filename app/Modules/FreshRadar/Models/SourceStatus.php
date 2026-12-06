@@ -31,15 +31,15 @@ class SourceStatus extends Model
         return ! empty(config("freshradar.sources.$key.collector"));
     }
 
-    /** null = braucht keinen Key, set = hinterlegt, missing = fehlt. Der Wert selbst wird nie gelesen oder angezeigt. */
+    /** null = braucht keinen Zugang, set = hinterlegt, missing = fehlt. Der Wert selbst wird nie gelesen oder angezeigt. */
     public static function keyState(string $key): ?string
     {
-        $path = config("freshradar.sources.$key.key_config");
-        if ($path === null) {
+        $name = config("freshradar.sources.$key.credential");
+        if ($name === null) {
             return null;
         }
 
-        return filled(config($path)) ? 'set' : 'missing';
+        return \App\Modules\FreshRadar\Services\Credentials::has($name) ? 'set' : 'missing';
     }
 
     /** current | stale | error | never | not_connected – „veraltet“ = letzter Erfolg älter als 3 Takte. */

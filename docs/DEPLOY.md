@@ -19,3 +19,6 @@ Eigene Zugangsdaten nur für dieses Projekt, nichts von der Transportbörse mitv
 
 ## Geplante Jobs
 Kein Cron beim Hosting → GitHub-Actions-Workflow mit `schedule:` ruft per SSH `php artisan <befehl>` auf (folgt mit den ersten Collectors).
+
+## API-Zugänge Dritter
+Werden im Admin unter **Datenquellen → Zugang eintragen** hinterlegt (verschlüsselt mit `APP_KEY`, nur schreibend). `APP_KEY` darf nach dem ersten Eintragen nicht mehr geändert werden, sonst müssen die Zugänge neu eingetragen werden.

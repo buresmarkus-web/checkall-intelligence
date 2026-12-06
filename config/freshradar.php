@@ -6,6 +6,12 @@
  * Neue Quelle = Eintrag hier + Collector-Klasse (Interface Collector).
  */
 return [
+    // API-Zugänge Dritter. Eintragen im Admin (Datenquellen → Zugang eintragen); 'config' = Rückfall aus der .env.
+    'credentials' => [
+        'eppo' => ['label' => 'EPPO API-Key', 'config' => 'services.eppo.key'],
+        'asfinag' => ['label' => 'ASFINAG persönlicher Link', 'config' => 'services.asfinag.url'],
+    ],
+
     'sources' => [
         'gdacs' => [
             'website' => 'https://www.gdacs.org',
@@ -92,10 +98,9 @@ return [
             'cadence_minutes' => 10080,
             'website' => 'https://data.eppo.int',
             'license' => 'Kostenloser API-Key nach Registrierung.',
-            'key_env' => 'EPPO_API_KEY',
-            'key_config' => 'services.eppo.key',
+            'credential' => 'eppo',
             'not_connected' => 'Collector noch nicht gebaut. Benötigt einen kostenlosen API-Key.',
-            'howto' => 'Registrieren auf data.eppo.int, Key in die .env auf dem Server eintragen: EPPO_API_KEY=… (nie im Chat oder Repo).',
+            'howto' => 'Registrieren auf data.eppo.int, dann hier in der Zeile „Zugang eintragen“ den Key einfügen.',
         ],
         'asfinag' => [
             'name' => 'ASFINAG SRTI – Verkehr/Transit',
@@ -104,10 +109,9 @@ return [
             'cadence_minutes' => 60,
             'website' => 'https://www.opendata.asfinag.at',
             'license' => 'Kostenlos nach Registrierung, persönlicher Zugangslink.',
-            'key_env' => 'ASFINAG_SRTI_URL',
-            'key_config' => 'services.asfinag.url',
+            'credential' => 'asfinag',
             'not_connected' => 'Registrierung nötig, persönlicher Zugangslink liegt nicht vor.',
-            'howto' => 'Registrieren auf opendata.asfinag.at, den persönlichen Link in die .env auf dem Server eintragen: ASFINAG_SRTI_URL=… (wie ein Passwort behandeln).',
+            'howto' => 'Registrieren auf opendata.asfinag.at, dann hier in der Zeile „Zugang eintragen“ den persönlichen Link einfügen (wie ein Passwort behandeln).',
         ],
         'statistik_trade' => [
             'name' => 'Statistik Austria – Außenhandel',

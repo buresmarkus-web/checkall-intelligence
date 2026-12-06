@@ -5,7 +5,9 @@ namespace App\Filament\Pages;
 use App\Modules\FreshRadar\Collectors\CollectorRunner;
 use App\Modules\FreshRadar\Models\SourceStatus;
 use BackedEnum;
+use App\Modules\FreshRadar\Services\Credentials;
 use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Tables\Columns\TextColumn;
@@ -70,7 +72,18 @@ class Datenquellen extends Page implements HasTable
                     ->color(fn (string $state) => match ($state) {
                         'set' => 'success', 'missing' => 'danger', default => 'gray',
                     })
-                    ->description(fn (SourceStatus $r) => SourceStatus::keyState($r->key) === 'missing' ? config("freshradar.sources.{$r->key}.key_env").' in der .env eintragen' : null),
+                    ->description(function (SourceStatus $r) {
+                        $name = config("freshradar.sources.{$r->key}.credential");
+                        if ($name === null) {
+                            return null;
+                        }
+                        $meta = Credentials::meta($name);
+                        if ($meta !== null) {
+                            return 'hinterlegt am '.$meta->updated_at->timezone('Europe/Vienna')->format('d.m.Y H:i').($meta->updated_by ? ' von '.\App\Models\User::find($meta->updated_by)?->name : '');
+                        }
+
+                        return Credentials::origin($name) === 'env' ? 'aus der Server-Konfiguration' : 'in „Zugang eintragen“ hinterlegen';
+                    }),
                 TextColumn::make('last_ok_at')->label('Letzte erfolgreiche Aktualisierung')
                     ->dateTime('d.m.Y H:i', 'Europe/Vienna')->placeholder('Datenlücke – noch nie')
                     ->description(fn (SourceStatus $r) => $r->last_ok_at?->diffForHumans()),
@@ -84,6 +97,24 @@ class Datenquellen extends Page implements HasTable
                     ->description(fn (SourceStatus $r) => SourceStatus::isConnectable($r->key) ? null : config("freshradar.sources.{$r->key}.howto")),
             ])
             ->recordActions([
+                Action::make('credential')->label('Zugang eintragen')->icon('heroicon-o-key')
+                    ->visible(fn (SourceStatus $record) => filled(config("freshradar.sources.{$record->key}.credential")))
+                    ->modalHeading(fn (SourceStatus $record) => config('freshradar.credentials.'.config("freshradar.sources.{$record->key}.credential").'.label').' eintragen')
+                    ->modalDescription('Der Wert wird verschlüsselt gespeichert und danach nirgends mehr angezeigt – auch nicht Ihnen. Zum Ändern einfach neu eintragen.')
+                    ->schema([
+                        TextInput::make('secret')->label('Wert')->password()->revealable(false)->required()->autocomplete('off')
+                            ->helperText('Hier einfügen, nicht in den Chat schicken.'),
+                    ])
+                    ->action(function (SourceStatus $record, array $data) {
+                        Credentials::set(config("freshradar.sources.{$record->key}.credential"), $data['secret'], auth()->id());
+                        Notification::make()->success()->title('Zugang gespeichert')->body('Der Wert ist verschlüsselt hinterlegt und wird nicht mehr angezeigt.')->send();
+                    }),
+                Action::make('credential_delete')->label('Zugang löschen')->icon('heroicon-o-trash')->color('danger')->requiresConfirmation()
+                    ->visible(fn (SourceStatus $record) => ($n = config("freshradar.sources.{$record->key}.credential")) && Credentials::meta($n) !== null)
+                    ->action(function (SourceStatus $record) {
+                        Credentials::forget(config("freshradar.sources.{$record->key}.credential"));
+                        Notification::make()->success()->title('Zugang gelöscht')->send();
+                    }),
                 Action::make('run')->label('Jetzt abrufen')->icon('heroicon-o-arrow-path')
                     ->visible(fn (SourceStatus $record) => SourceStatus::isConnectable($record->key))
                     ->action(fn (SourceStatus $record) => $this->runSources([$record->key])),
