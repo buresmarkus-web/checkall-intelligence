@@ -145,4 +145,93 @@ class MarketWeatherTest extends TestCase
         $this->assertSame('forecast', $c['kind']);
         $this->assertStringContainsString('nicht amtlich', $c['source']);
     }
+
+    private function forecastPayload(float $rainPerDay = 2.0, float $tmax = 20.0): array
+    {
+        return ['days' => array_map(fn ($i) => now()->addDays($i)->format('Y-m-d'), range(0, 13)), 'precip' => array_fill(0, 14, $rainPerDay), 'tmax' => array_fill(0, 14, $tmax), 'tmin' => array_fill(0, 14, 8.0),
+            'current' => ['temp' => 17.5, 'precip' => 0.0, 'time' => now()->format('Y-m-d\TH:i')], 'precip14' => $rainPerDay * 14, 'country' => 'ES', 'plan' => 'free'];
+    }
+
+    public function test_open_meteo_collector_handles_list_and_single_object_and_keeps_key_out_of_errors(): void
+    {
+        app(StammdatenImporter::class)->import();
+        $n = \App\Modules\FreshRadar\Models\Region::all()->unique('label')->count();
+        $loc = fn () => ['daily' => ['time' => array_map(fn ($i) => "2026-12-".sprintf('%02d', $i + 8), range(0, 13)), 'precipitation_sum' => array_fill(0, 14, 1.5), 'temperature_2m_max' => array_fill(0, 14, 12.0), 'temperature_2m_min' => array_fill(0, 14, 4.0)], 'current' => ['temperature_2m' => 9.1, 'precipitation' => 0.2, 'time' => '2026-12-08T10:00']];
+        Http::fake(function ($req) use ($loc) {
+            $count = count(explode(',', $req->data()['latitude'] ?? '1'));
+
+            return Http::response($count === 1 ? $loc() : array_map($loc, range(1, $count)));   // ein Ort = Objekt, mehrere = Liste
+        });
+
+        $run = app(CollectorRunner::class)->run('open_meteo');
+
+        $this->assertSame('ok', $run->status);
+        $this->assertSame($n, Observation::where('source_key', 'open_meteo')->where('status', 'ok')->count());
+        $o = Observation::where('source_key', 'open_meteo')->first();
+        $this->assertEquals(21.0, $o->value);                          // 14 × 1,5 mm
+        $this->assertSame('free', $o->payload['plan']);
+        Http::assertSent(fn ($r) => str_starts_with($r->url(), 'https://api.open-meteo.com/'));
+
+        \App\Modules\FreshRadar\Services\Credentials::set('open_meteo', 'geheim-key-777');
+        Http::fake(['*' => Http::response(['error' => true, 'reason' => 'Daily API request limit exceeded'], 429)]);
+        try {
+            app(CollectorRunner::class)->run('open_meteo');
+        } catch (\Throwable) {
+        }
+        $this->assertStringNotContainsString('geheim-key-777', (string) \App\Modules\FreshRadar\Models\CollectorRun::where('source_key', 'open_meteo')->latest('id')->first()->error);
+    }
+
+    public function test_open_meteo_incomplete_or_short_series_is_a_gap_not_a_partial_sum(): void
+    {
+        $c = new \App\Modules\FreshRadar\Collectors\OpenMeteoCollector;
+        $short = ['daily' => ['time' => ['2026-12-08'], 'precipitation_sum' => [1], 'temperature_2m_max' => [5], 'temperature_2m_min' => [1]]];
+        $this->assertNull($c->summarize($short, 'ES', 'free'));
+        $holes = ['daily' => ['time' => range(1, 14), 'precipitation_sum' => array_merge([null], array_fill(0, 13, 1)), 'temperature_2m_max' => array_fill(0, 14, 5), 'temperature_2m_min' => array_fill(0, 14, 1)]];
+        $this->assertNull($c->summarize($holes, 'ES', 'free'));
+        $this->assertCount(1, $c->normalize(['daily' => []]));
+        $this->assertCount(2, $c->normalize([['daily' => []], ['daily' => []]]));
+    }
+
+    public function test_weather_map_values_for_today_7_and_14_days_and_no_partial_series(): void
+    {
+        $map = app(\App\Modules\FreshRadar\Services\WeatherMap::class);
+        $p = $this->forecastPayload(2.0, 20.0);
+        $this->assertEquals(2.0, $map->value($p, 'aktuell', 'regen'));
+        $this->assertEquals(14.0, $map->value($p, '7', 'regen'));
+        $this->assertEquals(28.0, $map->value($p, '14', 'regen'));
+        $this->assertEquals(17.5, $map->value($p, 'aktuell', 'temp'));
+        $this->assertEquals(20.0, $map->value($p, '14', 'temp'));
+        $p['precip'] = array_slice($p['precip'], 0, 5);
+        $this->assertNull($map->value($p, '7', 'regen'));
+    }
+
+    public function test_weather_page_shows_map_with_selection_gap_notice_and_license_hint(): void
+    {
+        app(StammdatenImporter::class)->import();
+        app(ScoreRunner::class)->run();
+        $this->actingAs(User::factory()->member()->create());
+
+        $this->get('/app/obst-gemuese/wetter')->assertOk()->assertSee('noch nicht abgerufen')->assertDontSee('<svg class="wmap"', false);
+
+        $label = \App\Modules\FreshRadar\Models\Region::where('country_iso2', 'ES')->first()->label;
+        $this->obs(['source_key' => 'open_meteo', 'subject_type' => 'region', 'subject_key' => $label, 'metric' => 'forecast14d', 'period' => 'next14d', 'value' => 28, 'payload' => $this->forecastPayload()]);
+
+        $this->get('/app/obst-gemuese/wetter?zeit=14&wert=regen')->assertOk()->assertSee('<svg class="wmap"', false)->assertSee('28,0 mm')->assertSee('nicht-kommerzielle')->assertSee('Open-Meteo.com');
+        $this->get('/app/obst-gemuese/wetter?zeit=aktuell&wert=temp&karte=welt')->assertOk()->assertSee('17,5');
+        $this->get('/app/obst-gemuese/wetter?zeit=x&wert=y&karte=z')->assertOk();   // ungültige Auswahl fällt auf Standard zurück
+    }
+
+    public function test_map_projection_places_points_and_rejects_outside(): void
+    {
+        $eu = \App\Modules\FreshRadar\Services\MapProjection::load('europe');
+        $vienna = $eu->point(48.2, 16.4);
+        $madrid = $eu->point(40.4, -3.7);
+        $this->assertNotNull($vienna);
+        $this->assertGreaterThan($madrid[0], $vienna[0]);     // Wien liegt östlich von Madrid
+        $this->assertLessThan($madrid[1], $vienna[1]);        // und nördlicher (kleineres y)
+        $this->assertNull($eu->point(-33.9, 18.4));           // Kapstadt nicht im Ausschnitt
+        $this->assertNotNull(\App\Modules\FreshRadar\Services\MapProjection::load('world')->point(-33.9, 18.4));
+        $this->expectException(\InvalidArgumentException::class);
+        \App\Modules\FreshRadar\Services\MapProjection::load('../etc');
+    }
 }

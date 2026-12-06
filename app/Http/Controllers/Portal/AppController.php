@@ -11,6 +11,7 @@ use App\Modules\FreshRadar\Services\MarketBoard;
 use App\Modules\FreshRadar\Services\ReferenceData;
 use App\Modules\FreshRadar\Services\RegionBoard;
 use App\Modules\FreshRadar\Services\WeatherBoard;
+use App\Modules\FreshRadar\Services\WeatherMap;
 use Illuminate\Http\Request;
 
 /** Benutzerseite (Lesezugriff). Alle angemeldeten Benutzer sehen derzeit alle Dashboards; Einschränkungen folgen später. */
@@ -75,9 +76,13 @@ class AppController extends Controller
         return view('app.market', ['rows' => $rows, 'sort' => $sort]);
     }
 
-    public function weather(WeatherBoard $weather)
+    public function weather(Request $request, WeatherBoard $weather, WeatherMap $map)
     {
-        return view('app.weather', ['countries' => $weather->countries()]);
+        $m = array_key_exists($request->query('karte'), WeatherMap::MAPS) ? $request->query('karte') : 'europa';
+        $when = array_key_exists($request->query('zeit'), WeatherMap::WHEN) ? $request->query('zeit') : '7';
+        $val = array_key_exists($request->query('wert'), WeatherMap::VALUE) ? $request->query('wert') : 'regen';
+
+        return view('app.weather', ['countries' => $weather->countries(), 'map' => $map->build($m, $when, $val), 'sel' => ['karte' => $m, 'zeit' => $when, 'wert' => $val]]);
     }
 
     public function product(string $key)

@@ -72,10 +72,10 @@ class Datenquellen extends Page implements HasTable
                 TextColumn::make('access')->label('Zugang')->badge()
                     ->state(fn (SourceStatus $r) => SourceStatus::keyState($r->key) ?? 'none')
                     ->formatStateUsing(fn (string $state) => match ($state) {
-                        'set' => 'Key hinterlegt', 'missing' => 'Key fehlt', default => 'kein Key nötig',
+                        'set' => 'Key hinterlegt', 'missing' => 'Key fehlt', 'optional' => 'ohne Key (kostenlos)', default => 'kein Key nötig',
                     })
                     ->color(fn (string $state) => match ($state) {
-                        'set' => 'success', 'missing' => 'danger', default => 'gray',
+                        'set' => 'success', 'missing' => 'danger', 'optional' => 'warning', default => 'gray',
                     })
                     ->description(function (SourceStatus $r) {
                         $name = config("freshradar.sources.{$r->key}.credential");

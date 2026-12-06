@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Wetterkarte – 2026-12-08
+- Neu: Wetterkarte (Europa und Welt) am Anfang der Seite „Wetter“: Regen oder Temperatur je Herkunftsregion für heute, 7 und 14 Tage. Aktive Herkunftsregionen sind hervorgehoben, Datenlücken grau. Vorhersage (Modellwerte), nicht im Score.
+- Neue Quelle Open-Meteo (nur Anzeige). **Lizenz offen:** ohne Key läuft der kostenlose Zugang, der nur für nicht-kommerzielle Nutzung gilt; für den Betrieb kommerziellen Plan wählen und Key unter Datenquellen eintragen. Auf der Seite steht der Hinweis, solange kein Key hinterlegt ist.
+- Kartenumrisse: Natural Earth (gemeinfrei), erzeugt mit `tools/build_maps.py`.
+
 ## Markt & Relevanz, Wetter, Apple-Feinschliff, Methodik 3.1.0 – 2026-12-08
 - Neu (Benutzerseite): **Markt & Relevanz** – Importwert und -menge (12 vollständig gemeldete Monate), AT-Ernte, heimischer Angebotsanteil (= Ernte ÷ (Ernte + Importmenge), Näherung ohne Export/Lager), Herkunftskonzentration (HHI: niedrig < 0,25, hoch ≥ 0,5). Reine Anzeige, nicht im Score. Datenlücke statt 0, auch wenn nur die Menge fehlt.
 - Neu: **Wetter** – je aktuellem Herkunftsland amtliche Warnungen (MeteoAlarm) bzw. Vorhersage (MET Norway, „nicht amtlich“), für Österreich zusätzlich regionale GeoSphere-Hinweise. Beobachtetes Wetter/Karten sind nicht angebunden.

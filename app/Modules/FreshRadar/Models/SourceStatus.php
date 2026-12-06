@@ -39,7 +39,11 @@ class SourceStatus extends Model
             return null;
         }
 
-        return \App\Modules\FreshRadar\Services\Credentials::has($name) ? 'set' : 'missing';
+        if (\App\Modules\FreshRadar\Services\Credentials::has($name)) {
+            return 'set';
+        }
+
+        return config("freshradar.sources.$key.credential_optional") ? 'optional' : 'missing';
     }
 
     /** current | stale | error | never | not_connected – „veraltet“ = letzter Erfolg älter als 3 Takte. */

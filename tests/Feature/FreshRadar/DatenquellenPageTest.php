@@ -75,6 +75,7 @@ class DatenquellenPageTest extends TestCase
         \Livewire\Livewire::test(Datenquellen::class)
             ->assertTableActionVisible('credential', 'open_meteo')
             ->assertTableActionVisible('credential', 'anthropic')
-            ->assertTableActionHidden('run', 'open_meteo');
+            ->assertTableActionVisible('run', 'open_meteo')       // Zugang optional: Abruf auch ohne Key (kostenlos)
+            ->assertTableActionHidden('run', 'anthropic');
     }
 }
