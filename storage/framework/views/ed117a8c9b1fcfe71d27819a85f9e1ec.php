@@ -1,2 +1,0 @@
-<path d="M10.5 3l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2z" fill="#FFFFFF"/><path d="M19 14.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#FFFFFF"/>
-<?php /**PATH /home/user/checkall-intelligence/resources/views/icons/ai.blade.php ENDPATH**/ ?>

@@ -1,2 +1,0 @@
-<path d="M2.5 7a2 2 0 0 1 2-2H14v10.5H2.5z" fill="#FFFFFF"/><path d="M14 8.5h3.7l3.3 3.7v3.3H14z" fill="#FFFFFF" fill-opacity=".85"/><circle cx="7.2" cy="17.4" r="2.3" fill="#FFFFFF" stroke="rgba(0,0,0,.2)" stroke-width="1"/><circle cx="17" cy="17.4" r="2.3" fill="#FFFFFF" stroke="rgba(0,0,0,.2)" stroke-width="1"/>
-<?php /**PATH /home/user/checkall-intelligence/resources/views/icons/logistics.blade.php ENDPATH**/ ?>
