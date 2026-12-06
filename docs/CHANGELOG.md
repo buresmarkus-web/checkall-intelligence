@@ -2,6 +2,15 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Überblick „Heute“, Rollen-Sichten, SCRM, Sortenwerte, Betrieb, Methodik 3.1.1 – 2026-12-08
+- Neu: **Heute** als Startseite je Warengruppe: Änderungen seit gestern (Stufe/Handlung/Datenlage), „Jetzt handeln“, Wetterwarnungen, auffällige Seewege, KI-Hinweise, eigene Merkliste, Datenlage. Trend-Pfeile (Lage-Wert ±5) und 7-Tage-Verlauf je Sorte. Ohne Vergleichsstand (älter als 20 Stunden) steht „kein Vergleich“, nie „unverändert“.
+- Neu: **Sortenansicht mit Reitern** Überblick / Einkauf / Disposition / Qualität: Preise, Markt, Alternativen und Saison (Einkauf); Lage entlang der Lieferkette, 14-Tage-Wetter der Herkunftsregion, Seewege, Transit-Hinweise (Disposition); RASFF-Meldungen mit Datum, EPPO, Regelwerk (Qualität).
+- Neu (SCRM): **Ausfall-Szenario** je Herkunftsland (direkt/teilweise betroffene Sorten, Ausweichregionen in anderen Ländern; Schwelle 30 % Importanteil als Startwert), **Merkliste** und **Maßnahmen** (Besitzer, Frist, Status; privat oder geteilt, löschen nur der Verfasser).
+- Neu (Admin): **Sortenwerte** – Wichtigkeit einer Sorte (1–5) festlegen oder automatisch lassen; wirkt ab der nächsten Berechnung und wird in der Herleitung benannt.
+- Betrieb: tägliches **Datenbank-Backup** (`freshradar:backup`, 14 Tage, per GitHub Actions), **Frische-Watchdog** unter `/status` (200 = frisch, 503 = Verzug) für einen externen Uptime-Monitor.
+- Methodik 3.1.1: Der Hinweis „Hitze-Wetter ist nicht angebunden“ in der Qualität entfällt (nicht Teil der Methodik); die Qualitäts-Dimension gilt damit bei vorhandenem EPPO und RASFF als voll belegt.
+- Offene fachliche Entscheidungen: Wetter nach Anbauphase gewichten (braucht agronomische Vorgaben), Seewege als gedeckelter Zusatz im Score, Kalibrierung der Schwellen nach 4 Wochen Verlauf.
+
 ## Wetterkarte – 2026-12-08
 - Neu: Wetterkarte (Europa und Welt) am Anfang der Seite „Wetter“: Regen oder Temperatur je Herkunftsregion für heute, 7 und 14 Tage. Aktive Herkunftsregionen sind hervorgehoben, Datenlücken grau. Vorhersage (Modellwerte), nicht im Score.
 - Neue Quelle Open-Meteo (nur Anzeige). **Lizenz offen:** ohne Key läuft der kostenlose Zugang, der nur für nicht-kommerzielle Nutzung gilt; für den Betrieb kommerziellen Plan wählen und Key unter Datenquellen eintragen. Auf der Seite steht der Hinweis, solange kein Key hinterlegt ist.

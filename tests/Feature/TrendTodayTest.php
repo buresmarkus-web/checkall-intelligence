@@ -212,4 +212,81 @@ class TrendTodayTest extends TestCase
         $this->assertEquals(0.6, $row['share']);
         $this->assertNull(collect(app(\App\Modules\FreshRadar\Services\ScenarioService::class)->run('IT')['rows'])->first(fn ($x) => $x['product']->key === 'apfel' && $x['kind'] === 'partial'));   // 10 % reicht nicht
     }
+
+    public function test_admin_weight_override_replaces_the_automatic_weight_and_is_labelled(): void
+    {
+        $this->seedScores();
+        $p = Product::where('key', 'apfel')->first();
+        $before = Score::where('product_id', $p->id)->first()->result['impact']['score'];
+
+        $p->update(['weight_override' => 5]);
+        app(ScoreRunner::class)->run();
+        $s = Score::where('product_id', $p->id)->latest('id')->first();
+        $this->assertSame(5, $s->input['market_weight']);
+        $this->assertStringContainsString('vom Administrator festgelegt', $s->input['market_note']);
+        $this->assertGreaterThanOrEqual($before, $s->result['impact']['score']);
+
+        $p->update(['weight_override' => '']);
+        $this->assertNull($p->fresh()->weight_override);
+        $p->update(['weight_override' => 9]);
+        $this->assertNull($p->fresh()->weight_override);          // außerhalb 1–5 verworfen
+
+        // Stammdaten-Import überschreibt den Wert nicht
+        $p->update(['weight_override' => 3]);
+        app(StammdatenImporter::class)->import();
+        $this->assertSame(3, $p->fresh()->weight_override);
+    }
+
+    public function test_sortenwerte_page_is_admin_only_and_lists_products(): void
+    {
+        $this->seedScores();
+        $this->actingAs(User::factory()->member()->create());
+        $this->get('/admin/products')->assertForbidden();
+        $this->actingAs(User::factory()->create());
+        $this->get('/admin/products')->assertOk()->assertSee('Sortenwerte')->assertSee('Apfel');
+    }
+
+    public function test_status_endpoint_reports_stale_and_ok_without_leaking_details(): void
+    {
+        $this->get('/status')->assertStatus(503)->assertJson(['status' => 'stale']);   // keine Berechnung = nicht frisch
+
+        $this->seedScores();
+        \App\Modules\FreshRadar\Models\SourceStatus::syncWithConfig();
+        $r = $this->get('/status');
+        $r->assertStatus(503)->assertJsonStructure(['status', 'score_age_minutes', 'problems', 'checked_at']);   // Quellen noch nie abgerufen
+        $this->assertStringNotContainsString('password', strtolower($r->getContent()));
+
+        foreach (\App\Modules\FreshRadar\Models\SourceStatus::all() as $s) {
+            $s->update(['status' => 'ok', 'last_ok_at' => now(), 'last_run_at' => now()]);
+        }
+        $this->get('/status')->assertOk()->assertJson(['status' => 'ok', 'problems' => []]);
+
+        Score::query()->update(['calculated_at' => now()->subHours(5)]);
+        $this->get('/status')->assertStatus(503);
+    }
+
+    public function test_backup_command_builds_command_without_password_prunes_old_files_and_refuses_sqlite(): void
+    {
+        $cmd = new \App\Modules\FreshRadar\Console\BackupCommand;
+        $line = $cmd->command(['host' => 'db.example', 'port' => 3306, 'username' => 'u', 'database' => 'd', 'password' => 'GEHEIM-PW']);
+        $this->assertStringNotContainsString('GEHEIM-PW', $line);
+        $this->assertStringContainsString('mysqldump', $line);
+
+        $dir = sys_get_temp_dir().'/bk'.uniqid();
+        mkdir($dir);
+        foreach ([40, 20, 3, 1] as $days) {
+            touch("$dir/db-$days.sql.gz", now()->subDays($days)->timestamp);
+        }
+        $this->assertSame(2, $cmd->prune($dir, 14));                   // 40 und 20 Tage alt
+        $left = array_map('basename', glob("$dir/db-*.sql.gz"));
+        sort($left);
+        $this->assertSame(['db-1.sql.gz', 'db-3.sql.gz'], $left);
+
+        $old = sys_get_temp_dir().'/bk'.uniqid();
+        mkdir($old);
+        touch("$old/db-9.sql.gz", now()->subDays(90)->timestamp);
+        $this->assertSame(0, $cmd->prune($old, 14));                   // die jüngste Sicherung bleibt immer
+
+        $this->artisan('freshradar:backup')->expectsOutputToContain('nur für MySQL/MariaDB')->assertFailed();
+    }
 }

@@ -15,6 +15,13 @@ class Product extends Model
         'season_months' => 'array', 'editorial' => 'array',
     ];
 
+    /** Sortenwert 1–5 vom Administrator; leer = automatisch. Alles außerhalb 1–5 wird verworfen. */
+    public function setWeightOverrideAttribute($v): void
+    {
+        $v = ($v === '' || $v === null) ? null : (int) $v;
+        $this->attributes['weight_override'] = ($v !== null && $v >= 1 && $v <= 5) ? $v : null;
+    }
+
     public function regionAt()
     {
         return $this->belongsTo(Region::class, 'region_at_id');

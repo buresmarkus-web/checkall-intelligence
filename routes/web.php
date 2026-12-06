@@ -6,6 +6,7 @@ use App\Http\Middleware\ActiveUser;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'portal')->name('portal');
+Route::get('/status', \App\Http\Controllers\StatusController::class)->name('status');
 
 Route::get('/anmelden', [LoginController::class, 'show'])->name('login');
 Route::post('/anmelden', [LoginController::class, 'login'])->middleware('throttle:8,15')->name('login.post');

@@ -12,8 +12,10 @@
 @section('content')
 <a class="back" href="{{ route('app.overview') }}">‹ Alle Sorten</a>
 <h1 class="page" style="margin-top:12px">{{ trim(($product->icon ?? '').' '.$product->name_de) }}</h1>
-<p class="sub" style="margin-bottom:20px">{{ $product->family }}
-    <form method="post" action="{{ route('app.watch', $product->key) }}" style="display:inline;margin-left:12px">@csrf<button class="watchbtn {{ $watching ? 'on' : '' }}" type="submit">{{ $watching ? '★ Auf der Merkliste' : '☆ Merken' }}</button></form></p>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:20px">
+    <span class="sub" style="margin:0">{{ $product->family }}</span>
+    <form method="post" action="{{ route('app.watch', $product->key) }}">@csrf<button class="watchbtn {{ $watching ? 'on' : '' }}" type="submit">{{ $watching ? '★ Auf der Merkliste' : '☆ Merken' }}</button></form>
+</div>
 
 @if (! $r)
     <div class="panel">Für diese Sorte liegt noch keine Berechnung vor.</div>

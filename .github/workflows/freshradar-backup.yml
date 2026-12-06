@@ -1,0 +1,22 @@
+name: FreshRadar Backup
+# Tägliche Sicherung der Datenbank auf dem Server (storage/app/backups, 14 Tage). Kein Cron beim Hoster → per SSH.
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+concurrency: freshradar-backup
+env:
+  PHP: /usr/bin/php85
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - name: SSH vorbereiten
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Datenbank sichern
+        run: ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:backup"

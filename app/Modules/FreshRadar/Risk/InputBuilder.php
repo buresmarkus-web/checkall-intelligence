@@ -62,7 +62,8 @@ class InputBuilder
                 'key' => $p->key, 'name' => $p->name_de, 'category' => $p->category, 'durability' => $p->durability,
                 'storable' => $p->storable, 'season_status' => $status, 'group_position' => $p->is_group_position,
                 'region_note' => $regionNote, 'alternatives' => $p->alternatives->count(),
-                'market_weight' => $market[$p->key]['weight'] ?? null, 'market_note' => $market[$p->key]['note'] ?? null,
+                'market_weight' => $p->weight_override ?? ($market[$p->key]['weight'] ?? null),
+                'market_note' => $p->weight_override ? "Sortenwert {$p->weight_override} von 5 vom Administrator festgelegt (statt automatischer Herleitung)" : ($market[$p->key]['note'] ?? null),
             ];
 
             if ($region === null) {
