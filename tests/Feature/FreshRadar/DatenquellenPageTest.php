@@ -32,7 +32,7 @@ class DatenquellenPageTest extends TestCase
 
         $this->assertSame('error', SourceStatus::find('awattar')->status);
 
-        Livewire::test(Datenquellen::class)->callAction('runAll');
+        Livewire::test(Datenquellen::class)->callTableAction('runAll');
         $this->assertNotNull(SourceStatus::find('gdacs')->last_run_at);
 
     }
