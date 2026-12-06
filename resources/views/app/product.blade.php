@@ -12,7 +12,8 @@
 @section('content')
 <a class="back" href="{{ route('app.overview') }}">‹ Alle Sorten</a>
 <h1 class="page" style="margin-top:12px">{{ trim(($product->icon ?? '').' '.$product->name_de) }}</h1>
-<p class="sub" style="margin-bottom:20px">{{ $product->family }}</p>
+<p class="sub" style="margin-bottom:20px">{{ $product->family }}
+    <form method="post" action="{{ route('app.watch', $product->key) }}" style="display:inline;margin-left:12px">@csrf<button class="watchbtn {{ $watching ? 'on' : '' }}" type="submit">{{ $watching ? '★ Auf der Merkliste' : '☆ Merken' }}</button></form></p>
 
 @if (! $r)
     <div class="panel">Für diese Sorte liegt noch keine Berechnung vor.</div>
@@ -162,6 +163,16 @@
             <div class="refs">@foreach ($extra['regs'] as $t)<div class="dim"><b style="font-size:16px">{{ $t['titel'] ?? '' }}</b><p>{{ $t['beschreibung'] ?? '' }}</p><div class="src">{{ $t['datum'] ?? '' }}@if (! empty($t['quelle'])) · <a href="{{ $t['quelle'] }}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Quelle</a>@endif</div></div>@endforeach</div>
         @endif
     @endif
+
+    <h2 class="sec">Maßnahmen</h2>
+    <div class="panel">
+    @forelse ($actions as $a)
+        <p style="margin:0 0 8px"><b>{{ $a->title }}</b> <span class="note">· {{ \App\Modules\FreshRadar\Models\Action::STATUS[$a->status] }}{{ $a->owner ? ' · '.$a->owner : '' }}{{ $a->due_date ? ' · bis '.$a->due_date->format('d.m.Y') : '' }}{{ $a->shared ? ' · geteilt von '.($a->user->name ?? '–') : '' }}</span></p>
+    @empty
+        <span class="note">Keine offenen Maßnahmen zu dieser Sorte.</span>
+    @endforelse
+        <p style="margin:8px 0 0"><a href="{{ route('app.actions', ['produkt' => $product->key]) }}#neu" style="color:var(--accent)">Maßnahme anlegen ›</a></p>
+    </div>
 
     <p class="note" style="margin-top:28px">Methodik {{ $r['methodology'] ?? '–' }} · berechnet {{ $at ? \Illuminate\Support\Carbon::parse($at)->timezone('Europe/Vienna')->format('d.m.Y H:i') : '–' }} · Datenlage {{ $r['coverage_label'] ?? '–' }} ({{ round(($r['coverage'] ?? 0) * 100) }} %). {{ $r['impact']['note'] ?? '' }}</p>
 @endif

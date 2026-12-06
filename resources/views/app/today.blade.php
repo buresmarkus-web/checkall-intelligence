@@ -59,6 +59,22 @@
         <p class="note"><a href="{{ route('app.decisions') }}" style="color:var(--accent)">Alle Entscheidungen nach Rolle ›</a></p>
     @endif
 
+    @if ($mine->isNotEmpty())
+        <h2 class="sec">Meine Merkliste</h2>
+        <div class="list">
+        @foreach ($mine as $x)
+            <a class="row" href="{{ route('app.product', $x['product']->key) }}" style="grid-template-columns:minmax(170px,1.1fr) minmax(220px,2fr) auto">
+                <div class="who"><b>{{ trim(($x['product']->icon ?? '').' '.$x['product']->name_de) }}</b></div>
+                <div class="state">@include('partials.level-chip', ['level' => $x['r']['level'] ?? 'unclear']) @include('partials.trend', ['trend' => $trendSvc->trend($x['product']->id)])<small>{{ $x['r']['headline'] ?? '' }}</small></div>
+                <div><span class="chip" style="background:{{ $urgColor[$x['r']['urgency'] ?? 'data'] ?? '#6E6E73' }}18;color:{{ $urgColor[$x['r']['urgency'] ?? 'data'] ?? '#6E6E73' }}">{{ Labels::URGENCY[$x['r']['urgency'] ?? ''] ?? '–' }}</span></div>
+            </a>
+        @endforeach
+        </div>
+    @endif
+    @if ($openActions > 0)
+        <p class="note" style="margin-top:18px">{{ $openActions }} offene Maßnahme(n) · <a href="{{ route('app.actions') }}" style="color:var(--accent)">Maßnahmen ansehen ›</a></p>
+    @endif
+
     <div class="two">
         <div>
             <h2 class="sec">Wetter</h2>

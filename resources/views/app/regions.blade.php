@@ -21,6 +21,7 @@
             @foreach (['critical', 'elevated', 'watch', 'unclear', 'stable'] as $l)@if (! empty($c['levels'][$l])) · {{ Labels::LEVEL[$l] }}: {{ $c['levels'][$l] }}@endif @endforeach
         </p>
         @if ($c['cluster'] && $c['signal'])<p style="margin:0 0 10px"><strong>Achtung:</strong> Bei einem Klumpen gibt es aktuelle Signale – mehrere Sorten sind zugleich betroffen.</p>@endif
+        <p style="margin:0 0 10px"><a href="{{ route('app.scenario', ['land' => $c['iso']]) }}" style="color:var(--accent)">Ausfall simulieren: Was wäre, wenn {{ $c['name'] }} ausfällt? ›</a></p>
         <div class="prodchips">
             @foreach ($c['products'] as $x)
                 <a href="{{ route('app.product', $x['product']->key) }}" style="color:{{ Labels::LEVEL_COLOR[$x['r']['level'] ?? 'unclear'] }}">{{ $x['product']->name_de }}</a>

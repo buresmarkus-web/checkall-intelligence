@@ -15,7 +15,7 @@
     $current = $radars->firstWhere('key', $radarKey ?? 'fresh');
     $sections = [
         'fresh' => [
-            'app.today' => 'Heute', 'app.overview' => 'Alle Sorten', 'app.decisions' => 'Entscheidungen', 'app.regions' => 'Regionen', 'app.market' => 'Markt & Relevanz', 'app.weather' => 'Wetter', 'app.ai' => 'KI-Einschätzung',
+            'app.today' => 'Heute', 'app.overview' => 'Alle Sorten', 'app.decisions' => 'Entscheidungen', 'app.regions' => 'Regionen', 'app.market' => 'Markt', 'app.weather' => 'Wetter', 'app.actions' => 'Maßnahmen', 'app.ai' => 'KI',
         ],
     ][$current['key'] ?? 'fresh'] ?? [];
 @endphp
@@ -36,7 +36,7 @@
     @endif
     <nav aria-label="Bereiche">
         @foreach ($sections as $route => $label)
-            <a href="{{ route($route) }}" @class(['on' => request()->routeIs($route) || ($route === 'app.overview' && request()->routeIs('app.product'))])>{{ $label }}</a>
+            <a href="{{ route($route) }}" @class(['on' => request()->routeIs($route) || ($route === 'app.regions' && request()->routeIs('app.scenario')) || ($route === 'app.overview' && request()->routeIs('app.product'))])>{{ $label }}</a>
         @endforeach
     </nav>
 </div></div>

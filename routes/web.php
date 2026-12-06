@@ -22,6 +22,12 @@ Route::middleware(['auth', ActiveUser::class])->prefix('app')->group(function ()
         Route::get('/regionen', [AppController::class, 'regions'])->name('app.regions');
         Route::get('/markt', [AppController::class, 'market'])->name('app.market');
         Route::get('/wetter', [AppController::class, 'weather'])->name('app.weather');
+        Route::get('/szenario', [AppController::class, 'scenario'])->name('app.scenario');
+        Route::get('/massnahmen', [AppController::class, 'actions'])->name('app.actions');
+        Route::post('/massnahmen', [AppController::class, 'actionStore'])->name('app.actions.store');
+        Route::post('/massnahmen/{action}/status', [AppController::class, 'actionStatus'])->name('app.actions.status');
+        Route::delete('/massnahmen/{action}', [AppController::class, 'actionDelete'])->name('app.actions.delete');
+        Route::post('/merkliste/{key}', [AppController::class, 'toggleWatch'])->where('key', '[a-z0-9_-]+')->name('app.watch');
         Route::get('/ki', [AppController::class, 'ai'])->name('app.ai');
         Route::get('/sorte/{key}', [AppController::class, 'product'])->where('key', '[a-z0-9_-]+')->name('app.product');
     });

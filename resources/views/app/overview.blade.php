@@ -18,13 +18,14 @@
     <p class="note">Stand {{ \Illuminate\Support\Carbon::parse($at)->timezone('Europe/Vienna')->format('d.m.Y H:i') }} · Methodik {{ $rows->first()['r']['methodology'] ?? '–' }}</p>
 
     <form class="tools" method="get" id="f">
-        @if ($cat)<input type="hidden" name="kategorie" value="{{ $cat }}">@endif
+        @if ($cat)<input type="hidden" name="kategorie" value="{{ $cat }}">@endif @if ($merk)<input type="hidden" name="merkliste" value="1">@endif
         <input type="search" name="q" value="{{ $q }}" placeholder="Sorte suchen" aria-label="Sorte suchen">
         <div class="seg">
             @foreach ([null => 'Alle', 'obst' => 'Obst', 'gemuese' => 'Gemüse'] as $k => $l)
-                <a href="{{ route('app.overview', array_filter(['kategorie' => $k, 'q' => $q])) }}" @class(['on' => ($cat ?: null) === $k])>{{ $l }}</a>
+                <a href="{{ route('app.overview', array_filter(['kategorie' => $k, 'q' => $q, 'merkliste' => $merk ? 1 : null])) }}" @class(['on' => ($cat ?: null) === $k])>{{ $l }}</a>
             @endforeach
         </div>
+        <div class="seg"><a href="{{ route('app.overview', array_filter(['kategorie' => $cat, 'q' => $q, 'merkliste' => $merk ? null : 1])) }}" @class(['on' => $merk])>★ Meine Merkliste</a></div>
     </form>
 
     <div class="list">
@@ -40,7 +41,7 @@
             <div class="act"><span class="chip" style="background:{{ $urgColor[$u] ?? '#6E6E73' }}18;color:{{ $urgColor[$u] ?? '#6E6E73' }}">{{ Labels::URGENCY[$u] ?? '–' }}</span></div>
         </a>
     @empty
-        <div class="row"><div class="who"><b>Keine Sorte gefunden.</b></div></div>
+        <div class="row"><div class="who"><b>{{ $merk ? 'Deine Merkliste ist leer – auf einer Sorte „Merken“ wählen.' : 'Keine Sorte gefunden.' }}</b></div></div>
     @endforelse
     </div>
 

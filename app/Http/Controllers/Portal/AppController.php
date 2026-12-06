@@ -7,7 +7,10 @@ use App\Modules\FreshRadar\Models\AiRun;
 use App\Modules\FreshRadar\Models\Product;
 use App\Modules\FreshRadar\Models\Score;
 use App\Modules\FreshRadar\Services\DecisionBoard;
+use App\Modules\FreshRadar\Models\Action;
+use App\Modules\FreshRadar\Models\Watch;
 use App\Modules\FreshRadar\Services\MarketBoard;
+use App\Modules\FreshRadar\Services\ScenarioService;
 use App\Modules\FreshRadar\Services\ReferenceData;
 use App\Modules\FreshRadar\Services\TrendService;
 use App\Modules\FreshRadar\Services\RegionBoard;
@@ -29,7 +32,7 @@ class AppController extends Controller
         return view('app.home', ['radars' => collect(config('radars'))]);
     }
 
-    public function today(DecisionBoard $board, TrendService $trend, WeatherBoard $weather)
+    public function today(Request $request, DecisionBoard $board, TrendService $trend, WeatherBoard $weather)
     {
         $rows = $board->rows();
         $snap = $trend->snapshots();
@@ -53,6 +56,8 @@ class AppController extends Controller
         $act = $rows->filter(fn ($x) => in_array($x['r']['urgency'] ?? '', ['now', 'high'], true))->take(5);
 
         return view('app.today', [
+            'mine' => $rows->filter(fn ($x) => in_array($x['product']->key, $this->watched($request), true))->values(), 'trendSvc' => $trend,
+            'openActions' => Action::visibleTo($request->user()->id)->where('status', '!=', 'done')->count(),
             'rows' => $rows, 'snap' => $snap, 'changes' => $changes, 'act' => $act, 'warnings' => $warnings, 'chokepoints' => $chokepoints,
             'ai' => array_slice($ai, 0, 5), 'names' => $names,
             'counts' => $rows->groupBy(fn ($x) => $x['r']['level'] ?? 'unclear')->map->count(),
@@ -67,14 +72,15 @@ class AppController extends Controller
         $cat = $request->query('kategorie');
         $list = $rows
             ->when($q !== '', fn ($c) => $c->filter(fn ($x) => mb_stripos($x['product']->name_de, $q) !== false))
-            ->when(in_array($cat, ['obst', 'gemuese'], true), fn ($c) => $c->filter(fn ($x) => $x['product']->category === $cat));
+            ->when(in_array($cat, ['obst', 'gemuese'], true), fn ($c) => $c->filter(fn ($x) => $x['product']->category === $cat))
+            ->when($request->boolean('merkliste'), fn ($c) => $c->filter(fn ($x) => in_array($x['product']->key, $this->watched($request), true)));
         $counts = $rows->groupBy(fn ($x) => $x['r']['level'] ?? 'unclear')->map->count();
         $at = $rows->first()['at'] ?? null;
 
         $trend = app(TrendService::class);
 
         return view('app.overview', [
-            'rows' => $list->values(), 'counts' => $counts, 'at' => $at, 'q' => $q, 'cat' => $cat,
+            'rows' => $list->values(), 'counts' => $counts, 'at' => $at, 'q' => $q, 'cat' => $cat, 'merk' => $request->boolean('merkliste'), 'watched' => $this->watched($request),
             'trends' => $list->mapWithKeys(fn ($x) => [$x['product']->id => $trend->trend($x['product']->id)])->all(),
             'climate' => app(ReferenceData::class)->climate(),
         ]);
@@ -162,6 +168,8 @@ class AppController extends Controller
             'product' => $p, 'r' => $r, 'at' => $s?->calculated_at, 'tab' => $tab, 'extra' => $extra,
             'trend' => app(TrendService::class)->trend($p->id), 'series' => app(TrendService::class)->series()[$p->id] ?? [],
             'reference' => $reference,
+            'watching' => in_array($p->key, $this->watched($request), true),
+            'actions' => Action::visibleTo($request->user()->id)->where('product_key', $p->key)->where('status', '!=', 'done')->with('user')->latest()->get(),
         ]);
     }
 
@@ -169,6 +177,74 @@ class AppController extends Controller
     private function jsonRef(string $name): array
     {
         return (array) json_decode((string) @file_get_contents(database_path("data/freshradar/$name.json")), true);
+    }
+
+    /** @return list<string> Sorten-Schlüssel der Merkliste des angemeldeten Benutzers */
+    private function watched(Request $request): array
+    {
+        return Watch::where('user_id', $request->user()->id)->pluck('product_key')->all();
+    }
+
+    public function toggleWatch(Request $request, string $key)
+    {
+        Product::where('key', $key)->where('active', true)->firstOrFail();
+        $w = Watch::where('user_id', $request->user()->id)->where('product_key', $key);
+        $w->exists() ? $w->delete() : Watch::create(['user_id' => $request->user()->id, 'product_key' => $key]);
+
+        return back();
+    }
+
+    public function scenario(Request $request, ScenarioService $svc)
+    {
+        $iso = strtoupper((string) $request->query('land', ''));
+        $countries = $svc->countries();
+        $valid = collect($countries)->contains('iso', $iso);
+
+        return view('app.scenario', ['countries' => $countries, 'iso' => $valid ? $iso : null, 'result' => $valid ? $svc->run($iso) : null]);
+    }
+
+    public function actions(Request $request)
+    {
+        $me = $request->user()->id;
+        $status = array_key_exists($request->query('status'), Action::STATUS) ? $request->query('status') : null;
+        $list = Action::visibleTo($me)->with('user')->when($status, fn ($q) => $q->where('status', $status), fn ($q) => $q->where('status', '!=', 'done'))
+            ->orderByRaw('due_date is null')->orderBy('due_date')->get();
+
+        return view('app.actions', ['list' => $list, 'status' => $status, 'products' => Product::where('active', true)->orderBy('name_de')->pluck('name_de', 'key'), 'preselect' => $request->query('produkt'), 'me' => $me]);
+    }
+
+    public function actionStore(Request $request)
+    {
+        $d = $request->validate([
+            'title' => ['required', 'string', 'max:160'], 'product_key' => ['nullable', 'string', 'exists:fresh_products,key'],
+            'owner' => ['nullable', 'string', 'max:80'], 'due_date' => ['nullable', 'date'], 'note' => ['nullable', 'string', 'max:1000'], 'shared' => ['nullable', 'boolean'],
+        ]);
+        Action::create($d + ['user_id' => $request->user()->id, 'shared' => $request->boolean('shared'), 'status' => 'open']);
+
+        return redirect()->route('app.actions')->with('ok', 'Maßnahme angelegt.');
+    }
+
+    public function actionStatus(Request $request, Action $action)
+    {
+        $this->authorizeAction($request, $action);
+        $to = $request->validate(['status' => ['required', 'in:open,doing,done']])['status'];
+        $action->update(['status' => $to]);
+
+        return back();
+    }
+
+    public function actionDelete(Request $request, Action $action)
+    {
+        abort_unless($action->user_id === $request->user()->id, 403);   // löschen darf nur der Verfasser
+        $action->delete();
+
+        return back();
+    }
+
+    /** Status ändern darf, wer die Maßnahme sehen darf (eigene oder geteilte). */
+    private function authorizeAction(Request $request, Action $action): void
+    {
+        abort_unless($action->user_id === $request->user()->id || $action->shared, 403);
     }
 
     public function ai()

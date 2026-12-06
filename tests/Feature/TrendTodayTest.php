@@ -128,4 +128,88 @@ class TrendTodayTest extends TestCase
         $this->get('/app/obst-gemuese/sorte/apfel?rolle=qs')->assertOk()->assertSee('Pesticide residues in apples')->assertSee('nicht dieser Sorte');
         $this->get('/app/obst-gemuese/sorte/apfel?rolle=dispo')->assertOk()->assertSee('Regen und Höchsttemperatur', false)->assertSee('Summe 14 Tage: 14,0 mm');
     }
+
+    private function seedScores(): void
+    {
+        app(StammdatenImporter::class)->import();
+        app(ScoreRunner::class)->run();
+    }
+
+    public function test_watchlist_toggle_is_per_user_and_filters_overview_and_today(): void
+    {
+        $this->seedScores();
+        $a = User::factory()->member()->create();
+        $b = User::factory()->member()->create();
+
+        $this->actingAs($a)->post('/app/obst-gemuese/merkliste/apfel')->assertRedirect();
+        $this->get('/app/obst-gemuese/sorten?merkliste=1')->assertOk()->assertSee('Apfel')->assertDontSee('Birne');
+        $this->get('/app/obst-gemuese')->assertSee('Meine Merkliste');
+        $this->get('/app/obst-gemuese/sorte/apfel')->assertSee('Auf der Merkliste');
+
+        $this->actingAs($b)->get('/app/obst-gemuese/sorten?merkliste=1')->assertSee('Merkliste ist leer');
+        $this->actingAs($a)->post('/app/obst-gemuese/merkliste/apfel');
+        $this->assertSame(0, \App\Modules\FreshRadar\Models\Watch::count());
+        $this->post('/app/obst-gemuese/merkliste/gibt-es-nicht')->assertNotFound();
+    }
+
+    public function test_actions_are_private_unless_shared_and_only_the_author_can_delete(): void
+    {
+        $this->seedScores();
+        $a = User::factory()->member()->create(['name' => 'Anna']);
+        $b = User::factory()->member()->create(['name' => 'Ben']);
+
+        $this->actingAs($a)->post('/app/obst-gemuese/massnahmen', ['title' => 'Privat', 'product_key' => 'apfel'])->assertRedirect('/app/obst-gemuese/massnahmen');
+        $this->post('/app/obst-gemuese/massnahmen', ['title' => 'Geteilt', 'owner' => 'Einkauf', 'due_date' => now()->subDay()->format('Y-m-d'), 'shared' => '1']);
+
+        $this->actingAs($b)->get('/app/obst-gemuese/massnahmen')->assertOk()->assertSee('Geteilt')->assertSee('geteilt von Anna')->assertSee('überfällig')->assertDontSee('Privat');
+        $shared = \App\Modules\FreshRadar\Models\Action::where('title', 'Geteilt')->first();
+        $private = \App\Modules\FreshRadar\Models\Action::where('title', 'Privat')->first();
+
+        $this->post("/app/obst-gemuese/massnahmen/{$shared->id}/status", ['status' => 'doing'])->assertRedirect();
+        $this->assertSame('doing', $shared->fresh()->status);
+        $this->post("/app/obst-gemuese/massnahmen/{$private->id}/status", ['status' => 'done'])->assertForbidden();
+        $this->delete("/app/obst-gemuese/massnahmen/{$shared->id}")->assertForbidden();
+        $this->actingAs($a)->delete("/app/obst-gemuese/massnahmen/{$shared->id}")->assertRedirect();
+        $this->assertNull(\App\Modules\FreshRadar\Models\Action::find($shared->id));
+
+        $this->post('/app/obst-gemuese/massnahmen', ['title' => '', 'product_key' => 'nope'])->assertSessionHasErrors(['title', 'product_key']);
+        $this->get('/app/obst-gemuese/sorte/apfel')->assertSee('Privat');
+    }
+
+    public function test_scenario_lists_direct_and_partial_dependencies_and_alternatives_in_other_countries(): void
+    {
+        $this->seedScores();
+        $svc = app(\App\Modules\FreshRadar\Services\ScenarioService::class);
+        $countries = $svc->countries();
+        $top = $countries[0];
+        $r = $svc->run($top['iso']);
+
+        $this->assertSame($top['direct'], $r['summary']['direct']);
+        foreach ($r['rows'] as $row) {
+            $this->assertTrue($row['alternatives']->every(fn ($a) => $a->country_iso2 !== $top['iso']));   // Ausweich liegt nie im ausgefallenen Land
+            $this->assertSame($row['alternatives']->isEmpty(), $row['no_alt']);
+        }
+
+        $this->actingAs(User::factory()->member()->create());
+        $this->get('/app/obst-gemuese/szenario')->assertOk()->assertSee('Wähle ein Land');
+        $this->get('/app/obst-gemuese/szenario?land='.$top['iso'])->assertOk()->assertSee('Sorten direkt betroffen')->assertSee('keine Zusage', false);
+        $this->get('/app/obst-gemuese/szenario?land=XX')->assertOk()->assertSee('Wähle ein Land');
+        $this->get('/app/obst-gemuese/regionen')->assertSee('Ausfall simulieren');
+    }
+
+    public function test_scenario_marks_import_partner_with_large_share_as_partial(): void
+    {
+        $this->seedScores();
+        $p = Product::where('key', 'apfel')->first();
+        $s = Score::where('product_id', $p->id)->first();
+        $in = $s->input;
+        $in['hhi'] = ['value' => 0.5, 'period' => 'x', 'partners' => 3, 'top' => ['PL' => 0.6, 'IT' => 0.1]];
+        $s->update(['input' => $in]);
+
+        $r = app(\App\Modules\FreshRadar\Services\ScenarioService::class)->run('PL');
+        $row = collect($r['rows'])->first(fn ($x) => $x['product']->key === 'apfel' && $x['kind'] === 'partial');
+        $this->assertNotNull($row);
+        $this->assertEquals(0.6, $row['share']);
+        $this->assertNull(collect(app(\App\Modules\FreshRadar\Services\ScenarioService::class)->run('IT')['rows'])->first(fn ($x) => $x['product']->key === 'apfel' && $x['kind'] === 'partial'));   // 10 % reicht nicht
+    }
 }
