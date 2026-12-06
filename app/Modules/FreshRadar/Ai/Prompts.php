@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Modules\FreshRadar\Ai;
+
+/** Prompts und Werkzeug-Schemata je Funktion. Deutsch (Österreich), einfache Sprache, keine erfundenen Aussagen. */
+class Prompts
+{
+    public static function system(): string
+    {
+        return <<<'TXT'
+Du bist Analyst für Lieferkettenrisiken im österreichischen Obst- und Gemüsehandel (Einkauf, Disposition, Qualitätsmanagement).
+Regeln, die ohne Ausnahme gelten:
+- Verwende ausschließlich die gelieferten FAKTEN beziehungsweise die Treffer der Websuche. Erfinde nie Meldungen, Zahlen, Preise, Prognosen oder Quellen.
+- Jede Aussage braucht einen Beleg. Ohne Beleg lässt du die Aussage weg. Weniger Aussagen sind besser als unbelegte.
+- Eine Datenlücke ist keine gute Nachricht. Schreibe nie „kein Risiko“, wo Daten fehlen.
+- Du bewertest nicht neu und änderst keine Lage. Du fasst zusammen, was die Fakten zeigen, und nennst Prüfhinweise („prüfen“, „beobachten“), keine Befehle und keine Mengenangaben.
+- Schreibe kurze, klare Sätze auf Deutsch (Österreich), ohne Fachjargon, auch für Leser ohne Vorkenntnisse.
+- Liefere das Ergebnis immer über das angegebene Werkzeug, nie als Fließtext.
+TXT;
+    }
+
+    /** @param array{group:string,products:array<string,string>,facts:array,asof:?string} $data */
+    public static function user(string $function, array $data, int $max, array $alreadyShown = []): string
+    {
+        $products = collect($data['products'])->map(fn ($n, $k) => "$k = $n")->implode('; ');
+        $facts = collect($data['facts'])->map(fn ($f, $id) => "$id | ".($f['product'] ?? 'allgemein').' | '.$f['text'])->implode("\n");
+        $head = "Warengruppe: {$data['group']}\nSorten (Schlüssel = Name): $products\n";
+
+        return match ($function) {
+            'achtung' => $head."\nFAKTEN (Nummer | Sorte | Text):\n$facts\n\nAUFGABE: Nenne die höchstens $max wichtigsten Punkte, auf die Einkauf/Disposition/QM in dieser Warengruppe jetzt achten sollten. "
+                ."Wähle nach Dringlichkeit und Wichtigkeit der Sorte. Je Punkt: product (Sorten-Schlüssel oder \"gruppe\"), title (kurz), text (höchstens zwei Sätze, ein Prüfhinweis), priority (hoch|mittel|niedrig) "
+                ."und evidence: mindestens eine Angabe mit fact_id (z. B. F12) und quote – ein WÖRTLICHES Zitat (mindestens 3 Zeichen, genau so wie im Fakt geschrieben, z. B. eine Zahl mit Einheit oder ein Satzteil). "
+                ."Gibt es nichts Auffälliges, liefere eine leere Liste. Rufe zum Abschluss das Werkzeug liefere_achtung auf.",
+            'ausblick' => $head."\nFAKTEN (Nummer | Sorte | Text):\n$facts\n\nAUFGABE: Gib eine vorsichtige Einschätzung (Szenario, keine Prognose) für die nächsten ein bis acht Wochen: höchstens $max Punkte nach Zeithorizont "
+                ."(1-2 Wochen | 3-4 Wochen | 5-8 Wochen). Stütze dich nur auf Saison, Wettervorhersage, Klima, Seewege, Regulatorik und die Lage in den Fakten. Je Punkt: horizon, direction (besser|gleich|schlechter|unklar), "
+                ."text (höchstens zwei Sätze, mit „könnte“/„ist zu erwarten“ statt Gewissheit) und evidence wie oben (fact_id + wörtliches quote). Dazu summary (ein bis zwei Sätze) und uncertainty "
+                ."(was die Einschätzung unsicher macht). Rufe zum Abschluss das Werkzeug liefere_ausblick auf.",
+            'nachrichten' => $head."\nBereits gezeigte Quellen der letzten Tage (nur erneut nennen, wenn es eine echte Weiterentwicklung gibt):\n"
+                .($alreadyShown ? implode("\n", $alreadyShown) : '(keine)')."\n\nKONTEXT (nur zur Orientierung, nicht als Beleg für Nachrichten):\n".mb_substr($facts, 0, 2500)
+                ."\n\nAUFGABE: Suche mit der Websuche nach aktuellen, echten Meldungen, die für die Lieferkette dieser Warengruppe in Österreich relevant sind (Streiks, Häfen und Seewege, Grenzen, Ernteausfälle, Wetterextreme, Zölle und "
+                ."Handelsregeln, Pflanzenschutz und Lebensmittelwarnungen in den Herkunftsländern). Nenne höchstens $max Meldungen. Je Meldung: title, summary (höchstens zwei Sätze), url (genau die Adresse aus dem Suchtreffer), "
+                ."relevance (ein Satz: warum JETZT wichtig), products (betroffene Sorten-Schlüssel, darf leer sein). Findest du nichts wirklich Relevantes, liefere eine leere Liste. Rufe zum Abschluss das Werkzeug liefere_nachrichten auf.",
+        };
+    }
+
+    /** @return array{0:string,1:array<string,mixed>} Werkzeugname und Definition */
+    public static function tool(string $function): array
+    {
+        $evidence = ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['fact_id' => ['type' => 'string'], 'quote' => ['type' => 'string']], 'required' => ['fact_id', 'quote']]];
+
+        return match ($function) {
+            'achtung' => ['liefere_achtung', ['name' => 'liefere_achtung', 'description' => 'Liefert die belegten Achtung-Punkte der Warengruppe.',
+                'inputSchema' => ['type' => 'object', 'properties' => ['items' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                    'product' => ['type' => 'string'], 'title' => ['type' => 'string'], 'text' => ['type' => 'string'],
+                    'priority' => ['type' => 'string', 'enum' => ['hoch', 'mittel', 'niedrig']], 'evidence' => $evidence,
+                ], 'required' => ['product', 'title', 'text', 'priority', 'evidence']]]], 'required' => ['items']]]],
+            'ausblick' => ['liefere_ausblick', ['name' => 'liefere_ausblick', 'description' => 'Liefert den vorsichtigen Ausblick der Warengruppe.',
+                'inputSchema' => ['type' => 'object', 'properties' => [
+                    'summary' => ['type' => 'string'], 'uncertainty' => ['type' => 'string'],
+                    'items' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'horizon' => ['type' => 'string', 'enum' => ['1-2 Wochen', '3-4 Wochen', '5-8 Wochen']],
+                        'direction' => ['type' => 'string', 'enum' => ['besser', 'gleich', 'schlechter', 'unklar']],
+                        'text' => ['type' => 'string'], 'evidence' => $evidence,
+                    ], 'required' => ['horizon', 'direction', 'text', 'evidence']]],
+                ], 'required' => ['summary', 'uncertainty', 'items']]]],
+            'nachrichten' => ['liefere_nachrichten', ['name' => 'liefere_nachrichten', 'description' => 'Liefert die gefundenen aktuellen Meldungen mit Quelle.',
+                'inputSchema' => ['type' => 'object', 'properties' => ['items' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                    'title' => ['type' => 'string'], 'summary' => ['type' => 'string'], 'url' => ['type' => 'string'], 'relevance' => ['type' => 'string'],
+                    'products' => ['type' => 'array', 'items' => ['type' => 'string']],
+                ], 'required' => ['title', 'summary', 'url', 'relevance']]]], 'required' => ['items']]]],
+        };
+    }
+}

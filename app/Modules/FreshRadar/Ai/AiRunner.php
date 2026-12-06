@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Modules\FreshRadar\Ai;
+
+use Anthropic\Messages\Message;
+use App\Modules\FreshRadar\Models\AiRun;
+use App\Modules\FreshRadar\Models\Observation;
+use App\Modules\FreshRadar\Services\Credentials;
+use RuntimeException;
+use Throwable;
+
+/**
+ * Führt einen KI-Lauf je Warengruppe und Funktion aus: Budget- und Abstandsprüfung, Fakten, Anfrage (mit Fortsetzung bei langen
+ * Suchläufen), Belegprüfung im Code, Speicherung mit gemessenem Verbrauch. Die KI ändert nie die Lage und nie den Score.
+ */
+class AiRunner
+{
+    public function __construct(private AiGateway $gateway, private FactsBuilder $facts, private Verifier $verifier)
+    {
+    }
+
+    /** @return array{status:string,message:string,run:?AiRun} status: ok | error | budget | skipped */
+    public function run(string $group, string $function, bool $force = false): array
+    {
+        $fn = config("freshradar_ki.functions.$function") ?? throw new \InvalidArgumentException("Unbekannte Funktion: $function");
+        config("freshradar_ki.groups.$group") ?? throw new \InvalidArgumentException("Unbekannte Warengruppe: $group");
+
+        if (! $force) {
+            $last = AiRun::where('group', $group)->where('function', $function)->where('status', 'ok')->latest('started_at')->first();
+            if ($last && $last->started_at->gt(now()->subHours($fn['min_hours']))) {
+                return ['status' => 'skipped', 'message' => "Letzter Lauf vor weniger als {$fn['min_hours']} Stunden", 'run' => $last];
+            }
+        }
+        if (Credentials::get('anthropic') === null) {
+            return $this->fail($group, $function, 'error', 'Kein Anthropic-Zugang hinterlegt (Datenquellen → Zugang eintragen)');
+        }
+        $budget = (float) config('freshradar_ki.daily_budget_eur');
+        if ($this->spentToday() >= $budget) {
+            return $this->fail($group, $function, 'budget', sprintf('Tagesbudget von %s € erreicht – bis morgen keine weiteren KI-Läufe', number_format($budget, 2, ',', '.')));
+        }
+
+        $run = AiRun::create(['group' => $group, 'function' => $function, 'model' => config('freshradar_ki.model'), 'status' => 'error', 'started_at' => now()]);
+        $usage = ['in' => 0, 'out' => 0, 'search' => 0];
+
+        try {
+            $data = $this->facts->forGroup($group);
+            if ($data['asof'] === null) {
+                throw new RuntimeException('Noch keine Berechnung vorhanden (Obst & Gemüse → Jetzt berechnen)');
+            }
+            [$toolName, $tool] = Prompts::tool($function);
+            $tools = [$tool];
+            if ($function === 'nachrichten') {
+                $tools[] = ['type' => 'web_search_20260318', 'name' => 'web_search', 'maxUses' => $fn['max_uses'],
+                    'userLocation' => ['type' => 'approximate', 'country' => 'AT', 'timezone' => 'Europe/Vienna']];
+            }
+            $shown = $function === 'nachrichten' ? $this->shownUrls($group) : [];
+            $messages = [['role' => 'user', 'content' => Prompts::user($function, $data, $fn['max_items'], $shown)]];
+
+            $found = [];
+            $input = $this->converse($messages, $tools, $toolName, $fn, $usage, $found);
+
+            $items = is_array($input['items'] ?? null) ? $input['items'] : [];
+            [$ok, $dropped] = $function === 'nachrichten'
+                ? $this->verifier->byUrls($items, $found, $fn['max_items'])
+                : $this->verifier->byFacts($items, $data['facts'], array_keys($data['products']), $fn['max_items']);
+
+            $run->update([
+                'status' => 'ok', 'items' => $ok, 'dropped' => $dropped,
+                'meta' => array_filter(['summary' => $input['summary'] ?? null, 'uncertainty' => $input['uncertainty'] ?? null, 'facts' => count($data['facts']), 'based_on' => $data['asof'], 'searched_urls' => count($found)], fn ($v) => $v !== null),
+                'message' => count($ok).' belegt, '.count($dropped).' verworfen',
+            ]);
+        } catch (Throwable $e) {
+            $run->update(['status' => 'error', 'message' => Credentials::redact($e->getMessage())]);
+        }
+
+        $run->update([
+            'input_tokens' => $usage['in'], 'output_tokens' => $usage['out'], 'web_searches' => $usage['search'],
+            'cost_eur' => $this->cost($usage),
+        ]);
+        $run = $run->refresh();
+
+        return ['status' => $run->status, 'message' => (string) $run->message, 'run' => $run];
+    }
+
+    /** Heute (Wiener Zeit) verbrauchte Euro. */
+    public function spentToday(): float
+    {
+        return (float) AiRun::where('started_at', '>=', now('Europe/Vienna')->startOfDay()->utc())->sum('cost_eur');
+    }
+
+    public function cost(array $u): float
+    {
+        $p = config('freshradar_ki.prices_usd');
+        $usd = $u['in'] * $p['input_per_mtok'] / 1e6 + $u['out'] * $p['output_per_mtok'] / 1e6 + $u['search'] * $p['web_search_each'];
+        $rate = Observation::where('source_key', 'fx')->where('subject_key', 'USD')->where('metric', 'fx_rate_eur')->where('status', 'ok')->orderByDesc('period')->value('value');
+
+        return round($rate > 0 ? $usd / $rate : $usd, 4);   // ohne Kurs: 1 USD = 1 EUR (zu hoch, also vorsichtig)
+    }
+
+    /**
+     * @param  list<array<string,mixed>>  $messages
+     * @param  array<string,int>  $usage
+     * @param  array<string,array{raw:string,age:?string,title:?string}>  $found
+     * @return array<string,mixed> Eingabe des Ergebnis-Werkzeugs
+     */
+    private function converse(array $messages, array $tools, string $toolName, array $fn, array &$usage, array &$found): array
+    {
+        $retriedForTool = false;
+        for ($i = 0; $i <= config('freshradar_ki.max_continuations') + 1; $i++) {
+            $m = $this->gateway->create(config('freshradar_ki.model'), Prompts::system(), $messages, $tools, $fn['effort'], $fn['max_tokens']);
+            $usage['in'] += $m->usage->inputTokens;
+            $usage['out'] += $m->usage->outputTokens;
+            $usage['search'] += $m->usage->serverToolUse?->webSearchRequests ?? 0;
+            $this->collectUrls($m, $found);
+
+            switch ($m->stopReason) {
+                case 'refusal':
+                    throw new RuntimeException('Die KI hat die Anfrage abgelehnt (Sicherheitsprüfung)');
+                case 'max_tokens':
+                    throw new RuntimeException('Antwort der KI abgeschnitten (max_tokens erreicht)');
+                case 'pause_turn':
+                    $messages[] = ['role' => 'assistant', 'content' => $m->content];   // unverändert fortsetzen, kein Zusatztext
+
+                    continue 2;
+            }
+            foreach ($m->content as $block) {
+                if ($block->type === 'tool_use' && $block->name === $toolName) {
+                    return is_array($block->input) ? $block->input : (array) $block->input;
+                }
+            }
+            if ($retriedForTool) {
+                throw new RuntimeException('Die KI hat kein Ergebnis über das Werkzeug geliefert (Stop-Grund: '.($m->stopReason ?? '?').')');
+            }
+            $retriedForTool = true;
+            $messages[] = ['role' => 'assistant', 'content' => $m->content];
+            $messages[] = ['role' => 'user', 'content' => "Bitte liefere das Ergebnis jetzt über das Werkzeug $toolName."];
+        }
+
+        throw new RuntimeException('Die KI hat nach mehreren Fortsetzungen kein Ergebnis geliefert');
+    }
+
+    private function collectUrls(Message $m, array &$found): void
+    {
+        foreach ($m->content as $block) {
+            if ($block->type !== 'web_search_tool_result' || ! is_array($block->content)) {
+                continue;   // Fehlerobjekt (z. B. max_uses_exceeded): keine Treffer
+            }
+            foreach ($block->content as $r) {
+                if (($r->type ?? '') === 'web_search_result' && ! empty($r->url)) {
+                    $found[$this->verifier->url($r->url)] = ['raw' => $r->url, 'age' => $r->pageAge ?? null, 'title' => $r->title ?? null];
+                }
+            }
+        }
+    }
+
+    /** @return list<string> */
+    private function shownUrls(string $group): array
+    {
+        return AiRun::where('group', $group)->where('function', 'nachrichten')->where('status', 'ok')
+            ->where('started_at', '>=', now()->subDays(config('freshradar_ki.dedupe_days')))->get()
+            ->flatMap(fn ($r) => collect($r->items ?? [])->pluck('url'))->filter()->unique()->values()->all();
+    }
+
+    private function fail(string $group, string $function, string $status, string $message): array
+    {
+        $run = AiRun::create(['group' => $group, 'function' => $function, 'model' => config('freshradar_ki.model'), 'status' => $status, 'started_at' => now(), 'message' => $message]);
+
+        return ['status' => $status, 'message' => $message, 'run' => $run];
+    }
+}
