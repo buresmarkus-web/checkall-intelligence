@@ -26,9 +26,28 @@ class SourceStatus extends Model
         }
     }
 
-    /** current | stale | error | never – „veraltet“ = letzter Erfolg älter als 3 Takte. */
+    public static function isConnectable(string $key): bool
+    {
+        return ! empty(config("freshradar.sources.$key.collector"));
+    }
+
+    /** null = braucht keinen Key, set = hinterlegt, missing = fehlt. Der Wert selbst wird nie gelesen oder angezeigt. */
+    public static function keyState(string $key): ?string
+    {
+        $path = config("freshradar.sources.$key.key_config");
+        if ($path === null) {
+            return null;
+        }
+
+        return filled(config($path)) ? 'set' : 'missing';
+    }
+
+    /** current | stale | error | never | not_connected – „veraltet“ = letzter Erfolg älter als 3 Takte. */
     public function health(): string
     {
+        if (! static::isConnectable($this->key)) {
+            return 'not_connected';
+        }
         if ($this->status === 'error') {
             return 'error';
         }

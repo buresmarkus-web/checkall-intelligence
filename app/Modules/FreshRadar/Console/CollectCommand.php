@@ -13,7 +13,7 @@ class CollectCommand extends Command
 
     public function handle(CollectorRunner $runner): int
     {
-        $keys = $this->argument('source') ? [$this->argument('source')] : array_keys(config('freshradar.sources'));
+        $keys = $this->argument('source') ? [$this->argument('source')] : array_keys(array_filter(config('freshradar.sources'), fn ($c) => ! empty($c['collector'])));
         $failed = false;
 
         foreach ($keys as $key) {

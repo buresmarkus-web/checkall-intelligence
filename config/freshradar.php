@@ -8,6 +8,7 @@
 return [
     'sources' => [
         'gdacs' => [
+            'website' => 'https://www.gdacs.org',
             'name' => 'GDACS – Globale Ereignisse',
             'provider' => 'EU / UN',
             'role' => 'score',
@@ -17,6 +18,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\GdacsCollector::class,
         ],
         'meteoalarm' => [
+            'website' => 'https://meteoalarm.org',
             'name' => 'MeteoAlarm – Wetterwarnungen Europa',
             'provider' => 'EUMETNET',
             'role' => 'score',
@@ -33,6 +35,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\MeteoAlarmCollector::class,
         ],
         'fx' => [
+            'website' => 'https://frankfurter.dev',
             'name' => 'Wechselkurse (EZB-Referenzkurse)',
             'provider' => 'Frankfurter / EZB',
             'role' => 'score',
@@ -42,6 +45,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\FrankfurterCollector::class,
         ],
         'awattar' => [
+            'website' => 'https://www.awattar.at/services/api',
             'name' => 'Strompreis Österreich (Day-Ahead)',
             'provider' => 'aWATTar / EPEX Spot',
             'role' => 'score',
@@ -51,6 +55,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\AwattarCollector::class,
         ],
         'comext_imports' => [
+            'website' => 'https://ec.europa.eu/eurostat/web/international-trade-in-goods',
             'name' => 'Eurostat Comext – Importe nach Herkunftsland',
             'provider' => 'Eurostat',
             'role' => 'score',
@@ -60,6 +65,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\ComextImportsCollector::class,
         ],
         'hicp' => [
+            'website' => 'https://ec.europa.eu/eurostat/databrowser/product/view/prc_hicp_minr',
             'name' => 'Eurostat HICP – Preisindex Obst/Gemüse',
             'provider' => 'Eurostat',
             'role' => 'score',
@@ -69,6 +75,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\HicpCollector::class,
         ],
         'apro_crops' => [
+            'website' => 'https://ec.europa.eu/eurostat/databrowser/product/view/apro_cpsh1',
             'name' => 'Eurostat Agrarproduktion – AT-Erntemenge',
             'provider' => 'Eurostat',
             'role' => 'reference',
@@ -76,6 +83,51 @@ return [
             'url' => 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/apro_cpsh1',
             'license' => 'Eurostat-Daten: frei nutzbar mit Quellenangabe.',
             'collector' => \App\Modules\FreshRadar\Collectors\CropProductionCollector::class,
+        ],
+        // Noch nicht verbundene Quellen: erscheinen im Admin mit Grund und Anleitung (kein Collector = nicht abrufbar).
+        'eppo' => [
+            'name' => 'EPPO Global Database – Pflanzenschutz',
+            'provider' => 'EPPO',
+            'role' => 'score',
+            'cadence_minutes' => 10080,
+            'website' => 'https://data.eppo.int',
+            'license' => 'Kostenloser API-Key nach Registrierung.',
+            'key_env' => 'EPPO_API_KEY',
+            'key_config' => 'services.eppo.key',
+            'not_connected' => 'Collector noch nicht gebaut. Benötigt einen kostenlosen API-Key.',
+            'howto' => 'Registrieren auf data.eppo.int, Key in die .env auf dem Server eintragen: EPPO_API_KEY=… (nie im Chat oder Repo).',
+        ],
+        'asfinag' => [
+            'name' => 'ASFINAG SRTI – Verkehr/Transit',
+            'provider' => 'ASFINAG',
+            'role' => 'reference',
+            'cadence_minutes' => 60,
+            'website' => 'https://www.opendata.asfinag.at',
+            'license' => 'Kostenlos nach Registrierung, persönlicher Zugangslink.',
+            'key_env' => 'ASFINAG_SRTI_URL',
+            'key_config' => 'services.asfinag.url',
+            'not_connected' => 'Registrierung nötig, persönlicher Zugangslink liegt nicht vor.',
+            'howto' => 'Registrieren auf opendata.asfinag.at, den persönlichen Link in die .env auf dem Server eintragen: ASFINAG_SRTI_URL=… (wie ein Passwort behandeln).',
+        ],
+        'statistik_trade' => [
+            'name' => 'Statistik Austria – Außenhandel',
+            'provider' => 'Statistik Austria',
+            'role' => 'reference',
+            'cadence_minutes' => 1440,
+            'website' => 'https://data.statistik.gv.at',
+            'license' => 'Open Data.',
+            'not_connected' => 'Datenlücke: nur Jahreswerte bis 2024 verfügbar, nicht aktuell.',
+            'howto' => 'Kein Zugang möglich. Eurostat Comext liefert die aktuellen Importe stattdessen.',
+        ],
+        'copernicus_edo' => [
+            'name' => 'Copernicus EDO – Agrardürre',
+            'provider' => 'Copernicus',
+            'role' => 'reference',
+            'cadence_minutes' => 1440,
+            'website' => 'https://drought.emergency.copernicus.eu',
+            'license' => 'Offene Daten.',
+            'not_connected' => 'Datenlücke: Kartenebene ist laut Capabilities nicht punktabfragbar.',
+            'howto' => 'Kein Zugang möglich. Als Ersatz wird Bodenfeuchte über Open-Meteo geprüft (offene Entscheidung).',
         ],
     ],
 ];

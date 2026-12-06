@@ -36,4 +36,25 @@ class DatenquellenPageTest extends TestCase
         $this->assertNotNull(SourceStatus::find('gdacs')->last_run_at);
 
     }
+
+    public function test_every_source_has_website_and_unconnected_ones_show_reason_and_key_state(): void
+    {
+        foreach (config('freshradar.sources') as $key => $c) {
+            $this->assertNotEmpty($c['website'] ?? null, "Quelle $key ohne Internetseite");
+            $this->assertTrue(! empty($c['collector']) || ! empty($c['not_connected']), "Quelle $key: weder Collector noch Grund");
+        }
+
+        $this->actingAs(User::factory()->create());
+        config(['services.eppo.key' => null]);
+        $this->get('/admin/datenquellen')->assertOk()
+            ->assertSee('data.eppo.int')
+            ->assertSee('Nicht verbunden')
+            ->assertSee('Key fehlt')
+            ->assertSee('EPPO_API_KEY');
+
+        $this->assertSame('missing', SourceStatus::keyState('eppo'));
+        config(['services.eppo.key' => 'dummy']);
+        $this->assertSame('set', SourceStatus::keyState('eppo'));
+        $this->assertNull(SourceStatus::keyState('gdacs'));
+    }
 }
