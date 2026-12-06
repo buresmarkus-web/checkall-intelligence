@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Benutzerseite, Benutzerverwaltung, Entscheidungen, Methodik 3.0.3 – 2026-12-08
+- Neu: Benutzerseite unter `/app` (Anmeldung unter `/anmelden`): Obst & Gemüse, Entscheidungen, KI-Einschätzung, Sortendetail mit Quelle und Stand. Alle angemeldeten Benutzer sehen derzeit alle Dashboards; Einschränkungen folgen später.
+- Neu: Benutzerverwaltung im Admin (Benutzer anlegen, bearbeiten, sperren, löschen; Rollen Benutzer/Administrator). Keine Selbstregistrierung. Der letzte Administrator kann nicht gelöscht, herabgestuft oder gesperrt werden. Alle bisherigen Konten wurden Administratoren. Das Admin-Panel ist nur noch für aktive Administratoren offen.
+- Neu: Entscheidungen – alle Sorten nach Handlungsstufe (Sofort prüfen, Hohe Aufmerksamkeit, Datenlage prüfen, Beobachten, Normal), Filter nach Rolle (Einkauf, Disposition, Qualitätsmanagement; abgeleitet aus dem stärksten Treiber).
+- Methodik 3.0.3: Bei Herkunft im Euroraum zählt „kein Währungsrisiko“ nicht mehr als belegter Preis-Teilwert. Fehlten Preisindex und Strompreis, entstand sonst „Preise: 0 (teilweise belegt)“ – eine stille Null. Jetzt Datenlücke.
+
 ## KI-Einschätzung – 2026-12-07
 - Neu: je Warengruppe (6 Gruppen) die drei KI-Funktionen **Achtung**, **Ausblick** und **Nachrichten**, Admin-Seite „KI-Einschätzung“ mit Quelle, Stand und Kennzeichnung „KI-generiert, nicht im Score“.
 - Belegpflicht im Code: Aussagen brauchen eine nummerierte Tatsache samt wörtlichem Zitat; Nachrichten nur mit Adresse aus den echten Suchtreffern (Datum aus dem Treffer, nicht vom Modell). Ohne Beleg verworfen und mit Grund protokolliert.

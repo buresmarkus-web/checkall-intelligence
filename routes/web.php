@@ -1,5 +1,20 @@
 <?php
 
+use App\Http\Controllers\Portal\AppController;
+use App\Http\Controllers\Portal\LoginController;
+use App\Http\Middleware\ActiveUser;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'portal')->name('portal');
+
+Route::get('/anmelden', [LoginController::class, 'show'])->name('login');
+Route::post('/anmelden', [LoginController::class, 'login'])->middleware('throttle:8,15')->name('login.post');
+Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
+
+// Benutzerseite: nur angemeldet; alle Benutzer sehen derzeit alle Dashboards (Einschränkungen folgen später).
+Route::middleware(['auth', ActiveUser::class])->prefix('app')->group(function () {
+    Route::get('/', [AppController::class, 'overview'])->name('app.overview');
+    Route::get('/entscheidungen', [AppController::class, 'decisions'])->name('app.decisions');
+    Route::get('/sorte/{key}', [AppController::class, 'product'])->where('key', '[a-z0-9_-]+')->name('app.product');
+    Route::get('/ki', [AppController::class, 'ai'])->name('app.ai');
+});

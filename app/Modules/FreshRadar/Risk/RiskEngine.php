@@ -168,7 +168,7 @@ class RiskEngine
 
         $fx = $in['fx'] ?? null;
         if (is_array($fx) && ! empty($fx['na'])) {
-            $parts['fx'] = 0.0;
+            // Euro-Herkunft: kein Währungsrisiko, aber auch kein Messwert – zählt nicht als belegter Teil (sonst entstünde eine stille Null).
         } elseif (is_array($fx) && ! isset($fx['gap'])) {
             $costRise = -(float) $fx['change_pct']; // fallender EUR-Kurs = teurer für den Käufer
             $eff = $c['mode'] === 'absolute' ? abs($costRise) : max(0.0, $costRise);

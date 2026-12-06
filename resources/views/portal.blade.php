@@ -12,7 +12,7 @@
 @php($hero = $radars->firstWhere('status', 'available'))
 <header class="nav"><div class="wrap">
     <a class="brand" href="#top"><i><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i><span>CHECKALL Intelligence</span></a>
-    <nav aria-label="Hauptnavigation"><a href="#radare">Radare</a><a href="#engine">AI Engine</a><a href="#zugang">Zugang</a><a class="pill" href="/admin">Anmelden</a></nav>
+    <nav aria-label="Hauptnavigation"><a href="#radare">Radare</a><a href="#engine">AI Engine</a><a href="#zugang">Zugang</a><a class="pill" href="/anmelden">Anmelden</a></nav>
 </div></header>
 
 <main id="top">
@@ -36,7 +36,7 @@
             <article class="tile hero-tile">
                 <div style="flex:1 1 240px;display:flex;flex-direction:column;justify-content:space-between;gap:24px">
                     <x-radar-icon :icon="$r['icon']" :from="$r['from']" :to="$r['to']" :size="72" />
-                    <div><span class="state">Verfügbar</span><h3>{{ $r['name'] }}</h3><p style="font-size:19px">{{ $r['subtitle'] }}</p><a class="btn" href="/admin">Radar öffnen</a></div>
+                    <div><span class="state">Verfügbar</span><h3>{{ $r['name'] }}</h3><p style="font-size:19px">{{ $r['subtitle'] }}</p><a class="btn" href="/anmelden">Radar öffnen</a></div>
                 </div>
             </article>
             @else

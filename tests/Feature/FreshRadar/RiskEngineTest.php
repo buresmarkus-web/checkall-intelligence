@@ -37,7 +37,7 @@ class RiskEngineTest extends TestCase
 
         $this->assertSame('stable', $r['level']);
         $this->assertContains('Keine amtlichen Wetterwarnungen in Spanien', $r['positives']);
-        $this->assertSame('3.0.2', $r['methodology']);
+        $this->assertSame('3.0.3', $r['methodology']);
     }
 
     public function test_missing_input_is_a_gap_never_zero(): void
