@@ -1,0 +1,23 @@
+name: FreshRadar KI
+# Täglich nach dem Datenabruf: je Warengruppe Achtung/Ausblick/Nachrichten. Der Befehl hält Mindestabstände
+# und das Tagesbudget (config/freshradar_ki.php) selbst ein; ohne Key im Admin passiert nichts außer einem Fehlereintrag.
+on:
+  schedule:
+    - cron: '41 5 * * *'   # 05:41 UTC = 06:41 / 07:41 Wien
+  workflow_dispatch:
+concurrency: freshradar-ki
+env:
+  PHP: /usr/bin/php85
+jobs:
+  ki:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: SSH vorbereiten
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: KI-Läufe
+        run: ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:ki"

@@ -2,6 +2,13 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## KI-Einschätzung – 2026-12-07
+- Neu: je Warengruppe (6 Gruppen) die drei KI-Funktionen **Achtung**, **Ausblick** und **Nachrichten**, Admin-Seite „KI-Einschätzung“ mit Quelle, Stand und Kennzeichnung „KI-generiert, nicht im Score“.
+- Belegpflicht im Code: Aussagen brauchen eine nummerierte Tatsache samt wörtlichem Zitat; Nachrichten nur mit Adresse aus den echten Suchtreffern (Datum aus dem Treffer, nicht vom Modell). Ohne Beleg verworfen und mit Grund protokolliert.
+- Tagesbudget 2 € (hart, auch bei „Jetzt erzeugen“), Verbrauch je Gruppe und Funktion gemessen. Mindestabstände: Achtung/Nachrichten 20 h, Ausblick 72 h.
+- Modell Standard Sonnet 5.5 (`config/freshradar_ki.php`). Preis der Websuche ist eine Annahme und mit der Preisliste abzugleichen.
+- Täglicher Lauf per GitHub Actions (`freshradar-ki.yml`).
+
 ## Methodik 3.0.2 – 2026-12-06
 - Wetter ohne amtliche Warnquelle: Vorhersage von MET Norway (kostenlos, kommerziell nutzbar mit Quellenangabe) statt „Unklar“. Gedeckelt auf 2 Punkte, als nicht amtlich gekennzeichnet.
 - Hohe Anfälligkeit hebt nur noch von „Beobachten“ auf „Erhöht“, nie auf „Kritisch“.

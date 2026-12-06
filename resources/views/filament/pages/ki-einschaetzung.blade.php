@@ -1,0 +1,77 @@
+@php($b = $this->budget())
+<x-filament-panels::page>
+    <p style="color: var(--gray-500); max-width: 60rem;">
+        KI-generierte Einschätzungen je Warengruppe. <strong>Nicht Teil des Scores.</strong> Jede Aussage wird im Code gegen
+        die vorliegenden Daten bzw. die echten Suchtreffer geprüft; ohne Beleg wird sie verworfen. Modell: {{ $b['model'] }}.
+    </p>
+
+    @unless ($this->hasKey())
+        <x-filament::section>
+            <strong>Kein Anthropic-Zugang hinterlegt.</strong> Unter „Datenquellen“ → „Anthropic – KI-Funktionen“ → „Zugang eintragen“ den Key speichern.
+        </x-filament::section>
+    @endunless
+
+    <x-filament::section heading="Verbrauch und Tagesbudget">
+        <p>Heute: <strong>{{ number_format($b['spent'], 2, ',', '.') }} €</strong> von {{ number_format($b['budget'], 2, ',', '.') }} €
+            @if ($b['spent'] >= $b['budget']) – <strong style="color:#b91c1c">Budget erreicht, KI pausiert bis morgen.</strong> @endif
+        </p>
+        <div style="display:flex; gap:2rem; flex-wrap:wrap; margin-top:.5rem; color: var(--gray-600);">
+            @foreach ($this->usage() as $label => $u)
+                <span>{{ $label }}: {{ number_format($u['cost'], 2, ',', '.') }} € · {{ $u['runs'] }} Läufe · {{ $u['searches'] }} Suchen</span>
+            @endforeach
+        </div>
+        <p style="font-size:.8rem; color: var(--gray-500); margin-top:.5rem;">Kosten sind aus den gemessenen Token berechnet (Preis der Websuche ist eine Annahme, bitte mit der Anthropic-Preisliste abgleichen).</p>
+    </x-filament::section>
+
+    @foreach ($this->groups() as $g)
+        <x-filament::section :heading="$g['name']">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap:1rem;">
+                @foreach ($g['functions'] as $fn => $d)
+                    @php($ok = $d['ok'])
+                    @php($last = $d['last'])
+                    <div style="border:1px solid var(--gray-200); border-radius:1rem; padding:1rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong>{{ config('freshradar_ki.functions')[$fn]['label'] }}</strong>
+                            <x-filament::button size="xs" color="gray" wire:click="start('{{ $g['key'] }}','{{ $fn }}')" wire:loading.attr="disabled">Jetzt erzeugen</x-filament::button>
+                        </div>
+                        @if ($ok)
+                            <div style="font-size:.75rem; color: var(--gray-500); margin:.25rem 0 .5rem;">
+                                Stand {{ $ok->started_at->timezone('Europe/Vienna')->format('d.m.Y H:i') }} · KI-generiert, nicht im Score
+                            </div>
+                            @if ($fn === 'ausblick' && ! empty($ok->meta['summary']))
+                                <p>{{ $ok->meta['summary'] }}</p>
+                                @if (! empty($ok->meta['uncertainty']))<p style="font-size:.8rem; color: var(--gray-500);">Unsicherheit: {{ $ok->meta['uncertainty'] }}</p>@endif
+                            @endif
+                            @forelse ($ok->items ?? [] as $it)
+                                <div style="margin:.5rem 0; padding-top:.5rem; border-top:1px solid var(--gray-100);">
+                                    <div><strong>{{ $it['title'] ?? '' }}</strong>
+                                        @if (! empty($it['product'])) <span style="color: var(--gray-500);">· {{ $it['product'] }}</span>@endif
+                                        @if (! empty($it['priority'])) <span style="color: var(--gray-500);">· {{ $it['priority'] }}</span>@endif
+                                    </div>
+                                    <div>{{ $it['text'] ?? $it['summary'] ?? '' }}</div>
+                                    @if (! empty($it['relevance']))<div style="font-size:.85rem; color: var(--gray-600);">Warum relevant: {{ $it['relevance'] }}</div>@endif
+                                    @foreach ($it['evidence'] ?? [] as $e)
+                                        <div style="font-size:.75rem; color: var(--gray-500);">Beleg {{ $e['fact_id'] ?? '' }}: „{{ $e['quote'] ?? '' }}“</div>
+                                    @endforeach
+                                    @if (! empty($it['url']))
+                                        <div style="font-size:.75rem;"><a href="{{ $it['url'] }}" target="_blank" rel="noopener noreferrer" style="color:#0071E3;">Quelle öffnen</a>@if (! empty($it['published'])) · {{ $it['published'] }}@endif</div>
+                                    @endif
+                                </div>
+                            @empty
+                                <p style="color: var(--gray-500);">Keine belegte Aussage – es liegt nichts Auffälliges vor.</p>
+                            @endforelse
+                            @if (! empty($ok->dropped))
+                                <div style="font-size:.75rem; color: var(--gray-500);">{{ count($ok->dropped) }} Aussage(n) mangels Beleg verworfen.</div>
+                            @endif
+                        @else
+                            <p style="color: var(--gray-500); margin-top:.5rem;">Noch kein Lauf.</p>
+                        @endif
+                        @if ($last && $last->status !== 'ok')
+                            <div style="font-size:.8rem; color:#b91c1c; margin-top:.5rem;">Letzter Lauf {{ $last->started_at->timezone('Europe/Vienna')->format('d.m. H:i') }}: {{ $last->message }}</div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </x-filament::section>
+    @endforeach
+</x-filament-panels::page>

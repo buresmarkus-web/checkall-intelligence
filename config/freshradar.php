@@ -296,10 +296,10 @@ return [
             'role' => 'reference',
             'cadence_minutes' => 1440,
             'website' => 'https://console.anthropic.com',
-            'license' => 'Kostenpflichtig nach Verbrauch; Tagesbudget mit automatischer Abschaltung ist Pflicht (Betrag offen).',
+            'license' => 'Kostenpflichtig nach Verbrauch; Tagesbudget 2 € mit automatischer Abschaltung.',
             'credential' => 'anthropic',
-            'not_connected' => 'KI-Funktionen noch nicht gebaut. KI nur mit Quellenbeleg, nie im Score.',
-            'howto' => 'Key in der Anthropic Console erzeugen, hier bei „Zugang eintragen“ hinterlegen. Vorher das Tagesbudget festlegen.',
+            'not_connected' => 'Nur der Zugang wird hier eingetragen; die KI-Läufe (je Warengruppe Achtung, Ausblick, Nachrichten) steuerst du unter „KI-Einschätzung“. KI nur mit Quellenbeleg, nie im Score. Tagesbudget siehe config/freshradar_ki.php.',
+            'howto' => 'Key in der Anthropic Console erzeugen, hier bei „Zugang eintragen“ hinterlegen.',
         ],
     ],
 ];
