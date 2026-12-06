@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Modules\FreshRadar\Collectors;
+
+use Carbon\Carbon;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+use Throwable;
+
+/**
+ * MeteoAlarm: amtliche Wetterwarnungen je Land.
+ * Nur gültige Warnungen (onset <= jetzt <= expires), jede Warnung einmal (nicht je Sprachfassung),
+ * ab Stufe Moderate. Wert je Land: 0 = Feed lieferbar, keine Warnung; 1 Moderate, 2 Severe, 3 Extreme.
+ * Land mit Abruffehler = Datenlücke mit Grund (nie 0). Land ohne Feed erscheint gar nicht („nicht abgedeckt“).
+ */
+class MeteoAlarmCollector implements Collector
+{
+    private const SEVERITY = ['Moderate' => 1, 'Severe' => 2, 'Extreme' => 3];
+
+    public function collect(): array
+    {
+        $feeds = config('freshradar.sources.meteoalarm.countries');
+        $base = rtrim(config('freshradar.sources.meteoalarm.url'), '/');
+
+        $responses = Http::pool(function (Pool $pool) use ($feeds, $base) {
+            foreach ($feeds as $iso => $slug) {
+                $pool->as($iso)->timeout(30)->get("$base/feeds-$slug");
+            }
+        });
+
+        $rows = [];
+        $ok = 0;
+        foreach ($feeds as $iso => $slug) {
+            $res = $responses[$iso] ?? null;
+            $row = ['subject_type' => 'country', 'subject_key' => $iso, 'metric' => 'warning_max_severity', 'period' => 'current'];
+            try {
+                if ($res instanceof Throwable || $res === null) {
+                    throw new RuntimeException('keine Antwort');
+                }
+                if (! $res->successful()) {
+                    throw new RuntimeException('HTTP '.$res->status());
+                }
+                $warnings = $res->json('warnings');
+                if (! is_array($warnings)) {
+                    throw new RuntimeException('unerwartetes Format');
+                }
+                $rows[] = $row + $this->summarize($warnings);
+                $ok++;
+            } catch (Throwable $e) {
+                $rows[] = $row + ['value' => null, 'status' => 'gap', 'gap_reason' => 'Abruf fehlgeschlagen: '.$e->getMessage()];
+            }
+        }
+
+        if ($ok === 0) {
+            throw new RuntimeException('MeteoAlarm: kein Länder-Feed abrufbar');
+        }
+
+        return $rows;
+    }
+
+    /** @return array{value:float,payload:array} */
+    public function summarize(array $warnings, ?Carbon $now = null): array
+    {
+        $now ??= now();
+        $seen = [];
+        $max = 0;
+        $types = [];
+        $areas = [];
+        $next48 = 0;
+
+        foreach ($warnings as $w) {
+            $alert = $w['alert'] ?? [];
+            $id = $alert['identifier'] ?? null;
+            if ($id === null || isset($seen[$id])) {
+                continue;
+            }
+            $best = null;
+            foreach ($alert['info'] ?? [] as $info) {
+                $sev = self::SEVERITY[$info['severity'] ?? ''] ?? 0;
+                if ($best === null || $sev > $best['sev']) {
+                    $best = ['sev' => $sev, 'info' => $info];
+                }
+            }
+            if ($best === null || $best['sev'] === 0) {
+                continue;
+            }
+            $info = $best['info'];
+            $onset = isset($info['onset']) ? Carbon::parse($info['onset']) : null;
+            $expires = isset($info['expires']) ? Carbon::parse($info['expires']) : null;
+            if ($expires === null || $expires->lt($now)) {
+                continue; // abgelaufen oder ohne Ablaufzeit: nicht als aktuell werten
+            }
+            if ($onset !== null && $onset->gt($now)) {
+                if ($onset->lte($now->copy()->addHours(48))) {
+                    $seen[$id] = true;
+                    $next48++;
+                }
+
+                continue;
+            }
+            $seen[$id] = true;
+            $max = max($max, $best['sev']);
+            $types[$info['event'] ?? 'unbekannt'] = true;
+            foreach ($info['area'] ?? [] as $a) {
+                $areas[$a['areaDesc'] ?? '?'] = true;
+            }
+        }
+
+        return [
+            'value' => (float) $max,
+            'payload' => [
+                'active_count' => count($seen) - $next48,
+                'next_48h_count' => $next48,
+                'areas' => array_slice(array_keys($areas), 0, 100),
+                'types' => array_keys($types),
+            ],
+        ];
+    }
+}

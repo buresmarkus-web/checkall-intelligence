@@ -1,0 +1,39 @@
+<?php
+
+namespace Tests\Feature\FreshRadar;
+
+use App\Filament\Pages\Datenquellen;
+use App\Models\User;
+use App\Modules\FreshRadar\Models\SourceStatus;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class DatenquellenPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_cannot_open_page(): void
+    {
+        $this->get('/admin/datenquellen')->assertRedirect();
+    }
+
+    public function test_admin_sees_all_sources_and_can_trigger_one(): void
+    {
+        $this->actingAs(User::factory()->create());
+        Http::fake(['*awattar*' => Http::response('', 500), '*' => Http::response(['features' => []])]);
+
+        $this->get('/admin/datenquellen')->assertOk()->assertSee('Strompreis')->assertSee('GDACS');
+
+        Livewire::test(Datenquellen::class)
+            ->assertCanSeeTableRecords(SourceStatus::all())
+            ->callTableAction('run', 'awattar');
+
+        $this->assertSame('error', SourceStatus::find('awattar')->status);
+
+        Livewire::test(Datenquellen::class)->callAction('runAll');
+        $this->assertNotNull(SourceStatus::find('gdacs')->last_run_at);
+
+    }
+}
