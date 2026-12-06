@@ -1,0 +1,82 @@
+<?php
+
+/*
+ * FreshRadar Methodik – versionierte Konfiguration (Gewichte, Schwellen, Deckel).
+ * Jede Änderung: Version erhöhen, docs/CHANGELOG.md und docs/METHODIK_V3.md ergänzen.
+ * Die Risikoberechnung ist reine Rechnung auf diesen Werten (kein Netzzugriff).
+ */
+return [
+    'version' => '3.0.0',
+    'since' => '2026-12-06',
+
+    // Obergrenze je Dimension (Punktebudget). 'group': acute = aktuelles Signal, structural = dauerhafte Verwundbarkeit.
+    'dimensions' => [
+        'weather'   => ['label' => 'Wetterwarnungen',            'max' => 4, 'group' => 'acute'],
+        'events'    => ['label' => 'Globale Ereignisse',         'max' => 2, 'group' => 'acute'],      // 2 statt 4: Rot/Orange × 0,5 ist hier die erreichbare Obergrenze
+        'prices'    => ['label' => 'Preise & Kosten',            'max' => 4, 'group' => 'acute'],
+        'import'    => ['label' => 'Importabhängigkeit',         'max' => 5, 'group' => 'structural'],
+        'logistics' => ['label' => 'Logistik & Transit',         'max' => 4, 'group' => 'structural'],
+        'quality'   => ['label' => 'Qualität & Haltbarkeit',     'max' => 3, 'group' => 'structural'],
+    ],
+
+    // LAGE = aktuelle Signale (Wetter, Ereignisse, Preise). Lage-Wert 0–10 = Punkte der akuten Dimensionen ÷ deren Obergrenzen × 10.
+    // Grenzen als Anteil der akuten Obergrenzen. Startwerte, nach 4 Wochen Echtdaten neu kalibrieren (im CHANGELOG festhalten).
+    'levels' => ['watch' => 0.20, 'elevated' => 0.40, 'critical' => 0.60],
+
+    // ANFÄLLIGKEIT = dauerhafte Eigenschaften (Herkunftskonzentration, Weg, Haltbarkeit). Sie ändert die Lage nicht von allein,
+    // verstärkt aber ein vorhandenes Signal um eine Stufe und wird getrennt ausgewiesen („stabil, aber anfällig“).
+    'vulnerability' => ['high' => 0.60, 'medium' => 0.40],
+
+    // Treiber-Regel: ein einzelnes akutes Signal darf nicht im Durchschnitt untergehen.
+    'escalation' => [
+        'watch_share' => 0.5,       // ein akutes Signal ≥ 50 % seiner Obergrenze → mindestens „Beobachten“
+        'elevated_share' => 0.75,   // ≥ 75 % → mindestens „Erhöht“
+        'critical_count' => 2,      // zwei akute Signale ≥ 75 % → „Kritisch“
+        'escalating' => ['weather', 'events'], // nur diese Signale können allein eskalieren (Preise gelten für alle Sorten gleich)
+        'min_acute_dimensions' => 2, // darunter entscheidet nur ein einzelnes starkes Signal, sonst „Unklar“
+    ],
+
+    // Datenabdeckung: Anteil belegter Dimensionen (teilweise belegt zählt halb). Darunter nie „Stabil“, sondern „Unklar“.
+    'coverage' => ['high' => 0.9, 'medium' => 0.6],
+
+    'weather' => ['severity_points' => [0 => 0, 1 => 1, 2 => 2, 3 => 3]],
+    'events' => ['red' => 2, 'orange' => 1, 'cap' => 4, 'factor' => 0.5],
+    'import' => [
+        'hhi_factor' => 5, 'max_age_months' => 6,
+        // Der jüngste Monat ist oft erst teilweise gemeldet. Ein Monat gilt als vollständig, wenn er mindestens
+        // 70 % der üblichen Partnerzahl (Median der letzten 12 Monate, mindestens 5) hat. HHI über die letzten 3 vollständigen Monate.
+        'min_partners' => 5, 'complete_share' => 0.7, 'window_months' => 3,
+    ],
+    'prices' => [
+        'hicp_divisor' => 4, 'hicp_max_age_months' => 5,
+        // increase_only: nur steigende Preise/Kosten zählen als Risiko, Rückgang = neutral (weder Risiko noch Entwarnung).
+        // absolute: wie Methodik v2 (jede Veränderung zählt).
+        'mode' => 'increase_only',
+        'fx_steps' => [6 => 3, 3 => 2, 1 => 1],        // Kostenanstieg der Herkunftswährung ggü. EUR in 30 Tagen (%)
+        'power_steps' => [25 => 3, 10 => 2, 3 => 1],   // Anstieg Strom (Vorschau ggü. 7 Tage, %)
+        'power_weight' => ['storable' => 1.0, 'fresh' => 0.4],
+    ],
+    'logistics' => [
+        'origin' => ['lat' => 48.2082, 'lon' => 16.3738],   // Wien
+        'distance_steps' => [1000 => 0, 3000 => 1, 6000 => 2], 'distance_max_points' => 3,
+        'non_eu' => 2, 'brenner_country' => 'IT', 'brenner' => 1,
+    ],
+    'quality' => ['durability' => ['kurz' => 2, 'mittel' => 1, 'lang' => 0]],
+
+    // Business Impact (Wichtigkeit, 0–100) – proxy-basiert, keine Umsatzmessung.
+    'impact' => [
+        'weights' => ['market' => 0.40, 'concentration' => 0.25, 'season' => 0.15, 'substitution' => 0.20],
+        'season' => ['ernte' => 1.0, 'saison' => 1.0, 'lager' => 0.7, 'zwischensaison' => 0.5, 'import' => 0.4],
+        'levels' => ['high' => 70, 'mid' => 40],
+        'min_months_for_market' => 9,
+    ],
+
+    // Handlungsdringlichkeit = Lage × Wichtigkeit (ersetzt „Decision Priority“ und die alte Risiko×Gewicht-Priorität).
+    'urgency' => [
+        'critical' => ['high' => 'now', 'mid' => 'now', 'low' => 'high'],
+        'elevated' => ['high' => 'high', 'mid' => 'high', 'low' => 'watch'],
+        'watch'    => ['high' => 'watch', 'mid' => 'watch', 'low' => 'normal'],
+        'stable'   => ['high' => 'normal', 'mid' => 'normal', 'low' => 'normal'],
+        'unclear'  => ['high' => 'data', 'mid' => 'data', 'low' => 'normal'],
+    ],
+];

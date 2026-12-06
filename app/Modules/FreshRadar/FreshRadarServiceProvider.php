@@ -4,6 +4,7 @@ namespace App\Modules\FreshRadar;
 
 use App\Modules\FreshRadar\Console\CollectCommand;
 use App\Modules\FreshRadar\Console\ImportStammdatenCommand;
+use App\Modules\FreshRadar\Console\ScoreCommand;
 use Illuminate\Support\ServiceProvider;
 
 class FreshRadarServiceProvider extends ServiceProvider
@@ -11,7 +12,7 @@ class FreshRadarServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([CollectCommand::class, ImportStammdatenCommand::class]);
+            $this->commands([CollectCommand::class, ImportStammdatenCommand::class, ScoreCommand::class]);
         }
     }
 }

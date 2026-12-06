@@ -25,6 +25,11 @@ class Product extends Model
         return $this->belongsTo(Region::class, 'region_import_id');
     }
 
+    public function latestScore()
+    {
+        return $this->hasOne(Score::class)->latestOfMany('calculated_at');
+    }
+
     public function alternatives()
     {
         return $this->belongsToMany(Region::class, 'fresh_product_alternatives', 'product_id', 'region_id');

@@ -36,4 +36,4 @@ jobs:
           ARGS=""
           [[ "$SRC" =~ ^[a-z0-9_-]+$ ]] && ARGS="$SRC"
           [ "$FORCE" = "true" ] && ARGS="$ARGS --force"
-          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:collect $ARGS"
+          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:collect $ARGS; $PHP artisan freshradar:berechnen"

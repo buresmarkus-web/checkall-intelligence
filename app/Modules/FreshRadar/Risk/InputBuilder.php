@@ -1,0 +1,309 @@
+<?php
+
+namespace App\Modules\FreshRadar\Risk;
+
+use App\Modules\FreshRadar\Models\Country;
+use App\Modules\FreshRadar\Models\Observation;
+use App\Modules\FreshRadar\Models\Product;
+use App\Modules\FreshRadar\Models\SourceStatus;
+use Carbon\CarbonInterface;
+
+/**
+ * Stellt je Sorte die Eingangswerte der Risk Engine aus Stammdaten und Beobachtungen zusammen.
+ * Was fehlt oder veraltet ist, wird als ['gap' => Grund] übergeben – nie als 0.
+ */
+class InputBuilder
+{
+    private CarbonInterface $now;
+
+    public function __construct(private array $cfg, ?CarbonInterface $now = null)
+    {
+        $this->now = $now ?? now('Europe/Vienna');
+    }
+
+    /** @return array<string,array> Sorten-Schlüssel => Eingang */
+    public function build(): array
+    {
+        $products = Product::with(['regionAt', 'regionImport', 'alternatives'])->where('active', true)->orderBy('id')->get();
+        $countries = Country::all()->keyBy('iso2');
+
+        $meteo = $this->bySubject('meteoalarm', 'warning_max_severity');
+        $gdacs = Observation::where('source_key', 'gdacs')->where('status', 'ok')
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', $this->now))->get()->groupBy('subject_key');
+        $fx = $this->bySubject('fx', 'fx_rate_eur');
+        $fx30 = $this->bySubject('fx', 'fx_rate_eur_30d');
+        $power = $this->latest('awattar', 'power_ahead_avg', 'AT');
+        $power7 = $this->latest('awattar', 'power_7d_avg', 'AT');
+        $imports = Observation::where('source_key', 'comext_imports')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
+        $importGaps = Observation::where('source_key', 'comext_imports')->where('status', 'gap')->get()->keyBy('subject_key');
+        $crops = Observation::where('source_key', 'apro_crops')->get()->groupBy('subject_key');
+
+        $market = $this->marketWeights($products, $imports, $crops);
+        $out = [];
+
+        foreach ($products as $p) {
+            $status = $this->seasonStatus($p->season_months ?? [], $p->storable);
+            $inSeason = in_array($status, ['ernte', 'lager', 'saison'], true);
+            [$harvest, $harvestAsof] = $this->harvest($p->culture_code, $crops);
+
+            $useAt = $inSeason && $p->regionAt && ($harvest === null || $harvest > 0);
+            $regionNote = null;
+            if ($inSeason && $p->regionAt && $harvest !== null && $harvest <= 0) {
+                $regionNote = 'Eurostat meldet 0 t Ernte in Österreich – bewertet nach Importherkunft';
+            } elseif ($useAt && $harvest === null) {
+                $regionNote = 'Österreichischer Anbau nicht amtlich bestätigt (keine Erntemenge abrufbar)';
+            }
+            $region = $useAt ? $p->regionAt : $p->regionImport;
+
+            $in = [
+                'key' => $p->key, 'name' => $p->name_de, 'category' => $p->category, 'durability' => $p->durability,
+                'storable' => $p->storable, 'season_status' => $status, 'group_position' => $p->is_group_position,
+                'region_note' => $regionNote, 'alternatives' => $p->alternatives->count(),
+                'market_weight' => $market[$p->key]['weight'] ?? null, 'market_note' => $market[$p->key]['note'] ?? null,
+            ];
+
+            if ($region === null) {
+                $in['active'] = null;
+                $gap = ['gap' => 'keine Herkunftsregion hinterlegt'];
+                $in += ['weather' => $gap, 'events' => $gap, 'fx' => $gap];
+                $in['active'] = ['type' => 'import', 'label' => '—', 'country' => null, 'country_name' => 'unbekannt', 'lat' => 0, 'lon' => 0, 'eu' => true];
+            } else {
+                $c = $countries[$region->country_iso2] ?? null;
+                $iso = $region->country_iso2;
+                $in['active'] = [
+                    'type' => $useAt ? 'at' : 'import', 'label' => $region->label, 'country' => $iso,
+                    'country_name' => $c?->name_de ?? $iso, 'lat' => $region->lat, 'lon' => $region->lon, 'eu' => $region->eu,
+                ];
+                $in['weather'] = $this->weatherInput($c, $meteo);
+                $in['events'] = $this->eventsInput($iso, $gdacs);
+                $in['fx'] = $this->fxInput($useAt, $c, $fx, $fx30);
+            }
+
+            $in['hhi'] = $this->hhiInput($p->hs_code, $imports, $importGaps);
+            $in['hicp'] = $this->hicpInput($p->category);
+            $in['power'] = $this->powerInput($power, $power7);
+            $out[$p->key] = $in;
+        }
+
+        return $out;
+    }
+
+    // ------------------------------------------------------------ Einzelne Eingänge
+
+    private function weatherInput(?Country $c, $meteo): array
+    {
+        if ($c === null || $c->meteoalarm_slug === null) {
+            return ['gap' => 'Land nicht bei MeteoAlarm abgedeckt (Ersatz über beobachtetes Wetter noch nicht angebunden)'];
+        }
+        $o = $meteo[$c->iso2] ?? null;
+        if ($o === null) {
+            return ['gap' => 'noch kein Abruf für '.$c->name_de];
+        }
+        if ($o->status === 'gap') {
+            return ['gap' => $o->gap_reason ?? 'Abruf fehlgeschlagen'];
+        }
+        if (! $this->fresh('meteoalarm', $o->fetched_at)) {
+            return ['gap' => 'Warnungen veraltet (letzter Abruf '.$o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i').')'];
+        }
+
+        return ['severity' => (int) $o->value, 'active_count' => (int) ($o->payload['active_count'] ?? 0), 'asof' => $o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i')];
+    }
+
+    private function eventsInput(string $iso, $gdacs): array
+    {
+        $s = SourceStatus::find('gdacs');
+        if ($s === null || $s->last_ok_at === null || ! $this->fresh('gdacs', $s->last_ok_at)) {
+            return ['gap' => 'GDACS nicht aktuell abgerufen'];
+        }
+        $list = $gdacs[$iso] ?? collect();
+
+        return [
+            'red' => $list->filter(fn ($o) => $o->value >= 2)->count(),
+            'orange' => $list->filter(fn ($o) => $o->value >= 1 && $o->value < 2)->count(),
+            'names' => $list->map(fn ($o) => $o->payload['name'] ?? $o->period)->unique()->values()->all(),
+            'asof' => $s->last_ok_at->timezone('Europe/Vienna')->format('d.m.Y H:i'),
+        ];
+    }
+
+    private function fxInput(bool $domestic, ?Country $c, $fx, $fx30): array
+    {
+        if ($domestic || ($c !== null && $c->currency === 'EUR')) {
+            return ['na' => true];
+        }
+        $cur = $c?->currency;
+        if ($cur === null) {
+            return ['gap' => 'keine Währungszuordnung für '.($c?->name_de ?? 'das Herkunftsland')];
+        }
+        $now = $fx[$cur] ?? null;
+        $past = $fx30[$cur] ?? null;
+        if ($now === null || $past === null || ! $past->value) {
+            return ['gap' => "keine EZB-Kurse für $cur"];
+        }
+        if (! $this->fresh('fx', $now->fetched_at)) {
+            return ['gap' => 'Wechselkurse veraltet'];
+        }
+
+        return ['currency' => $cur, 'change_pct' => ($now->value - $past->value) / $past->value * 100];
+    }
+
+    private function hhiInput(?string $hs, $imports, $gaps): array
+    {
+        if ($hs === null) {
+            return ['gap' => 'kein HS-Code hinterlegt'];
+        }
+        $months = $imports[$hs] ?? null;
+        if ($months === null || $months->isEmpty()) {
+            return ['gap' => $gaps[$hs]->gap_reason ?? 'keine Importdaten abgerufen'];
+        }
+        $c = $this->cfg['import'];
+        $counts = $months->take(12)->map(fn ($o) => (int) ($o->payload['partner_count'] ?? 0))->sort()->values();
+        $median = $counts->isEmpty() ? 0 : $counts[intdiv($counts->count(), 2)];
+        $need = max($c['min_partners'], (int) ceil($median * $c['complete_share']));
+        $complete = $months->filter(fn ($o) => ($o->payload['partner_count'] ?? 0) >= $need)->values(); // neueste zuerst
+        if ($complete->isEmpty()) {
+            return ['gap' => "kein vollständig gemeldeter Monat (mindestens $need Partnerländer)"];
+        }
+        if ($this->monthsAgo($complete->first()->period) > $c['max_age_months']) {
+            return ['gap' => "Importdaten veraltet (jüngster vollständiger Monat {$complete->first()->period})"];
+        }
+
+        $window = $complete->take($c['window_months']);
+        $partners = [];
+        foreach ($window as $o) {
+            foreach ($o->payload['partners'] as $country => $v) {
+                $partners[$country] = ($partners[$country] ?? 0) + $v;
+            }
+        }
+        $total = array_sum($partners);
+        if ($total <= 0) {
+            return ['gap' => 'Importwert im Zeitraum ist 0'];
+        }
+        $shares = array_map(fn ($v) => $v / $total, $partners);
+        arsort($shares);
+        $periods = $window->pluck('period')->sort()->values();
+
+        return [
+            'value' => array_sum(array_map(fn ($s) => $s * $s, $shares)),
+            'period' => $periods->first() === $periods->last() ? $periods->first() : $periods->first().' bis '.$periods->last(),
+            'partners' => count($shares), 'top' => array_slice($shares, 0, 3, true),
+        ];
+    }
+
+    private function hicpInput(string $category): array
+    {
+        $o = Observation::where('source_key', 'hicp')->where('subject_key', $category)->where('status', 'ok')->orderByDesc('period')->first();
+        if ($o === null) {
+            return ['gap' => 'kein Preisindex abgerufen'];
+        }
+        if ($this->monthsAgo($o->period) > $this->cfg['prices']['hicp_max_age_months']) {
+            return ['gap' => "Preisindex veraltet (letzte Periode {$o->period})"];
+        }
+
+        return ['value' => $o->value, 'period' => $o->period];
+    }
+
+    private function powerInput(?Observation $now, ?Observation $past): array
+    {
+        if ($now === null || $past === null || ! $past->value) {
+            return ['gap' => 'keine Strompreise abgerufen'];
+        }
+        if (! $this->fresh('awattar', $now->fetched_at)) {
+            return ['gap' => 'Strompreise veraltet'];
+        }
+
+        return ['change_pct' => ($now->value - $past->value) / $past->value * 100];
+    }
+
+    // ------------------------------------------------------------ Hilfen
+
+    /** AT-Saisonstatus nach Methodik: erstes Drittel der Saisonliste = Ernte, danach Lager/Saison. */
+    public function seasonStatus(array $months, bool $storable): string
+    {
+        if ($months === []) {
+            return 'import';
+        }
+        $m = (int) $this->now->format('n');
+        $i = array_search($m, $months, true);
+        if ($i === false) {
+            return 'zwischensaison';
+        }
+
+        return ($i / count($months)) < 0.35 ? 'ernte' : ($storable ? 'lager' : 'saison');
+    }
+
+    /** @return array{0:?float,1:?string} Erntemenge in 1.000 t des jüngsten Jahres, sonst null (unbekannt) */
+    private function harvest(?string $code, $crops): array
+    {
+        if ($code === null || ! isset($crops[$code])) {
+            return [null, null];
+        }
+        $o = $crops[$code]->where('status', 'ok')->sortByDesc('period')->first();
+
+        return $o ? [(float) $o->value, $o->period] : [null, null];
+    }
+
+    /** Geschäftsgewicht 1–5 aus dem Perzentil von Importwert (12 Monate) und AT-Ernte, wie in Methodik v2. */
+    private function marketWeights($products, $imports, $crops): array
+    {
+        $minMonths = $this->cfg['impact']['min_months_for_market'];
+        $imp = [];
+        $har = [];
+        foreach ($products as $p) {
+            $m = $p->hs_code ? ($imports[$p->hs_code] ?? collect()) : collect();
+            if ($m->count() >= $minMonths) {
+                $imp[$p->key] = $m->take(12)->sum('value');
+            }
+            [$h] = $this->harvest($p->culture_code, $crops);
+            if ($h !== null && $h > 0) {
+                $har[$p->key] = $h;
+            }
+        }
+        $rank = function (array $set, string $key): ?float {
+            if (! isset($set[$key]) || count($set) < 2) {
+                return null;
+            }
+            $v = $set[$key];
+
+            return count(array_filter($set, fn ($x) => $x < $v)) / (count($set) - 1);
+        };
+
+        $out = [];
+        foreach ($products as $p) {
+            $parts = array_filter([$rank($imp, $p->key), $rank($har, $p->key)], fn ($x) => $x !== null);
+            if ($parts === []) {
+                $out[$p->key] = ['weight' => null, 'note' => 'Weder Importwert noch AT-Erntemenge verfügbar – Marktgröße neutral gewertet'];
+
+                continue;
+            }
+            $pct = array_sum($parts) / count($parts);
+            $w = $pct >= 0.8 ? 5 : ($pct >= 0.6 ? 4 : ($pct >= 0.4 ? 3 : ($pct >= 0.2 ? 2 : 1)));
+            $out[$p->key] = ['weight' => $w, 'note' => 'Automatisch hergeleitet aus '.(isset($imp[$p->key]) ? 'Importwert' : '').(isset($imp[$p->key], $har[$p->key]) ? ' und ' : '').(isset($har[$p->key]) ? 'AT-Erntemenge' : '').' (Startwert, keine Umsatzmessung)'];
+        }
+
+        return $out;
+    }
+
+    private function bySubject(string $source, string $metric)
+    {
+        return Observation::where('source_key', $source)->where('metric', $metric)->orderBy('period')->get()->keyBy('subject_key');
+    }
+
+    private function latest(string $source, string $metric, string $subject): ?Observation
+    {
+        return Observation::where('source_key', $source)->where('metric', $metric)->where('subject_key', $subject)->where('status', 'ok')->orderByDesc('period')->first();
+    }
+
+    private function fresh(string $source, CarbonInterface $at): bool
+    {
+        $cad = (int) config("freshradar.sources.$source.cadence_minutes", 60);
+
+        return $at->gte($this->now->copy()->subMinutes($cad * 3));
+    }
+
+    private function monthsAgo(string $period): int
+    {
+        [$y, $m] = array_map('intval', explode('-', $period));
+
+        return ($this->now->year - $y) * 12 + ($this->now->month - $m);
+    }
+}
