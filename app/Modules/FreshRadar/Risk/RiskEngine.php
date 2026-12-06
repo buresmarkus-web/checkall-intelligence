@@ -208,9 +208,28 @@ class RiskEngine
         if ($base === null) {
             return $this->gap('Haltbarkeit nicht hinterlegt', 'Stammdaten');
         }
-        $d = $this->ok($base, 'Haltbarkeit '.$in['durability'], 'Stammdaten');
+        $points = (float) $base;
+        $text = 'Haltbarkeit '.$in['durability'];
+        $source = 'Stammdaten';
+        $asof = null;
+        $missing = ['Hitze-Wetter (Open-Meteo) und RASFF-Meldungen sind noch nicht angebunden'];
+
+        $e = $in['eppo'] ?? null;
+        if (is_array($e) && ! isset($e['gap'])) {
+            $c = $this->cfg['quality']['eppo'];
+            $points += min($c['cap'], ((int) $e['count']) * $c['per_pest']);
+            $text .= ', EPPO: '.($e['count'] > 0
+                ? $e['count'].' neu regulierte(r) Schädling(e) in den letzten 2 Jahren ('.implode(', ', array_slice($e['names'] ?? [], 0, 3)).')'
+                : 'keine neu regulierten Schädlinge');
+            $source .= ', EPPO';
+            $asof = $e['asof'] ?? null;
+        } else {
+            $missing[] = 'Pflanzenschutz (EPPO): '.($e['gap'] ?? 'keine Daten');
+        }
+
+        $d = $this->ok($points, $text, $source, $asof);
         $d['status'] = 'partial';
-        $d['missing'] = ['Hitze-Wetter (Open-Meteo), Pflanzenschutz (EPPO) und RASFF-Meldungen sind noch nicht angebunden'];
+        $d['missing'] = $missing;
 
         return $d;
     }

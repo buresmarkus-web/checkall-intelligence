@@ -37,6 +37,7 @@ class InputBuilder
         $imports = Observation::where('source_key', 'comext_imports')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
         $importGaps = Observation::where('source_key', 'comext_imports')->where('status', 'gap')->get()->keyBy('subject_key');
         $crops = Observation::where('source_key', 'apro_crops')->get()->groupBy('subject_key');
+        $eppo = Observation::where('source_key', 'eppo')->orderByDesc('period')->get()->groupBy('subject_key');
 
         $market = $this->marketWeights($products, $imports, $crops);
         $out = [];
@@ -79,6 +80,7 @@ class InputBuilder
                 $in['fx'] = $this->fxInput($useAt, $c, $fx, $fx30);
             }
 
+            $in['eppo'] = $this->eppoInput($p->family, $eppo);
             $in['hhi'] = $this->hhiInput($p->hs_code, $imports, $importGaps);
             $in['hicp'] = $this->hicpInput($p->category);
             $in['power'] = $this->powerInput($power, $power7);
@@ -186,6 +188,26 @@ class InputBuilder
             'value' => array_sum(array_map(fn ($s) => $s * $s, $shares)),
             'period' => $periods->first() === $periods->last() ? $periods->first() : $periods->first().' bis '.$periods->last(),
             'partners' => count($shares), 'top' => array_slice($shares, 0, 3, true),
+        ];
+    }
+
+    private function eppoInput(?string $family, $eppo): array
+    {
+        if ($family === null || ! isset($eppo[$family])) {
+            return ['gap' => in_array($family, array_keys(json_decode((string) @file_get_contents(database_path('data/freshradar/eppo_hostcodes.json')), true) ?: []), true)
+                ? 'EPPO noch nicht abgerufen' : 'Pflanzenfamilie nicht in der EPPO-Leitpflanzenliste'];
+        }
+        $o = $eppo[$family]->first();
+        if ($o->status === 'gap') {
+            return ['gap' => $o->gap_reason ?? 'Abruf fehlgeschlagen'];
+        }
+        if (! $this->fresh('eppo', $o->fetched_at)) {
+            return ['gap' => 'EPPO-Daten veraltet (letzter Abruf '.$o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y').')'];
+        }
+
+        return [
+            'count' => (int) $o->value, 'names' => $o->payload['new'] ?? [], 'emergency' => $o->payload['emergency'] ?? [],
+            'asof' => $o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y'),
         ];
     }
 

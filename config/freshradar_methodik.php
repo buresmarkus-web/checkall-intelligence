@@ -61,7 +61,10 @@ return [
         'distance_steps' => [1000 => 0, 3000 => 1, 6000 => 2], 'distance_max_points' => 3,
         'non_eu' => 2, 'brenner_country' => 'IT', 'brenner' => 1,
     ],
-    'quality' => ['durability' => ['kurz' => 2, 'mittel' => 1, 'lang' => 0]],
+    'quality' => [
+        'durability' => ['kurz' => 2, 'mittel' => 1, 'lang' => 0],
+        'eppo' => ['per_pest' => 0.3, 'cap' => 1.0],   // je neu reguliertem Schädling (letzte 2 Jahre), höchstens +1,0
+    ],
 
     // Business Impact (Wichtigkeit, 0–100) – proxy-basiert, keine Umsatzmessung.
     'impact' => [

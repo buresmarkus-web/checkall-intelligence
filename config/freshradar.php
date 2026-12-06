@@ -97,10 +97,10 @@ return [
             'role' => 'score',
             'cadence_minutes' => 10080,
             'website' => 'https://data.eppo.int',
+            'url' => 'https://api.eppo.int/gd/v2',
             'license' => 'Kostenloser API-Key nach Registrierung.',
             'credential' => 'eppo',
-            'not_connected' => 'Collector noch nicht gebaut. Benötigt einen kostenlosen API-Key.',
-            'howto' => 'Registrieren auf data.eppo.int, dann hier in der Zeile „Zugang eintragen“ den Key einfügen.',
+            'collector' => \App\Modules\FreshRadar\Collectors\EppoCollector::class,
         ],
         'asfinag' => [
             'name' => 'ASFINAG SRTI – Verkehr/Transit',
