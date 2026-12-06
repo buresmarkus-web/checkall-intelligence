@@ -80,7 +80,7 @@ class GdacsCollectorTest extends TestCase
     {
         Http::fake(['*gdacs.org*' => Http::response(['features' => []])]);
 
-        $this->artisan('freshradar:collect')->assertSuccessful();
-        $this->artisan('freshradar:collect')->expectsOutputToContain('nicht fällig')->assertSuccessful();
+        $this->artisan('freshradar:collect', ['source' => 'gdacs'])->assertSuccessful();
+        $this->artisan('freshradar:collect', ['source' => 'gdacs'])->expectsOutputToContain('nicht fällig')->assertSuccessful();
     }
 }
