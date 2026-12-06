@@ -28,7 +28,9 @@ class FreshRadarUebersicht extends Page implements HasTable
 
     protected static ?string $navigationLabel = 'Obst & Gemüse';
 
-    protected static ?int $navigationSort = -1;
+    protected static ?int $navigationSort = 1;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Obst & Gemüse';
 
     protected static ?string $slug = 'freshradar';
 

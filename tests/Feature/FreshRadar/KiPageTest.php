@@ -43,4 +43,34 @@ class KiPageTest extends TestCase
 
         $this->assertSame('error', AiRun::first()->status);
     }
+
+    public function test_run_all_works_through_the_queue_one_run_per_request(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->artisan('freshradar:import-stammdaten');
+
+        $c = Livewire::test(KiEinschaetzung::class)->call('startAll')->assertSet('total', 18);
+        for ($i = 0; $i < 18; $i++) {
+            $c->call('runNext');
+        }
+        $c->assertSet('queue', []);
+        $this->assertSame(18, AiRun::count());           // ohne Key: 18 Fehlerzeilen, kein Absturz
+    }
+
+    public function test_run_all_stops_when_budget_is_reached(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->artisan('freshradar:import-stammdaten');
+        \App\Modules\FreshRadar\Services\Credentials::set('anthropic', 'sk-test');
+        AiRun::create(['group' => 'beeren', 'function' => 'achtung', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'cost_eur' => 5]);
+
+        Livewire::test(KiEinschaetzung::class)->call('startAll')->call('runNext')->assertSet('queue', []);
+        $this->assertSame('budget', AiRun::latest('id')->first()->status);
+    }
+
+    public function test_run_one_group_queues_three_runs(): void
+    {
+        $this->actingAs(User::factory()->create());
+        Livewire::test(KiEinschaetzung::class)->call('startAll', 'beeren')->assertSet('total', 3);
+    }
 }

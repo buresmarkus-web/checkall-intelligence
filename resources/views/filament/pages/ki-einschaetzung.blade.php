@@ -11,6 +11,27 @@
         </x-filament::section>
     @endunless
 
+    <x-filament::section heading="Läufe">
+        <p style="margin:0 0 .5rem;">
+            <strong>Automatisch</strong> läuft täglich gegen 06:41 Uhr (Wiener Zeit) jede Funktion, wenn ihr Mindestabstand abgelaufen ist
+            (Achtung und Nachrichten 20 Stunden, Ausblick 72 Stunden) und das Tagesbudget reicht.
+            <strong>Von Hand</strong> startest du hier alle Läufe sofort – unabhängig vom Mindestabstand, aber nie über das Tagesbudget hinaus.
+        </p>
+        @if ($this->queue !== [])
+            <div wire:poll.500ms="runNext">
+                <strong>{{ $this->total - count($this->queue) }} von {{ $this->total }} erledigt …</strong>
+                <span style="color: var(--gray-500);">Bitte diese Seite offen lassen; jeder Lauf dauert bis zu einer Minute.</span>
+            </div>
+        @else
+            <x-filament::button wire:click="startAll" wire:confirm="Alle 18 KI-Läufe jetzt starten? Das verbraucht Tagesbudget (geschätzt 0,5 bis 1,5 €).">Alle 18 jetzt erzeugen</x-filament::button>
+        @endif
+        @if ($this->results !== [] && $this->queue === [])
+            <ul style="margin-top:.75rem; font-size:.85rem;">
+                @foreach ($this->results as $x)<li>{{ $x['status'] === 'ok' ? '✓' : '✗' }} {{ $x['label'] }}{{ $x['status'] === 'ok' ? '' : ' – '.$x['message'] }}</li>@endforeach
+            </ul>
+        @endif
+    </x-filament::section>
+
     <x-filament::section heading="Verbrauch und Tagesbudget">
         <p>Heute: <strong>{{ number_format($b['spent'], 2, ',', '.') }} €</strong> von {{ number_format($b['budget'], 2, ',', '.') }} €
             @if ($b['spent'] >= $b['budget']) – <strong style="color:#b91c1c">Budget erreicht, KI pausiert bis morgen.</strong> @endif
@@ -25,6 +46,9 @@
 
     @foreach ($this->groups() as $g)
         <x-filament::section :heading="$g['name']">
+            @if ($this->queue === [])
+                <div style="text-align:right; margin-bottom:.5rem;"><x-filament::button size="xs" color="gray" wire:click="startAll('{{ $g['key'] }}')">Diese Gruppe erzeugen (3 Läufe)</x-filament::button></div>
+            @endif
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap:1rem;">
                 @foreach ($g['functions'] as $fn => $d)
                     @php($ok = $d['ok'])

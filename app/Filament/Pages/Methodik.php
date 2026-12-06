@@ -12,7 +12,9 @@ class Methodik extends Page
 
     protected static ?string $navigationLabel = 'Methodik';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Obst & Gemüse';
 
     protected static ?string $slug = 'methodik';
 

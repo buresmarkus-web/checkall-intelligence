@@ -16,7 +16,9 @@ class KiEinschaetzung extends Page
 
     protected static ?string $navigationLabel = 'KI-Einschätzung';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Obst & Gemüse';
 
     protected static ?string $slug = 'ki-einschaetzung';
 
@@ -68,6 +70,47 @@ class KiEinschaetzung extends Page
         }
 
         return $res;
+    }
+
+    /** Warteschlange für „Alle erzeugen“ / „Gruppe erzeugen“: ein Lauf je Anfrage, damit keine Zeitüberschreitung beim Hoster entsteht. */
+    public array $queue = [];
+
+    public int $total = 0;
+
+    public array $results = [];
+
+    public function startAll(?string $group = null): void
+    {
+        $this->queue = [];
+        $this->results = [];
+        foreach (array_keys(config('freshradar_ki.groups')) as $g) {
+            if ($group !== null && $g !== $group) {
+                continue;
+            }
+            foreach (array_keys(config('freshradar_ki.functions')) as $fn) {
+                $this->queue[] = [$g, $fn];
+            }
+        }
+        $this->total = count($this->queue);
+    }
+
+    public function runNext(): void
+    {
+        $job = array_shift($this->queue);
+        if ($job === null) {
+            return;
+        }
+        [$g, $fn] = $job;
+        $r = app(AiRunner::class)->run($g, $fn, force: true);
+        $this->results[] = ['label' => config('freshradar_ki.groups')[$g]['name'].' – '.config('freshradar_ki.functions')[$fn]['label'], 'status' => $r['status'], 'message' => $r['message']];
+        if ($r['status'] === 'budget') {
+            $this->queue = [];   // Tagesbudget erreicht: der Rest wird nicht mehr gestartet
+        }
+        if ($this->queue === []) {
+            $ok = collect($this->results)->where('status', 'ok')->count();
+            $n = Notification::make()->title("KI-Läufe beendet: $ok von {$this->total} erfolgreich")->body(collect($this->results)->where('status', '!=', 'ok')->pluck('message')->filter()->unique()->take(2)->implode(' · ') ?: null);
+            $ok === $this->total ? $n->success()->send() : $n->warning()->send();
+        }
     }
 
     public function start(string $group, string $function): void

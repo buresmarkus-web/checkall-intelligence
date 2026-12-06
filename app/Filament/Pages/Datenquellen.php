@@ -27,6 +27,10 @@ class Datenquellen extends Page implements HasTable
 
     protected static ?string $navigationLabel = 'Datenquellen';
 
+    protected static ?int $navigationSort = 3;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Obst & Gemüse';
+
     protected static ?string $slug = 'datenquellen';
 
     protected string $view = 'filament.pages.datenquellen';
