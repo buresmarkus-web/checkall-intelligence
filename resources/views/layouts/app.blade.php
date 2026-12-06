@@ -15,7 +15,7 @@
     $current = $radars->firstWhere('key', $radarKey ?? 'fresh');
     $sections = [
         'fresh' => [
-            'app.overview' => 'Übersicht', 'app.decisions' => 'Entscheidungen', 'app.regions' => 'Regionen', 'app.ai' => 'KI-Einschätzung',
+            'app.overview' => 'Übersicht', 'app.decisions' => 'Entscheidungen', 'app.regions' => 'Regionen', 'app.market' => 'Markt & Relevanz', 'app.weather' => 'Wetter', 'app.ai' => 'KI-Einschätzung',
         ],
     ][$current['key'] ?? 'fresh'] ?? [];
 @endphp

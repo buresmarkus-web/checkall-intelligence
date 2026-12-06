@@ -19,6 +19,8 @@ Route::middleware(['auth', ActiveUser::class])->prefix('app')->group(function ()
         Route::get('/', [AppController::class, 'overview'])->name('app.overview');
         Route::get('/entscheidungen', [AppController::class, 'decisions'])->name('app.decisions');
         Route::get('/regionen', [AppController::class, 'regions'])->name('app.regions');
+        Route::get('/markt', [AppController::class, 'market'])->name('app.market');
+        Route::get('/wetter', [AppController::class, 'weather'])->name('app.weather');
         Route::get('/ki', [AppController::class, 'ai'])->name('app.ai');
         Route::get('/sorte/{key}', [AppController::class, 'product'])->where('key', '[a-z0-9_-]+')->name('app.product');
     });

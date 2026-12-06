@@ -6,7 +6,7 @@
  * Die Risikoberechnung ist reine Rechnung auf diesen Werten (kein Netzzugriff).
  */
 return [
-    'version' => '3.0.4',
+    'version' => '3.1.0',
     'since' => '2026-12-06',
 
     // Obergrenze je Dimension (Punktebudget). 'group': acute = aktuelles Signal, structural = dauerhafte Verwundbarkeit.
@@ -83,6 +83,9 @@ return [
         'levels' => ['high' => 70, 'mid' => 40],
         'min_months_for_market' => 9,
     ],
+
+    // Markt-Sicht (nur Anzeige, nicht im Score): Konzentration nach HHI; heimischer Angebotsanteil = AT-Ernte ÷ (AT-Ernte + Importmenge 12 Monate).
+    'market' => ['hhi_mid' => 0.25, 'hhi_high' => 0.5, 'window_months' => 12],
 
     // Regionen-Sicht: ein Herkunftsland mit mindestens so vielen Sorten gilt als Klumpen (Ausfall träfe viele Sorten zugleich). Startwert.
     'regions' => ['cluster_min_products' => 5],

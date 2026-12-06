@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Markt & Relevanz, Wetter, Apple-Feinschliff, Methodik 3.1.0 – 2026-12-08
+- Neu (Benutzerseite): **Markt & Relevanz** – Importwert und -menge (12 vollständig gemeldete Monate), AT-Ernte, heimischer Angebotsanteil (= Ernte ÷ (Ernte + Importmenge), Näherung ohne Export/Lager), Herkunftskonzentration (HHI: niedrig < 0,25, hoch ≥ 0,5). Reine Anzeige, nicht im Score. Datenlücke statt 0, auch wenn nur die Menge fehlt.
+- Neu: **Wetter** – je aktuellem Herkunftsland amtliche Warnungen (MeteoAlarm) bzw. Vorhersage (MET Norway, „nicht amtlich“), für Österreich zusätzlich regionale GeoSphere-Hinweise. Beobachtetes Wetter/Karten sind nicht angebunden.
+- Comext-Abruf holt zusätzlich die Importmengen (100 kg). Scheitert nur die Mengenabfrage, bleibt der Wertabruf gültig; die Menge wird als Datenlücke geführt.
+- Übersicht und Entscheidungen im Apple-Stil überarbeitet (Liste statt Tabelle, Segment-Schalter, ruhigere Flächen, größere Typografie).
+
 ## Gliederung nach Warengruppe, KI-Läufe von Hand – 2026-12-08
 - Benutzerseite: `/app` = Warengruppen-Auswahl (bei nur einer verfügbaren Gruppe direkt weiter), darunter je Gruppe die Bereiche. Adressen jetzt `/app/obst-gemuese/…` (alte Adressen leiten weiter). Die Auswahl erscheint automatisch, sobald ein zweites Radar in `config/radars.php` auf „available“ steht und eine `home`-Route hat.
 - Admin: Navigation gegliedert in „Obst & Gemüse“ (Übersicht, KI-Einschätzung, Datenquellen, Methodik) und „Verwaltung“ (Benutzer).

@@ -7,8 +7,10 @@ use App\Modules\FreshRadar\Models\AiRun;
 use App\Modules\FreshRadar\Models\Product;
 use App\Modules\FreshRadar\Models\Score;
 use App\Modules\FreshRadar\Services\DecisionBoard;
+use App\Modules\FreshRadar\Services\MarketBoard;
 use App\Modules\FreshRadar\Services\ReferenceData;
 use App\Modules\FreshRadar\Services\RegionBoard;
+use App\Modules\FreshRadar\Services\WeatherBoard;
 use Illuminate\Http\Request;
 
 /** Benutzerseite (Lesezugriff). Alle angemeldeten Benutzer sehen derzeit alle Dashboards; Einschränkungen folgen später. */
@@ -53,6 +55,29 @@ class AppController extends Controller
     public function regions(RegionBoard $regions)
     {
         return view('app.regions', ['countries' => $regions->countries(), 'at' => Score::max('calculated_at')]);
+    }
+
+    public function market(Request $request, MarketBoard $market)
+    {
+        $sort = in_array($request->query('sort'), ['import', 'share', 'hhi', 'name'], true) ? $request->query('sort') : 'import';
+        $rows = $market->rows();
+        // Datenlücken stehen immer am Ende der jeweiligen Sortierung.
+        $key = fn ($r) => match ($sort) {
+            'share' => $r['share']['value'] ?? null,
+            'hhi' => $r['hhi']['value'] ?? null,
+            'name' => null,
+            default => $r['imports']['eur'] ?? null,
+        };
+        if ($sort !== 'name') {
+            $rows = $rows->sortBy(fn ($r) => $key($r) === null ? PHP_FLOAT_MAX : ($sort === 'share' ? $key($r) : -$key($r)))->values();
+        }
+
+        return view('app.market', ['rows' => $rows, 'sort' => $sort]);
+    }
+
+    public function weather(WeatherBoard $weather)
+    {
+        return view('app.weather', ['countries' => $weather->countries()]);
     }
 
     public function product(string $key)

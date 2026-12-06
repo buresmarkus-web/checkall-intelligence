@@ -29,8 +29,8 @@
         <div class="grid">
         @foreach ($items as $x)
             @php($r = $x['r'])
-            <a class="item" href="{{ route('app.product', $x['product']->key) }}" style="border-left-color:{{ $meta[$urg][0] }}">
-                <h3>{{ trim(($x['product']->icon ?? '').' '.$x['product']->name_de) }}</h3>
+            <a class="item" href="{{ route('app.product', $x['product']->key) }}">
+                <h3><span class="dot" style="background:{{ $meta[$urg][0] }}"></span>{{ trim(($x['product']->icon ?? '').' '.$x['product']->name_de) }}</h3>
                 <div>@include('partials.level-chip', ['level' => $r['level'] ?? 'unclear'])
                     <span class="meta"> Wichtigkeit {{ Labels::IMPACT[$r['impact']['level'] ?? ''] ?? '–' }} · Anfälligkeit {{ $r['vulnerability']['label'] ?? '–' }}</span></div>
                 <p>{{ $r['headline'] ?? '' }}</p>

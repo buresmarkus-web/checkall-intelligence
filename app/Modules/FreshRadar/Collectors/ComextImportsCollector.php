@@ -70,6 +70,47 @@ class ComextImportsCollector implements Collector
             throw new RuntimeException('Comext: kein HS-Code abrufbar');
         }
 
+        return array_merge($rows, $this->quantities($codes, $url, $since));
+    }
+
+    /**
+     * Importmengen (100 kg) je HS-Code und Monat für den heimischen Angebotsanteil. Best effort: scheitert die Mengenabfrage,
+     * bleibt der Wertabruf gültig und die Menge wird als Datenlücke geführt (nie als 0).
+     *
+     * @return list<array<string,mixed>>
+     */
+    private function quantities(array $codes, string $url, string $since): array
+    {
+        $rows = [];
+        foreach (array_chunk($codes, 8) as $chunk) {
+            $responses = Http::pool(function (Pool $pool) use ($chunk, $url, $since) {
+                foreach ($chunk as $code) {
+                    $pool->as($code)->timeout(60)->get($url, [
+                        'format' => 'JSON', 'reporter' => 'AT', 'product' => $code, 'flow' => 1,
+                        'indicators' => 'QUANTITY_IN_100KG', 'freq' => 'M', 'sinceTimePeriod' => $since,
+                    ]);
+                }
+            });
+            foreach ($chunk as $code) {
+                $base = ['subject_type' => 'hs', 'subject_key' => $code, 'metric' => 'import_quantity_100kg'];
+                try {
+                    $res = $responses[$code] ?? null;
+                    if ($res instanceof Throwable || $res === null || ! $res->successful()) {
+                        throw new RuntimeException($res instanceof Throwable || $res === null ? 'keine Antwort' : 'HTTP '.$res->status());
+                    }
+                    $months = $this->months($res->json());
+                    if ($months === []) {
+                        $rows[] = $base + ['period' => 'none', 'value' => null, 'status' => 'gap', 'gap_reason' => 'keine Importmenge gemeldet'];
+                    }
+                    foreach ($months as $period => $partners) {
+                        $rows[] = $base + ['period' => $period, 'value' => array_sum($partners)];
+                    }
+                } catch (Throwable $e) {
+                    $rows[] = $base + ['period' => 'none', 'value' => null, 'status' => 'gap', 'gap_reason' => 'Mengenabruf fehlgeschlagen: '.$e->getMessage()];
+                }
+            }
+        }
+
         return $rows;
     }
 

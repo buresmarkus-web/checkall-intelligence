@@ -17,37 +17,32 @@
     </div>
     <p class="note">Stand {{ \Illuminate\Support\Carbon::parse($at)->timezone('Europe/Vienna')->format('d.m.Y H:i') }} · Methodik {{ $rows->first()['r']['methodology'] ?? '–' }}</p>
 
-    <form class="tools" method="get">
-        <input type="search" name="q" value="{{ $q }}" placeholder="Sorte suchen">
-        <select name="kategorie" onchange="this.form.submit()">
-            <option value="">Obst und Gemüse</option>
-            <option value="obst" @selected($cat === 'obst')>Obst</option>
-            <option value="gemuese" @selected($cat === 'gemuese')>Gemüse</option>
-        </select>
-        <button class="btn" type="submit">Anzeigen</button>
+    <form class="tools" method="get" id="f">
+        @if ($cat)<input type="hidden" name="kategorie" value="{{ $cat }}">@endif
+        <input type="search" name="q" value="{{ $q }}" placeholder="Sorte suchen" aria-label="Sorte suchen">
+        <div class="seg">
+            @foreach ([null => 'Alle', 'obst' => 'Obst', 'gemuese' => 'Gemüse'] as $k => $l)
+                <a href="{{ route('app.overview', array_filter(['kategorie' => $k, 'q' => $q])) }}" @class(['on' => ($cat ?: null) === $k])>{{ $l }}</a>
+            @endforeach
+        </div>
     </form>
 
-    <div class="tablewrap"><table>
-        <thead><tr><th>Sorte</th><th>Lage jetzt</th><th>Anfälligkeit</th><th>Herkunft jetzt</th><th>Wichtigkeit</th><th>Handlung</th><th>Datenlage</th></tr></thead>
-        <tbody>
-        @forelse ($rows as $x)
-            @php($r = $x['r'])
-            <tr>
-                <td><a href="{{ route('app.product', $x['product']->key) }}" style="color:var(--accent);font-weight:600">{{ trim(($x['product']->icon ?? '').' '.$x['product']->name_de) }}</a><small>{{ $x['product']->family }}</small></td>
-                <td>@include('partials.level-chip', ['level' => $r['level'] ?? 'unclear'])
-                    @if (($r['level'] ?? '') !== 'unclear' && ($r['score'] ?? null) !== null)<small>Lage-Wert {{ round($r['score']) }} von 100</small>@endif
-                    <small>{{ $r['headline'] ?? '' }}</small></td>
-                <td>{{ ucfirst($r['vulnerability']['label'] ?? '–') }}</td>
-                <td>@if (! empty($r['region'])){{ Labels::flag($r['region']['country'] ?? null) }} {{ $r['region']['label'] }}<small>{{ ($r['region']['type'] ?? '') === 'at' ? 'Österreich (Saison)' : 'Import' }}</small>@else –@endif</td>
-                <td>{{ Labels::IMPACT[$r['impact']['level'] ?? ''] ?? '–' }}</td>
-                <td><span class="chip" style="background:{{ $urgColor[$r['urgency'] ?? 'data'] ?? '#6E6E73' }}18;color:{{ $urgColor[$r['urgency'] ?? 'data'] ?? '#6E6E73' }}">{{ Labels::URGENCY[$r['urgency'] ?? ''] ?? '–' }}</span></td>
-                <td>{{ ($r['coverage'] ?? 0) >= .9 ? 'Hoch' : (($r['coverage'] ?? 0) >= .6 ? 'Mittel' : 'Eingeschränkt') }}</td>
-            </tr>
-        @empty
-            <tr><td colspan="7">Keine Sorte gefunden.</td></tr>
-        @endforelse
-        </tbody>
-    </table></div>
+    <div class="list">
+    @forelse ($rows as $x)
+        @php($r = $x['r'])
+        @php($u = $r['urgency'] ?? 'data')
+        <a class="row" href="{{ route('app.product', $x['product']->key) }}">
+            <div class="who"><b>{{ trim(($x['product']->icon ?? '').' '.$x['product']->name_de) }}</b><small>{{ $x['product']->family }}</small></div>
+            <div class="state">@include('partials.level-chip', ['level' => $r['level'] ?? 'unclear'])<small>{{ $r['headline'] ?? '' }}</small></div>
+            <div class="cell"><small>Herkunft jetzt</small>
+                @if (! empty($r['region']))<b>{{ Labels::flag($r['region']['country'] ?? null) }} {{ $r['region']['label'] }}</b>@else<b>–</b>@endif</div>
+            <div class="cell"><small>Wichtigkeit · Anfälligkeit</small><b>{{ Labels::IMPACT[$r['impact']['level'] ?? ''] ?? '–' }} · {{ ucfirst($r['vulnerability']['label'] ?? '–') }}</b></div>
+            <div class="act"><span class="chip" style="background:{{ $urgColor[$u] ?? '#6E6E73' }}18;color:{{ $urgColor[$u] ?? '#6E6E73' }}">{{ Labels::URGENCY[$u] ?? '–' }}</span></div>
+        </a>
+    @empty
+        <div class="row"><div class="who"><b>Keine Sorte gefunden.</b></div></div>
+    @endforelse
+    </div>
 
     @if (! empty($climate['enso']) || ! empty($climate['chokepoints']))
         <h2 style="margin:40px 0 12px">Klima und Seewege <span class="note" style="font-weight:400">(Referenz, nicht im Score)</span></h2>

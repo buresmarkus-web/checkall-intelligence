@@ -34,8 +34,8 @@ class InputBuilder
         $fx30 = $this->bySubject('fx', 'fx_rate_eur_30d');
         $power = $this->latest('awattar', 'power_ahead_avg', 'AT');
         $power7 = $this->latest('awattar', 'power_7d_avg', 'AT');
-        $imports = Observation::where('source_key', 'comext_imports')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
-        $importGaps = Observation::where('source_key', 'comext_imports')->where('status', 'gap')->get()->keyBy('subject_key');
+        $imports = Observation::where('source_key', 'comext_imports')->where('metric', 'import_value_eur')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
+        $importGaps = Observation::where('source_key', 'comext_imports')->where('metric', 'import_value_eur')->where('status', 'gap')->get()->keyBy('subject_key');
         $crops = Observation::where('source_key', 'apro_crops')->get()->groupBy('subject_key');
         $met = Observation::where('source_key', 'met_norway')->get()->keyBy('subject_key');
         $rasff = Observation::where('source_key', 'rasff')->where('status', 'ok')->get()->keyBy('subject_key');
