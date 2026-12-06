@@ -113,6 +113,10 @@ return [
             'license' => 'Öffentliche US-Behördendaten.',
             // Stufen ab Anomalie (°C); Phase: El Niño ab +0,5, La Niña ab −0,5
             'levels' => [['min' => 2.0, 'label' => 'sehr stark'], ['min' => 1.5, 'label' => 'stark'], ['min' => 1.0, 'label' => 'moderat'], ['min' => 0.5, 'label' => 'schwach']],
+            'affected' => [
+                'PE' => 'Küstenregionen: Starkregen und Überschwemmungen möglich', 'EC' => 'Küste: Starkregen und Überschwemmungen möglich',
+                'BR' => 'Nordosten: Trockenheit möglich', 'CO' => 'Trockenheit möglich', 'ZA' => 'Trockenheit möglich', 'CR' => 'Pazifikseite: Trockenheit möglich',
+            ],
             'collector' => \App\Modules\FreshRadar\Collectors\EnsoCollector::class,
         ],
         'portwatch' => [
@@ -209,6 +213,16 @@ return [
             ],
             'license' => 'Öffentliche Marktberichte der AMA, Quellenangabe.',
             'collector' => \App\Modules\FreshRadar\Collectors\AmaCollector::class,
+        ],
+        'geosphere' => [
+            'name' => 'GeoSphere Austria – Wetterwarnungen',
+            'provider' => 'GeoSphere Austria (ZAMG)',
+            'role' => 'reference',
+            'cadence_minutes' => 60,
+            'website' => 'https://warnungen.zamg.at',
+            'url' => 'https://warnungen.zamg.at/wsapp/api/getWarningsForCoords',
+            'license' => 'Offene Daten der GeoSphere Austria, Quellenangabe.',
+            'collector' => \App\Modules\FreshRadar\Collectors\GeoSphereCollector::class,
         ],
         'eppo' => [
             'name' => 'EPPO Global Database – Pflanzenschutz',

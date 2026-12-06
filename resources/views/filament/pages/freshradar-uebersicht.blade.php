@@ -27,5 +27,35 @@
         </ul>
     </x-filament::section>
 
+    @php $clim = $this->climate(); @endphp
+    @if ($clim['enso'] || $clim['chokepoints'])
+        <x-filament::section collapsible collapsed heading="Klima und Seewege (Referenz, nicht im Score)">
+            @if ($clim['enso'])
+                <p style="margin:0 0 10px;">
+                    <strong>El Niño / La Niña (NOAA):</strong>
+                    {{ $clim['enso']['phase'] === 'neutral' ? 'neutral' : $clim['enso']['phase'].' '.$clim['enso']['level'] }}
+                    (Index {{ number_format($clim['enso']['value'], 2, ',', '.') }}, {{ $clim['enso']['season'] }} {{ $clim['enso']['year'] }}) · abgerufen {{ $clim['enso']['asof'] }}
+                </p>
+            @endif
+            @if ($clim['chokepoints'])
+                <table style="width:100%; font-size:.9rem; border-collapse:collapse;">
+                    <thead><tr style="text-align:left; color:#6E6E73;"><th>Seeweg</th><th>Durchfahrten/Tag (7 Tage)</th><th>vs. 28 Tage davor</th><th>vs. Vorjahr</th><th>Stand</th></tr></thead>
+                    <tbody>
+                    @foreach ($clim['chokepoints'] as $c)
+                        <tr style="border-top:1px solid #E8E8ED; {{ $c['flag'] ? 'color:#C0261E; font-weight:600;' : '' }}">
+                            <td>{{ $c['label'] }}{{ $c['flag'] ? ' ⚠︎ auffällig' : '' }}</td>
+                            <td>{{ number_format($c['avg7'], 1, ',', '.') }}</td>
+                            <td>{{ $c['dev28'] === null ? 'Datenlücke' : ($c['dev28'] > 0 ? '+' : '').number_format($c['dev28'], 1, ',', '.').' %' }}</td>
+                            <td>{{ $c['dev_year'] === null ? 'Datenlücke' : ($c['dev_year'] > 0 ? '+' : '').number_format($c['dev_year'], 1, ',', '.').' %' }}</td>
+                            <td>{{ $c['day'] }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+                <p style="color:#6E6E73; font-size:.8rem; margin:8px 0 0;">Quelle: IMF PortWatch (Satelliten-AIS, geschätzt, ca. 1 Woche Verzug), nicht Zolldaten.</p>
+            @endif
+        </x-filament::section>
+    @endif
+
     {{ $this->table }}
 </x-filament-panels::page>

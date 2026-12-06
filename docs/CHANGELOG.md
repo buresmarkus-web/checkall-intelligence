@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Datenquellen komplett – 2026-12-06
+- Neu angebunden: RASFF (mit Qualitätszuschlag), EPPO, ENSO, PortWatch, DG AGRI, Statistik Austria (VPI, Großhandel), JRC MARS, GeoSphere, AMA (monatlicher PDF-Link, Tabelle aus dem PDF).
+- Behoben gegenüber dem Altsystem: JRC nahm den ersten statt den neuesten Bulletin-Link (blieb auf einer Ausgabe von September); AMA-Adresse im Fachpaket falsch („gemuese“, richtig „gemuse“); ENSO-Stufen als Zahlenschlüssel überschrieben sich.
+- Admin: Referenzangaben je Sorte („Weitere Informationen“) und „Klima und Seewege“ in der Übersicht, jeweils mit Quelle und Stand.
+
 ## Methodik 3.0.1 – 2026-12-06
 - Lage-Wert wird als 0–100 ausgewiesen (einheitlich mit der Wichtigkeit). Berechnung und Schwellen unverändert.
 

@@ -117,6 +117,7 @@ class FreshRadarUebersicht extends Page implements HasTable
                     ->modalSubmitAction(false)->modalCancelActionLabel('Schließen')
                     ->modalContent(fn ($record) => view('filament.pages.partials.freshradar-detail', [
                         'r' => $this->res($record), 'product' => $record, 'at' => $record->latestScore?->calculated_at,
+                        'reference' => app(\App\Modules\FreshRadar\Services\ReferenceData::class)->forProduct($record, $this->res($record)),
                     ])),
             ])
             ->headerActions([
@@ -129,6 +130,12 @@ class FreshRadarUebersicht extends Page implements HasTable
             ->paginated(false)
             ->emptyStateHeading('Noch keine Berechnung')
             ->emptyStateDescription('Zuerst unter „Datenquellen“ alle Quellen abrufen, dann hier „Jetzt berechnen“.');
+    }
+
+    /** Klima & Seewege für die Übersicht (Referenz, nicht im Score). */
+    public function climate(): array
+    {
+        return app(\App\Modules\FreshRadar\Services\ReferenceData::class)->climate();
     }
 
     private array $cache = [];

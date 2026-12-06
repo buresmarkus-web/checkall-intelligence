@@ -54,6 +54,21 @@
         </div>
     @endforeach
 
+    @if (! empty($reference))
+        <div>
+            <div style="font-weight:600; margin-bottom:2px;">Weitere Informationen <span style="font-weight:400; color:#6E6E73; font-size:.85rem;">(Referenz, nicht im Score)</span></div>
+            @foreach ($reference as $ref)
+                <div style="margin:10px 0; padding:10px 12px; border-radius:12px; background:#F5F5F7;">
+                    <div style="font-weight:500;">{{ $ref['title'] }}</div>
+                    <div style="font-size:.9rem;">{{ $ref['text'] }}</div>
+                    <div style="font-size:.78rem; color:#6E6E73;">Quelle: {{ $ref['source'] }}{{ ! empty($ref['asof']) ? ' · abgerufen '.$ref['asof'] : '' }}
+                        @if (! empty($ref['url'])) · <a href="{{ $ref['url'] }}" target="_blank" rel="noopener" style="color:#0071E3;">Internetseite</a>@endif</div>
+                    @if (! empty($ref['note']))<div style="font-size:.78rem; color:#6E6E73;">{{ $ref['note'] }}</div>@endif
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     <div style="font-size:.78rem; color:#6E6E73;">
         Methodik {{ $r['methodology'] ?? '–' }} · berechnet {{ $at?->timezone('Europe/Vienna')->format('d.m.Y H:i') }} ·
         Datenlage {{ $r['coverage_label'] ?? '–' }} ({{ round(($r['coverage'] ?? 0) * 100) }} %).
