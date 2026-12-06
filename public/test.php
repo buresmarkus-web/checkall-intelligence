@@ -1,9 +1,12 @@
 <?php
 // Temporäre Diagnoseseite – nach der Einrichtung wieder löschen.
 header('Content-Type: text/html; charset=utf-8');
-$root = dirname(__DIR__);
+$root = dirname(realpath(__DIR__) ?: __DIR__);
 $checks = [
     'PHP-Version' => PHP_VERSION,
+    '__DIR__' => __DIR__,
+    'realpath(__DIR__)' => (string) realpath(__DIR__),
+    'Projektwurzel' => $root,
     'vendor/autoload.php' => is_file($root.'/vendor/autoload.php') ? 'ja' : 'NEIN',
     '.env vorhanden' => is_file($root.'/.env') ? 'ja' : 'NEIN',
     'storage beschreibbar' => is_writable($root.'/storage') ? 'ja' : 'NEIN',
