@@ -342,9 +342,13 @@ class RiskEngine
     {
         $fragile = $structural !== null && $structural >= $this->cfg['vulnerability']['high'];
         if ($level === 'unclear') {
-            $why = $dims['weather']['score'] === null ? ($dims['weather']['missing'][0] ?? 'Wetterdaten fehlen') : 'zu wenige aktuelle Signale mit Daten';
+            if ($dims['weather']['score'] === null) {
+                $reason = $dims['weather']['missing'][0] ?? 'Wetterdaten fehlen';
 
-            return 'Aktuelle Lage nicht belegt: '.$why;
+                return "Lage nicht belegt: Wetterdaten derzeit nicht verfügbar ($reason) – der Abruf wird automatisch wiederholt";
+            }
+
+            return 'Lage nicht belegt: zu wenige aktuelle Signale mit Daten';
         }
         $sig = array_filter($dims, fn ($d) => $d['group'] === 'acute' && $d['share'] !== null && $d['share'] > 0.2 && $d['key'] !== 'prices');
         usort($sig, fn ($a, $b) => $b['share'] <=> $a['share']);

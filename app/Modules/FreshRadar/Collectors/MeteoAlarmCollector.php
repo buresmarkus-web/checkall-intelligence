@@ -37,6 +37,15 @@ class MeteoAlarmCollector implements Collector
                 $res = $responses[$iso] ?? null;
                 $row = ['subject_type' => 'country', 'subject_key' => $iso, 'metric' => 'warning_max_severity', 'period' => 'current'];
                 try {
+                    // Der Warndienst antwortet unter Last gelegentlich mit HTTP 5xx/429: bis zu 2 Wiederholungen einzeln, mit Pause.
+                    for ($try = 0; $try < 2 && $this->retryable($res); $try++) {
+                        sleep((int) config('freshradar.collect.retry_pause', 2) * ($try + 1));
+                        try {
+                            $res = Http::timeout(60)->get("$base/feeds-$slug");
+                        } catch (Throwable $e) {
+                            $res = $e;
+                        }
+                    }
                     if ($res instanceof Throwable || $res === null) {
                         throw new RuntimeException('keine Antwort');
                     }
@@ -64,6 +73,11 @@ class MeteoAlarmCollector implements Collector
         }
 
         return $rows;
+    }
+
+    private function retryable(mixed $res): bool
+    {
+        return $res === null || $res instanceof Throwable || $res->status() >= 500 || $res->status() === 429;
     }
 
     /** @return array{value:float,payload:array} */

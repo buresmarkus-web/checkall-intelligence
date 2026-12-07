@@ -360,4 +360,19 @@ class TrendTodayTest extends TestCase
         $this->assertSame('gap', $rows['IT']['status']);                     // unerwartetes Format = Lücke, nie 0
         $this->assertEquals(0.0, $rows['ES']['value']);                      // leerer, gültiger Feed = keine Warnung
     }
+
+    public function test_meteoalarm_retries_temporary_server_errors_but_keeps_permanent_failures_as_gaps(): void
+    {
+        \Illuminate\Support\Facades\Http::fake([
+            '*feeds-austria*' => \Illuminate\Support\Facades\Http::sequence()->push('', 500)->push(json_encode(['warnings' => []]), 200),
+            '*feeds-italy*' => \Illuminate\Support\Facades\Http::response('', 500),
+            '*' => \Illuminate\Support\Facades\Http::response(json_encode(['warnings' => []])),
+        ]);
+
+        $rows = collect((new \App\Modules\FreshRadar\Collectors\MeteoAlarmCollector)->collect())->keyBy('subject_key');
+
+        $this->assertEquals(0.0, $rows['AT']['value']);                      // nach 500 beim zweiten Versuch erfolgreich
+        $this->assertSame('gap', $rows['IT']['status']);                     // dauerhaft 500 = Lücke, nie 0
+        $this->assertStringContainsString('HTTP 500', $rows['IT']['gap_reason']);
+    }
 }
