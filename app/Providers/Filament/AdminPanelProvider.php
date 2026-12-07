@@ -2,11 +2,13 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -31,6 +33,16 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->colors([
                 'primary' => Color::Amber,
+            ])
+            // Rückweg zur Kundenansicht: dieselbe Anmeldung, die Webseite sieht aus wie bei den Kunden.
+            ->navigationItems([
+                NavigationItem::make('Zur Webseite (Kundenansicht)')
+                    ->url('/app/obst-gemuese')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->sort(-10),
+            ])
+            ->userMenuItems([
+                Action::make('webseite')->label('Zur Webseite (Kundenansicht)')->url('/app/obst-gemuese')->icon('heroicon-o-globe-alt'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

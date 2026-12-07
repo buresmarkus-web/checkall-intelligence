@@ -145,11 +145,4 @@ details.panel summary::-webkit-details-marker{display:none}
 .basis-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 4px;font-size:13px;color:var(--muted)}
 .basis-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .basis-legend b{color:var(--text);font-weight:600;margin-left:2px}
-.basis-list{margin-top:10px}
-.basis-list summary{cursor:pointer;color:var(--accent);font-size:15px;font-weight:500;list-style:none}
-.basis-list summary::-webkit-details-marker{display:none}
-.basis-list summary::after{content:" ›"}
-.basis-list[open] summary::after{content:" ⌄"}
-.basis-list p{margin:8px 0 0;font-size:14px}
-.basis-list .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
 @media (max-width:640px){.basis{padding:20px 18px;border-radius:24px}.basis-nums b{font-size:34px}}

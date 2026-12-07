@@ -21,16 +21,5 @@
     <div class="basis-legend">
         @foreach ($segs as [$label, $n, $color])<span><i style="background:{{ $color }}"></i>{{ $label }} <b>{{ $n }}</b></span>@endforeach
     </div>
-    <details class="basis-list">
-        <summary>Alle Quellen anzeigen</summary>
-        <div>
-        @foreach ($b['sources'] as $s)
-            <p><i class="dot" style="background:{{ $s['role'] === 'score' ? ($s['ok'] ? 'var(--accent)' : '#FF9F0A') : ($s['ok'] ? '#8FC2F5' : '#D2D2D7') }}"></i>
-                <b>{{ $s['name'] }}</b>
-                <span class="note">· {{ $s['role'] === 'score' ? 'in der Berechnung' : 'Referenz' }} · {{ $s['state'] === 'current' ? 'Stand '.$s['at']->timezone('Europe/Vienna')->format('d.m. H:i') : ($s['state'] === 'stale' ? 'veraltet, letzter Stand '.$s['at']->timezone('Europe/Vienna')->format('d.m. H:i') : 'noch keine Daten') }}</span></p>
-        @endforeach
-        @if ($b['planned'] > 0)<p class="note">Weitere {{ $b['planned'] }} Quellen sind vorgesehen, aber noch nicht angebunden.</p>@endif
-        </div>
-    </details>
-    <p class="note" style="margin:10px 0 0">Veraltete Quellen werden nicht stillschweigend ersetzt: Die betroffene Aussage zeigt „Datenlücke“. Referenzquellen sind sichtbar und liefern Belege, ändern den Score aber nicht.</p>
+    <p class="note" style="margin:12px 0 0">Veraltete Quellen werden nicht stillschweigend ersetzt: Die betroffene Aussage zeigt „Datenlücke“. Referenzquellen sind sichtbar und liefern Belege, ändern den Score aber nicht.</p>
 </section>

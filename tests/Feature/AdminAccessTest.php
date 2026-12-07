@@ -25,6 +25,14 @@ class AdminAccessTest extends TestCase
         $this->actingAs($user)->get('/admin')->assertOk();
     }
 
+    public function test_admin_panel_links_back_to_the_customer_view_with_the_same_login(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Zur Webseite (Kundenansicht)')->assertSee('/app/obst-gemuese', false);
+        $this->actingAs($admin)->get('/app/obst-gemuese')->assertOk();   // keine neue Anmeldung nötig
+    }
+
     public function test_there_is_no_public_registration(): void
     {
         $this->get('/admin/register')->assertNotFound();

@@ -39,6 +39,7 @@ class DataBasisTest extends TestCase
         SourceStatus::create(['key' => 'gdacs', 'status' => 'ok', 'last_ok_at' => now()]);
 
         $this->actingAs(User::factory()->member()->create())->get('/app/obst-gemuese')
-            ->assertOk()->assertSee('Datengrundlage')->assertSee('Quellen angebunden')->assertSee('fließen in die Berechnung')->assertSee('Alle Quellen anzeigen');
+            ->assertOk()->assertSee('Datengrundlage')->assertSee('Quellen angebunden')->assertSee('fließen in die Berechnung')
+            ->assertDontSee('Alle Quellen anzeigen')->assertDontSee('Eurostat Comext')->assertDontSee('GDACS – Globale Ereignisse')->assertDontSee('MeteoAlarm – Wetterwarnungen Europa');
     }
 }
