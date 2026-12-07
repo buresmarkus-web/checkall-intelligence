@@ -39,6 +39,8 @@ Stand: 07.12.2026. Diese Datei ist das Gedächtnis des Projekts: Entscheidungen,
 - Eigene Lieferanten/Spediteure je Sorte (SCRM-Kern, braucht Daten des Einkaufs).
 - Seewege als Zusatz im Score, Wetter nach Anbauphase, RASFF je Sorte auch im Score (nach Validierung).
 
+- Preismodell (Entwurf, zu validieren): siehe `docs/PREISMODELL.md`.
+
 ## Technik-Hinweise
 - Modularer Monolith `app/Modules/FreshRadar`; Methodik versioniert (`config/freshradar_methodik.php`, aktuell 3.1.2), Änderungen im `docs/CHANGELOG.md`.
 - Benutzerseite `/app/obst-gemuese/…`, Admin `/admin` (nur aktive Administratoren). Neue Warengruppe = Eintrag in `config/radars.php` mit `home`-Route.
