@@ -176,6 +176,7 @@ class AppController extends Controller
                 'dims' => $dims->only(['weather', 'events', 'logistics'])->all(),
                 'refs' => $only(['Klima-Treiber', 'EU-Agrarmeteorologie', 'Wetterwarnungen Region']),
                 'forecast' => $fc,
+                'diesel' => $this->diesel(),
                 'chokepoints' => app(ReferenceData::class)->climate()['chokepoints'],
                 'transit' => $this->jsonRef('transit_referenz'),
             ];
@@ -200,6 +201,21 @@ class AppController extends Controller
     }
 
     /** @return list<array<string,mixed>> kuratierte Referenzliste (Quelle steht im Eintrag) */
+    /** Dieselpreis AT (Oil Bulletin): neueste Woche und Veränderung zur Woche 4 davor; null bei Datenlücke. */
+    private function diesel(): ?array
+    {
+        $rows = \App\Modules\FreshRadar\Models\Observation::where('source_key', 'oil_bulletin')->where('metric', 'diesel_eur_per_1000l')
+            ->where('status', 'ok')->orderByDesc('period')->limit(5)->get();
+        if ($rows->isEmpty()) {
+            return null;
+        }
+        $latest = (float) $rows->first()->value;
+        $old = $rows->count() >= 5 ? (float) $rows->last()->value : null;
+
+        return ['latest' => $latest, 'period' => $rows->first()->period, 'weeks' => 4,
+            'change' => $old ? round(($latest / $old - 1) * 100, 1) : null];
+    }
+
     private function jsonRef(string $name): array
     {
         return (array) json_decode((string) @file_get_contents(database_path("data/freshradar/$name.json")), true);

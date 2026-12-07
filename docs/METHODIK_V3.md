@@ -41,3 +41,8 @@ Für Herkunftsländer ohne MeteoAlarm (Türkei, Marokko, Peru, Ecuador, Chile, S
 - Importabhängigkeit misst die Konzentration der Importquellen, nicht den Importanteil am Verbrauch. Verbesserung geplant mit den Comext-Jahresmengen (Inlandsanteil).
 - Kein Verlauf/Trend (kein Historienbestand aus dem Altsystem übernommen).
 - Auf dem Server ist die Zuordnung Wetter→Land nur auf Länderebene (MeteoAlarm-Länderwert), nicht regional.
+
+
+## 3.2.0 – Einkaufschancen (2026-12-07)
+Frage: Sollen fallende Preise berücksichtigt werden? Entscheidung: Ja, aber **nicht im Risiko-Score**. Begründung: Der Score beantwortet „Kann geliefert werden?“. Ein sinkender Preis kann Überangebot (gut für den Einkauf), aber auch Nachfrageeinbruch oder Qualitätsprobleme bedeuten – das lässt sich aus dem Preis allein nicht trennen. Deshalb eigener Hinweis „Einkaufschance“ mit Schwellen in `prices.opportunity`; bei sehr starkem Rückgang (≥ 10 %) zusätzlich „Ursache prüfen“. Der Score bleibt bei fallenden Preisen unverändert (Test `test_price_drop_is_a_buying_opportunity_but_never_changes_the_score`).
+Dieselpreis (EU Oil Bulletin) wird als Referenz in der Disposition gezeigt; Aufnahme in den Score erst nach einigen Wochen Beobachtung und mit neuer Version.

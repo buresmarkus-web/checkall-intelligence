@@ -57,6 +57,11 @@
 
     @elseif ($tab === 'einkauf')
         <p class="note">Sicht für den Einkauf: Preise, Marktanteile, Alternativen und Saison.</p>
+        @if (! empty($r['opportunities']))
+            <div class="good"><strong style="color:#1C6B30">Einkaufschancen</strong>
+                <ul>@foreach ($r['opportunities'] as $pp)<li>{{ $pp }}</li>@endforeach</ul>
+                <p class="note" style="margin:6px 0 0">Fallende Preise verändern den Risiko-Score nicht – sie sagen nichts über die Verfügbarkeit.</p></div>
+        @endif
         <h2 class="sec">Preise</h2>
         <div class="dimgrid">@foreach ($extra['dims'] as $d)@include('partials.dim', ['d' => $d])@endforeach</div>
         @if (! empty($extra['refs']))<div class="refs" style="margin-top:12px">@foreach ($extra['refs'] as $x)@include('partials.ref', ['ref' => $x])@endforeach</div>
@@ -112,6 +117,20 @@
         @endif
 
         @if (! empty($extra['refs']))<div class="refs" style="margin-top:12px">@foreach ($extra['refs'] as $x)@include('partials.ref', ['ref' => $x])@endforeach</div>@endif
+
+        <h2 class="sec">Dieselpreis Österreich</h2>
+        @php($dz = $extra['diesel'] ?? null)
+        <div class="panel">
+        @if (! $dz)
+            <span class="gap">Datenlücke</span> <span class="note">– Dieselpreis (EU Oil Bulletin) noch nicht abgerufen.</span>
+        @else
+            <p style="margin:0 0 4px"><b style="font-size:20px">{{ number_format($dz['latest'], 0, ',', '.') }} €</b> <span class="note">je 1.000 Liter inkl. Steuern · Woche {{ \Illuminate\Support\Carbon::parse($dz['period'])->format('d.m.Y') }}</span></p>
+            @if ($dz['change'] !== null)
+                <p style="margin:0">{{ $dz['change'] > 0 ? '+' : '' }}{{ number_format($dz['change'], 1, ',', '.') }} % gegenüber {{ $dz['weeks'] }} Wochen davor{{ $dz['change'] <= -5 ? ' – Transportkosten sinken' : ($dz['change'] >= 5 ? ' – Transportkosten steigen' : '') }}</p>
+            @endif
+            <p class="note" style="margin:6px 0 0">Quelle: EU-Kommission, Weekly Oil Bulletin (wöchentlich). Kostenhinweis, kein Teil des Risiko-Scores.</p>
+        @endif
+        </div>
 
         <h2 class="sec">Seewege</h2>
         <div class="panel">

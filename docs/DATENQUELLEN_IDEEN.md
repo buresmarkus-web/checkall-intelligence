@@ -34,3 +34,9 @@ Grundsatz: neue Quelle zuerst nur Anzeige und KI-Beleg; nach 4 Wochen Verlauf en
 5. **KI-Fakten:** Alle neuen Quellen speisen die nummerierten Tatsachen (Beleg-Pflicht bleibt).
 
 Priorität (Nutzen zu Aufwand): 1) Diesel, Brenner-Dosierkalender, EUROPHYT; 2) Großmarktpreise ES/FR/DE; 3) WAPA, Container-Index, GSCPI, Banane; 4) GDELT.
+
+
+## Nachtrag 2026-12-07 – Prüfung Schritt 1
+- **Dieselpreis (EU Oil Bulletin):** gebaut (`OilBulletinCollector`), Referenz.
+- **Brenner-Dosierkalender:** Die Dosierung gilt Richtung **Süden**. Für Importe aus Italien nach Österreich ist sie ohne Wirkung (frühere Einschätzung korrigiert); nur für Export-Transporte relevant. Kein Abruf nötig, höchstens ein redaktioneller Hinweis.
+- **EUROPHYT:** Öffentliche Monatsdateien enden Dezember 2021; keine laufenden Daten → nicht machbar. Ersatz für QS: RASFF und EPPO (bereits angebunden).

@@ -262,6 +262,17 @@ return [
             'credential' => 'eppo',
             'collector' => \App\Modules\FreshRadar\Collectors\EppoCollector::class,
         ],
+        'oil_bulletin' => [
+            'name' => 'EU Oil Bulletin – Dieselpreis Österreich',
+            'provider' => 'EU-Kommission (GD Energie)',
+            'role' => 'reference',
+            'cadence_minutes' => 1440,
+            'website' => 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en',
+            'url' => 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en',
+            'base_url' => 'https://energy.ec.europa.eu',
+            'license' => 'Offene Daten der EU-Kommission (Weekly Oil Bulletin, wöchentlich montags); Nutzungsbedingungen vor dem kommerziellen Betrieb prüfen.',
+            'collector' => \App\Modules\FreshRadar\Collectors\OilBulletinCollector::class,
+        ],
         'asfinag' => [
             'name' => 'ASFINAG SRTI – Verkehr/Transit',
             'provider' => 'ASFINAG',

@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Einkaufschancen bei fallenden Preisen (Methodik 3.2.0), Dieselpreis – 2026-12-07
+- Entscheidung erneut geprüft: Fallende Preise bleiben **außerhalb des Risiko-Scores** (ein günstiger Preis sagt nichts über die Verfügbarkeit; der Score misst Versorgungsrisiko). Neu: Sie werden **getrennt als „Einkaufschancen“** ausgewiesen (Reiter Einkauf): Verbraucherpreise ab −2 % zum Vorjahr, Einkaufskosten der Herkunftswährung ab −3 % in 30 Tagen, Strom ab −10 % (Vorschau ggü. 7 Tage). Ab −10 % bei den Verbraucherpreisen kommt der Zusatz „Ursache prüfen“ (Überangebot, Qualität oder schwache Nachfrage). Schwellen in `prices.opportunity`. Lücken erzeugen keinen Hinweis. Die frühere Zeile in „Gute Nachrichten“ entfällt, damit nichts doppelt steht.
+- Neue Quelle **EU Oil Bulletin** (Dieselpreis Österreich inkl. Steuern, €/1.000 l, wöchentlich, Verlaufsdatei der EU-Kommission als Datenstrom gelesen, ca. 45 MB Speicher). Anzeige im Reiter Disposition mit Veränderung zu 4 Wochen davor; Referenz, nicht im Score.
+- Geprüft und bewusst nicht gebaut: Brenner-Dosierkalender (gilt nur Richtung Süden, für Importe aus Italien ohne Wirkung – nur als Hinweis bei Export), EUROPHYT (öffentliche Dateien enden 2021, keine laufenden Daten).
+
 ## KI: nur bezahlen, wenn etwas fehlt – 2026-12-07
 - Jede Funktion je Warengruppe wird nur angefragt, wenn es keinen erfolgreichen Lauf innerhalb des Mindestabstands gibt (Achtung/Nachrichten 20 Stunden, Ausblick 72 Stunden). Neu: nach einem echten Fehlschlag 2 Stunden Pause und höchstens 3 Fehlversuche je Tag und Funktion, damit ein dauerhafter Fehler (z. B. abgelehnte oder abgeschnittene Antworten) nicht im 10-Minuten-Takt Kosten erzeugt. Fehlender Zugang und fehlende Berechnung zählen nicht. „Jetzt erzeugen“ von Hand bleibt möglich; das Tagesbudget gilt immer.
 

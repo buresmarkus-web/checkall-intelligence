@@ -37,7 +37,7 @@ class RiskEngineTest extends TestCase
 
         $this->assertSame('stable', $r['level']);
         $this->assertContains('Keine amtlichen Wetterwarnungen in Spanien', $r['positives']);
-        $this->assertSame('3.1.3', $r['methodology']);
+        $this->assertSame('3.2.0', $r['methodology']);
     }
 
     public function test_missing_input_is_a_gap_never_zero(): void
@@ -93,7 +93,28 @@ class RiskEngineTest extends TestCase
 
         $this->assertSame(0.0, $falling['dimensions']['prices']['parts']['hicp']);
         $this->assertSame(1.0, $rising['dimensions']['prices']['parts']['hicp']);
-        $this->assertNotEmpty(array_filter($falling['positives'], fn ($p) => str_contains($p, 'Verbraucherpreise sinken')));
+        $this->assertNotEmpty(array_filter($falling['opportunities'], fn ($p) => str_contains($p, 'Verbraucherpreise sinken')));
+        $this->assertSame($rising['score'], $this->eval(['hicp' => ['value' => 4.0]])['score']);
+    }
+
+    public function test_price_drop_is_a_buying_opportunity_but_never_changes_the_score(): void
+    {
+        $calm = $this->eval(['hicp' => ['value' => 0.0], 'power' => ['change_pct' => 0.0]]);
+        $drop = $this->eval(['hicp' => ['value' => -3.0], 'fx' => ['currency' => 'TRY', 'change_pct' => 5.0], 'power' => ['change_pct' => -15.0]]);
+
+        $this->assertSame($calm['score'], $drop['score']);
+        $this->assertCount(3, $drop['opportunities']);
+        $this->assertSame([], $calm['opportunities']);
+        $this->assertStringNotContainsString('Ursache prüfen', implode(' ', $drop['opportunities']));
+    }
+
+    public function test_extreme_drop_warns_to_check_the_cause_and_gaps_give_no_hint(): void
+    {
+        $extreme = $this->eval(['hicp' => ['value' => -12.0]]);
+        $gap = $this->eval(['hicp' => ['gap' => 'keine Daten'], 'fx' => ['gap' => 'x'], 'power' => ['gap' => 'y']]);
+
+        $this->assertStringContainsString('Ursache prüfen', $extreme['opportunities'][0]);
+        $this->assertSame([], $gap['opportunities']);
     }
 
     public function test_currency_only_counts_when_buying_gets_more_expensive(): void

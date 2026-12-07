@@ -6,8 +6,8 @@
  * Die Risikoberechnung ist reine Rechnung auf diesen Werten (kein Netzzugriff).
  */
 return [
-    'version' => '3.1.3',
-    'since' => '2026-12-06',
+    'version' => '3.2.0',
+    'since' => '2026-12-07',
 
     // Obergrenze je Dimension (Punktebudget). 'group': acute = aktuelles Signal, structural = dauerhafte Verwundbarkeit.
     'dimensions' => [
@@ -64,6 +64,16 @@ return [
         'fx_steps' => [6 => 3, 3 => 2, 1 => 1],        // Kostenanstieg der Herkunftswährung ggü. EUR in 30 Tagen (%)
         'power_steps' => [25 => 3, 10 => 2, 3 => 1],   // Anstieg Strom (Vorschau ggü. 7 Tage, %)
         'power_weight' => ['storable' => 1.0, 'fresh' => 0.4],
+        // Einkaufschancen: Preisrückgänge ändern den Risiko-Score NICHT (ein günstiger Preis sagt nichts über die Verfügbarkeit),
+        // werden aber getrennt als Hinweis ausgewiesen. Ab 'extreme_drop' zusätzlich mit Warnung „Ursache prüfen“
+        // (Überangebot, Qualitätsproblem oder Nachfrageeinbruch).
+        'opportunity' => [
+            'hicp_drop_pct' => -2.0,      // Verbraucherpreise Jahresrate (%) bis hierhin oder darunter
+            'fx_cost_drop_pct' => -3.0,   // Einkaufskosten der Herkunftswährung in 30 Tagen (%)
+            'power_drop_pct' => -10.0,    // Strom Vorschau ggü. 7 Tage (%)
+            'diesel_drop_pct' => -5.0,    // Diesel AT über 4 Wochen (%), nur Anzeige Disposition
+            'extreme_drop_pct' => -10.0,  // Verbraucherpreise: ab hier Zusatz „Ursache prüfen“
+        ],
     ],
     'logistics' => [
         'origin' => ['lat' => 48.2082, 'lon' => 16.3738],   // Wien

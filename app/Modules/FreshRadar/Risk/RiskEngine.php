@@ -67,6 +67,7 @@ class RiskEngine
             'headline' => $this->headline($level, $dims, $structural),
             'drivers' => $this->drivers($dims),
             'positives' => $this->positives($in, $dims),
+            'opportunities' => $this->opportunities($in),
             'impact' => $impact,
             'urgency' => $this->cfg['urgency'][$level][$impact['level']],
             'region' => $in['active'] ?? null,
@@ -394,10 +395,6 @@ class RiskEngine
         if (is_array($in['hhi'] ?? null) && ! isset($in['hhi']['gap']) && $in['hhi']['value'] < 0.25) {
             $p[] = 'Importherkunft breit gestreut (niedrige Konzentration)';
         }
-        $h = $in['hicp'] ?? null;
-        if (is_array($h) && ! isset($h['gap']) && $h['value'] < 0) {
-            $p[] = sprintf('Verbraucherpreise sinken (%s %% zum Vorjahr) – kein Risikoabzug, aber auch keine Entwarnung für die Verfügbarkeit', $this->signed((float) $h['value']));
-        }
         if (($in['durability'] ?? '') === 'lang') {
             $p[] = 'Gut lagerfähig (lange Haltbarkeit)';
         }
@@ -408,6 +405,42 @@ class RiskEngine
         }
 
         return $p;
+    }
+
+    /**
+     * Einkaufschancen bei fallenden Preisen. Bewusst außerhalb des Risiko-Scores: Ein Preisrückgang ist für den Einkauf
+     * eine Chance, sagt aber nichts über die Verfügbarkeit. Nur belegte Werte, Lücken erzeugen keinen Hinweis.
+     *
+     * @return list<string>
+     */
+    private function opportunities(array $in): array
+    {
+        $c = $this->cfg['prices']['opportunity'];
+        $o = [];
+
+        $h = $in['hicp'] ?? null;
+        if (is_array($h) && ! isset($h['gap']) && (float) $h['value'] <= $c['hicp_drop_pct']) {
+            $t = sprintf('Verbraucherpreise sinken (%s %% zum Vorjahr, %s) – mögliche Einkaufschance; zur Verfügbarkeit sagt das nichts aus', $this->signed((float) $h['value']), $h['period'] ?? 'Stand unbekannt');
+            if ((float) $h['value'] <= $c['extreme_drop_pct']) {
+                $t .= '. Ungewöhnlich starker Rückgang: Ursache prüfen (Überangebot, Qualität oder schwache Nachfrage)';
+            }
+            $o[] = $t;
+        }
+
+        $fx = $in['fx'] ?? null;
+        if (is_array($fx) && empty($fx['na']) && ! isset($fx['gap'])) {
+            $costChange = -(float) $fx['change_pct'];
+            if ($costChange <= $c['fx_cost_drop_pct']) {
+                $o[] = sprintf('%s: Einkaufskosten %s %% in 30 Tagen – günstigerer Einkauf aus dieser Herkunft', $fx['currency'], $this->signed($costChange));
+            }
+        }
+
+        $p = $in['power'] ?? null;
+        if (is_array($p) && ! isset($p['gap']) && (float) $p['change_pct'] <= $c['power_drop_pct']) {
+            $o[] = sprintf('Strompreis AT %s %% (Vorschau ggü. 7 Tage) – günstigere Kühlung und Lagerung', $this->signed((float) $p['change_pct']));
+        }
+
+        return $o;
     }
 
     // ---------------------------------------------------------------- Wichtigkeit (Business Impact)
