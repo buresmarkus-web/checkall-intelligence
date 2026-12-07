@@ -22,10 +22,10 @@ class MetNorwayCollector implements Collector
     public function collect(): array
     {
         $cfg = config('freshradar.sources.met_norway');
-        $covered = Country::whereNotNull('meteoalarm_slug')->pluck('iso2')->all();
-        $regions = Region::whereIn('type', ['import'])->whereNotIn('country_iso2', $covered)->get();
+        // Alle Herkunftsregionen: Ersatz für Länder ohne amtliche Warnquelle UND Rückfall, wenn die amtlichen Warnungen nicht aktuell sind.
+        $regions = Region::orderBy('id')->get()->unique('label')->values();
         if ($regions->isEmpty()) {
-            throw new RuntimeException('MET Norway: keine Regionen ohne amtliche Warnquelle (Stammdaten nicht importiert?)');
+            throw new RuntimeException('MET Norway: keine Regionen vorhanden (Stammdaten nicht importiert?)');
         }
 
         $rows = [];

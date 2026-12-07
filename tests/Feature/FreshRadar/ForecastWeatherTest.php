@@ -44,7 +44,7 @@ class ForecastWeatherTest extends TestCase
         $this->assertNull((new MetNorwayCollector)->summarize(['properties' => ['timeseries' => []]]));
     }
 
-    public function test_only_countries_without_official_warnings_are_requested_and_user_agent_is_sent(): void
+    public function test_all_regions_are_requested_and_user_agent_is_sent(): void
     {
         app(StammdatenImporter::class)->import();
         Http::fake(['*api.met.no*' => Http::response($this->forecast([[10, 20], [11, 21], [12, 22], [10, 20]]))]);
@@ -53,7 +53,7 @@ class ForecastWeatherTest extends TestCase
 
         Http::assertSent(fn ($r) => str_contains($r->header('User-Agent')[0] ?? '', 'CHECKALL-Intelligence'));
         $this->assertSame(1, Observation::where('subject_key', 'Guayas (EC)')->count());
-        $this->assertSame(0, Observation::where('subject_key', 'Almería (ES)')->count());      // Spanien hat amtliche Warnungen
+        $this->assertSame(1, Observation::where('subject_key', 'Almería (ES)')->count());      // auch Länder mit amtlichen Warnungen: Rückfall, wenn diese nicht aktuell sind
     }
 
     public function test_failed_region_is_gap_not_calm_weather(): void
@@ -89,8 +89,32 @@ class ForecastWeatherTest extends TestCase
         $in = (new InputBuilder(config('freshradar_methodik')))->build();
 
         $this->assertArrayHasKey('forecast', $in['banane']['weather']);                  // Ecuador: keine MeteoAlarm-Abdeckung
-        $this->assertArrayHasKey('gap', $in['paradeiser']['weather']);                   // Spanien: amtlich, aber nichts abgerufen = Lücke, kein Ersatz
+        $this->assertArrayHasKey('gap', $in['paradeiser']['weather']);                   // Spanien: amtlich, aber nichts abgerufen und keine Vorhersage = Lücke
         $this->assertStringContainsString('noch kein Abruf', $in['paradeiser']['weather']['gap']);
+    }
+
+    public function test_stale_or_missing_official_warnings_fall_back_to_a_labelled_forecast_never_to_calm(): void
+    {
+        app(StammdatenImporter::class)->import();
+        $label = \App\Modules\FreshRadar\Models\Product::where('key', 'paradeiser')->first()->regionImport->label;
+        Observation::create(['source_key' => 'met_norway', 'subject_type' => 'region', 'subject_key' => $label, 'metric' => 'forecast_max_wind_ms', 'period' => 'next7d',
+            'value' => 4.0, 'status' => 'ok', 'fetched_at' => now(), 'payload' => ['frost_days' => 0, 'heat_days' => 0, 'max_wind_ms' => 4.0, 'tmin' => 8, 'tmax' => 20]]);
+        Observation::create(['source_key' => 'meteoalarm', 'subject_type' => 'country', 'subject_key' => \App\Modules\FreshRadar\Models\Product::where('key', 'paradeiser')->first()->regionImport->country_iso2, 'metric' => 'warning_max_severity', 'period' => 'current',
+            'value' => 0, 'status' => 'ok', 'fetched_at' => now()->subHours(8), 'payload' => ['active_count' => 0]]);          // veraltet (> 3 Takte)
+
+        $in = (new InputBuilder(config('freshradar_methodik')))->build();
+        $w = $in['paradeiser']['weather'];
+
+        $this->assertArrayHasKey('forecast', $w);
+        $this->assertStringContainsString('veraltet', $w['forecast']['fallback_reason']);
+
+        $dim = (new RiskEngine(config('freshradar_methodik')))->evaluate($in['paradeiser'])['dimensions']['weather'];
+        $this->assertSame('partial', $dim['status']);                                  // nie „voll belegt“
+        $this->assertStringContainsString('nicht aktuell', $dim['missing'][0]);
+
+        // frische amtliche Warnung hat Vorrang vor der Vorhersage
+        Observation::where('source_key', 'meteoalarm')->update(['fetched_at' => now()]);
+        $this->assertArrayHasKey('severity', (new InputBuilder(config('freshradar_methodik')))->build()['paradeiser']['weather']);
     }
 
     public function test_vulnerability_never_lifts_a_situation_to_critical(): void

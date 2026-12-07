@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Warum so viele „Unklar“ – Ursache und Abhilfe, Methodik 3.1.2 – 2026-12-07
+- Ursache: Die geplanten GitHub-Läufe liefen nur 2-mal in 10 Stunden. Amtliche Wetterwarnungen (MeteoAlarm) und GDACS gelten nach 3 Stunden als veraltet, die Sorten fielen auf „Unklar“.
+- Abhilfe 1: Datenabruf alle 15 Minuten. Abhilfe 2: externer Zeitdienst ruft `/cron/run` auf (Token nur in der `.env`).
+- Methodik 3.1.2: Sind die amtlichen Warnungen nicht aktuell oder nicht abrufbar, gilt die aktuelle Wettervorhersage (MET Norway, jetzt für alle Herkunftsregionen) als gekennzeichneter, auf 2 Punkte gedeckelter Ersatz („teilweise belegt“). Ohne Vorhersage bleibt es eine Datenlücke.
+- Heute zeigt, warum Sorten „Unklar“ sind (fehlende Dimension und häufigster Grund).
+
 ## Überblick „Heute“, Rollen-Sichten, SCRM, Sortenwerte, Betrieb, Methodik 3.1.1 – 2026-12-08
 - Neu: **Heute** als Startseite je Warengruppe: Änderungen seit gestern (Stufe/Handlung/Datenlage), „Jetzt handeln“, Wetterwarnungen, auffällige Seewege, KI-Hinweise, eigene Merkliste, Datenlage. Trend-Pfeile (Lage-Wert ±5) und 7-Tage-Verlauf je Sorte. Ohne Vergleichsstand (älter als 20 Stunden) steht „kein Vergleich“, nie „unverändert“.
 - Neu: **Sortenansicht mit Reitern** Überblick / Einkauf / Disposition / Qualität: Preise, Markt, Alternativen und Saison (Einkauf); Lage entlang der Lieferkette, 14-Tage-Wetter der Herkunftsregion, Seewege, Transit-Hinweise (Disposition); RASFF-Meldungen mit Datum, EPPO, Regelwerk (Qualität).

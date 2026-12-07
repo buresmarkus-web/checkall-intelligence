@@ -289,4 +289,45 @@ class TrendTodayTest extends TestCase
 
         $this->artisan('freshradar:backup')->expectsOutputToContain('nur für MySQL/MariaDB')->assertFailed();
     }
+
+    public function test_cron_endpoint_is_hidden_without_token_checks_header_and_runs_due_sources(): void
+    {
+        app(StammdatenImporter::class)->import();
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 500)]);
+
+        config(['freshradar.cron.token' => '']);
+        $this->get('/cron/run')->assertNotFound();
+
+        config(['freshradar.cron.token' => 'geheim-token-123', 'freshradar.cron.budget_seconds' => 40]);
+        $this->get('/cron/run')->assertForbidden();
+        $this->get('/cron/run?token=geheim-token-123')->assertForbidden();                              // nur Header, nicht Adresse
+        $this->withHeader('X-Cron-Token', 'falsch')->get('/cron/run')->assertForbidden();
+
+        $r = $this->withHeader('X-Cron-Token', 'geheim-token-123')->get('/cron/run');
+        $r->assertOk()->assertJson(['status' => 'ok'])->assertJsonStructure(['ran', 'deferred', 'calculated']);
+        $this->assertNotEmpty($r->json('ran'));                                                         // alle Quellen waren fällig
+        $this->assertTrue($r->json('calculated'));
+        $this->assertStringNotContainsString('geheim-token-123', $r->getContent());
+
+        // zweiter Aufruf direkt danach: nichts mehr fällig
+        $this->withHeader('X-Cron-Token', 'geheim-token-123')->get('/cron/run')->assertOk()->assertJson(['ran' => []]);
+    }
+
+    public function test_cron_endpoint_defers_sources_when_time_budget_is_used_up(): void
+    {
+        app(StammdatenImporter::class)->import();
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 500)]);
+        config(['freshradar.cron.token' => 't', 'freshradar.cron.budget_seconds' => 0]);
+
+        $r = $this->withHeader('X-Cron-Token', 't')->get('/cron/run');
+        $this->assertSame([], $r->json('ran'));
+        $this->assertNotEmpty($r->json('deferred'));          // wird beim nächsten Anstoß erledigt
+    }
+
+    public function test_today_page_names_the_reason_for_unclear_sorts(): void
+    {
+        $this->seedScores();
+        $this->actingAs(User::factory()->member()->create());
+        $this->get('/app/obst-gemuese')->assertOk()->assertSee('nicht belegt – meist');
+    }
 }

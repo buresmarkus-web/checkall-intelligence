@@ -3,7 +3,8 @@ name: FreshRadar Datenabruf
 # Der Befehl holt nur fällige Quellen (Takt je Quelle in config/freshradar.php) und ist idempotent.
 on:
   schedule:
-    - cron: '17 * * * *'   # stündlich (Entscheidung zum Takt offen, siehe docs/OFFENE_ENTSCHEIDUNGEN.md Nr. 8)
+    # GitHub lässt geplante Läufe bei Last aus (beobachtet: nur 2 Läufe in 10 Stunden). Deshalb alle 15 Minuten; der Befehl holt nur fällige Quellen.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       source:

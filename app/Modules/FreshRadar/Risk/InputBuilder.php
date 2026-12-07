@@ -102,17 +102,27 @@ class InputBuilder
             return $this->forecastInput($regionLabel, $met);
         }
         $o = $meteo[$c->iso2] ?? null;
+        $gap = null;
         if ($o === null) {
-            return ['gap' => 'noch kein Abruf für '.$c->name_de];
+            $gap = 'noch kein Abruf für '.$c->name_de;
+        } elseif ($o->status === 'gap') {
+            $gap = $o->gap_reason ?? 'Abruf fehlgeschlagen';
+        } elseif (! $this->fresh('meteoalarm', $o->fetched_at)) {
+            $gap = 'Warnungen veraltet (letzter Abruf '.$o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i').')';
         }
-        if ($o->status === 'gap') {
-            return ['gap' => $o->gap_reason ?? 'Abruf fehlgeschlagen'];
-        }
-        if (! $this->fresh('meteoalarm', $o->fetched_at)) {
-            return ['gap' => 'Warnungen veraltet (letzter Abruf '.$o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i').')'];
+        if ($gap === null) {
+            return ['severity' => (int) $o->value, 'active_count' => (int) ($o->payload['active_count'] ?? 0), 'asof' => $o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i')];
         }
 
-        return ['severity' => (int) $o->value, 'active_count' => (int) ($o->payload['active_count'] ?? 0), 'asof' => $o->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i')];
+        // Amtliche Warnungen nicht verfügbar: aktuelle Vorhersage als gekennzeichneter, gedeckelter Ersatz – sonst Lücke.
+        $fc = $this->forecastInput($regionLabel, $met);
+        if (isset($fc['forecast'])) {
+            $fc['forecast']['fallback_reason'] = "Amtliche Warnungen nicht aktuell ($gap)";
+
+            return $fc;
+        }
+
+        return ['gap' => $gap];
     }
 
     /** Ersatz bei Ländern ohne amtliche Warnquelle: Vorhersage von MET Norway (nicht amtlich). */

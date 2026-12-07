@@ -6,6 +6,7 @@ use App\Http\Middleware\ActiveUser;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'portal')->name('portal');
+Route::get('/cron/run', \App\Http\Controllers\CronController::class)->middleware('throttle:20,1')->name('cron');
 Route::get('/status', \App\Http\Controllers\StatusController::class)->name('status');
 
 Route::get('/anmelden', [LoginController::class, 'show'])->name('login');

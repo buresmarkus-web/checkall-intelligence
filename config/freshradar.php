@@ -6,6 +6,9 @@
  * Neue Quelle = Eintrag hier + Collector-Klasse (Interface Collector).
  */
 return [
+    // Zusätzlicher Anstoß von außen (siehe docs/DEPLOY.md): geheimer Token nur in der .env des Servers.
+    'cron' => ['token' => env('FRESHRADAR_CRON_TOKEN'), 'budget_seconds' => 40],
+
     // API-Zugänge Dritter. Eintragen im Admin (Datenquellen → Zugang eintragen); 'config' = Rückfall aus der .env.
     'credentials' => [
         'eppo' => ['label' => 'EPPO API-Key', 'config' => 'services.eppo.key'],

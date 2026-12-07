@@ -53,13 +53,30 @@ class AppController extends Controller
         $prio = ['hoch' => 0, 'mittel' => 1, 'niedrig' => 2];
         usort($ai, fn ($a, $b) => ($prio[$a['priority'] ?? 'niedrig'] ?? 2) <=> ($prio[$b['priority'] ?? 'niedrig'] ?? 2));
 
+        // Warum „Unklar“? Fehlende akute Dimensionen je Sorte zählen, mit häufigstem Grund.
+        $why = [];
+        foreach ($rows->where(fn ($x) => ($x['r']['level'] ?? '') === 'unclear') as $x) {
+            foreach ($x['r']['dimensions'] ?? [] as $d) {
+                if (($d['group'] ?? '') === 'acute' && $d['score'] === null) {
+                    $why[$d['label']]['n'] = ($why[$d['label']]['n'] ?? 0) + 1;
+                    $why[$d['label']]['reasons'][$d['text']] = ($why[$d['label']]['reasons'][$d['text']] ?? 0) + 1;
+                }
+            }
+        }
+        foreach ($why as &$w) {
+            arsort($w['reasons']);
+            $w['top'] = array_key_first($w['reasons']);
+        }
+        unset($w);
+        uasort($why, fn ($a, $b) => $b['n'] <=> $a['n']);
+
         $act = $rows->filter(fn ($x) => in_array($x['r']['urgency'] ?? '', ['now', 'high'], true))->take(5);
 
         return view('app.today', [
             'mine' => $rows->filter(fn ($x) => in_array($x['product']->key, $this->watched($request), true))->values(), 'trendSvc' => $trend,
             'openActions' => Action::visibleTo($request->user()->id)->where('status', '!=', 'done')->count(),
             'rows' => $rows, 'snap' => $snap, 'changes' => $changes, 'act' => $act, 'warnings' => $warnings, 'chokepoints' => $chokepoints,
-            'ai' => array_slice($ai, 0, 5), 'names' => $names,
+            'ai' => array_slice($ai, 0, 5), 'names' => $names, 'why' => $why,
             'counts' => $rows->groupBy(fn ($x) => $x['r']['level'] ?? 'unclear')->map->count(),
             'staleSources' => \App\Modules\FreshRadar\Models\SourceStatus::all()->filter(fn ($s) => \App\Modules\FreshRadar\Models\SourceStatus::isConnectable($s->key) && in_array($s->health(), ['stale', 'error'], true))->pluck('key')->all(),
         ]);

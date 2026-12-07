@@ -116,7 +116,8 @@
     @if (($counts['unclear'] ?? 0) > 0 || $staleSources)
         <h2 class="sec">Datenlage</h2>
         <div class="panel">
-            @if (($counts['unclear'] ?? 0) > 0)<p style="margin:0 0 6px">{{ $counts['unclear'] }} Sorten sind „Unklar“, weil Daten fehlen – das ist keine Entwarnung.</p>@endif
+            @if (($counts['unclear'] ?? 0) > 0)<p style="margin:0 0 6px">{{ $counts['unclear'] }} Sorten sind „Unklar“, weil Daten fehlen – das ist keine Entwarnung.</p>
+                @foreach ($why as $label => $w)<p class="note" style="margin:0 0 4px">· {{ $label }}: bei {{ $w['n'] }} dieser Sorten nicht belegt – meist: {{ $w['top'] }}</p>@endforeach@endif
             @if ($staleSources)<p style="margin:0" class="note">Quellen mit Verzug oder Fehler: {{ implode(', ', $staleSources) }}.</p>@endif
         </div>
     @endif

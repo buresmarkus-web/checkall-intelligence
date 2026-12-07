@@ -114,7 +114,9 @@ class RiskEngine
             'MET Norway (Vorhersage, keine amtliche Warnung)', $f['asof'] ?? null);
         $d['status'] = 'partial';
         $d['kind'] = 'forecast';
-        $d['missing'] = ['Keine amtliche Warnquelle für dieses Land – Ersatz durch Wettervorhersage, auf 2 Punkte begrenzt'];
+        $d['missing'] = [isset($f['fallback_reason'])
+            ? $f['fallback_reason'].' – Ersatz durch Wettervorhersage, auf 2 Punkte begrenzt'
+            : 'Keine amtliche Warnquelle für dieses Land – Ersatz durch Wettervorhersage, auf 2 Punkte begrenzt'];
 
         return $d;
     }

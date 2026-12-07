@@ -22,3 +22,9 @@ Kein Cron beim Hosting → GitHub-Actions-Workflow mit `schedule:` ruft per SSH 
 
 ## API-Zugänge Dritter
 Werden im Admin unter **Datenquellen → Zugang eintragen** hinterlegt (verschlüsselt mit `APP_KEY`, nur schreibend). `APP_KEY` darf nach dem ersten Eintragen nicht mehr geändert werden, sonst müssen die Zugänge neu eingetragen werden.
+
+## Zuverlässiger Datenabruf (zusätzlich zu GitHub Actions)
+GitHub führt geplante Läufe bei Last verspätet oder gar nicht aus (beobachtet: 2 Läufe in 10 Stunden). Dann werden amtliche Wetterwarnungen und GDACS „veraltet“. Zwei Maßnahmen:
+1. Der Workflow „FreshRadar Datenabruf“ läuft alle 15 Minuten und holt nur fällige Quellen.
+2. Ein externer Zeitdienst (z. B. cron-job.org, kostenlos) ruft alle 10 Minuten `https://checkall.at/cron/run` mit dem Header `X-Cron-Token` auf. Der Token steht nur in der `.env` des Servers (`FRESHRADAR_CRON_TOKEN`); ohne Token gibt es die Adresse nicht (404). Der Aufruf arbeitet fällige Quellen innerhalb von 40 Sekunden ab (`freshradar.cron.budget_seconds`), der Rest folgt beim nächsten Aufruf, danach wird neu berechnet.
+Frische-Kontrolle: `https://checkall.at/status` (200 = frisch, 503 = Verzug).
