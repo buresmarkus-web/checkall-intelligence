@@ -21,6 +21,8 @@
         @endforeach
     </div>
 
+    @include('partials.data-basis', ['b' => $basis])
+
     <h2 class="sec">Was ist neu seit gestern?</h2>
     @if (! $snap['ref'])
         <div class="panel"><span class="note">Noch kein Vergleichsstand. Die Änderungen erscheinen, sobald es eine Berechnung gibt, die mindestens 20 Stunden zurückliegt.</span></div>

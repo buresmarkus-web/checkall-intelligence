@@ -73,6 +73,7 @@ class AppController extends Controller
         $act = $rows->filter(fn ($x) => in_array($x['r']['urgency'] ?? '', ['now', 'high'], true))->take(5);
 
         return view('app.today', [
+            'basis' => app(\App\Modules\FreshRadar\Services\DataBasis::class)->summary(),
             'mine' => $rows->filter(fn ($x) => in_array($x['product']->key, $this->watched($request), true))->values(), 'trendSvc' => $trend,
             'openActions' => Action::visibleTo($request->user()->id)->where('status', '!=', 'done')->count(),
             'rows' => $rows, 'snap' => $snap, 'changes' => $changes, 'act' => $act, 'warnings' => $warnings, 'chokepoints' => $chokepoints,
@@ -109,6 +110,18 @@ class AppController extends Controller
         $role = array_key_exists($role, DecisionBoard::ROLES) ? $role : null;
 
         return view('app.decisions', ['groups' => $board->grouped($role), 'role' => $role, 'roles' => DecisionBoard::ROLES, 'at' => Score::max('calculated_at')]);
+    }
+
+    public function decisionsExport(Request $request, string $format, \App\Modules\FreshRadar\Services\DecisionExport $export)
+    {
+        $role = $request->query('rolle');
+        $role = array_key_exists($role, DecisionBoard::ROLES) ? $role : null;
+        $name = 'entscheidungen-'.($role ?? 'alle').'-'.now('Europe/Vienna')->format('Y-m-d').'.'.$format;
+        $headers = ['Content-Disposition' => 'attachment; filename="'.$name.'"', 'Cache-Control' => 'private, no-store'];
+
+        return $format === 'csv'
+            ? response($export->csv($role), 200, $headers + ['Content-Type' => 'text/csv; charset=UTF-8'])
+            : response($export->pdf($role, $request->user()->name ?: $request->user()->email), 200, $headers + ['Content-Type' => 'application/pdf']);
     }
 
     public function regions(RegionBoard $regions)

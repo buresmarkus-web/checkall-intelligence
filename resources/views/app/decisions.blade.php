@@ -18,6 +18,9 @@
     @foreach ($roles as $k => $label)
         <a class="chip" style="background:{{ $role === $k ? '#0071E3' : '#F5F5F7' }};color:{{ $role === $k ? '#fff' : '#1D1D1F' }}" href="{{ route('app.decisions', ['rolle' => $k]) }}">{{ $label }}</a>
     @endforeach
+    <span style="flex:1"></span>
+    <a class="chip" style="background:#0071E3;color:#fff" href="{{ route('app.decisions.export', ['format' => 'pdf', 'rolle' => $role]) }}">PDF-Bericht</a>
+    <a class="chip" style="background:#F5F5F7;color:#1D1D1F" href="{{ route('app.decisions.export', ['format' => 'csv', 'rolle' => $role]) }}">Excel (CSV)</a>
 </form>
 <p class="note">Die Rolle ergibt sich aus dem stärksten Treiber: Importabhängigkeit und Preise = Einkauf · Logistik, Wetter und Ereignisse = Disposition · Qualität = Qualitätsmanagement.
 @if ($at) Stand {{ \Illuminate\Support\Carbon::parse($at)->timezone('Europe/Vienna')->format('d.m.Y H:i') }}@endif</p>

@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Export der Entscheidungen, Datengrundlage auf der Startseite – 2026-12-07
+- **Export** (Seite Entscheidungen, folgt der gewählten Rolle): **PDF-Bericht** (A4 quer, mit Stand, Methodik-Version, Datenlücken und Hinweis „Jede Zahl mit Quelle und Stand“) und **Excel (CSV)** (Semikolon, UTF-8 mit BOM, eine Zeile je Sorte; Lücken bleiben leer mit Grund in eigener Spalte, Formelzeichen am Zellanfang werden entschärft). Erzeugt bei Abruf, nichts wird gespeichert; nur Angemeldete. Dateiname z. B. `entscheidungen-einkauf-2026-12-08.pdf`. PDF über das Paket `dompdf/dompdf` (reines PHP, kommt beim Deploy mit).
+- **Datengrundlage** auf „Heute“: Zahlen und Balken zu angebundenen Quellen, davon in der Berechnung (Rolle Score) und Referenz, jeweils aktuell oder nicht aktuell; aufklappbare Liste mit Stand je Quelle. „Aktuell“ = innerhalb der zulässigen Höchstdauer wie bei `/status`.
+
 ## Bananenpreis (IMF), Schritt 3 geprüft – 2026-12-07
 - Neue Quelle **Bananenpreis Weltmarkt** (IMF, über FRED, US-Dollar je Tonne, monatlich, ca. 1 Monat Verzug): Anzeige im Reiter Einkauf der Sorte Banane mit Veränderung zum Vormonat und Vorjahresmonat; fehlende Monate = Lücke. Referenz, nicht im Score.
 - Geprüft und nicht gebaut: **Drewry Container-Index** (Seite blockiert automatische Abrufe, HTTP 429), **WAPA** (nicht erreichbar), **NY Fed Lieferketten-Index GSCPI** (nur als altes Binär-Excel; bräuchte ein schweres Zusatzpaket mit Speicherrisiko auf dem Hosting). Später prüfen: Alternativen mit offener Schnittstelle.

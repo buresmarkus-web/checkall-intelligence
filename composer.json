@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.3",
         "anthropic-ai/sdk": "^1.17",
+        "dompdf/dompdf": "^3.1",
         "filament/filament": "^5.0",
         "halaxa/json-machine": "^1.2",
         "laravel/framework": "^13.17",
