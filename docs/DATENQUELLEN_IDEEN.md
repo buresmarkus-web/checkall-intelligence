@@ -40,3 +40,6 @@ Priorität (Nutzen zu Aufwand): 1) Diesel, Brenner-Dosierkalender, EUROPHYT; 2) 
 - **Dieselpreis (EU Oil Bulletin):** gebaut (`OilBulletinCollector`), Referenz.
 - **Brenner-Dosierkalender:** Die Dosierung gilt Richtung **Süden**. Für Importe aus Italien nach Österreich ist sie ohne Wirkung (frühere Einschätzung korrigiert); nur für Export-Transporte relevant. Kein Abruf nötig, höchstens ein redaktioneller Hinweis.
 - **EUROPHYT:** Öffentliche Monatsdateien enden Dezember 2021; keine laufenden Daten → nicht machbar. Ersatz für QS: RASFF und EPPO (bereits angebunden).
+- **Großhandel Deutschland (BLE):** gebaut (`BleMarktpreiseCollector`), Excel je Woche, Referenz.
+- **Großhandel Spanien (MAPA):** nur PDF-Wochenberichte ohne Datei-Schnittstelle; nicht gebaut. Mögliche Alternative: Mercamadrid-Reihe auf datos.gob.es (Link noch nicht gefunden).
+- **Großhandel Frankreich (RNM):** Cotations auf data.gouv.fr (Dateien); aus der Entwicklungsumgebung nicht abrufbar → erst nach Test vom Server aus entscheiden.

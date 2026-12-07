@@ -169,6 +169,8 @@ class AppController extends Controller
                 'dims' => $dims->only(['prices', 'import'])->all(),
                 'refs' => $only(['Großhandelspreis', 'EU-Preismeldung', 'Verbraucherpreisindex', 'Großhandelspreisindex']),
                 'market' => app(MarketBoard::class)->rows()->firstWhere(fn ($x) => $x['product']->id === $p->id),
+                'ble' => \App\Modules\FreshRadar\Models\Observation::where('source_key', 'ble_marktpreise')->where('subject_key', $p->key)->where('status', 'ok')
+                    ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))->orderByDesc('period')->first(),
             ];
         } elseif ($tab === 'dispo') {
             $fc = $label ? \App\Modules\FreshRadar\Models\Observation::where('source_key', 'open_meteo')->where('subject_key', $label)->where('status', 'ok')->first() : null;

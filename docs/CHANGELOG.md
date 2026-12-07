@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Großhandelspreise Deutschland (BLE), Schritt 2 geprüft – 2026-12-07
+- Neue Quelle **BLE Marktpreisbericht Obst & Gemüse**: Die Excel-Datei der jüngsten Berichtswoche wird auf der BLE-Seite gesucht und gelesen (Großmärkte Frankfurt, Hamburg, München, Berlin). 20 Sorten sind zugeordnet (`database/data/freshradar/ble_zuordnung.json`; Einheit je Sorte laut Berichtskopf: meist € je 100 kg, bei Blumenkohl, Kopfsalat und Schlangengurken € je 100 Stück). Anzeige im Reiter Einkauf je Herkunft mit Veränderung zur Vorwoche und zum Vorjahr (nur aus Zeilen, die beide Werte haben; fehlt der Vergleich = Datenlücke, nie 0). Referenz, nicht im Score.
+- Excel-Lesen als gemeinsame Hilfsklasse (`XlsxRows`, Datenstrom, ca. 40 MB Speicher), vom Dieselabruf mitgenutzt.
+- Spanien: nur als PDF (Informe Semanal de Coyuntura) veröffentlicht, ohne feste Adresse und ohne Datei-Download → zu fehleranfällig, vorerst nicht gebaut. Frankreich (RNM/FranceAgriMer, Dateien über data.gouv.fr): von der Entwicklungsumgebung aus nicht erreichbar, daher nicht geprüft.
+
 ## Einkaufschancen bei fallenden Preisen (Methodik 3.2.0), Dieselpreis – 2026-12-07
 - Entscheidung erneut geprüft: Fallende Preise bleiben **außerhalb des Risiko-Scores** (ein günstiger Preis sagt nichts über die Verfügbarkeit; der Score misst Versorgungsrisiko). Neu: Sie werden **getrennt als „Einkaufschancen“** ausgewiesen (Reiter Einkauf): Verbraucherpreise ab −2 % zum Vorjahr, Einkaufskosten der Herkunftswährung ab −3 % in 30 Tagen, Strom ab −10 % (Vorschau ggü. 7 Tage). Ab −10 % bei den Verbraucherpreisen kommt der Zusatz „Ursache prüfen“ (Überangebot, Qualität oder schwache Nachfrage). Schwellen in `prices.opportunity`. Lücken erzeugen keinen Hinweis. Die frühere Zeile in „Gute Nachrichten“ entfällt, damit nichts doppelt steht.
 - Neue Quelle **EU Oil Bulletin** (Dieselpreis Österreich inkl. Steuern, €/1.000 l, wöchentlich, Verlaufsdatei der EU-Kommission als Datenstrom gelesen, ca. 45 MB Speicher). Anzeige im Reiter Disposition mit Veränderung zu 4 Wochen davor; Referenz, nicht im Score.

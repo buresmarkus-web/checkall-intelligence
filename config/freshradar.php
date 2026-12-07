@@ -262,6 +262,18 @@ return [
             'credential' => 'eppo',
             'collector' => \App\Modules\FreshRadar\Collectors\EppoCollector::class,
         ],
+        'ble_marktpreise' => [
+            'name' => 'BLE Marktpreisbericht Obst & Gemüse – Großhandel Deutschland',
+            'provider' => 'Bundesanstalt für Landwirtschaft und Ernährung (BLE)',
+            'role' => 'reference',
+            'cadence_minutes' => 720,
+            'max_age_minutes' => 14400,   // wöchentlicher Bericht: bis 10 Tage aktuell
+            'website' => 'https://www.ble.de/DE/BZL/Daten-Berichte/Obst-Gemuese/obst-gemuese_node.html',
+            'url' => 'https://www.ble.de/DE/BZL/Daten-Berichte/Obst-Gemuese/obst-gemuese_node.html',
+            'base_url' => 'https://www.ble.de',
+            'license' => 'Öffentlicher Bericht der BLE; Nutzungs-/Quellenbedingungen vor dem kommerziellen Betrieb prüfen.',
+            'collector' => \App\Modules\FreshRadar\Collectors\BleMarktpreiseCollector::class,
+        ],
         'oil_bulletin' => [
             'name' => 'EU Oil Bulletin – Dieselpreis Österreich',
             'provider' => 'EU-Kommission (GD Energie)',

@@ -67,6 +67,23 @@
         @if (! empty($extra['refs']))<div class="refs" style="margin-top:12px">@foreach ($extra['refs'] as $x)@include('partials.ref', ['ref' => $x])@endforeach</div>
         @else<div class="panel" style="margin-top:12px"><span class="gap">Datenlücke</span> <span class="note">– für diese Sorte liegen keine Preisangaben aus AMA, DG AGRI oder Statistik Austria vor.</span></div>@endif
 
+        <h2 class="sec">Großhandel Deutschland <span class="note" style="font-weight:400">(BLE, wöchentlich)</span></h2>
+        @php($ble = $extra['ble'] ?? null)
+        <div class="panel">
+        @if (! $ble)
+            <span class="gap">Datenlücke</span> <span class="note">– für diese Sorte liegt kein aktueller Großhandelspreis aus dem BLE-Bericht vor.</span>
+        @else
+            @php($u = ($ble->payload['unit'] ?? 'kg') === 'stueck' ? 'Stück' : 'kg')
+            <p style="margin:0 0 8px"><b style="font-size:20px">{{ number_format($ble->value / 100, 2, ',', '.') }} €</b> <span class="note">je {{ $u }} · Durchschnitt der gemeldeten Sorten und Größen · {{ str_replace('-W', ' KW ', $ble->period) }}</span></p>
+            @foreach ($ble->payload['origins'] ?? [] as $o)
+                <p style="margin:0 0 4px">{{ $o['origin'] }} <span class="note">· {{ number_format($o['price'] / 100, 2, ',', '.') }} € je {{ $u }}
+                    · Vorwoche {{ $o['vw_pct'] === null ? 'Datenlücke' : (($o['vw_pct'] > 0 ? '+' : '').number_format($o['vw_pct'], 1, ',', '.').' %') }}
+                    · Vorjahr {{ $o['vj_pct'] === null ? 'Datenlücke' : (($o['vj_pct'] > 0 ? '+' : '').number_format($o['vj_pct'], 1, ',', '.').' %') }}</span></p>
+            @endforeach
+            <p class="note" style="margin:8px 0 0">Quelle: BLE Marktpreisbericht Obst &amp; Gemüse (Großmärkte Frankfurt, Hamburg, München, Berlin), Stand {{ $ble->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i') }}. Preise im deutschen Großhandel, nicht für Österreich; Veränderung nur aus vergleichbaren Meldungen. Kein Teil des Risiko-Scores.</p>
+        @endif
+        </div>
+
         <h2 class="sec">Markt und Herkunft</h2>
         @php($m = $extra['market'] ?? null)
         <div class="stats">

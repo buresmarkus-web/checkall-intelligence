@@ -6,8 +6,6 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
-use XMLReader;
-use ZipArchive;
 
 /**
  * EU Weekly Oil Bulletin: wöchentlicher Dieselpreis Österreich (mit Steuern, €/1.000 l) aus der Verlaufs-Excel der EU-Kommission.
@@ -17,8 +15,6 @@ use ZipArchive;
 class OilBulletinCollector implements Collector
 {
     private const WEEKS = 12;
-
-    private const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 
     public function collect(): array
     {
@@ -49,16 +45,9 @@ class OilBulletinCollector implements Collector
     /** @return list<array<string,mixed>> */
     public function parse(string $xlsxPath): array
     {
-        $zip = new ZipArchive;
-        if ($zip->open($xlsxPath) !== true) {
-            throw new RuntimeException('Oil Bulletin: Datei ist keine gültige Excel-Datei');
-        }
-        $strings = $this->sharedStrings($zip->getFromName('xl/sharedStrings.xml') ?: '');
-        $zip->close();
-
         $header = null;
         $data = [];
-        foreach ($this->rows('zip://'.$xlsxPath.'#xl/worksheets/sheet1.xml', $strings) as $n => $row) {
+        foreach (XlsxRows::read($xlsxPath, 'Oil Bulletin') as $n => $row) {
             if ($n === 1) {
                 $header = $row;
 
@@ -91,48 +80,5 @@ class OilBulletinCollector implements Collector
         }
 
         return $rows;
-    }
-
-    /** @return list<string> */
-    private function sharedStrings(string $xml): array
-    {
-        if ($xml === '') {
-            return [];
-        }
-        $out = [];
-        foreach ((new \SimpleXMLElement($xml))->si as $si) {
-            $out[] = (string) dom_import_simplexml($si)->textContent;
-        }
-
-        return $out;
-    }
-
-    /** @return \Generator<int,array<string,string>> Zeilennummer => Spalte => Wert, als Datenstrom */
-    private function rows(string $uri, array $strings): \Generator
-    {
-        $x = new XMLReader;
-        if (! @$x->open($uri)) {
-            throw new RuntimeException('Oil Bulletin: Tabellenblatt nicht lesbar');
-        }
-        try {
-            while ($x->read()) {
-                if ($x->nodeType !== XMLReader::ELEMENT || $x->localName !== 'row') {
-                    continue;
-                }
-                $n = (int) $x->getAttribute('r');
-                $row = [];
-                $node = new \SimpleXMLElement($x->readOuterXml());
-                foreach ($node->c as $c) {
-                    if (! isset($c->v)) {
-                        continue;
-                    }
-                    $colName = preg_replace('/\d+/', '', (string) $c['r']);
-                    $row[$colName] = ((string) $c['t']) === 's' ? ($strings[(int) $c->v] ?? '') : (string) $c->v;
-                }
-                yield $n => $row;
-            }
-        } finally {
-            $x->close();
-        }
     }
 }
