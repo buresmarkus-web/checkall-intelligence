@@ -39,6 +39,7 @@ Stand: 07.12.2026. Diese Datei ist das Gedächtnis des Projekts: Entscheidungen,
 - Eigene Lieferanten/Spediteure je Sorte (SCRM-Kern, braucht Daten des Einkaufs).
 - Seewege als Zusatz im Score, Wetter nach Anbauphase, RASFF je Sorte auch im Score (nach Validierung).
 
+- Weitere Datenquellen (Recherche, Prioritäten, Einbindung): `docs/DATENQUELLEN_IDEEN.md`.
 - Preismodell (Entwurf, zu validieren): siehe `docs/PREISMODELL.md`.
 
 ## Technik-Hinweise
