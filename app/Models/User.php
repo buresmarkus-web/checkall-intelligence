@@ -28,6 +28,16 @@ class User extends Authenticatable implements FilamentUser
         return $this->isAdmin();
     }
 
+    /** Passwort-Zurücksetzen-Mail (deutsch, einfacher Text) statt der Standard-Benachrichtigung. */
+    public function sendPasswordResetNotification($token): void
+    {
+        \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\SimpleMail(
+            'Passwort zurücksetzen – CHECKALL Intelligence', 'Passwort zurücksetzen',
+            ['Für Ihr Konto wurde das Zurücksetzen des Passworts angefordert. Der Link ist 60 Minuten gültig.', 'Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren – Ihr Passwort bleibt unverändert.'],
+            'Neues Passwort festlegen', route('password.reset', ['token' => $token, 'email' => $this->email]),
+        ));
+    }
+
     public function isAdmin(): bool
     {
         return $this->active && $this->role === 'admin';

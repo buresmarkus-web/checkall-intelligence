@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Filament\Resources\AccessRequests;
+
+use App\Filament\Resources\AccessRequests\Pages\ListAccessRequests;
+use App\Mail\SimpleMail;
+use App\Models\AccessRequest;
+use App\Models\User;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+
+/**
+ * Zugangsanfragen: prüfen → freischalten (Konto anlegen, Einladung per E-Mail, Passwort legt die Person selbst fest) oder ablehnen.
+ * Der Administrator sieht und vergibt nie ein Passwort.
+ */
+class AccessRequestResource extends Resource
+{
+    protected static ?string $model = AccessRequest::class;
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-inbox-arrow-down';
+
+    protected static ?string $navigationLabel = 'Zugangsanfragen';
+
+    protected static ?string $modelLabel = 'Zugangsanfrage';
+
+    protected static ?string $pluralModelLabel = 'Zugangsanfragen';
+
+    protected static ?int $navigationSort = 0;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Verwaltung';
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $n = AccessRequest::where('status', 'new')->count();
+
+        return $n > 0 ? (string) $n : null;
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->defaultSort('created_at', 'desc')
+            ->columns([
+                TextColumn::make('created_at')->label('Eingang')->dateTime('d.m.Y H:i')->timezone('Europe/Vienna')->sortable(),
+                TextColumn::make('name')->label('Name')->searchable()->description(fn (AccessRequest $r) => $r->company),
+                TextColumn::make('email')->label('E-Mail')->searchable()->copyable(),
+                TextColumn::make('interest')->label('Interesse')->limit(60)->tooltip(fn (AccessRequest $r) => $r->interest)->placeholder('–'),
+                TextColumn::make('status')->label('Status')->badge()
+                    ->formatStateUsing(fn ($state) => AccessRequest::STATUS[$state] ?? $state)
+                    ->color(fn ($state) => match ($state) { 'new' => 'warning', 'approved' => 'success', default => 'gray' }),
+                TextColumn::make('mail_status')->label('Benachrichtigung')
+                    ->formatStateUsing(fn ($state) => match ($state) { 'sent' => 'gesendet', 'failed' => 'Versand fehlgeschlagen', 'not_configured' => 'Postfach nicht eingerichtet', default => '–' })
+                    ->color(fn ($state) => in_array($state, ['failed', 'not_configured'], true) ? 'danger' : 'gray'),
+            ])
+            ->filters([SelectFilter::make('status')->label('Status')->options(AccessRequest::STATUS)])
+            ->recordActions([
+                Action::make('approve')->label('Freischalten')->icon('heroicon-o-check-circle')->color('success')
+                    ->visible(fn (AccessRequest $r) => $r->status === 'new')
+                    ->modalHeading('Zugang freischalten')
+                    ->modalDescription(fn (AccessRequest $r) => "Für {$r->name} ({$r->email}) wird ein Konto angelegt. Die Person erhält eine E-Mail mit einem Link und legt ihr Passwort selbst fest.")
+                    ->schema([Select::make('role')->label('Rolle')->options(['user' => 'Benutzer (nur Benutzerseite)', 'admin' => 'Administrator'])->default('user')->required()])
+                    ->action(fn (AccessRequest $record, array $data) => static::approve($record, $data['role'])),
+                Action::make('reject')->label('Ablehnen')->icon('heroicon-o-x-circle')->color('danger')
+                    ->visible(fn (AccessRequest $r) => $r->status === 'new')
+                    ->modalHeading('Anfrage ablehnen')->modalDescription('Es wird keine E-Mail gesendet. Der Grund bleibt nur intern.')
+                    ->schema([Textarea::make('note')->label('Interne Notiz (optional)')->maxLength(500)])
+                    ->action(function (AccessRequest $record, array $data) {
+                        $record->update(['status' => 'rejected', 'note' => $data['note'] ?? null, 'handled_by' => auth()->id(), 'handled_at' => now()]);
+                        Notification::make()->title('Anfrage abgelehnt')->send();
+                    }),
+                Action::make('details')->label('Details')->icon('heroicon-o-eye')->slideOver()
+                    ->modalHeading(fn (AccessRequest $r) => $r->name)->modalSubmitAction(false)->modalCancelActionLabel('Schließen')
+                    ->modalContent(fn (AccessRequest $r) => view('filament.partials.access-request', ['r' => $r])),
+                DeleteAction::make()->label('Löschen'),
+            ]);
+    }
+
+    /** Konto anlegen und Einladung senden. Bei Mailproblem wird der Link angezeigt, damit der Administrator ihn selbst weitergeben kann. */
+    public static function approve(AccessRequest $r, string $role): void
+    {
+        if (User::where('email', $r->email)->exists()) {
+            Notification::make()->danger()->title('Für diese E-Mail-Adresse gibt es schon ein Konto')->body('Bitte unter „Benutzer“ prüfen. Die Anfrage bleibt offen.')->send();
+
+            return;
+        }
+        $user = User::create(['name' => $r->name, 'email' => $r->email, 'password' => Str::random(48), 'role' => in_array($role, ['user', 'admin'], true) ? $role : 'user', 'active' => true]);
+        $token = Password::broker('invitations')->createToken($user);
+        $url = route('password.reset', ['token' => $token, 'email' => $user->email, 'einladung' => 1]);
+        $r->update(['status' => 'approved', 'user_id' => $user->id, 'handled_by' => auth()->id(), 'handled_at' => now()]);
+
+        try {
+            Mail::to($user->email)->send(new SimpleMail('Ihr Zugang zu CHECKALL Intelligence', 'Ihr Zugang ist freigeschaltet', [
+                "Guten Tag {$user->name},", 'Ihr Zugang zu CHECKALL Intelligence wurde freigeschaltet. Bitte legen Sie über den folgenden Link Ihr persönliches Passwort fest (3 Tage gültig).',
+            ], 'Passwort festlegen', $url));
+            Notification::make()->success()->title('Freigeschaltet')->body("Einladung an {$user->email} gesendet.")->send();
+        } catch (\Throwable) {
+            Notification::make()->warning()->persistent()->title('Konto angelegt, aber die E-Mail konnte nicht gesendet werden')
+                ->body("Bitte diesen Link persönlich an {$user->email} weitergeben (3 Tage gültig): $url")->send();
+        }
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ListAccessRequests::route('/')];
+    }
+}

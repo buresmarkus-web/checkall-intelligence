@@ -9,6 +9,8 @@ return [
     // Zusätzlicher Anstoß von außen (siehe docs/DEPLOY.md): geheimer Token nur in der .env des Servers.
     // Abruf: je Quelle ein eigener Prozess (ein Abbruchfehler beendet nicht alle weiteren Quellen); im Test aus.
     'collect' => ['isolate' => env('FRESHRADAR_ISOLATE', true), 'memory_limit' => '256M', 'retry_pause' => (int) env('FRESHRADAR_RETRY_PAUSE', 2)],
+    // Zugangsanfragen: Empfängerpostfach nur in der .env des Servers (nicht im Code, nicht auf der Seite sichtbar).
+    'access' => ['notify_to' => env('FRESHRADAR_REQUEST_MAIL')],
     'cron' => ['token' => env('FRESHRADAR_CRON_TOKEN'), 'budget_seconds' => 40],
 
     // API-Zugänge Dritter. Eintragen im Admin (Datenquellen → Zugang eintragen); 'config' = Rückfall aus der .env.

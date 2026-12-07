@@ -28,3 +28,24 @@ GitHub führt geplante Läufe bei Last verspätet oder gar nicht aus (beobachtet
 1. Der Workflow „FreshRadar Datenabruf“ läuft alle 15 Minuten und holt nur fällige Quellen.
 2. Ein externer Zeitdienst (z. B. cron-job.org, kostenlos) ruft alle 10 Minuten `https://checkall.at/cron/run` mit dem Header `X-Cron-Token` auf. Der Token steht nur in der `.env` des Servers (`FRESHRADAR_CRON_TOKEN`); ohne Token gibt es die Adresse nicht (404). Der Aufruf arbeitet fällige Quellen innerhalb von 40 Sekunden ab (`freshradar.cron.budget_seconds`), der Rest folgt beim nächsten Aufruf, danach wird neu berechnet.
 Frische-Kontrolle: `https://checkall.at/status` (200 = frisch, 503 = Verzug).
+
+## E-Mail (Zugangsanfragen, Passwort zurücksetzen, Einladungen)
+In der `.env` des Servers (nie im Code):
+```
+MAIL_MAILER=smtp
+MAIL_HOST=<SMTP-Server des Postfachs laut Hoster>
+MAIL_PORT=587
+MAIL_USERNAME=<Postfach-Benutzer>
+MAIL_PASSWORD=<Postfach-Passwort>
+MAIL_FROM_ADDRESS=<Absenderadresse auf checkall.at>
+MAIL_FROM_NAME="CHECKALL Intelligence"
+FRESHRADAR_REQUEST_MAIL=<Postfach, das neue Anfragen erhält>
+```
+Danach `php artisan config:cache`. Ohne Mail-Einstellungen werden Anfragen trotzdem gespeichert und im Admin unter „Zugangsanfragen“ angezeigt (Hinweis „Postfach nicht eingerichtet“).
+
+## Ablauf Zugang
+1. Besucher sendet das Formular auf der Startseite (Name, Unternehmen, E-Mail, Interesse, Einwilligung). Spamschutz: Köderfeld, Zeit-Token, 5 Anfragen je Stunde.
+2. Die Anfrage wird gespeichert; das Postfach bekommt eine Benachrichtigung (Antworten gehen an den Anfragenden), der Anfragende eine Eingangsbestätigung.
+3. Admin → „Zugangsanfragen“ → Freischalten (Rolle wählen) oder Ablehnen (ohne E-Mail, interne Notiz).
+4. Freischalten legt das Konto an und sendet eine Einladung mit Link (3 Tage gültig). Die Person legt ihr Passwort selbst fest; der Administrator sieht oder vergibt nie ein Passwort. Geht die Mail nicht, zeigt das Admin den Link zur persönlichen Weitergabe.
+5. Passwort vergessen: Link auf der Anmeldeseite (60 Minuten gültig). Passwort ändern: Konto → Passwort ändern.

@@ -23,6 +23,7 @@
     <a class="brand" href="{{ route('app.home') }}"><i><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i><span>CHECKALL Intelligence</span></a>
     <nav aria-label="Konto">
         @if (auth()->user()?->isAdmin())<a href="/admin">Admin</a>@endif
+        <a href="{{ route('app.account') }}">Konto</a>
         <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">Abmelden</button></form>
     </nav>
 </div>

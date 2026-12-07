@@ -9,6 +9,11 @@ Route::view('/', 'portal')->name('portal');
 Route::get('/cron/run', \App\Http\Controllers\CronController::class)->middleware('throttle:20,1')->name('cron');
 Route::get('/status', \App\Http\Controllers\StatusController::class)->name('status');
 
+Route::post('/zugang-anfragen', [\App\Http\Controllers\Portal\AccessRequestController::class, 'store'])->middleware('throttle:5,60')->name('access.request');
+Route::get('/passwort-vergessen', [\App\Http\Controllers\Portal\PasswordController::class, 'forgot'])->name('password.request');
+Route::post('/passwort-vergessen', [\App\Http\Controllers\Portal\PasswordController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/passwort/zuruecksetzen/{token}', [\App\Http\Controllers\Portal\PasswordController::class, 'resetForm'])->name('password.reset');
+Route::post('/passwort/zuruecksetzen', [\App\Http\Controllers\Portal\PasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
 Route::get('/anmelden', [LoginController::class, 'show'])->name('login');
 Route::post('/anmelden', [LoginController::class, 'login'])->middleware('throttle:8,15')->name('login.post');
 Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
@@ -17,6 +22,8 @@ Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
 // Gliederung: /app = Warengruppen-Auswahl, darunter je Warengruppe die Bereiche (heute: Obst & Gemüse).
 Route::middleware(['auth', ActiveUser::class])->prefix('app')->group(function () {
     Route::get('/', [AppController::class, 'home'])->name('app.home');
+    Route::get('/konto', [\App\Http\Controllers\Portal\PasswordController::class, 'account'])->name('app.account');
+    Route::post('/konto/passwort', [\App\Http\Controllers\Portal\PasswordController::class, 'change'])->middleware('throttle:10,1')->name('app.account.password');
     Route::prefix('obst-gemuese')->group(function () {
         Route::get('/', [AppController::class, 'today'])->name('app.today');
         Route::get('/sorten', [AppController::class, 'overview'])->name('app.overview');

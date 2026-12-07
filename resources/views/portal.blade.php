@@ -65,13 +65,23 @@
 <section id="zugang" class="access"><div class="box">
     <h2>Zugang anfragen.</h2>
     <p class="sub">Die Radare sind nur nach Anmeldung nutzbar. Konten legt der Administrator an, eine Selbstregistrierung gibt es nicht.</p>
-    <form action="#" method="post" onsubmit="return false"><!-- Versand folgt (Mailversand/Spamschutz noch nicht umgesetzt) -->
-        <label>Name<input type="text" name="name"></label>
-        <label>Unternehmen<input type="text" name="company"></label>
-        <label>E-Mail<input type="email" name="email"></label>
-        <label>Interessiert an<textarea name="interest" rows="3"></textarea></label>
-        <button type="button" disabled title="Versand folgt">Anfrage senden</button>
+    @if (request()->boolean('angefragt'))
+        <p style="font-size:19px;font-weight:600">Vielen Dank – Ihre Anfrage ist eingegangen.</p>
+        <p class="sub" style="margin-bottom:0">Wir prüfen sie und melden uns per E-Mail. Bei Freischaltung legen Sie Ihr Passwort selbst fest.</p>
+    @else
+    <form action="{{ route('access.request') }}" method="post">
+        @csrf
+        <input type="hidden" name="ts" value="{{ \Illuminate\Support\Facades\Crypt::encryptString((string) time()) }}">
+        <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label>Name<input type="text" name="name" value="{{ old('name') }}" required maxlength="120" autocomplete="name"></label>
+        <label>Unternehmen<input type="text" name="company" value="{{ old('company') }}" maxlength="160" autocomplete="organization"></label>
+        <label>E-Mail<input type="email" name="email" value="{{ old('email') }}" required maxlength="190" autocomplete="email"></label>
+        <label>Interessiert an<textarea name="interest" rows="3" maxlength="1000">{{ old('interest') }}</textarea></label>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" name="consent" value="1" required style="width:auto;margin-top:4px"><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage gespeichert werden.</span></label>
+        @if ($errors->any())<p style="color:#C0261E;font-size:14px">{{ $errors->first() }}</p>@endif
+        <button type="submit">Anfrage senden</button>
     </form>
+    @endif
 </div></section>
 </main>
 

@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Zugangsanfrage, Einladung, Passwort – 2026-12-08
+- Startseite: echtes Anfrageformular (statt Platzhalter) mit Einwilligung, Köderfeld, Zeit-Token und Begrenzung (5 je Stunde). Empfängerpostfach nur in der `.env` des Servers (`FRESHRADAR_REQUEST_MAIL`), nie sichtbar.
+- Admin „Zugangsanfragen“: Freischalten (Konto + Einladungs-Mail, Passwort legt die Person selbst fest), Ablehnen, Details, Zähler für neue Anfragen. Ohne Mailversand bleibt die Anfrage gespeichert und der Einladungslink wird dem Administrator angezeigt.
+- Passwort: „Passwort vergessen?“ (Link 60 Min., gleiche Antwort für bekannte und unbekannte Adressen), Einladungslink 3 Tage, „Konto → Passwort ändern“ (mit aktuellem Passwort, mind. 10 Zeichen). Auch im Admin-Login.
+- Offen: Impressum und Datenschutzerklärung (Text vom Betreiber) – die Einwilligung nennt sie noch nicht.
+
 ## Warum so viele „Unklar“ – Ursache und Abhilfe, Methodik 3.1.2 – 2026-12-07
 - Ursache 1 (Hauptursache): Der MeteoAlarm-Abruf überschritt auf dem Server das Speicherlimit (128 MB; allein der Deutschland-Feed ist > 7 MB). Das war ein Abbruchfehler, der den **ganzen** Abruf beendete – alle Quellen nach GDACS (Wetterwarnungen, Wechselkurse, Strompreis …) wurden nie aktualisiert. Behoben: Warnungen werden als Datenstrom gelesen (Spitze 47 MB), und jede Quelle läuft in einem eigenen Prozess, ein Abbruch betrifft nur sie und wird in den Datenquellen als Fehler gezeigt.
 - Ursache 2: Die geplanten GitHub-Läufe liefen nur 2-mal in 10 Stunden. Amtliche Wetterwarnungen und GDACS gelten nach 3 Stunden als veraltet.
