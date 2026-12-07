@@ -433,4 +433,37 @@ class TrendTodayTest extends TestCase
 
         $this->get('/app/obst-gemuese/sorte/apfel')->assertOk()->assertSee('Feld &amp; Herkunft', false)->assertSee('Transport')->assertSee('Lager &amp; Qualität', false)->assertSee('Preis &amp; Handel', false)->assertSee('kein eigener Messwert');
     }
+
+    public function test_admin_can_purge_all_actions_of_a_user_without_seeing_them_and_others_stay(): void
+    {
+        $anna = User::factory()->member()->create(['name' => 'Anna']);
+        $ben = User::factory()->member()->create(['name' => 'Ben']);
+        foreach ([['Privat A', false], ['Geteilt A', true]] as [$t, $sh]) {
+            \App\Modules\FreshRadar\Models\Action::create(['user_id' => $anna->id, 'title' => $t, 'shared' => $sh, 'status' => 'open']);
+        }
+        \App\Modules\FreshRadar\Models\Action::create(['user_id' => $ben->id, 'title' => 'Von Ben', 'shared' => false, 'status' => 'open']);
+
+        $this->actingAs(User::factory()->create());
+        $page = \Livewire\Livewire::test(\App\Filament\Resources\Users\Pages\ListUsers::class);
+        $page->assertTableActionVisible('purgeActions', $anna);
+        $this->assertStringNotContainsString('Privat A', $page->html());                       // Inhalt nie sichtbar
+
+        $page->callTableAction('purgeActions', $anna);
+
+        $this->assertSame(0, \App\Modules\FreshRadar\Models\Action::where('user_id', $anna->id)->count());
+        $this->assertSame(1, \App\Modules\FreshRadar\Models\Action::where('user_id', $ben->id)->count());      // andere unberührt
+        \Livewire\Livewire::test(\App\Filament\Resources\Users\Pages\ListUsers::class)->assertTableActionHidden('purgeActions', $anna);   // nichts mehr zu löschen
+    }
+
+    public function test_private_actions_are_never_visible_to_others_including_admins_in_the_user_area(): void
+    {
+        $anna = User::factory()->member()->create();
+        \App\Modules\FreshRadar\Models\Action::create(['user_id' => $anna->id, 'title' => 'Geheim privat', 'shared' => false, 'status' => 'open', 'product_key' => 'apfel']);
+        $this->seedScores();
+
+        $this->actingAs(User::factory()->create());                                          // Administrator
+        $this->get('/app/obst-gemuese/massnahmen')->assertOk()->assertDontSee('Geheim privat');
+        $this->get('/app/obst-gemuese/sorte/apfel')->assertOk()->assertDontSee('Geheim privat');
+        $this->get('/app/obst-gemuese')->assertOk()->assertDontSee('Geheim privat');
+    }
 }

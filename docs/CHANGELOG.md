@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Maßnahmen: Sichtbarkeit und Löschung durch den Administrator – 2026-12-07
+- Bestätigt und per Test abgesichert: Private Maßnahmen sieht nur der Verfasser (auch Administratoren nicht), geteilte alle Angemeldeten mit Verfasser. Löschen darf nur der Verfasser.
+- Neu: Admin → Benutzer → „Maßnahmen löschen“: löscht alle Maßnahmen einer Person (auch geteilte) mit Bestätigung, ohne den Inhalt zu zeigen (nur die Anzahl). Im Protokoll steht nur Anzahl und Beteiligte, kein Inhalt.
+
 ## Menü gekürzt, Saison, Lieferketten-Streifen, RASFF je Sorte – 2026-12-08
 - Menü: statt 8 nur noch **Heute · Sorten · Regionen · Maßnahmen · KI**. Zusammengehöriges liegt hinter einem Umschalter: Sorten = Liste / Entscheidungen / Markt & Relevanz / Saison; Regionen = Länder & Klumpen / Wetter / Ausfall-Szenario. Keine Seite entfällt, alle Adressen bleiben gültig.
 - Neu: **Saison** – Kalender aller Sorten über 12 Monate (heimische Saison laut Stammdaten, Planungshilfe).

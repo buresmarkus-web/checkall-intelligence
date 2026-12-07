@@ -7,7 +7,9 @@ use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\User;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -64,6 +66,17 @@ class UserResource extends Resource
             ])
             ->recordActions([
                 EditAction::make(),
+                // Datenschutz: alle Maßnahmen einer Person auf Knopfdruck löschen, ohne ihren Inhalt zu sehen (nur die Anzahl wird genannt).
+                Action::make('purgeActions')->label('Maßnahmen löschen')->icon('heroicon-o-trash')->color('gray')
+                    ->visible(fn (User $record) => \App\Modules\FreshRadar\Models\Action::where('user_id', $record->id)->exists())
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (User $record) => 'Alle Maßnahmen von '.$record->name.' löschen?')
+                    ->modalDescription(fn (User $record) => \App\Modules\FreshRadar\Models\Action::where('user_id', $record->id)->count().' Maßnahme(n) werden endgültig gelöscht, auch geteilte. Den Inhalt sehen Sie nicht. Das lässt sich nicht rückgängig machen.')
+                    ->action(function (User $record) {
+                        $n = \App\Modules\FreshRadar\Models\Action::where('user_id', $record->id)->delete();
+                        \Illuminate\Support\Facades\Log::info("Maßnahmen gelöscht: $n von Benutzer {$record->id} durch Administrator ".auth()->id());   // ohne Inhalt
+                        Notification::make()->success()->title("$n Maßnahme(n) gelöscht")->send();
+                    }),
                 DeleteAction::make()->hidden(fn (User $record) => $record->id === auth()->id())
                     ->before(function (DeleteAction $action, User $record) {
                         // Der letzte aktive Administrator darf nie verloren gehen.
