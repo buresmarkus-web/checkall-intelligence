@@ -6,6 +6,7 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 - Startseite: echtes Anfrageformular (statt Platzhalter) mit Einwilligung, Köderfeld, Zeit-Token und Begrenzung (5 je Stunde). Empfängerpostfach nur in der `.env` des Servers (`FRESHRADAR_REQUEST_MAIL`), nie sichtbar.
 - Admin „Zugangsanfragen“: Freischalten (Konto + Einladungs-Mail, Passwort legt die Person selbst fest), Ablehnen, Details, Zähler für neue Anfragen. Ohne Mailversand bleibt die Anfrage gespeichert und der Einladungslink wird dem Administrator angezeigt.
 - Passwort: „Passwort vergessen?“ (Link 60 Min., gleiche Antwort für bekannte und unbekannte Adressen), Einladungslink 3 Tage, „Konto → Passwort ändern“ (mit aktuellem Passwort, mind. 10 Zeichen). Auch im Admin-Login.
+- Mails im Stil der Plattform: Eingangsbestätigung (fasst die Angaben zusammen, nennt die nächsten Schritte, ohne Zusage) und Einladung nach Freischaltung (Link 3 Tage gültig, mit Ablaufdatum und Hinweis auf „Passwort vergessen?“ bei Ablauf).
 - Offen: Impressum und Datenschutzerklärung (Text vom Betreiber) – die Einwilligung nennt sie noch nicht.
 
 ## Warum so viele „Unklar“ – Ursache und Abhilfe, Methodik 3.1.2 – 2026-12-07

@@ -6,12 +6,22 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-/** Einfache Text-Mail mit Betreff, Überschrift, Absätzen und optionalem Link-Knopf. */
+/**
+ * Einheitliche Mail im Stil der Plattform: Überschrift, Absätze, optional Angaben (Beschriftung → Wert), nummerierte Schritte,
+ * Knopf mit Link und Schlusshinweis.
+ */
 class SimpleMail extends Mailable
 {
-    /** @param list<string> $lines */
-    public function __construct(public string $mailSubject, public string $heading, public array $lines, public ?string $actionLabel = null, public ?string $actionUrl = null, public ?string $replyAddress = null)
-    {
+    /**
+     * @param  list<string>  $lines
+     * @param  array<string,string>  $details  Beschriftung => Wert
+     * @param  list<string>  $steps
+     */
+    public function __construct(
+        public string $mailSubject, public string $heading, public array $lines,
+        public ?string $actionLabel = null, public ?string $actionUrl = null, public ?string $replyAddress = null,
+        public array $details = [], public array $steps = [], public ?string $stepsTitle = null, public ?string $note = null,
+    ) {
     }
 
     public function envelope(): Envelope

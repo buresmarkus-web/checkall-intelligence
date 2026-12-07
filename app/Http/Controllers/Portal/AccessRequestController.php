@@ -61,11 +61,18 @@ class AccessRequestController extends Controller
                 ], replyAddress: $r->email));
                 $r->update(['mail_status' => 'sent']);
             }
-            // Eingangsbestätigung an den Anfragenden (ohne Zusage)
-            Mail::to($r->email)->send(new SimpleMail('Ihre Anfrage bei CHECKALL Intelligence', 'Vielen Dank für Ihre Anfrage', [
-                "Guten Tag {$r->name},", 'wir haben Ihre Anfrage erhalten und prüfen sie. Bei Freischaltung erhalten Sie eine E-Mail mit einem Link, über den Sie Ihr Passwort selbst festlegen.',
-                'Wenn Sie keine Anfrage gestellt haben, können Sie diese E-Mail ignorieren.',
-            ]));
+            // Eingangsbestätigung an den Anfragenden: bestätigt den Eingang, fasst die Angaben zusammen und erklärt die nächsten Schritte (ohne Zusage).
+            Mail::to($r->email)->send(new SimpleMail('Wir haben Ihre Anfrage erhalten – CHECKALL Intelligence', 'Vielen Dank für Ihre Anfrage', [
+                "Guten Tag {$r->name},",
+                'Ihre Anfrage für einen Zugang zu CHECKALL Intelligence ist bei uns eingegangen und wird jetzt bearbeitet.',
+            ], details: array_filter([
+                'Name' => $r->name, 'Unternehmen' => $r->company, 'E-Mail' => $r->email, 'Interesse' => $r->interest,
+            ]), steps: [
+                'Wir prüfen Ihre Anfrage.',
+                'Bei Freischaltung erhalten Sie eine weitere E-Mail mit einem persönlichen Link.',
+                'Über diesen Link legen Sie Ihr Passwort selbst fest – danach können Sie sich anmelden.',
+            ], stepsTitle: 'So geht es weiter', note: 'Sie müssen nichts weiter tun. Wenn Sie diese Anfrage nicht gestellt haben, können Sie diese E-Mail einfach ignorieren – es wird dann kein Zugang eingerichtet.',
+                replyAddress: $to ?: null));
         } catch (\Throwable $e) {
             $r->update(['mail_status' => 'failed']);
             Log::warning('Zugangsanfrage: Mailversand fehlgeschlagen ('.class_basename($e).')');   // ohne Adresse und Zugangsdaten im Log

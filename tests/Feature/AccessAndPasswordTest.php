@@ -38,7 +38,15 @@ class AccessAndPasswordTest extends TestCase
         $this->assertSame('sent', $r->mail_status);
         $this->assertNotNull($r->consent_at);
         Mail::assertSent(SimpleMail::class, fn ($m) => $m->hasTo('postfach@example.test') && $m->hasReplyTo('eva@example.org'));
-        Mail::assertSent(SimpleMail::class, fn ($m) => $m->hasTo('eva@example.org'));       // Eingangsbestätigung
+        Mail::assertSent(SimpleMail::class, function ($m) {                                  // Eingangsbestätigung
+            if (! $m->hasTo('eva@example.org')) {
+                return false;
+            }
+            $html = $m->render();
+
+            return str_contains($html, 'wird jetzt bearbeitet') && str_contains($html, 'So geht es weiter') && str_contains($html, 'Muster GmbH')
+                && ! str_contains($html, 'postfach@example.test');                           // Postfach steht nicht im Text
+        });
 
         $page = $this->get('/?angefragt=1')->assertOk()->assertSee('Ihre Anfrage ist eingegangen')->getContent();
         $this->assertStringNotContainsString('postfach@example.test', $page);                // Empfängeradresse nie auf der Seite
@@ -101,7 +109,8 @@ class AccessAndPasswordTest extends TestCase
         $this->assertSame('approved', $r->fresh()->status);
         $this->assertSame($u->id, $r->fresh()->user_id);
         $this->assertSame($admin->id, $r->fresh()->handled_by);
-        Mail::assertSent(SimpleMail::class, fn ($m) => $m->hasTo('eva@example.org') && str_contains($m->actionUrl, '/passwort/zuruecksetzen/') && str_contains($m->actionUrl, 'einladung=1'));
+        Mail::assertSent(SimpleMail::class, fn ($m) => $m->hasTo('eva@example.org') && str_contains($m->actionUrl, '/passwort/zuruecksetzen/') && str_contains($m->actionUrl, 'einladung=1')
+            && str_contains($m->render(), 'Der Link ist 3 Tage gültig, bis') && str_contains($m->render(), 'In drei Schritten zum Start'));
 
         // Einladung einlösen: Person legt Passwort selbst fest, danach Anmeldung möglich
         preg_match('#/passwort/zuruecksetzen/([^?]+)#', $this->mailedUrl($u), $m);

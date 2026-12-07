@@ -105,9 +105,17 @@ class AccessRequestResource extends Resource
         $r->update(['status' => 'approved', 'user_id' => $user->id, 'handled_by' => auth()->id(), 'handled_at' => now()]);
 
         try {
-            Mail::to($user->email)->send(new SimpleMail('Ihr Zugang zu CHECKALL Intelligence', 'Ihr Zugang ist freigeschaltet', [
-                "Guten Tag {$user->name},", 'Ihr Zugang zu CHECKALL Intelligence wurde freigeschaltet. Bitte legen Sie über den folgenden Link Ihr persönliches Passwort fest (3 Tage gültig).',
-            ], 'Passwort festlegen', $url));
+            $days = (int) round(config('auth.passwords.invitations.expire') / 1440);
+            $until = now('Europe/Vienna')->addMinutes((int) config('auth.passwords.invitations.expire'))->format('d.m.Y \\u\\m H:i \\U\\h\\r');
+            Mail::to($user->email)->send(new SimpleMail('Ihr Zugang zu CHECKALL Intelligence ist freigeschaltet', 'Willkommen bei CHECKALL Intelligence', [
+                "Guten Tag {$user->name},",
+                'Ihr Zugang wurde freigeschaltet. Mit einem Klick legen Sie Ihr persönliches Passwort fest – danach können Sie sich sofort anmelden.',
+                "Der Link ist $days Tage gültig, bis $until.",
+            ], 'Passwort festlegen', $url, details: ['Benutzername' => $user->email], steps: [
+                'Auf „Passwort festlegen“ klicken.',
+                'Ein Passwort mit mindestens 10 Zeichen wählen.',
+                'Unter checkall.at/anmelden mit Ihrer E-Mail-Adresse und dem Passwort anmelden.',
+            ], stepsTitle: 'In drei Schritten zum Start', note: 'Ist der Link abgelaufen, wählen Sie auf der Anmeldeseite „Passwort vergessen?“ – dann senden wir einen neuen Link. Wenn Sie diesen Zugang nicht erwarten, ignorieren Sie diese E-Mail.'));
             Notification::make()->success()->title('Freigeschaltet')->body("Einladung an {$user->email} gesendet.")->send();
         } catch (\Throwable) {
             Notification::make()->warning()->persistent()->title('Konto angelegt, aber die E-Mail konnte nicht gesendet werden')
