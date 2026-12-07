@@ -19,6 +19,7 @@ class CronController extends Controller
     public function __invoke(Request $request, CollectorRunner $runner, ScoreRunner $scores): JsonResponse
     {
         @ini_set('memory_limit', (string) config('freshradar.collect.memory_limit', '256M'));
+        ignore_user_abort(true);   // der Zeitdienst bricht nach ca. 30 s ab; die laufende Quelle wird trotzdem zu Ende geführt
         $token = (string) config('freshradar.cron.token');
         abort_if($token === '', 404);
         abort_unless(hash_equals($token, (string) $request->header('X-Cron-Token')), 403);
