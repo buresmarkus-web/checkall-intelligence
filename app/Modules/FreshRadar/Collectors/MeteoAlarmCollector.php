@@ -23,33 +23,40 @@ class MeteoAlarmCollector implements Collector
         $feeds = config('freshradar.sources.meteoalarm.countries');
         $base = rtrim(config('freshradar.sources.meteoalarm.url'), '/');
 
-        $responses = Http::pool(function (Pool $pool) use ($feeds, $base) {
-            foreach ($feeds as $iso => $slug) {
-                $pool->as($iso)->timeout(30)->get("$base/feeds-$slug");
-            }
-        });
-
+        // Die Länder-Feeds sind mehrere MB groß. Alle gleichzeitig zu halten sprengte das Speicherlimit des Hosters (128 MB) und
+        // beendete den ganzen Abruf mit einem Abbruchfehler. Deshalb in kleinen Gruppen, Warnung für Warnung lesen (Stream) und sofort freigeben.
         $rows = [];
         $ok = 0;
-        foreach ($feeds as $iso => $slug) {
-            $res = $responses[$iso] ?? null;
-            $row = ['subject_type' => 'country', 'subject_key' => $iso, 'metric' => 'warning_max_severity', 'period' => 'current'];
-            try {
-                if ($res instanceof Throwable || $res === null) {
-                    throw new RuntimeException('keine Antwort');
+        foreach (array_chunk($feeds, 4, true) as $group) {
+            $responses = Http::pool(function (Pool $pool) use ($group, $base) {
+                foreach ($group as $iso => $slug) {
+                    $pool->as($iso)->timeout(30)->get("$base/feeds-$slug");
                 }
-                if (! $res->successful()) {
-                    throw new RuntimeException('HTTP '.$res->status());
+            });
+            foreach ($group as $iso => $slug) {
+                $res = $responses[$iso] ?? null;
+                $row = ['subject_type' => 'country', 'subject_key' => $iso, 'metric' => 'warning_max_severity', 'period' => 'current'];
+                try {
+                    if ($res instanceof Throwable || $res === null) {
+                        throw new RuntimeException('keine Antwort');
+                    }
+                    if (! $res->successful()) {
+                        throw new RuntimeException('HTTP '.$res->status());
+                    }
+                    $body = $res->body();
+                    if (! str_contains($body, '"warnings"')) {
+                        throw new RuntimeException('unerwartetes Format');
+                    }
+                    // Warnung für Warnung lesen statt die ganze Datei (Deutschland: > 7 MB) als Array zu laden.
+                    $rows[] = $row + $this->summarize(\JsonMachine\Items::fromString($body, ['pointer' => '/warnings', 'decoder' => new \JsonMachine\JsonDecoder\ExtJsonDecoder(true)]));
+                    $ok++;
+                } catch (Throwable $e) {
+                    $rows[] = $row + ['value' => null, 'status' => 'gap', 'gap_reason' => 'Abruf fehlgeschlagen: '.$e->getMessage()];
                 }
-                $warnings = $res->json('warnings');
-                if (! is_array($warnings)) {
-                    throw new RuntimeException('unerwartetes Format');
-                }
-                $rows[] = $row + $this->summarize($warnings);
-                $ok++;
-            } catch (Throwable $e) {
-                $rows[] = $row + ['value' => null, 'status' => 'gap', 'gap_reason' => 'Abruf fehlgeschlagen: '.$e->getMessage()];
+                unset($responses[$iso], $res, $body);
             }
+            unset($responses);
+            gc_collect_cycles();
         }
 
         if ($ok === 0) {
@@ -60,7 +67,7 @@ class MeteoAlarmCollector implements Collector
     }
 
     /** @return array{value:float,payload:array} */
-    public function summarize(array $warnings, ?Carbon $now = null): array
+    public function summarize(iterable $warnings, ?Carbon $now = null): array
     {
         $now ??= now();
         $seen = [];

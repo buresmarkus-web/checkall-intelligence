@@ -330,4 +330,34 @@ class TrendTodayTest extends TestCase
         $this->actingAs(User::factory()->member()->create());
         $this->get('/app/obst-gemuese')->assertOk()->assertSee('nicht belegt – meist');
     }
+
+    public function test_aborted_source_process_is_recorded_as_error_without_credentials(): void
+    {
+        \App\Modules\FreshRadar\Services\Credentials::set('anthropic', 'sk-ant-supergeheim');
+        $cmd = new \App\Modules\FreshRadar\Console\CollectCommand;
+        $cmd->markAborted('meteoalarm', now()->subMinute(), "PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted sk-ant-supergeheim\nStack trace:");
+
+        $s = \App\Modules\FreshRadar\Models\SourceStatus::find('meteoalarm');
+        $this->assertSame('error', $s->status);
+        $this->assertStringContainsString('memory size', $s->last_error);
+        $this->assertStringNotContainsString('sk-ant-supergeheim', $s->last_error);
+        $this->assertSame('error', \App\Modules\FreshRadar\Models\CollectorRun::where('source_key', 'meteoalarm')->first()->status);
+    }
+
+    public function test_meteoalarm_reads_big_feeds_as_a_stream_and_keeps_errors_as_gaps(): void
+    {
+        app(StammdatenImporter::class)->import();
+        $future = now()->addHours(5)->toIso8601String();
+        $past = now()->subHours(5)->toIso8601String();
+        $alert = fn ($id, $sev, $exp) => ['alert' => ['identifier' => $id, 'info' => [['severity' => $sev, 'event' => 'Wind', 'onset' => now()->subHour()->toIso8601String(), 'expires' => $exp, 'area' => [['areaDesc' => 'Steiermark']]]]]];
+        $big = array_merge([$alert('a', 'Severe', $future), $alert('b', 'Extreme', $past)], array_map(fn ($i) => $alert("x$i", 'Minor', $future), range(1, 300)));
+        \Illuminate\Support\Facades\Http::fake(['*feeds-austria*' => \Illuminate\Support\Facades\Http::response(json_encode(['warnings' => $big])), '*feeds-italy*' => \Illuminate\Support\Facades\Http::response('{"x":1}'), '*' => \Illuminate\Support\Facades\Http::response(json_encode(['warnings' => []]))]);
+
+        $rows = collect((new \App\Modules\FreshRadar\Collectors\MeteoAlarmCollector)->collect())->keyBy('subject_key');
+
+        $this->assertEquals(2.0, $rows['AT']['value']);                      // Severe gültig, Extreme abgelaufen, Minor zählt nicht
+        $this->assertSame(1, $rows['AT']['payload']['active_count']);
+        $this->assertSame('gap', $rows['IT']['status']);                     // unerwartetes Format = Lücke, nie 0
+        $this->assertEquals(0.0, $rows['ES']['value']);                      // leerer, gültiger Feed = keine Warnung
+    }
 }
