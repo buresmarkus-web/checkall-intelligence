@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'active', 'radars'])]
+#[Fillable(['name', 'email', 'password', 'role', 'active', 'radars', 'markets', 'default_market'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -48,6 +48,26 @@ class User extends Authenticatable implements FilamentUser
         return array_values(array_filter((array) $this->radars, 'is_string'));
     }
 
+    /** Märkte (AT, DE, CH), die dieses Konto sehen darf. Administratoren: alle. Benutzer: die angehakten, ohne Auswahl Österreich. */
+    public function marketKeys(): array
+    {
+        $all = \App\Support\Market::keys();
+        if ($this->isAdmin()) {
+            return $all;
+        }
+        $own = array_values(array_intersect($all, array_filter((array) $this->markets, 'is_string')));
+
+        return $own === [] ? [(string) config('markets.default', 'AT')] : $own;
+    }
+
+    /** Markt, mit dem das Konto startet. */
+    public function startMarket(): string
+    {
+        $keys = $this->marketKeys();
+
+        return in_array($this->default_market, $keys, true) ? $this->default_market : $keys[0];
+    }
+
     public function canSeeRadar(string $key): bool
     {
         return $this->active && in_array($key, $this->radarKeys(), true);
@@ -70,6 +90,7 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'active' => 'boolean',
             'radars' => 'array',
+            'markets' => 'array',
         ];
     }
 }

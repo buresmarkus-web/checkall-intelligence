@@ -2,6 +2,14 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Märkte AT / DE / CH – Grundgerüst – 2026-12-09
+- **Marktprofile** in `config/markets.php` (Österreich: Wien; Deutschland: Frankfurt am Main; Schweiz: Zürich) mit Währung, Bezugsort, Länderkennungen, Strom-/Dieselquelle und „unavailable“-Gründen. Gilt für alle Radare (`App\Support\Market`).
+- **Berechnung je Markt:** `fresh_scores.market`; alle Lese-Abfragen gelten automatisch für den aktuellen Markt. Entfernung ab dem Bezugsort des Marktes, Brenner-Regel nur AT/DE, heimischer Anbau/Saison nur dort, wo hinterlegt (heute Österreich; DE/CH = Importware, mit Hinweis). Währung des Marktes (CHF: Kreuzkurs aus EZB-Kursen). Beobachtungen tragen den Markt (`fresh_observations.market`, Eindeutigkeit inklusive Markt).
+- **Speicher:** Ergebnis und Eingänge einer Berechnung bleiben nur 3 Stunden vollständig gespeichert, danach nur Stufe/Wert/Handlung (sonst wären es durch 3 Märkte etwa dreimal so viele Daten).
+- **Benutzer:** Admin → Benutzer: Checkboxen „Sichtbare Märkte“ und „Startmarkt“ (auch beim Freischalten von Anfragen). Ohne Auswahl Österreich, Administratoren sehen alle. Bei mehreren Märkten erscheint ein Umschalter „🇦🇹 AT | 🇩🇪 DE | 🇨🇭 CH“ (Wahl bleibt in der Sitzung).
+- **Sortennamen je Markt** (`sortennamen_markt.json`): z. B. Deutschland „Tomate (Paradeiser)“, Schweiz „Peperoni (Paprika)“, „Süsskartoffel“. Die Suche kennt alle Namen. Exporte tragen Markt im Kopf und im Dateinamen.
+- Noch nicht in diesem Schritt: Datenabrufe für DE/CH (folgen), KI-Texte bleiben vorerst auf die österreichische Sicht bezogen.
+
 ## Radar-Auswahl je Benutzer – 2026-12-07
 - Neue Spalte `users.radars` (Liste der freigeschalteten Radare). **Administratoren sehen immer alle.** Benutzer sehen nur angehakte Radare; leer oder nicht gesetzt = keines (nie „alles“). Bestehende Benutzer behalten das FreshRadar.
 - Admin → Benutzer: Checkboxen „Sichtbare Radare“ beim Anlegen und Bearbeiten (nur bei Rolle Benutzer; Radare „in Planung“ können vorab angehakt werden). Auch beim **Freischalten einer Zugangsanfrage** wählbar (Standard: FreshRadar). In der Benutzerliste steht je Person, welche Radare sie sieht.

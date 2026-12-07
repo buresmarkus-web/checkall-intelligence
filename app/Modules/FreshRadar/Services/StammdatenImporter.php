@@ -43,6 +43,15 @@ class StammdatenImporter
                 }
             }
 
+            $marketNames = [];
+            foreach ($this->load('sortennamen_markt') as $market => $map) {
+                if (is_array($map)) {
+                    foreach ($map as $id => $name) {
+                        $marketNames[$id][$market] = $name;
+                    }
+                }
+            }
+
             foreach ($this->load('produkte') as $p) {
                 $key = $p['id'];
                 $at = $p['region_at'] ? $this->region($p['region_at'] + ['land' => 'Österreich'], 'anbau_at', $nameToIso, true) : null;
@@ -51,6 +60,7 @@ class StammdatenImporter
 
                 $product = Product::updateOrCreate(['key' => $key], [
                     'name_de' => $p['name'],
+                    'names' => $marketNames[$key] ?? null,
                     'hs_code' => $h['code'] ?? null,
                     'is_group_position' => (bool) ($h['sammelposition'] ?? false),
                     'hs_note' => $h['hinweis'] ?? null,

@@ -53,7 +53,7 @@ class DecisionExport
         $method = config('freshradar_methodik.version');
         $out = "\xEF\xBB\xBF"
             .$this->row(['✓ CHECKALL Intelligence'])
-            .$this->row(['Entscheidungen – Obst & Gemüse · Sicht: '.$roleLabel.' · Stand '.($at ? \Illuminate\Support\Carbon::parse($at)->timezone('Europe/Vienna')->format('d.m.Y H:i') : 'nicht berechnet').' · Methodik '.$method])
+            .$this->row(['Entscheidungen – Obst & Gemüse · Markt: '.\App\Support\Market::profile()['name'].' · Sicht: '.$roleLabel.' · Stand '.($at ? \Illuminate\Support\Carbon::parse($at)->timezone('Europe/Vienna')->format('d.m.Y H:i') : 'nicht berechnet').' · Methodik '.$method])
             .$this->row([self::HONESTY])
             .$this->row(['Methodik: '.implode(' ', self::METHOD)])
             .$this->row([])
@@ -80,7 +80,7 @@ class DecisionExport
         $html = view('exports.decisions-pdf', [
             'lines' => $lines, 'counts' => $counts, 'roleLabel' => $role ? DecisionBoard::ROLES[$role] : 'Alle',
             'at' => $at ? \Illuminate\Support\Carbon::parse($at)->timezone('Europe/Vienna') : null,
-            'method' => $lines[0]['method'] ?? config('freshradar_methodik.version'), 'user' => $user,
+            'method' => $lines[0]['method'] ?? config('freshradar_methodik.version'), 'user' => $user, 'marketName' => \App\Support\Market::profile()['name'],
             'created' => now('Europe/Vienna'), 'honesty' => self::HONESTY, 'methodLines' => self::METHOD,
         ])->render();
 

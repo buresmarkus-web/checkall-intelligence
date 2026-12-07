@@ -46,6 +46,12 @@
     @else
         <strong class="radarname">{{ $current['subtitle'] ?? 'Obst & Gemüse' }}</strong>
     @endif
+    @php($marketKeys = auth()->user()?->marketKeys() ?? [])
+    @if (count($marketKeys) > 1)
+        <div class="markets" aria-label="Markt">
+            @foreach ($marketKeys as $mk)@php($mp = config('markets.markets')[$mk])<a href="{{ request()->fullUrlWithQuery(['markt' => $mk]) }}" @class(['on' => $mk === \App\Support\Market::current()]) title="{{ $mp['name'] }}">{{ $mp['flag'] }} {{ $mk }}</a>@endforeach
+        </div>
+    @endif
     <nav aria-label="Bereiche">
         @foreach ($sections as $route => [$label, $routes])
             <a href="{{ route($route) }}" @class(['on' => request()->routeIs(...$routes)])>{{ $label }}</a>

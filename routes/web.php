@@ -25,7 +25,7 @@ Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
 
 // Benutzerseite: nur angemeldet; alle Benutzer sehen derzeit alle Dashboards (Einschränkungen folgen später).
 // Gliederung: /app = Warengruppen-Auswahl, darunter je Warengruppe die Bereiche (heute: Obst & Gemüse).
-Route::middleware(['auth', ActiveUser::class])->prefix('app')->group(function () {
+Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext::class])->prefix('app')->group(function () {
     Route::get('/', [AppController::class, 'home'])->name('app.home');
     Route::get('/konto', [\App\Http\Controllers\Portal\PasswordController::class, 'account'])->name('app.account');
     Route::post('/konto/passwort', [\App\Http\Controllers\Portal\PasswordController::class, 'change'])->middleware('throttle:10,1')->name('app.account.password');

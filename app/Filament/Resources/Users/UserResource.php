@@ -52,8 +52,19 @@ class UserResource extends Resource
             CheckboxList::make('radars')->label('Sichtbare Radare')->options(static::radarOptions())->default(['fresh'])->columns(2)
                 ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('role') !== 'admin')
                 ->helperText('Nur angehakte Radare sieht die Person. Radare „in Planung“ schon jetzt anhaken = automatisch freigeschaltet, sobald sie starten. Administratoren sehen immer alle.'),
+            CheckboxList::make('markets')->label('Sichtbare Märkte')->options(static::marketOptions())->default(['AT'])->columns(3)
+                ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('role') !== 'admin')
+                ->helperText('Land, für das gerechnet und angezeigt wird (Sortennamen, Entfernungen, Preise). Bei mehreren Märkten erscheint ein Umschalter. Ohne Auswahl: Österreich. Administratoren sehen alle.'),
+            Select::make('default_market')->label('Startmarkt')->options(static::marketOptions())->default('AT')
+                ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('role') !== 'admin'),
             Toggle::make('active')->label('Zugang aktiv')->default(true)->helperText('Aus = kann sich nicht mehr anmelden.'),
         ]);
+    }
+
+    /** @return array<string,string> Marktschlüssel => Anzeigename */
+    public static function marketOptions(): array
+    {
+        return collect(config('markets.markets'))->mapWithKeys(fn ($m, $k) => [$k => $m['flag'].' '.$m['name']])->all();
     }
 
     /** @return array<string,string> Schlüssel => Anzeigename für die Checkboxen */
@@ -74,6 +85,8 @@ class UserResource extends Resource
                 TextColumn::make('radars')->label('Radare')->badge()->color('info')
                     ->state(fn (User $r) => $r->isAdmin() ? ['alle'] : collect($r->radars ?? [])->map(fn ($k) => collect(config('radars'))->firstWhere('key', $k)['name'] ?? $k)->all())
                     ->placeholder('keines'),
+                TextColumn::make('markets')->label('Märkte')->badge()->color('gray')
+                    ->state(fn (User $r) => $r->isAdmin() ? ['alle'] : $r->marketKeys()),
                 IconColumn::make('active')->label('Aktiv')->boolean(),
                 TextColumn::make('created_at')->label('Angelegt')->dateTime('d.m.Y')->timezone('Europe/Vienna'),
             ])

@@ -43,6 +43,7 @@ class CollectorRunner
                     Observation::updateOrCreate(
                         [
                             'source_key' => $key,
+                            'market' => $r['market'] ?? 'AT',
                             'subject_type' => $r['subject_type'],
                             'subject_key' => $r['subject_key'],
                             'metric' => $r['metric'],

@@ -223,7 +223,8 @@ class RiskEngine
             return $this->ok(0, 'Heimische Ware aus '.$a['label'].' – kein Importweg', 'Stammdaten');
         }
         $c = $this->cfg['logistics'];
-        $km = $this->haversine($c['origin']['lat'], $c['origin']['lon'], $a['lat'], $a['lon']);
+        $origin = $in['origin'] ?? $c['origin'];   // Bezugsort des Marktes (Wien, Frankfurt, Zürich)
+        $km = $this->haversine($origin['lat'], $origin['lon'], $a['lat'], $a['lon']);
         $pts = $c['distance_max_points'];
         foreach ($c['distance_steps'] as $limit => $p) {
             if ($km < $limit) {
@@ -236,12 +237,12 @@ class RiskEngine
             $pts += $c['non_eu'];
             $notes[] = 'Nicht-EU (Zoll/Grenze)';
         }
-        if (($a['country'] ?? null) === $c['brenner_country']) {
+        if (($in['brenner'] ?? true) && ($a['country'] ?? null) === $c['brenner_country']) {
             $pts += $c['brenner'];
             $notes[] = 'Brenner-Route';
         }
 
-        return $this->ok($pts, implode(', ', $notes).' ab '.$a['label'], 'Berechnet aus Stammdaten');
+        return $this->ok($pts, implode(', ', $notes).' ab '.$a['label'].(isset($in['origin']['label']) ? ' nach '.$in['origin']['label'] : ''), 'Berechnet aus Stammdaten');
     }
 
     private function quality(array $in): array

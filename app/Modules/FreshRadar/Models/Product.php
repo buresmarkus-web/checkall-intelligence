@@ -12,8 +12,26 @@ class Product extends Model
 
     protected $casts = [
         'is_group_position' => 'boolean', 'active' => 'boolean', 'storable' => 'boolean',
-        'season_months' => 'array', 'editorial' => 'array',
+        'season_months' => 'array', 'editorial' => 'array', 'names' => 'array',
     ];
+
+    /** Anzeigename im aktuellen Markt (z. B. „Tomate (Paradeiser)“ in Deutschland); ohne eigenen Namen gilt der österreichische. */
+    public function getNameDeAttribute($value): ?string
+    {
+        $names = $this->attributes['names'] ?? null;
+        $names = is_string($names) ? (json_decode($names, true) ?: []) : (array) $names;
+
+        return $names[\App\Support\Market::current()] ?? $value;
+    }
+
+    /** Alle bekannten Namen der Sorte (für die Suche: „Tomate“ findet auch „Paradeiser“). */
+    public function allNames(): array
+    {
+        $names = $this->attributes['names'] ?? null;
+        $names = is_string($names) ? (json_decode($names, true) ?: []) : (array) $names;
+
+        return array_values(array_unique(array_merge([$this->attributes['name_de'] ?? ''], array_values($names))));
+    }
 
     /** Sortenwert 1–5 vom Administrator; leer = automatisch. Alles außerhalb 1–5 wird verworfen. */
     public function setWeightOverrideAttribute($v): void

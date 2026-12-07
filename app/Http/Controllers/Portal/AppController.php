@@ -120,7 +120,7 @@ class AppController extends Controller
     {
         $role = $request->query('rolle');
         $role = array_key_exists($role, DecisionBoard::ROLES) ? $role : null;
-        $name = 'entscheidungen-'.($role ?? 'alle').'-'.now('Europe/Vienna')->format('Y-m-d').'.'.$format;
+        $name = 'entscheidungen-'.($role ?? 'alle').'-'.strtolower(\App\Support\Market::current()).'-'.now('Europe/Vienna')->format('Y-m-d').'.'.$format;
         $headers = ['Content-Disposition' => 'attachment; filename="'.$name.'"', 'Cache-Control' => 'private, no-store'];
 
         return $format === 'csv'

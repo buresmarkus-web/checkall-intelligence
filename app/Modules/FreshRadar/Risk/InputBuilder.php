@@ -17,9 +17,16 @@ class InputBuilder
 {
     private CarbonInterface $now;
 
-    public function __construct(private array $cfg, ?CarbonInterface $now = null)
+    private string $market;
+
+    /** @var array<string,mixed> */
+    private array $profile;
+
+    public function __construct(private array $cfg, ?CarbonInterface $now = null, ?string $market = null)
     {
         $this->now = $now ?? now('Europe/Vienna');
+        $this->market = $market ?? \App\Support\Market::current();
+        $this->profile = \App\Support\Market::profile($this->market);
     }
 
     /** @return array<string,array> Sorten-Schlüssel => Eingang */
@@ -33,12 +40,13 @@ class InputBuilder
             ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', $this->now))->get()->groupBy('subject_key');
         $fx = $this->bySubject('fx', 'fx_rate_eur');
         $fx30 = $this->bySubject('fx', 'fx_rate_eur_30d');
-        $power = $this->latest('awattar', 'power_ahead_avg', 'AT');
-        $power7 = $this->latest('awattar', 'power_7d_avg', 'AT');
+        $ps = $this->profile['power'];
+        $power = $this->latest($ps['source'], 'power_ahead_avg', $ps['subject'], true);
+        $power7 = $this->latest($ps['source'], 'power_7d_avg', $ps['subject'], true);
         $diesel = $this->dieselInput();
-        $imports = Observation::where('source_key', 'comext_imports')->where('metric', 'import_value_eur')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
-        $importGaps = Observation::where('source_key', 'comext_imports')->where('metric', 'import_value_eur')->where('status', 'gap')->get()->keyBy('subject_key');
-        $crops = Observation::where('source_key', 'apro_crops')->get()->groupBy('subject_key');
+        $imports = Observation::where('source_key', 'comext_imports')->where('market', $this->market)->where('metric', 'import_value_eur')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
+        $importGaps = Observation::where('source_key', 'comext_imports')->where('market', $this->market)->where('metric', 'import_value_eur')->where('status', 'gap')->get()->keyBy('subject_key');
+        $crops = Observation::where('source_key', 'apro_crops')->where('market', $this->market)->get()->groupBy('subject_key');
         $met = Observation::where('source_key', 'met_norway')->get()->keyBy('subject_key');
         $rasff = Observation::where('source_key', 'rasff')->where('status', 'ok')->get()->keyBy('subject_key');
         $eppo = Observation::where('source_key', 'eppo')->orderByDesc('period')->get()->groupBy('subject_key');
@@ -47,12 +55,17 @@ class InputBuilder
         $out = [];
 
         foreach ($products as $p) {
-            $status = $this->seasonStatus($p->season_months ?? [], $p->storable);
+            // Heimische Saison/Ernte gibt es nur für Märkte mit hinterlegtem Anbau (heute Österreich); sonst gilt die Sorte als Importware.
+            $domestic = (bool) $this->profile['domestic'];
+            $status = $domestic ? $this->seasonStatus($p->season_months ?? [], $p->storable) : 'import';
             $inSeason = in_array($status, ['ernte', 'lager', 'saison'], true);
             [$harvest, $harvestAsof] = $this->harvest($p->culture_code, $crops);
 
-            $useAt = $inSeason && $p->regionAt && ($harvest === null || $harvest > 0);
+            $useAt = $domestic && $inSeason && $p->regionAt && ($harvest === null || $harvest > 0);
             $regionNote = null;
+            if (! $domestic && $p->regionAt) {
+                $regionNote = $this->profile['unavailable']['domestic'] ?? null;
+            }
             if ($inSeason && $p->regionAt && $harvest !== null && $harvest <= 0) {
                 $regionNote = 'Eurostat meldet 0 t Ernte in Österreich – bewertet nach Importherkunft';
             } elseif ($useAt && $harvest === null) {
@@ -61,6 +74,7 @@ class InputBuilder
             $region = $useAt ? $p->regionAt : $p->regionImport;
 
             $in = [
+                'market' => $this->market, 'origin' => $this->profile['origin'], 'brenner' => (bool) $this->profile['brenner'],
                 'key' => $p->key, 'name' => $p->name_de, 'category' => $p->category, 'durability' => $p->durability,
                 'storable' => $p->storable, 'season_status' => $status, 'group_position' => $p->is_group_position,
                 'region_note' => $regionNote, 'alternatives' => $p->alternatives->count(),
@@ -165,25 +179,35 @@ class InputBuilder
         ];
     }
 
+    /**
+     * Kostenänderung der Herkunftswährung für den Käufer des Marktes: Einheiten der Herkunftswährung je Marktwährung.
+     * Marktwährung EUR (AT, DE): wie bisher. Marktwährung CHF: Kreuzkurs aus den EZB-Kursen. Gleiche Währung = kein Kursrisiko.
+     */
     private function fxInput(bool $domestic, ?Country $c, $fx, $fx30): array
     {
-        if ($domestic || ($c !== null && $c->currency === 'EUR')) {
+        $mc = $this->profile['currency'];
+        if ($domestic || ($c !== null && $c->currency === $mc)) {
             return ['na' => true];
         }
         $cur = $c?->currency;
         if ($cur === null) {
             return ['gap' => 'keine Währungszuordnung für '.($c?->name_de ?? 'das Herkunftsland')];
         }
-        $now = $fx[$cur] ?? null;
-        $past = $fx30[$cur] ?? null;
-        if ($now === null || $past === null || ! $past->value) {
-            return ['gap' => "keine EZB-Kurse für $cur"];
+        $rate = fn ($set, string $code) => $code === 'EUR' ? 1.0 : (isset($set[$code]) && $set[$code]->value ? (float) $set[$code]->value : null);
+        $ro = [$rate($fx, $cur), $rate($fx30, $cur)];
+        $rm = [$rate($fx, $mc), $rate($fx30, $mc)];
+        if (in_array(null, [...$ro, ...$rm], true)) {
+            return ['gap' => 'keine EZB-Kurse für '.(($ro[0] === null || $ro[1] === null) ? $cur : $mc)];
         }
-        if (! $this->fresh('fx', $now->fetched_at)) {
-            return ['gap' => 'Wechselkurse veraltet'];
+        foreach ([$cur, $mc] as $code) {
+            if ($code !== 'EUR' && ! $this->fresh('fx', $fx[$code]->fetched_at)) {
+                return ['gap' => 'Wechselkurse veraltet'];
+            }
         }
+        $now = $ro[0] / $rm[0];
+        $past = $ro[1] / $rm[1];
 
-        return ['currency' => $cur, 'change_pct' => ($now->value - $past->value) / $past->value * 100];
+        return ['currency' => $cur, 'change_pct' => ($now - $past) / $past * 100];
     }
 
     private function hhiInput(?string $hs, $imports, $gaps): array
@@ -193,7 +217,7 @@ class InputBuilder
         }
         $months = $imports[$hs] ?? null;
         if ($months === null || $months->isEmpty()) {
-            return ['gap' => $gaps[$hs]->gap_reason ?? 'keine Importdaten abgerufen'];
+            return ['gap' => $gaps[$hs]->gap_reason ?? ($this->profile['comext_reporter'] === null ? ($this->profile['unavailable']['imports'] ?? 'keine Importstatistik für diesen Markt') : 'keine Importdaten abgerufen')];
         }
         $c = $this->cfg['import'];
         $counts = $months->take(12)->map(fn ($o) => (int) ($o->payload['partner_count'] ?? 0))->sort()->values();
@@ -267,7 +291,7 @@ class InputBuilder
 
     private function hicpInput(string $category): array
     {
-        $o = Observation::where('source_key', 'hicp')->where('subject_key', $category)->where('status', 'ok')->orderByDesc('period')->first();
+        $o = Observation::where('source_key', 'hicp')->where('market', $this->market)->where('subject_key', $category)->where('status', 'ok')->orderByDesc('period')->first();
         if ($o === null) {
             return ['gap' => 'kein Preisindex abgerufen'];
         }
@@ -281,8 +305,11 @@ class InputBuilder
     /** Dieselpreis AT: Veränderung der neuesten Woche gegenüber der Woche N davor; Lücke bei fehlenden oder zu alten Daten. */
     private function dieselInput(): array
     {
+        if ($this->profile['diesel_column'] === null) {
+            return ['gap' => $this->profile['unavailable']['diesel'] ?? 'kein Dieselpreis für diesen Markt'];
+        }
         $weeks = (int) $this->cfg['prices']['diesel_weeks'];
-        $rows = Observation::where('source_key', 'oil_bulletin')->where('metric', 'diesel_eur_per_1000l')->where('status', 'ok')
+        $rows = Observation::where('source_key', 'oil_bulletin')->where('market', $this->market)->where('metric', 'diesel_eur_per_1000l')->where('status', 'ok')
             ->orderByDesc('period')->limit($weeks + 1)->get();
         if ($rows->count() < $weeks + 1) {
             return ['gap' => 'kein Dieselpreis abgerufen'];
@@ -301,10 +328,11 @@ class InputBuilder
 
     private function powerInput(?Observation $now, ?Observation $past): array
     {
+        $source = $this->profile['power']['source'];
         if ($now === null || $past === null || ! $past->value) {
             return ['gap' => 'keine Strompreise abgerufen'];
         }
-        if (! $this->fresh('awattar', $now->fetched_at)) {
+        if (! $this->fresh($source, $now->fetched_at)) {
             return ['gap' => 'Strompreise veraltet'];
         }
 
@@ -385,9 +413,9 @@ class InputBuilder
         return Observation::where('source_key', $source)->where('metric', $metric)->orderBy('period')->get()->keyBy('subject_key');
     }
 
-    private function latest(string $source, string $metric, string $subject): ?Observation
+    private function latest(string $source, string $metric, string $subject, bool $byMarket = false): ?Observation
     {
-        return Observation::where('source_key', $source)->where('metric', $metric)->where('subject_key', $subject)->where('status', 'ok')->orderByDesc('period')->first();
+        return Observation::where('source_key', $source)->when($byMarket, fn ($q) => $q->where('market', $this->market))->where('metric', $metric)->where('subject_key', $subject)->where('status', 'ok')->orderByDesc('period')->first();
     }
 
     private function fresh(string $source, CarbonInterface $at): bool

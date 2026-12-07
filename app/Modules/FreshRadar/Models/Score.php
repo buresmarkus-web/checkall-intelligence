@@ -14,6 +14,15 @@ class Score extends Model
 
     protected $casts = ['result' => 'array', 'input' => 'array', 'calculated_at' => 'datetime', 'score' => 'float', 'coverage' => 'float'];
 
+    /** Alle Abfragen gelten für den aktuellen Markt (AT, DE, CH); neue Zeilen tragen ihn automatisch. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('market', fn ($q) => $q->where('fresh_scores.market', \App\Support\Market::current()));
+        static::creating(function (self $s) {
+            $s->market ??= \App\Support\Market::current();
+        });
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class);

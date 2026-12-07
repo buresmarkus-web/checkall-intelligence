@@ -24,7 +24,7 @@ table.t { width: 100%; border-collapse: collapse; margin-top: 8px; }
     <td style="text-align:right;color:#6E6E73;font-size:8px">checkall.at</td>
 </tr></table>
 <h1>Entscheidungen – Obst &amp; Gemüse</h1>
-<p class="meta">Sicht: {{ $roleLabel }} · Stand {{ $at ? $at->format('d.m.Y H:i') : 'nicht berechnet' }} · Methodik {{ $method }}</p>
+<p class="meta">Markt: {{ $marketName }} · Sicht: {{ $roleLabel }} · Stand {{ $at ? $at->format('d.m.Y H:i') : 'nicht berechnet' }} · Methodik {{ $method }}</p>
 
 <table class="kpi" width="100%"><tr>
     @foreach (['now' => 'Sofort prüfen', 'high' => 'Hohe Aufmerksamkeit', 'watch' => 'Beobachten', 'data' => 'Datenlage prüfen'] as $k => $label)

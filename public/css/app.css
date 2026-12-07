@@ -146,3 +146,7 @@ details.panel summary::-webkit-details-marker{display:none}
 .basis-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .basis-legend b{color:var(--text);font-weight:600;margin-left:2px}
 @media (max-width:640px){.basis{padding:20px 18px;border-radius:24px}.basis-nums b{font-size:34px}}
+
+/* Marktumschalter (AT | DE | CH) */
+.subnav .markets{display:flex;gap:4px;margin-left:auto;order:3}.subnav .markets a{padding:3px 11px;border-radius:999px;background:var(--surface);color:var(--text);font-weight:500}.subnav .markets a.on{background:var(--text);color:#fff}
+@media (max-width:640px){.subnav .markets{margin-left:0;order:0}}

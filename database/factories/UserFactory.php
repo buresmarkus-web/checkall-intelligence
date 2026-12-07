@@ -40,7 +40,7 @@ class UserFactory extends Factory
      */
     public function member(): static
     {
-        return $this->state(fn () => ['role' => 'user', 'radars' => ['fresh']]);
+        return $this->state(fn () => ['role' => 'user', 'radars' => ['fresh'], 'markets' => ['AT'], 'default_market' => 'AT']);
     }
 
     public function unverified(): static

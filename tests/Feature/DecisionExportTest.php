@@ -31,7 +31,7 @@ class DecisionExportTest extends TestCase
 
         $res->assertOk();
         $this->assertStringStartsWith('text/csv', $res->headers->get('Content-Type'));
-        $this->assertMatchesRegularExpression('/^attachment; filename="entscheidungen-alle-\d{4}-\d{2}-\d{2}\.csv"$/', $res->headers->get('Content-Disposition'));
+        $this->assertMatchesRegularExpression('/^attachment; filename="entscheidungen-alle-at-\d{4}-\d{2}-\d{2}\.csv"$/', $res->headers->get('Content-Disposition'));
         $body = $res->getContent();
         $this->assertStringStartsWith("\xEF\xBB\xBF\"✓ CHECKALL Intelligence\"", $body);
         $this->assertStringContainsString('Es werden keine Zahlen erfunden', $body);
@@ -62,7 +62,7 @@ class DecisionExportTest extends TestCase
 
         $res->assertOk();
         $this->assertSame('application/pdf', $res->headers->get('Content-Type'));
-        $this->assertStringContainsString('entscheidungen-einkauf-', $res->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('entscheidungen-einkauf-at-', $res->headers->get('Content-Disposition'));
         $this->assertStringStartsWith('%PDF-', $res->getContent());
     }
 
