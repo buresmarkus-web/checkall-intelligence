@@ -125,7 +125,7 @@ class TrendTodayTest extends TestCase
             'payload' => ['days' => array_map(fn ($i) => now()->addDays($i)->format('Y-m-d'), range(0, 13)), 'precip' => array_fill(0, 14, 1.0), 'tmax' => array_fill(0, 14, 15.0), 'tmin' => array_fill(0, 14, 5.0), 'current' => null, 'precip14' => 14.0, 'country' => $iso, 'plan' => 'free']]);
         $this->actingAs(User::factory()->member()->create());
 
-        $this->get('/app/obst-gemuese/sorte/apfel?rolle=qs')->assertOk()->assertSee('Pesticide residues in apples')->assertSee('nicht dieser Sorte');
+        $this->get('/app/obst-gemuese/sorte/apfel?rolle=qs')->assertOk()->assertSee('Pesticide residues in apples')->assertSee('nicht dieser Sorte');   // alter Stand ohne Einzelmeldungen
         $this->get('/app/obst-gemuese/sorte/apfel?rolle=dispo')->assertOk()->assertSee('Regen und Höchsttemperatur', false)->assertSee('Summe 14 Tage: 14,0 mm');
     }
 
@@ -374,5 +374,63 @@ class TrendTodayTest extends TestCase
         $this->assertEquals(0.0, $rows['AT']['value']);                      // nach 500 beim zweiten Versuch erfolgreich
         $this->assertSame('gap', $rows['IT']['status']);                     // dauerhaft 500 = Lücke, nie 0
         $this->assertStringContainsString('HTTP 500', $rows['IT']['gap_reason']);
+    }
+
+    public function test_rasff_matcher_assigns_notifications_by_longest_term_and_ignores_unrelated(): void
+    {
+        $m = new \App\Modules\FreshRadar\Services\RasffMatcher;
+        $this->assertSame('apfel', $m->productOf('Pesticide residues in apples from Poland'));
+        $this->assertSame('rotkraut', $m->productOf('Mycotoxins in red cabbage'));                // länger als „cabbage“
+        $this->assertSame('kraut', $m->productOf('Foreign body in cabbage'));
+        $this->assertSame('suesskartoffel', $m->productOf('Residues in sweet potatoes'));
+        $this->assertSame('wassermelone', $m->productOf('Salmonella in watermelon'));              // nicht „melon“
+        $this->assertNull($m->productOf('Aflatoxins in pistachios'));                              // keine Sorte der Liste
+        $this->assertNull($m->productOf('Pineappleton seeds'));                                    // nur ganze Wörter
+    }
+
+    public function test_qs_tab_shows_product_specific_rasff_notifications_and_counts_the_rest(): void
+    {
+        $this->seedScores();
+        $res = Score::where('product_id', Product::where('key', 'apfel')->first()->id)->first()->result;
+        \App\Modules\FreshRadar\Models\Observation::create(['source_key' => 'rasff', 'subject_type' => 'country', 'subject_key' => $res['region']['country'], 'metric' => 'rasff_30d_count', 'period' => 'rolling30', 'value' => 3, 'status' => 'ok', 'fetched_at' => now(),
+            'payload' => ['latest' => [], 'items' => [
+                ['reference' => '2026.1', 'date' => '01-12-2026', 'subject' => 'Pesticide residues in apples'],
+                ['reference' => '2026.2', 'date' => '02-12-2026', 'subject' => 'Salmonella in tomatoes'],
+                ['reference' => '2026.3', 'date' => '03-12-2026', 'subject' => 'Listeria in lettuce'],
+            ]]]);
+        $this->actingAs(User::factory()->member()->create());
+
+        $this->get('/app/obst-gemuese/sorte/apfel?rolle=qs')->assertOk()->assertSee('1 Meldung(en) zu Apfel')->assertSee('Pesticide residues in apples')
+            ->assertSee('2 weitere Meldung(en)')->assertDontSee('Salmonella in tomatoes');
+    }
+
+    public function test_menu_is_short_and_nothing_is_lost_behind_switchers(): void
+    {
+        $this->seedScores();
+        $this->actingAs(User::factory()->member()->create());
+
+        $nav = $this->get('/app/obst-gemuese')->assertOk()->getContent();
+        foreach (['>Heute<', '>Sorten<', '>Regionen<', '>Maßnahmen<', '>KI<'] as $label) {
+            $this->assertStringContainsString($label, $nav);
+        }
+        $this->assertStringNotContainsString('aria-label="Ansicht"', $nav);                          // Heute hat keinen Umschalter
+
+        foreach (['/sorten', '/entscheidungen', '/markt', '/saison'] as $u) {                        // Sorten: vier Ansichten
+            $this->get('/app/obst-gemuese'.$u)->assertOk()->assertSee('aria-label="Ansicht"', false)->assertSee('Entscheidungen')->assertSee('Saison')->assertSee('Markt &amp; Relevanz', false);
+        }
+        foreach (['/regionen', '/wetter', '/szenario'] as $u) {                                      // Regionen: drei Ansichten
+            $this->get('/app/obst-gemuese'.$u)->assertOk()->assertSee('Länder &amp; Klumpen', false)->assertSee('Wetter')->assertSee('Ausfall-Szenario');
+        }
+    }
+
+    public function test_season_page_and_supply_chain_strip(): void
+    {
+        $this->seedScores();
+        $this->actingAs(User::factory()->member()->create());
+
+        $this->get('/app/obst-gemuese/saison')->assertOk()->assertSee('Apfel')->assertSee('reine Importware')->assertSee('Planungshilfe');
+        $this->get('/app/obst-gemuese/saison?kategorie=obst')->assertOk();
+
+        $this->get('/app/obst-gemuese/sorte/apfel')->assertOk()->assertSee('Feld &amp; Herkunft', false)->assertSee('Transport')->assertSee('Lager &amp; Qualität', false)->assertSee('Preis &amp; Handel', false)->assertSee('kein eigener Messwert');
     }
 }

@@ -2,6 +2,13 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Menü gekürzt, Saison, Lieferketten-Streifen, RASFF je Sorte – 2026-12-08
+- Menü: statt 8 nur noch **Heute · Sorten · Regionen · Maßnahmen · KI**. Zusammengehöriges liegt hinter einem Umschalter: Sorten = Liste / Entscheidungen / Markt & Relevanz / Saison; Regionen = Länder & Klumpen / Wetter / Ausfall-Szenario. Keine Seite entfällt, alle Adressen bleiben gültig.
+- Neu: **Saison** – Kalender aller Sorten über 12 Monate (heimische Saison laut Stammdaten, Planungshilfe).
+- Neu: **Lieferketten-Streifen** je Sorte (Feld & Herkunft, Transport, Lager & Qualität, Preis & Handel): Einordnung der vorhandenen Signale, kein eigener Messwert.
+- Neu: **RASFF je Sorte** im Qualitäts-Reiter: Meldungen werden über eine redaktionelle Begriffsliste (`rasff_begriffe.json`, längster Treffer gewinnt) der Sorte zugeordnet; der Score bleibt unverändert (Länderzuordnung). Gilt nach dem nächsten RASFF-Abruf.
+- Mockup (Beispieldarstellung) für den Export der Entscheidungen als PDF/CSV: `docs/mockups/export-entscheidungen.html`; gebaut wird erst nach Freigabe.
+
 ## Zugangsanfrage, Einladung, Passwort – 2026-12-08
 - Startseite: echtes Anfrageformular (statt Platzhalter) mit Einwilligung, Köderfeld, Zeit-Token und Begrenzung (5 je Stunde). Empfängerpostfach nur in der `.env` des Servers (`FRESHRADAR_REQUEST_MAIL`), nie sichtbar.
 - Admin „Zugangsanfragen“: Freischalten (Konto + Einladungs-Mail, Passwort legt die Person selbst fest), Ablehnen, Details, Zähler für neue Anfragen. Ohne Mailversand bleibt die Anfrage gespeichert und der Einladungslink wird dem Administrator angezeigt.

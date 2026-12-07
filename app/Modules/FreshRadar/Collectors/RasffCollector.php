@@ -65,7 +65,7 @@ class RasffCollector implements Collector
             $list = $byCountry[$iso] ?? [];
             $rows[] = [
                 'subject_type' => 'country', 'subject_key' => $iso, 'metric' => 'rasff_30d_count', 'period' => 'rolling30',
-                'value' => count($list), 'payload' => ['latest' => array_slice($list, 0, 5)],
+                'value' => count($list), 'payload' => ['latest' => array_slice($list, 0, 5), 'items' => array_slice($list, 0, 150)],
             ];
         }
 

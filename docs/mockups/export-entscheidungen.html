@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup: Export der Entscheidungen</title>
+<style>
+:root{--accent:#0071E3;--text:#1D1D1F;--muted:#6E6E73;--surface:#F5F5F7;--line:#E3E3E8}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Helvetica Neue',Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:44px;letter-spacing:-.035em;margin:0 0 8px}h2{font-size:26px;letter-spacing:-.025em;margin:48px 0 6px}.sub{color:var(--muted);font-size:19px;margin:0 0 20px;max-width:760px}
+.tag{display:inline-block;background:#FFF4D6;color:#8A6500;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+.card{background:var(--surface);border-radius:28px;padding:26px 28px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;gap:2px;background:#EDEDF0;border-radius:999px;padding:3px}.seg a{padding:6px 16px;border-radius:999px;font-size:14px}.seg a.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.btn{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:9px 20px;font-weight:600;font-size:15px}
+.menu{position:relative;display:inline-block}.pop{margin-top:8px;background:#fff;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.14);padding:8px;min-width:300px}
+.pop div{padding:10px 14px;border-radius:12px;font-size:15px}.pop div small{display:block;color:var(--muted);font-size:12.5px}.pop div:first-child{background:var(--surface)}
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.12);padding:38px 42px;max-width:760px;margin:0 auto}
+.paper h3{font-size:22px;margin:0}.paper .meta{color:var(--muted);font-size:12px;margin:2px 0 14px}
+.paper .k{display:flex;gap:10px;margin:10px 0 14px}.paper .k div{flex:1;background:var(--surface);border-radius:10px;padding:8px 10px;font-size:11px;color:var(--muted)}.paper .k b{display:block;font-size:20px;color:var(--text)}
+table{width:100%;border-collapse:collapse;font-size:11.5px}th{text-align:left;color:var(--muted);font-weight:600;padding:6px 6px;border-bottom:1px solid var(--line);text-transform:uppercase;font-size:10px;letter-spacing:.04em}td{padding:7px 6px;border-bottom:1px solid #F0F0F3;vertical-align:top}
+.chip{display:inline-block;border-radius:999px;padding:1px 8px;font-weight:600;font-size:10.5px}
+.foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+.csv{background:#1D1D1F;color:#EDEDF0;border-radius:18px;padding:18px 20px;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre}
+ul.n{padding-left:20px;line-height:1.8}
+</style></head><body><div class="wrap">
+<span class="tag">Beispieldarstellung – alle Werte sind Platzhalter, keine Echtdaten</span>
+<h1 style="margin-top:14px">Export der Entscheidungen</h1>
+<p class="sub">So könnte der Export aussehen: ein Knopf auf der Seite „Entscheidungen“, daraus ein sauberer PDF-Bericht für die Geschäftsleitung und eine CSV-Datei für Excel. Es wird exportiert, was gerade gefiltert ist (z. B. Rolle „Einkauf“).</p>
+
+<h2>1 · Wo der Knopf sitzt</h2>
+<div class="card">
+  <div class="bar"><div class="seg"><a class="on">Alle</a><a>Einkauf</a><a>Disposition</a><a>Qualitätsmanagement</a></div>
+    <div class="menu"><span class="btn">Exportieren ▾</span>
+      <div class="pop"><div><b>PDF-Bericht</b><small>Eine Seite, mit Datum, Stand und Quellenhinweis – zum Weitergeben</small></div><div><b>Excel (CSV)</b><small>Alle Zeilen und Spalten – zum Weiterrechnen</small></div></div></div></div>
+  <p style="color:var(--muted);font-size:14px;margin:14px 0 0">Der Export nimmt Filter und Rolle der aktuellen Ansicht mit. Der Dateiname enthält das Datum, z. B. <i>entscheidungen-einkauf-2026-12-08.pdf</i>.</p>
+</div>
+
+<h2>2 · PDF-Bericht (Vorschau)</h2>
+<p class="sub" style="font-size:16px">Kompakt auf einer A4-Seite. Oben das Wichtigste in Zahlen, darunter die Sorten nach Handlungsbedarf.</p>
+<div class="paper">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h3>Entscheidungen – Obst &amp; Gemüse</h3><div class="meta">Sicht: Einkauf · Stand 08.12.2026 07:41 · Methodik 3.1.2</div></div><div style="font-weight:700;font-size:12px">✓ CHECKALL Intelligence</div></div>
+  <div class="k"><div><b style="color:#C0261E">2</b>Sofort prüfen</div><div><b style="color:#C93400">5</b>Hohe Aufmerksamkeit</div><div><b style="color:#B38600">9</b>Beobachten</div><div><b>1</b>Datenlage prüfen</div></div>
+  <table><thead><tr><th>Sorte</th><th>Lage</th><th>Handlung</th><th>Wichtigk.</th><th>Herkunft jetzt</th><th>Stärkster Treiber</th></tr></thead><tbody>
+    <tr><td><b>Beispielsorte A</b></td><td><span class="chip" style="background:#C0261E18;color:#C0261E">Kritisch</span></td><td>Sofort prüfen</td><td>Hoch</td><td>🇪🇸 Beispielregion</td><td>Wetterwarnung Stufe Orange (Beispiel)</td></tr>
+    <tr><td><b>Beispielsorte B</b></td><td><span class="chip" style="background:#C9340018;color:#C93400">Erhöht</span></td><td>Sofort prüfen</td><td>Mittel</td><td>🇮🇹 Beispielregion</td><td>Preisanstieg Verbraucherpreise (Beispiel)</td></tr>
+    <tr><td><b>Beispielsorte C</b></td><td><span class="chip" style="background:#C9340018;color:#C93400">Erhöht</span></td><td>Hohe Aufmerksamkeit</td><td>Mittel</td><td>🇦🇹 Beispielregion</td><td>Frost in der Vorhersage (Beispiel)</td></tr>
+    <tr><td><b>Beispielsorte D</b></td><td><span class="chip" style="background:#B3860018;color:#B38600">Beobachten</span></td><td>Beobachten</td><td>Niedrig</td><td>🇳🇱 Beispielregion</td><td>Hohe Importkonzentration (Beispiel)</td></tr>
+    <tr><td><b>Beispielsorte E</b></td><td><span class="chip" style="background:#6E6E7318;color:#6E6E73">Unklar</span></td><td>Datenlage prüfen</td><td>Mittel</td><td>–</td><td>Datenlücke: Wetterdaten (Beispiel)</td></tr>
+  </tbody></table>
+  <div class="foot">Jede Zahl mit Quelle und Stand: MeteoAlarm, GDACS, Eurostat, EZB (Stand siehe Datenquellen). Fehlende Daten sind als „Datenlücke“ gekennzeichnet, nie als 0. KI-Hinweise sind nicht Teil dieser Bewertung. Erstellt am 08.12.2026 von Max Muster (Beispiel) · checkall.at</div>
+</div>
+
+<h2>3 · Excel/CSV (Vorschau der Spalten)</h2>
+<p class="sub" style="font-size:16px">Eine Zeile je Sorte, mit allen Werten. Datenlücken bleiben leer mit Grund in einer eigenen Spalte – es steht nie eine falsche 0 drin.</p>
+<div class="csv">Sorte;Familie;Lage;Lage-Wert;Handlung;Wichtigkeit;Anfälligkeit;Herkunft;Land;Stärkster Treiber;Datenlage;Lücken;Stand;Methodik
+Beispielsorte A;Beispielfamilie;Kritisch;72;Sofort prüfen;Hoch;Mittel;Beispielregion (ES);ES;Wetterwarnung Orange;Hoch;;08.12.2026 07:41;3.1.2
+Beispielsorte E;Beispielfamilie;Unklar;;Datenlage prüfen;Mittel;Niedrig;;;;Eingeschränkt;Wetterdaten nicht verfügbar;08.12.2026 07:41;3.1.2</div>
+
+<h2>4 · Was ich vorschlage</h2>
+<ul class="n">
+<li>Exportieren können alle Angemeldeten (später je Rolle einschränkbar). Jeder Export wird nicht gespeichert, sondern bei Klick erzeugt.</li>
+<li>Der PDF-Bericht trägt immer Stand, Methodik-Version und den Hinweis auf Datenlücken – so kann ihn niemand ohne Kontext weiterreichen.</li>
+<li>Gleiche Logik später auch für „Heute“ (Tagesbericht) und „Regionen“.</li>
+</ul>
+<p style="color:var(--muted);font-size:14px">Bitte sagen, was du ändern möchtest (Spalten, Aussehen, Inhalt der ersten Zeile). Gebaut wird erst nach deiner Freigabe.</p>
+</div></body></html>

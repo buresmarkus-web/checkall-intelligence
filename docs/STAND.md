@@ -33,7 +33,13 @@ Stand: 07.12.2026. Diese Datei ist das Gedächtnis des Projekts: Entscheidungen,
 5. Entscheidungen: Seewege als gedeckelter Zusatz im Score? Wetter nach Anbauphase (braucht agronomische Vorgaben)? ASFINAG-Registrierung?
 6. Stammdaten ergänzen: Ausweichregionen fehlen bei vielen Sorten (z. B. 9 von 15 Spanien-Sorten).
 
+## Spätere Liste (bewusst zurückgestellt)
+- Mailversand einrichten (SMTP/GitHub-Secrets) und darauf aufbauend das **Tagesbriefing per Mail**.
+- **Export** (PDF/CSV) der Entscheidungen – Mockup liegt in `docs/mockups/export-entscheidungen.html`, wartet auf Freigabe.
+- Eigene Lieferanten/Spediteure je Sorte (SCRM-Kern, braucht Daten des Einkaufs).
+- Seewege als Zusatz im Score, Wetter nach Anbauphase, RASFF je Sorte auch im Score (nach Validierung).
+
 ## Technik-Hinweise
 - Modularer Monolith `app/Modules/FreshRadar`; Methodik versioniert (`config/freshradar_methodik.php`, aktuell 3.1.2), Änderungen im `docs/CHANGELOG.md`.
 - Benutzerseite `/app/obst-gemuese/…`, Admin `/admin` (nur aktive Administratoren). Neue Warengruppe = Eintrag in `config/radars.php` mit `home`-Route.
-- Karten: `tools/build_maps.py` (Natural Earth). Teststand: 178 Tests.
+- Karten: `tools/build_maps.py` (Natural Earth). Teststand: 182 Tests. Menü: Heute · Sorten · Regionen · Maßnahmen · KI (Umschalter für Unteransichten im Layout `resources/views/layouts/app.blade.php`).

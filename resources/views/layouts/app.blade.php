@@ -13,11 +13,21 @@
     $available = $radars->where('status', 'available');
     // Aktuelle Warengruppe aus der Radar-Registry (heute nur Obst & Gemüse).
     $current = $radars->firstWhere('key', $radarKey ?? 'fresh');
+    // Hauptmenü: wenige Punkte. Zusammengehöriges liegt hinter einem Umschalter (Sorten, Regionen).
     $sections = [
         'fresh' => [
-            'app.today' => 'Heute', 'app.overview' => 'Alle Sorten', 'app.decisions' => 'Entscheidungen', 'app.regions' => 'Regionen', 'app.market' => 'Markt', 'app.weather' => 'Wetter', 'app.actions' => 'Maßnahmen', 'app.ai' => 'KI',
+            'app.today' => ['Heute', ['app.today']],
+            'app.overview' => ['Sorten', ['app.overview', 'app.decisions', 'app.market', 'app.season', 'app.product']],
+            'app.regions' => ['Regionen', ['app.regions', 'app.weather', 'app.scenario']],
+            'app.actions' => ['Maßnahmen', ['app.actions']],
+            'app.ai' => ['KI', ['app.ai']],
         ],
     ][$current['key'] ?? 'fresh'] ?? [];
+    $switchers = [
+        'sorten' => ['app.overview' => 'Liste', 'app.decisions' => 'Entscheidungen', 'app.market' => 'Markt & Relevanz', 'app.season' => 'Saison'],
+        'regionen' => ['app.regions' => 'Länder & Klumpen', 'app.weather' => 'Wetter', 'app.scenario' => 'Ausfall-Szenario'],
+    ];
+    $switch = collect($switchers)->first(fn ($g) => request()->routeIs(...array_keys($g)));
 @endphp
 <header class="nav"><div class="wrap">
     <a class="brand" href="{{ route('app.home') }}"><i><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i><span>CHECKALL Intelligence</span></a>
@@ -36,13 +46,16 @@
         <strong class="radarname">{{ $current['subtitle'] ?? 'Obst & Gemüse' }}</strong>
     @endif
     <nav aria-label="Bereiche">
-        @foreach ($sections as $route => $label)
-            <a href="{{ route($route) }}" @class(['on' => request()->routeIs($route) || ($route === 'app.regions' && request()->routeIs('app.scenario')) || ($route === 'app.overview' && request()->routeIs('app.product'))])>{{ $label }}</a>
+        @foreach ($sections as $route => [$label, $routes])
+            <a href="{{ route($route) }}" @class(['on' => request()->routeIs(...$routes)])>{{ $label }}</a>
         @endforeach
     </nav>
 </div></div>
 </header>
 <main class="wrap">
+    @if ($switch)
+        <div class="seg switcher" role="tablist" aria-label="Ansicht">@foreach ($switch as $route => $label)<a href="{{ route($route) }}" @class(['on' => request()->routeIs($route)])>{{ $label }}</a>@endforeach</div>
+    @endif
     @yield('content')
     <footer>CHECKALL Intelligence · Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.</footer>
 </main>

@@ -116,6 +116,14 @@ class AppController extends Controller
         return view('app.regions', ['countries' => $regions->countries(), 'at' => Score::max('calculated_at')]);
     }
 
+    public function season(Request $request)
+    {
+        $cat = in_array($request->query('kategorie'), ['obst', 'gemuese'], true) ? $request->query('kategorie') : null;
+        $products = Product::where('active', true)->when($cat, fn ($q) => $q->where('category', $cat))->orderBy('category')->orderBy('family')->orderBy('name_de')->get();
+
+        return view('app.season', ['groups' => $products->groupBy('family'), 'cat' => $cat, 'month' => (int) now('Europe/Vienna')->format('n')]);
+    }
+
     public function market(Request $request, MarketBoard $market)
     {
         $sort = in_array($request->query('sort'), ['import', 'share', 'hhi', 'name'], true) ? $request->query('sort') : 'import';
@@ -176,6 +184,7 @@ class AppController extends Controller
             $extra = [
                 'dims' => $dims->only(['quality'])->all(),
                 'rasff' => $rasff,
+                'rasffSplit' => $rasff ? app(\App\Modules\FreshRadar\Services\RasffMatcher::class)->split($p->key, $rasff->payload['items'] ?? []) : null,
                 'eppo' => $r ? (array) (($s->input['eppo'] ?? null)) : [],
                 'regs' => $this->jsonRef('regulatorik_referenz'),
             ];

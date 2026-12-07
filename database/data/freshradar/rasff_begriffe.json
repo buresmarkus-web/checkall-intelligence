@@ -1,0 +1,273 @@
+{
+ "_hinweis": "Redaktionelle Zuordnung englischer Begriffe der RASFF-Meldungstitel zu Sorten. Längster Treffer gewinnt (z. B. „red cabbage“ vor „cabbage“). Bei Bedarf ergänzen.",
+ "begriffe": {
+  "apfel": [
+   "apple",
+   "apples"
+  ],
+  "birne": [
+   "pear",
+   "pears"
+  ],
+  "marille": [
+   "apricot",
+   "apricots"
+  ],
+  "pfirsich": [
+   "peach",
+   "peaches",
+   "nectarine",
+   "nectarines"
+  ],
+  "erdbeere": [
+   "strawberry",
+   "strawberries"
+  ],
+  "kirsche": [
+   "cherry",
+   "cherries"
+  ],
+  "weintraube": [
+   "grape",
+   "grapes"
+  ],
+  "zwetschke": [
+   "plum",
+   "plums"
+  ],
+  "ribisel": [
+   "currant",
+   "currants",
+   "redcurrant",
+   "redcurrants",
+   "blackcurrant",
+   "blackcurrants"
+  ],
+  "himbeere": [
+   "raspberry",
+   "raspberries"
+  ],
+  "heidelbeere": [
+   "blueberry",
+   "blueberries"
+  ],
+  "holunder": [
+   "elderberry",
+   "elderberries",
+   "elderflower"
+  ],
+  "banane": [
+   "banana",
+   "bananas"
+  ],
+  "orange": [
+   "orange",
+   "oranges"
+  ],
+  "zitrone": [
+   "lemon",
+   "lemons"
+  ],
+  "mandarine": [
+   "mandarin",
+   "mandarins",
+   "clementine",
+   "clementines",
+   "tangerine",
+   "tangerines"
+  ],
+  "kiwi": [
+   "kiwi",
+   "kiwis",
+   "kiwifruit"
+  ],
+  "ananas": [
+   "pineapple",
+   "pineapples"
+  ],
+  "wassermelone": [
+   "watermelon",
+   "watermelons"
+  ],
+  "honigmelone": [
+   "melon",
+   "melons",
+   "honeydew",
+   "cantaloupe"
+  ],
+  "erdapfel": [
+   "potato",
+   "potatoes"
+  ],
+  "zwiebel": [
+   "onion",
+   "onions"
+  ],
+  "karotte": [
+   "carrot",
+   "carrots"
+  ],
+  "paradeiser": [
+   "tomato",
+   "tomatoes"
+  ],
+  "gurke": [
+   "cucumber",
+   "cucumbers"
+  ],
+  "paprika": [
+   "pepper",
+   "peppers",
+   "capsicum",
+   "paprika"
+  ],
+  "kraut": [
+   "cabbage",
+   "cabbages",
+   "white cabbage"
+  ],
+  "kohlrabi": [
+   "kohlrabi"
+  ],
+  "kopfsalat": [
+   "lettuce",
+   "lettuces",
+   "salad"
+  ],
+  "spinat": [
+   "spinach"
+  ],
+  "brokkoli": [
+   "broccoli"
+  ],
+  "karfiol": [
+   "cauliflower",
+   "cauliflowers"
+  ],
+  "spargel": [
+   "asparagus"
+  ],
+  "fisole": [
+   "green bean",
+   "green beans",
+   "french beans",
+   "runner beans",
+   "beans"
+  ],
+  "erbse": [
+   "pea",
+   "peas",
+   "snow peas",
+   "mangetout"
+  ],
+  "rote_ruebe": [
+   "beetroot",
+   "beetroots"
+  ],
+  "sellerie": [
+   "celery",
+   "celeriac"
+  ],
+  "lauch": [
+   "leek",
+   "leeks"
+  ],
+  "champignon": [
+   "mushroom",
+   "mushrooms",
+   "champignon",
+   "champignons"
+  ],
+  "radieschen": [
+   "radish",
+   "radishes"
+  ],
+  "avocado": [
+   "avocado",
+   "avocados"
+  ],
+  "mango": [
+   "mango",
+   "mangoes",
+   "mangos"
+  ],
+  "rhabarber": [
+   "rhubarb"
+  ],
+  "grapefruit": [
+   "grapefruit",
+   "grapefruits",
+   "pomelo"
+  ],
+  "limette": [
+   "lime",
+   "limes"
+  ],
+  "kaki": [
+   "persimmon",
+   "persimmons",
+   "kaki",
+   "sharon fruit"
+  ],
+  "feige": [
+   "fig",
+   "figs"
+  ],
+  "maroni": [
+   "chestnut",
+   "chestnuts"
+  ],
+  "papaya": [
+   "papaya",
+   "papayas"
+  ],
+  "physalis": [
+   "physalis",
+   "cape gooseberry",
+   "cape gooseberries"
+  ],
+  "knoblauch": [
+   "garlic"
+  ],
+  "zucchini": [
+   "courgette",
+   "courgettes",
+   "zucchini"
+  ],
+  "melanzani": [
+   "aubergine",
+   "aubergines",
+   "eggplant",
+   "eggplants"
+  ],
+  "kuerbis": [
+   "pumpkin",
+   "pumpkins",
+   "squash"
+  ],
+  "rotkraut": [
+   "red cabbage"
+  ],
+  "chinakohl": [
+   "chinese cabbage",
+   "napa cabbage"
+  ],
+  "rucola": [
+   "rocket",
+   "rucola",
+   "arugula"
+  ],
+  "chicoree": [
+   "chicory",
+   "endive",
+   "endives"
+  ],
+  "fenchel": [
+   "fennel"
+  ],
+  "suesskartoffel": [
+   "sweet potato",
+   "sweet potatoes"
+  ]
+ }
+}

@@ -33,7 +33,9 @@
         <div class="stat"><small>Herkunft jetzt</small><b>@if (! empty($r['region'])){{ Labels::flag($r['region']['country'] ?? null) }} {{ $r['region']['label'] }}@else – @endif</b></div>
     </div>
 
-    <div class="seg" role="tablist" aria-label="Sicht">
+    @include('partials.chain', ['r' => $r])
+
+    <div class="seg" role="tablist" aria-label="Sicht" style="margin-top:18px">
         @foreach ($tabs as $k => $l)<a href="{{ route('app.product', ['key' => $product->key, 'rolle' => $k === 'ueberblick' ? null : $k]) }}" @class(['on' => $tab === $k])>{{ $l }}</a>@endforeach
     </div>
 
@@ -141,11 +143,23 @@
         @if (! $ra)
             <span class="gap">Datenlücke</span> <span class="note">– RASFF noch nicht abgerufen oder kein Herkunftsland.</span>
         @else
-            <p style="margin:0 0 8px"><b>{{ $ra->value }} Meldung(en)</b> für {{ $r['region']['country_name'] ?? '' }} in den letzten 30 Tagen (Obst, Gemüse, Nüsse). <span class="note">Nur dem Land zugeordnet, nicht dieser Sorte.</span></p>
-            @foreach ($ra->payload['latest'] ?? [] as $n)
-                <p style="margin:0 0 6px;font-size:15px">{{ $n['subject'] }} <span class="note">· {{ $n['reference'] }} · {{ $n['date'] }}</span></p>
-            @endforeach
-            <p class="note" style="margin:6px 0 0">Quelle: EU-Schnellwarnsystem RASFF · Stand {{ $ra->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i') }}. Es werden bis zu 5 jüngste Meldungen gezeigt.</p>
+            @php($sp = $extra['rasffSplit'])
+            @if (isset($ra->payload['items']))
+                <p style="margin:0 0 8px"><b>{{ count($sp['mine']) }} Meldung(en) zu {{ $product->name_de }}</b> aus {{ $r['region']['country_name'] ?? '' }} in den letzten 30 Tagen
+                    <span class="note">· dazu {{ $sp['other'] }} weitere Meldung(en) für das Land (andere Sorten, Obst/Gemüse/Nüsse)</span></p>
+                @forelse ($sp['mine'] as $n)
+                    <p style="margin:0 0 6px;font-size:15px">{{ $n['subject'] }} <span class="note">· {{ $n['reference'] }} · {{ $n['date'] }}</span></p>
+                @empty
+                    <p class="note" style="margin:0 0 6px">Keine Meldung, die dieser Sorte zugeordnet werden kann.</p>
+                @endforelse
+                <p class="note" style="margin:6px 0 0">Zuordnung über die Begriffe im Meldungstitel (redaktionelle Liste, Titel englisch) – eine Meldung ohne Sortenbegriff erscheint hier nicht. Quelle: EU-Schnellwarnsystem RASFF · Stand {{ $ra->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i') }}.</p>
+            @else
+                <p style="margin:0 0 8px"><b>{{ $ra->value }} Meldung(en)</b> für {{ $r['region']['country_name'] ?? '' }} in den letzten 30 Tagen (Obst, Gemüse, Nüsse). <span class="note">Nur dem Land zugeordnet, nicht dieser Sorte – die Zuordnung zur Sorte erscheint nach dem nächsten Abruf.</span></p>
+                @foreach ($ra->payload['latest'] ?? [] as $n)
+                    <p style="margin:0 0 6px;font-size:15px">{{ $n['subject'] }} <span class="note">· {{ $n['reference'] }} · {{ $n['date'] }}</span></p>
+                @endforeach
+                <p class="note" style="margin:6px 0 0">Quelle: EU-Schnellwarnsystem RASFF · Stand {{ $ra->fetched_at->timezone('Europe/Vienna')->format('d.m.Y H:i') }}.</p>
+            @endif
         @endif
         </div>
 
