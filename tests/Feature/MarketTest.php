@@ -149,4 +149,77 @@ class MarketTest extends TestCase
         $this->assertStringContainsString('-de-', $csv->headers->get('Content-Disposition'));
         $this->assertStringContainsString('"Tomate (Paradeiser)"', $csv->getContent());
     }
+
+    public function test_energy_charts_collector_stores_power_prices_per_market_with_gaps_left_open(): void
+    {
+        $now = now()->getTimestamp();
+        $ts = [$now - 3 * 86400, $now - 3600, $now + 3600, $now + 7200];
+        \Illuminate\Support\Facades\Http::fake(['*energy-charts*' => \Illuminate\Support\Facades\Http::response(['unix_seconds' => $ts, 'price' => [100.0, null, 200.0, 300.0]])]);
+
+        $this->assertSame('ok', app(\App\Modules\FreshRadar\Collectors\CollectorRunner::class)->run('energy_charts')->status);
+        $rows = \App\Modules\FreshRadar\Models\Observation::where('source_key', 'energy_charts')->get();
+
+        $this->assertEqualsCanonicalizing(['CH', 'DE'], $rows->pluck('market')->unique()->values()->all());     // Österreich läuft über aWATTar
+        $this->assertSame(250.0, $rows->where('market', 'DE')->firstWhere('metric', 'power_ahead_avg')->value);
+        $this->assertSame(100.0, $rows->where('market', 'CH')->firstWhere('metric', 'power_7d_avg')->value);   // die Lücke (null) zählt nicht als 0
+    }
+
+    public function test_hicp_collects_every_market_and_a_failing_foreign_market_does_not_block_the_others(): void
+    {
+        $series = fn (string $v) => ['version' => '2.0', 'class' => 'dataset', 'id' => ['geo', 'time'], 'size' => [1, 1],
+            'dimension' => ['geo' => ['category' => ['index' => ['X' => 0], 'label' => ['X' => 'X']]], 'time' => ['category' => ['index' => ['2026-10' => 0], 'label' => ['2026-10' => '2026-10']]],
+                'coicop18' => ['category' => ['label' => ['CP0116' => 'Obst', 'CP0117' => 'Gemüse']]]], 'value' => [0 => (float) $v]];
+        \Illuminate\Support\Facades\Http::fake(['*prc_hicp_minr*' => function ($req) use ($series) {
+            parse_str((string) parse_url($req->url(), PHP_URL_QUERY), $q);
+
+            return match ($q['geo']) {
+                'AT' => \Illuminate\Support\Facades\Http::response($series('1.5')),
+                'DE' => \Illuminate\Support\Facades\Http::response($series('2.5')),
+                default => \Illuminate\Support\Facades\Http::response('', 500),
+            };
+        }]);
+
+        $this->assertSame('ok', app(\App\Modules\FreshRadar\Collectors\CollectorRunner::class)->run('hicp')->status);
+        $o = \App\Modules\FreshRadar\Models\Observation::where('source_key', 'hicp')->where('subject_key', 'obst');
+
+        $this->assertSame(1.5, (clone $o)->where('market', 'AT')->first()->value);
+        $this->assertSame(2.5, (clone $o)->where('market', 'DE')->first()->value);
+        $this->assertSame(0, (clone $o)->where('market', 'CH')->count());      // Schweiz fiel aus → Datenlücke, kein Wert
+    }
+
+    public function test_austrian_failure_still_makes_the_source_fail(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['*prc_hicp_minr*' => \Illuminate\Support\Facades\Http::response('', 500)]);
+        app(\App\Modules\FreshRadar\Collectors\CollectorRunner::class)->run('hicp');
+
+        $this->assertSame('error', \App\Modules\FreshRadar\Models\SourceStatus::find('hicp')->health());
+    }
+
+    public function test_input_builder_never_mixes_market_data(): void
+    {
+        app(StammdatenImporter::class)->import();
+        foreach (['AT' => 1.0, 'DE' => 7.0, 'CH' => -3.0] as $m => $v) {
+            \App\Modules\FreshRadar\Models\Observation::create(['source_key' => 'hicp', 'market' => $m, 'subject_type' => 'category', 'subject_key' => 'obst',
+                'metric' => 'hicp_annual_rate', 'period' => now()->format('Y-m'), 'value' => $v, 'status' => 'ok', 'fetched_at' => now()]);
+        }
+        foreach (['AT' => 1.0, 'DE' => 7.0, 'CH' => -3.0] as $m => $v) {
+            $in = (new InputBuilder(config('freshradar_methodik'), null, $m))->build()['apfel'];
+            $this->assertSame($v, $in['hicp']['value'], $m);
+            $this->assertSame($m, $in['market']);
+        }
+    }
+
+    public function test_price_texts_name_the_market_of_the_calculation(): void
+    {
+        $engine = new RiskEngine(config('freshradar_methodik'));
+        $in = fn (string $m) => $engine->evaluate([
+            'key' => 'x', 'name' => 'T', 'category' => 'obst', 'durability' => 'mittel', 'storable' => false, 'season_status' => 'import', 'group_position' => false, 'alternatives' => 1, 'market_weight' => 3,
+            'market' => $m, 'active' => ['type' => 'import', 'label' => 'Murcia (ES)', 'country' => 'ES', 'country_name' => 'Spanien', 'lat' => 37.98, 'lon' => -1.13, 'eu' => true],
+            'weather' => ['severity' => 0, 'active_count' => 0], 'events' => ['red' => 0, 'orange' => 0, 'names' => []], 'hhi' => ['gap' => 'x'],
+            'hicp' => ['gap' => 'x'], 'fx' => ['na' => true], 'power' => ['change_pct' => 12.0], 'diesel' => ['change_pct' => 9.0, 'weeks' => 4, 'period' => '2026-11-30'],
+        ])['dimensions']['prices']['text'];
+
+        $this->assertStringContainsString('Strompreis DE', $in('DE'));
+        $this->assertStringContainsString('Diesel CH', $in('CH'));
+    }
 }

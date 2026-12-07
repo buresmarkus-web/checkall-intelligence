@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Märkte AT / DE / CH – Datenabrufe – 2026-12-09
+- **Je Markt geholt** (Beobachtungen tragen den Markt): Eurostat Importe (Meldeland AT, DE), Erntemengen (AT, DE), Verbraucherpreise (AT, DE, CH), EU Oil Bulletin Diesel (Spalten AT, DE), Strom (AT über aWATTar; **neu** Energy-Charts für DE-LU und CH, CC BY 4.0). Fällt ein fremder Markt aus, bleibt dort „Datenlücke“, Österreich und die übrigen Märkte laufen weiter; Österreich bleibt Pflicht.
+- **Schweiz:** Importstatistik (kein EU-Meldeland), Erntemengen und Diesel sind noch nicht angebunden und erscheinen mit Grund als Datenlücke; Sorten ohne Importdaten stehen daher auf „Unklar“. Verbraucherpreise, Wetter, Strom und Wechselkurs (Kreuzkurs in CHF) sind aktiv.
+- Anzeigen: Texte nennen den Markt („Strompreis DE“, „Diesel CH“, „ab Almería nach Frankfurt am Main“); AMA und Statistik Austria nur im Markt Österreich; KI-Seite weist darauf hin, dass die Einschätzung noch nicht marktspezifisch ist; Startseite nennt Österreich, Deutschland und die Schweiz; Methodik-Seite listet die Marktprofile.
+
 ## Märkte AT / DE / CH – Grundgerüst – 2026-12-09
 - **Marktprofile** in `config/markets.php` (Österreich: Wien; Deutschland: Frankfurt am Main; Schweiz: Zürich) mit Währung, Bezugsort, Länderkennungen, Strom-/Dieselquelle und „unavailable“-Gründen. Gilt für alle Radare (`App\Support\Market`).
 - **Berechnung je Markt:** `fresh_scores.market`; alle Lese-Abfragen gelten automatisch für den aktuellen Markt. Entfernung ab dem Bezugsort des Marktes, Brenner-Regel nur AT/DE, heimischer Anbau/Saison nur dort, wo hinterlegt (heute Österreich; DE/CH = Importware, mit Hinweis). Währung des Marktes (CHF: Kreuzkurs aus EZB-Kursen). Beobachtungen tragen den Markt (`fresh_observations.market`, Eindeutigkeit inklusive Markt).

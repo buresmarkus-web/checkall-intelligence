@@ -149,11 +149,11 @@
 
         @if (! empty($extra['refs']))<div class="refs" style="margin-top:12px">@foreach ($extra['refs'] as $x)@include('partials.ref', ['ref' => $x])@endforeach</div>@endif
 
-        <h2 class="sec">Dieselpreis Österreich</h2>
+        <h2 class="sec">Dieselpreis {{ \App\Support\Market::profile()['name'] }}</h2>
         @php($dz = $extra['diesel'] ?? null)
         <div class="panel">
         @if (! $dz)
-            <span class="gap">Datenlücke</span> <span class="note">– Dieselpreis noch nicht abgerufen.</span>
+            <span class="gap">Datenlücke</span> <span class="note">– {{ \App\Support\Market::profile()['unavailable']['diesel'] ?? 'Dieselpreis noch nicht abgerufen.' }}</span>
         @else
             <p style="margin:0 0 4px"><b style="font-size:20px">{{ number_format($dz['latest'], 0, ',', '.') }} €</b> <span class="note">je 1.000 Liter inkl. Steuern · Woche {{ \Illuminate\Support\Carbon::parse($dz['period'])->format('d.m.Y') }}</span></p>
             @if ($dz['change'] !== null)

@@ -1,4 +1,4 @@
-# DACH-Fähigkeit aller Radare (Konzept, Stand 07.12.2026, noch nichts gebaut)
+# DACH-Fähigkeit aller Radare (Konzept 07.12.2026; umgesetzt 09.12.2026: Grundgerüst, DE, CH mit Lücken)
 
 Ziel: Jedes Radar ist für Österreich, Deutschland und die Schweiz nutzbar. Heute gilt überall die **österreichische Brille**.
 

@@ -396,13 +396,13 @@ class InputBuilder
         foreach ($products as $p) {
             $parts = array_filter([$rank($imp, $p->key), $rank($har, $p->key)], fn ($x) => $x !== null);
             if ($parts === []) {
-                $out[$p->key] = ['weight' => null, 'note' => 'Weder Importwert noch AT-Erntemenge verfügbar – Marktgröße neutral gewertet'];
+                $out[$p->key] = ['weight' => null, 'note' => 'Weder Importwert noch '.$this->market.'-Erntemenge verfügbar – Marktgröße neutral gewertet'];
 
                 continue;
             }
             $pct = array_sum($parts) / count($parts);
             $w = $pct >= 0.8 ? 5 : ($pct >= 0.6 ? 4 : ($pct >= 0.4 ? 3 : ($pct >= 0.2 ? 2 : 1)));
-            $out[$p->key] = ['weight' => $w, 'note' => 'Automatisch hergeleitet aus '.(isset($imp[$p->key]) ? 'Importwert' : '').(isset($imp[$p->key], $har[$p->key]) ? ' und ' : '').(isset($har[$p->key]) ? 'AT-Erntemenge' : '').' (Startwert, keine Umsatzmessung)'];
+            $out[$p->key] = ['weight' => $w, 'note' => 'Automatisch hergeleitet aus '.(isset($imp[$p->key]) ? 'Importwert' : '').(isset($imp[$p->key], $har[$p->key]) ? ' und ' : '').(isset($har[$p->key]) ? $this->market.'-Erntemenge' : '').' (Startwert, keine Umsatzmessung)'];
         }
 
         return $out;

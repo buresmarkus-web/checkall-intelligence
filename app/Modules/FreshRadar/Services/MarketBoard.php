@@ -19,11 +19,12 @@ class MarketBoard
         $cfg = config('freshradar_methodik');
         $window = (int) $cfg['market']['window_months'];
 
-        $values = Observation::where('source_key', 'comext_imports')->where('metric', 'import_value_eur')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
-        $quantities = Observation::where('source_key', 'comext_imports')->where('metric', 'import_quantity_100kg')->where('status', 'ok')->get()->groupBy('subject_key');
-        $qtyGaps = Observation::where('source_key', 'comext_imports')->where('metric', 'import_quantity_100kg')->where('status', 'gap')->get()->keyBy('subject_key');
-        $valGaps = Observation::where('source_key', 'comext_imports')->where('metric', 'import_value_eur')->where('status', 'gap')->get()->keyBy('subject_key');
-        $crops = Observation::where('source_key', 'apro_crops')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
+        $m = \App\Support\Market::current();
+        $values = Observation::where('source_key', 'comext_imports')->where('market', $m)->where('metric', 'import_value_eur')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
+        $quantities = Observation::where('source_key', 'comext_imports')->where('market', $m)->where('metric', 'import_quantity_100kg')->where('status', 'ok')->get()->groupBy('subject_key');
+        $qtyGaps = Observation::where('source_key', 'comext_imports')->where('market', $m)->where('metric', 'import_quantity_100kg')->where('status', 'gap')->get()->keyBy('subject_key');
+        $valGaps = Observation::where('source_key', 'comext_imports')->where('market', $m)->where('metric', 'import_value_eur')->where('status', 'gap')->get()->keyBy('subject_key');
+        $crops = Observation::where('source_key', 'apro_crops')->where('market', $m)->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
         $latest = Score::max('calculated_at');
         $scores = $latest ? Score::where('calculated_at', $latest)->get()->keyBy('product_id') : collect();
 

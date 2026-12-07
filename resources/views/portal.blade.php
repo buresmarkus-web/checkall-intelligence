@@ -20,7 +20,7 @@
 <section class="hero">
     <p class="eyebrow">Global Market &amp; Risk Intelligence Platform</p>
     <h1>CHECKALL<br>Intelligence</h1>
-    <p class="lead">Markt- und Risikoanalysen aus verlässlichen Quellen – transparent bewertet, mit Quelle und Stand.</p>
+    <p class="lead">Markt- und Risikoanalysen für Österreich, Deutschland und die Schweiz – aus verlässlichen Quellen, transparent bewertet, mit Quelle und Stand.</p>
     <div class="cta"><a class="pill lg" href="#zugang">Zugang anfragen</a><a class="link" href="#radare">Radare ansehen ›</a></div>
 </section>
 

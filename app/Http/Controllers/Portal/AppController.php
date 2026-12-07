@@ -224,7 +224,7 @@ class AppController extends Controller
     /** Dieselpreis AT (Oil Bulletin): neueste Woche und Veränderung zur Woche 4 davor; null bei Datenlücke. */
     private function diesel(): ?array
     {
-        $rows = \App\Modules\FreshRadar\Models\Observation::where('source_key', 'oil_bulletin')->where('metric', 'diesel_eur_per_1000l')
+        $rows = \App\Modules\FreshRadar\Models\Observation::where('source_key', 'oil_bulletin')->where('market', \App\Support\Market::current())->where('metric', 'diesel_eur_per_1000l')
             ->where('status', 'ok')->orderByDesc('period')->limit(5)->get();
         if ($rows->isEmpty()) {
             return null;

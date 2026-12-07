@@ -26,20 +26,41 @@ class ComextImportsCollector implements Collector
         $url = config('freshradar.sources.comext_imports.url');
         $since = now()->subMonths(26)->format('Y-m');
         $rows = [];
+        foreach (config('markets.markets') as $market => $profile) {
+            if (empty($profile['comext_reporter'])) {
+                continue;   // z. B. Schweiz: kein EU-Meldeland → bleibt Datenlücke mit Grund
+            }
+            try {
+                array_push($rows, ...$this->marketRows($market, $profile['comext_reporter'], $codes, $url, $since));
+            } catch (Throwable $e) {
+                // Österreich ist Pflicht; ein anderer Markt darf ausfallen, ohne die übrigen zu blockieren (dort bleibt „Datenlücke“).
+                if ($market === config('markets.default', 'AT')) {
+                    throw $e;
+                }
+            }
+        }
+
+        return $rows;
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function marketRows(string $market, string $reporter, array $codes, string $url, string $since): array
+    {
+        $rows = [];
         $ok = 0;
 
         foreach (array_chunk($codes, 8) as $chunk) {
-            $responses = Http::pool(function (Pool $pool) use ($chunk, $url, $since) {
+            $responses = Http::pool(function (Pool $pool) use ($chunk, $url, $since, $reporter) {
                 foreach ($chunk as $code) {
                     $pool->as($code)->timeout(60)->get($url, [
-                        'format' => 'JSON', 'reporter' => 'AT', 'product' => $code, 'flow' => 1,
+                        'format' => 'JSON', 'reporter' => $reporter, 'product' => $code, 'flow' => 1,
                         'indicators' => 'VALUE_IN_EUROS', 'freq' => 'M', 'sinceTimePeriod' => $since,
                     ]);
                 }
             });
 
             foreach ($chunk as $code) {
-                $base = ['subject_type' => 'hs', 'subject_key' => $code, 'metric' => 'import_value_eur'];
+                $base = ['market' => $market, 'subject_type' => 'hs', 'subject_key' => $code, 'metric' => 'import_value_eur'];
                 try {
                     $res = $responses[$code] ?? null;
                     if ($res instanceof Throwable || $res === null) {
@@ -70,7 +91,7 @@ class ComextImportsCollector implements Collector
             throw new RuntimeException('Comext: kein HS-Code abrufbar');
         }
 
-        return array_merge($rows, $this->quantities($codes, $url, $since));
+        return array_merge($rows, $this->quantities($market, $reporter, $codes, $url, $since));
     }
 
     /**
@@ -79,20 +100,20 @@ class ComextImportsCollector implements Collector
      *
      * @return list<array<string,mixed>>
      */
-    private function quantities(array $codes, string $url, string $since): array
+    private function quantities(string $market, string $reporter, array $codes, string $url, string $since): array
     {
         $rows = [];
         foreach (array_chunk($codes, 8) as $chunk) {
-            $responses = Http::pool(function (Pool $pool) use ($chunk, $url, $since) {
+            $responses = Http::pool(function (Pool $pool) use ($chunk, $url, $since, $reporter) {
                 foreach ($chunk as $code) {
                     $pool->as($code)->timeout(60)->get($url, [
-                        'format' => 'JSON', 'reporter' => 'AT', 'product' => $code, 'flow' => 1,
+                        'format' => 'JSON', 'reporter' => $reporter, 'product' => $code, 'flow' => 1,
                         'indicators' => 'QUANTITY_IN_100KG', 'freq' => 'M', 'sinceTimePeriod' => $since,
                     ]);
                 }
             });
             foreach ($chunk as $code) {
-                $base = ['subject_type' => 'hs', 'subject_key' => $code, 'metric' => 'import_quantity_100kg'];
+                $base = ['market' => $market, 'subject_type' => 'hs', 'subject_key' => $code, 'metric' => 'import_quantity_100kg'];
                 try {
                     $res = $responses[$code] ?? null;
                     if ($res instanceof Throwable || $res === null || ! $res->successful()) {

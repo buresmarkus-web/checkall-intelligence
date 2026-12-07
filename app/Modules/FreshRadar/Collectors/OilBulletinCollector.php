@@ -60,23 +60,38 @@ class OilBulletinCollector implements Collector
                 }
             }
         }
-        $col = $header ? array_search('AT_price_with_tax_diesel', $header, true) : false;
-        if ($col === false) {
-            throw new RuntimeException('Oil Bulletin: Spalte „AT_price_with_tax_diesel“ nicht gefunden (Dateiaufbau geändert?)');
-        }
-
         $rows = [];
-        foreach ($data as $r) {
-            if (! isset($r[$col]) || ! is_numeric($r[$col])) {
-                continue;   // fehlende Woche = Lücke, nie 0
+        foreach (config('markets.markets') as $market => $profile) {
+            if (empty($profile['diesel_column'])) {
+                continue;   // z. B. Schweiz: nicht im EU-Bulletin → Datenlücke mit Grund
             }
-            $rows[] = [
-                'subject_type' => 'market', 'subject_key' => 'AT', 'metric' => 'diesel_eur_per_1000l',
-                'period' => Carbon::create(1899, 12, 30)->addDays((int) $r['A'])->format('Y-m-d'), 'value' => (float) $r[$col],
-            ];
-        }
-        if (count($rows) < 2) {
-            throw new RuntimeException('Oil Bulletin: weniger als 2 Wochen Dieselpreis lesbar');
+            $name = $profile['diesel_column'].'_price_with_tax_diesel';
+            $col = $header ? array_search($name, $header, true) : false;
+            if ($col === false) {
+                if ($market === config('markets.default', 'AT')) {
+                    throw new RuntimeException("Oil Bulletin: Spalte „{$name}“ nicht gefunden (Dateiaufbau geändert?)");
+                }
+
+                continue;
+            }
+            $part = [];
+            foreach ($data as $r) {
+                if (! isset($r[$col]) || ! is_numeric($r[$col])) {
+                    continue;   // fehlende Woche = Lücke, nie 0
+                }
+                $part[] = [
+                    'market' => $market, 'subject_type' => 'market', 'subject_key' => $profile['diesel_column'], 'metric' => 'diesel_eur_per_1000l',
+                    'period' => Carbon::create(1899, 12, 30)->addDays((int) $r['A'])->format('Y-m-d'), 'value' => (float) $r[$col],
+                ];
+            }
+            if (count($part) < 2) {
+                if ($market === config('markets.default', 'AT')) {
+                    throw new RuntimeException('Oil Bulletin: weniger als 2 Wochen Dieselpreis lesbar');
+                }
+
+                continue;
+            }
+            array_push($rows, ...$part);
         }
 
         return $rows;

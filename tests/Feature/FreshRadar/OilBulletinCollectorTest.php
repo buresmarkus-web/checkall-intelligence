@@ -15,13 +15,16 @@ class OilBulletinCollectorTest extends TestCase
     use RefreshDatabase;
 
     /** Baut eine kleine Excel-Datei wie das Oil Bulletin: Kopfzeile, danach neueste Woche zuerst. */
-    private function xlsx(array $weeks, string $header = 'AT_price_with_tax_diesel'): string
+    private function xlsx(array $weeks, string $header = 'AT_price_with_tax_diesel', bool $withDe = false): string
     {
-        $strings = ['Prices with taxes', $header];
-        $rows = '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="R1" t="s"><v>1</v></c></row>';
+        $strings = ['Prices with taxes', $header, 'DE_price_with_tax_diesel'];
+        $rows = '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="R1" t="s"><v>1</v></c>'.($withDe ? '<c r="S1" t="s"><v>2</v></c>' : '').'</row>';
         foreach ($weeks as $i => [$serial, $price]) {
             $n = $i + 2;
             $v = $price === null ? '' : "<c r=\"R$n\"><v>$price</v></c>";
+            if ($withDe && $price !== null) {
+                $v .= "<c r=\"S$n\"><v>".($price + 100)."</v></c>";
+            }
             $rows .= "<row r=\"$n\"><c r=\"A$n\"><v>$serial</v></c>$v</row>";
         }
         $sheet = '<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'.$rows.'</sheetData></worksheet>';
@@ -74,5 +77,16 @@ class OilBulletinCollectorTest extends TestCase
         $s = SourceStatus::find('oil_bulletin');
         $this->assertSame('error', $s->health());
         $this->assertStringContainsString('AT_price_with_tax_diesel', $s->last_error);
+    }
+
+    public function test_germany_diesel_is_stored_for_the_german_market_and_switzerland_stays_open(): void
+    {
+        $this->fake($this->xlsx([[46356, 1901], [46349, 1986], [46342, 2035]], withDe: true));
+        app(CollectorRunner::class)->run('oil_bulletin');
+
+        $o = Observation::where('metric', 'diesel_eur_per_1000l');
+        $this->assertSame(2001.0, (clone $o)->where('market', 'DE')->orderByDesc('period')->first()->value);
+        $this->assertSame(1901.0, (clone $o)->where('market', 'AT')->orderByDesc('period')->first()->value);
+        $this->assertSame(0, (clone $o)->where('market', 'CH')->count());
     }
 }

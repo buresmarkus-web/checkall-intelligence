@@ -22,11 +22,14 @@ class ReferenceData
         $iso = $region['country'] ?? null;
         $country = $iso ? Country::find($iso) : null;
 
+        // Großhandelspreis Wien (AMA) und Statistik Austria gelten nur für den Markt Österreich.
+        $at = \App\Support\Market::current() === 'AT';
+
         return array_values(array_filter([
-            $this->ama($p, $country),
+            $at ? $this->ama($p, $country) : null,
             $this->dgAgri($p, $iso),
-            $this->vpi($p),
-            $this->ghpi(),
+            $at ? $this->vpi($p) : null,
+            $at ? $this->ghpi() : null,
             $this->enso($iso),
             $this->jrc($country),
             $this->geosphere($p, $region),
@@ -94,7 +97,7 @@ class ReferenceData
     {
         $parts = [];
         $asof = null;
-        foreach (array_unique(array_filter(['AT', $iso])) as $cc) {
+        foreach (array_unique(array_filter([\App\Support\Market::current(), $iso])) as $cc) {
             $o = O::where('source_key', 'dg_agri')->where('subject_key', "{$p->key}:$cc")->where('status', 'ok')->orderByDesc('period')->first();
             if ($o) {
                 $parts[] = sprintf('%s: %s %s (%s, %s)', $cc, number_format($o->value, 2, ',', '.'), $o->payload['unit'] ?? '', $o->payload['stage'] ?? '', $o->period);

@@ -285,6 +285,17 @@ return [
             'license' => 'IMF-Daten über FRED (Quellenangabe nötig); Nutzungsbedingungen vor dem kommerziellen Betrieb prüfen.',
             'collector' => \App\Modules\FreshRadar\Collectors\BananaPriceCollector::class,
         ],
+        'energy_charts' => [
+            'name' => 'Energy-Charts – Strompreis Day-Ahead (DE, CH)',
+            'provider' => 'Fraunhofer ISE (Daten: Bundesnetzagentur | SMARD.de)',
+            'role' => 'score',
+            'cadence_minutes' => 60,
+            'max_age_minutes' => 360,
+            'website' => 'https://www.energy-charts.info',
+            'url' => 'https://api.energy-charts.info/price',
+            'license' => 'CC BY 4.0 – Quelle „Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de“ nennen; kommerzielle Nutzung erlaubt.',
+            'collector' => \App\Modules\FreshRadar\Collectors\EnergyChartsPriceCollector::class,
+        ],
         'oil_bulletin' => [
             'name' => 'EU Oil Bulletin – Dieselpreis Österreich',
             'provider' => 'EU-Kommission (GD Energie)',

@@ -186,7 +186,7 @@ class RiskEngine
             $eff = $c['mode'] === 'absolute' ? abs((float) $p['change_pct']) : max(0.0, (float) $p['change_pct']);
             $w = $in['storable'] ? $c['power_weight']['storable'] : $c['power_weight']['fresh'];
             $parts['power'] = $this->step($eff, $c['power_steps']) * $w;
-            $texts[] = sprintf('Strompreis AT %s %% (Vorschau ggü. 7 Tage)', $this->signed((float) $p['change_pct']));
+            $texts[] = sprintf('Strompreis %s %s %% (Vorschau ggü. 7 Tage)', $in['market'] ?? 'AT', $this->signed((float) $p['change_pct']));
         } else {
             $missing[] = 'Strompreis: '.($p['gap'] ?? 'keine Daten');
         }
@@ -196,7 +196,7 @@ class RiskEngine
             if (is_array($d) && ! isset($d['gap'])) {
                 $eff = $c['mode'] === 'absolute' ? abs((float) $d['change_pct']) : max(0.0, (float) $d['change_pct']);
                 $parts['diesel'] = $this->step($eff, $c['diesel_steps']) * $c['diesel_weight'];
-                $texts[] = sprintf('Diesel AT %s %% in %d Wochen (%s)', $this->signed((float) $d['change_pct']), $d['weeks'], $d['period']);
+                $texts[] = sprintf('Diesel %s %s %% in %d Wochen (%s)', $in['market'] ?? 'AT', $this->signed((float) $d['change_pct']), $d['weeks'], $d['period']);
             } else {
                 $missing[] = 'Dieselpreis: '.($d['gap'] ?? 'keine Daten');
             }
@@ -449,12 +449,12 @@ class RiskEngine
 
         $p = $in['power'] ?? null;
         if (is_array($p) && ! isset($p['gap']) && (float) $p['change_pct'] <= $c['power_drop_pct']) {
-            $o[] = sprintf('Strompreis AT %s %% (Vorschau ggü. 7 Tage) – günstigere Kühlung und Lagerung', $this->signed((float) $p['change_pct']));
+            $o[] = sprintf('Strompreis %s %s %% (Vorschau ggü. 7 Tage) – günstigere Kühlung und Lagerung', $in['market'] ?? 'AT', $this->signed((float) $p['change_pct']));
         }
 
         $dz = $in['diesel'] ?? null;
         if (is_array($dz) && ! isset($dz['gap']) && (float) $dz['change_pct'] <= $c['diesel_drop_pct']) {
-            $o[] = sprintf('Diesel AT %s %% in %d Wochen – sinkende Transportkosten', $this->signed((float) $dz['change_pct']), $dz['weeks']);
+            $o[] = sprintf('Diesel %s %s %% in %d Wochen – sinkende Transportkosten', $in['market'] ?? 'AT', $this->signed((float) $dz['change_pct']), $dz['weeks']);
         }
 
         return $o;

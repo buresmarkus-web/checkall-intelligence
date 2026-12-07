@@ -50,6 +50,26 @@
         </tbody></table>
     </x-filament::section>
 
+    <x-filament::section heading="Märkte (AT / DE / CH)" collapsible collapsed>
+        <p style="color: var(--gray-500);">Gleiche Methodik und gleiche Schwellen in allen Märkten (Konfiguration <code>config/markets.php</code>). Der Markt bestimmt Bezugsort, Währung, nationale Daten und Sortennamen. Fehlt für einen Markt eine Quelle, steht „Datenlücke“ mit Grund.</p>
+        <table style="width:100%; border-collapse:collapse; font-size:.9rem;">
+            <thead><tr style="text-align:left; color:var(--gray-500);"><th>Markt</th><th>Bezugsort</th><th>Währung</th><th>Brenner-Regel</th><th>Heimischer Anbau</th><th>Strom</th><th>Nicht verfügbar (Datenlücke)</th></tr></thead>
+            <tbody>
+            @foreach (config('markets.markets') as $k => $m)
+                <tr style="border-top:1px solid #E8E8ED; vertical-align:top;">
+                    <td><strong>{{ $m['flag'] }} {{ $k }}</strong> {{ $m['name'] }}</td>
+                    <td>{{ $m['origin']['label'] }}</td>
+                    <td>{{ $m['currency'] }}</td>
+                    <td>{{ $m['brenner'] ? 'ja (Italien-Importe)' : 'nein' }}</td>
+                    <td>{{ $m['domestic'] ? 'hinterlegt' : 'nicht hinterlegt (Importware)' }}</td>
+                    <td>{{ $m['power']['source'] === 'awattar' ? 'aWATTar' : 'Energy-Charts ('.$m['power']['zone'].')' }}</td>
+                    <td>{{ $m['unavailable'] ? collect($m['unavailable'])->except('domestic')->implode(' · ') : '–' }}</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </x-filament::section>
+
     <x-filament::section heading="Weitere Regeln" collapsible collapsed>
         <ul style="line-height:1.7; padding-left:1.2rem; list-style:disc;">
             <li><strong>Preise &amp; Kosten</strong> (Obergrenze {{ $c['dimensions']['prices']['max'] }}): Modus „{{ $c['prices']['mode'] }}“ – nur Anstiege zählen als Risiko; Rückgang ändert den Score nicht. Teile (werden addiert, dann gedeckelt):
