@@ -75,3 +75,23 @@ footer .links{display:flex;gap:24px}
 .promise{max-width:760px;margin:40px auto 0;text-align:center;font-size:21px;line-height:1.4;font-weight:500}
 @media (max-width:700px){.databox{padding:30px 22px;border-radius:28px}.datanums b{font-size:64px}.datasec h2{font-size:38px}}
 .section{scroll-margin-top:72px}
+
+/* Radar-Grafik (Startseite): Suchstrahl dreht sich, Signale leuchten beim Überstreichen auf. Reine Dekoration. */
+.radarwrap{display:flex;justify-content:center;padding:8px 32px 36px}
+.radar{position:relative;width:min(400px,78vw);aspect-ratio:1;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,#10213A 0%,#0A1220 55%,#05080F 100%);
+  box-shadow:0 30px 80px rgba(0,113,227,.28),0 0 0 1px rgba(255,255,255,.08),inset 0 0 60px rgba(41,151,255,.12)}
+.r-rings{position:absolute;inset:0;border-radius:50%;
+  background:
+    linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10)) 50% 0/1px 100% no-repeat,
+    linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10)) 0 50%/100% 1px no-repeat,
+    repeating-radial-gradient(circle at 50% 50%,transparent 0,transparent calc(16.6% - 1px),rgba(255,255,255,.13) calc(16.6% - 1px),rgba(255,255,255,.13) 16.6%)}
+.r-sweep{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(41,151,255,0) 0deg,rgba(41,151,255,0) 250deg,rgba(41,151,255,.10) 300deg,rgba(80,170,255,.55) 359deg,rgba(150,205,255,.95) 360deg);
+  animation:r-spin var(--period) linear infinite}
+.r-blip{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--c);opacity:0;
+  box-shadow:0 0 14px 3px var(--c);animation:r-blip var(--period) linear infinite}
+.r-core{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px rgba(41,151,255,.9)}
+@keyframes r-spin{to{transform:rotate(360deg)}}
+@keyframes r-blip{0%{opacity:0;transform:scale(.5)}2%{opacity:1;transform:scale(1.7)}14%{opacity:.9;transform:scale(1)}58%{opacity:.18;transform:scale(.9)}100%{opacity:0;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.r-sweep{animation:none;transform:rotate(200deg)}.r-blip{animation:none;opacity:.9}}

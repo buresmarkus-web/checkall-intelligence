@@ -24,6 +24,21 @@
     <div class="cta"><a class="pill lg" href="#zugang">Zugang anfragen</a><a class="link" href="#radare">Radare ansehen ›</a></div>
 </section>
 
+<section class="radarwrap" aria-hidden="true">
+    @php($period = 7)
+    @php($blips = [[38, 31, '#30D158'], [92, 22, '#FFD60A'], [141, 38, '#30D158'], [188, 27, '#FF453A'], [236, 35, '#30D158'], [281, 20, '#FFD60A'], [322, 33, '#30D158']])
+    <div class="radar" style="--period:{{ $period }}s">
+        <div class="r-rings"></div>
+        <div class="r-sweep"></div>
+        @foreach ($blips as [$deg, $r, $color])
+            @php($x = 50 + $r * sin(deg2rad($deg)))
+            @php($y = 50 - $r * cos(deg2rad($deg)))
+            <i class="r-blip" style="left:{{ round($x, 2) }}%;top:{{ round($y, 2) }}%;--c:{{ $color }};animation-delay:{{ round($deg / 360 * $period, 2) }}s"></i>
+        @endforeach
+        <b class="r-core"></b>
+    </div>
+</section>
+
 <section class="icons" aria-label="Radare im Überblick">
     @foreach($radars as $r)<x-radar-icon :icon="$r['icon']" :from="$r['from']" :to="$r['to']" :size="72" />@endforeach
 </section>

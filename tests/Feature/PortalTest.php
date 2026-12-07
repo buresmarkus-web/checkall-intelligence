@@ -37,4 +37,9 @@ class PortalTest extends TestCase
             $this->assertStringNotContainsString($name, $body);
         }
     }
+
+    public function test_public_page_has_a_decorative_radar_graphic(): void
+    {
+        $this->get('/')->assertOk()->assertSee('class="radar"', false)->assertSee('r-sweep', false)->assertSee('aria-hidden="true"', false);
+    }
 }

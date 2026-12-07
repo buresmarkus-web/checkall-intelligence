@@ -2,6 +2,9 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Radar-Grafik auf der öffentlichen Startseite – 2026-12-07
+- Unter dem Titel dreht sich ein Radar (reines CSS, kein Skript): Suchstrahl, Ringe, Signale in Grün/Gelb/Rot, die beim Überstreichen aufleuchten. Reine Dekoration (kein Messwert, `aria-hidden`); bei „Bewegung reduzieren“ steht sie still.
+
 ## Methodik 3.3.0: Dieselpreis im Score, öffentliche Startseite mit Datenbasis – 2026-12-07
 - **Dieselpreis AT geht in „Preise & Kosten“ ein**: Anstieg der neuesten Woche gegenüber 4 Wochen davor, ab 2 % = 1, ab 4 % = 2, ab 8 % = 3 Punkte, mal Gewicht 0,5 (wirkt auf alle Sorten gleich, soll die Dimension nicht dominieren). Rückgang ändert den Score nicht und erscheint als Einkaufschance (ab −5 %). Wochenwert älter als 21 Tage oder weniger als 5 Wochen Verlauf = Datenlücke („Fehlt noch: Dieselpreis“), nie 0. Alle Werte in `prices` (`diesel_*`), dargestellt auf der Methodik-Seite (Admin) und im Text der Dimension.
 - **Methodik-Seite (Admin)** zeigt jetzt alle Preisbestandteile mit ihren Schwellen (Verbraucherpreise, Wechselkurs, Strom, Diesel) und die Einkaufschancen-Schwellen aus 3.2.0 (waren dort noch nicht aufgeführt).
