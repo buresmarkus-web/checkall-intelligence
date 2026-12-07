@@ -169,6 +169,7 @@ class AppController extends Controller
                 'dims' => $dims->only(['prices', 'import'])->all(),
                 'refs' => $only(['Großhandelspreis', 'EU-Preismeldung', 'Verbraucherpreisindex', 'Großhandelspreisindex']),
                 'market' => app(MarketBoard::class)->rows()->firstWhere(fn ($x) => $x['product']->id === $p->id),
+                'banana' => $p->key === 'banane' ? $this->banana() : null,
                 'ble' => \App\Modules\FreshRadar\Models\Observation::where('source_key', 'ble_marktpreise')->where('subject_key', $p->key)->where('status', 'ok')
                     ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))->orderByDesc('period')->first(),
             ];
@@ -216,6 +217,26 @@ class AppController extends Controller
 
         return ['latest' => $latest, 'period' => $rows->first()->period, 'weeks' => 4,
             'change' => $old ? round(($latest / $old - 1) * 100, 1) : null];
+    }
+
+    /** Weltmarktpreis Bananen (IMF): neuester Monat, Veränderung zum Vormonat und zum Vorjahresmonat; null bei Datenlücke. */
+    private function banana(): ?array
+    {
+        $rows = \App\Modules\FreshRadar\Models\Observation::where('source_key', 'imf_banana')->where('status', 'ok')
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))->orderByDesc('period')->get()->keyBy('period');
+        if ($rows->isEmpty()) {
+            return null;
+        }
+        $latest = $rows->first();
+        $pct = function (?string $period) use ($rows, $latest) {
+            $o = $period ? $rows->get($period) : null;
+
+            return $o && $o->value > 0 ? round(($latest->value / $o->value - 1) * 100, 1) : null;
+        };
+        $d = \Illuminate\Support\Carbon::parse($latest->period.'-01');
+
+        return ['value' => (float) $latest->value, 'period' => $latest->period, 'fetched' => $latest->fetched_at,
+            'mom' => $pct($d->copy()->subMonth()->format('Y-m')), 'yoy' => $pct($d->copy()->subYear()->format('Y-m'))];
     }
 
     private function jsonRef(string $name): array

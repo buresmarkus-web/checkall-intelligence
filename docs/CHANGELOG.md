@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Bananenpreis (IMF), Schritt 3 geprüft – 2026-12-07
+- Neue Quelle **Bananenpreis Weltmarkt** (IMF, über FRED, US-Dollar je Tonne, monatlich, ca. 1 Monat Verzug): Anzeige im Reiter Einkauf der Sorte Banane mit Veränderung zum Vormonat und Vorjahresmonat; fehlende Monate = Lücke. Referenz, nicht im Score.
+- Geprüft und nicht gebaut: **Drewry Container-Index** (Seite blockiert automatische Abrufe, HTTP 429), **WAPA** (nicht erreichbar), **NY Fed Lieferketten-Index GSCPI** (nur als altes Binär-Excel; bräuchte ein schweres Zusatzpaket mit Speicherrisiko auf dem Hosting). Später prüfen: Alternativen mit offener Schnittstelle.
+
 ## Großhandelspreise Deutschland (BLE), Schritt 2 geprüft – 2026-12-07
 - Neue Quelle **BLE Marktpreisbericht Obst & Gemüse**: Die Excel-Datei der jüngsten Berichtswoche wird auf der BLE-Seite gesucht und gelesen (Großmärkte Frankfurt, Hamburg, München, Berlin). 20 Sorten sind zugeordnet (`database/data/freshradar/ble_zuordnung.json`; Einheit je Sorte laut Berichtskopf: meist € je 100 kg, bei Blumenkohl, Kopfsalat und Schlangengurken € je 100 Stück). Anzeige im Reiter Einkauf je Herkunft mit Veränderung zur Vorwoche und zum Vorjahr (nur aus Zeilen, die beide Werte haben; fehlt der Vergleich = Datenlücke, nie 0). Referenz, nicht im Score.
 - Excel-Lesen als gemeinsame Hilfsklasse (`XlsxRows`, Datenstrom, ca. 40 MB Speicher), vom Dieselabruf mitgenutzt.

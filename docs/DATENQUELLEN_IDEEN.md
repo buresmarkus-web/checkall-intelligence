@@ -43,3 +43,5 @@ Priorität (Nutzen zu Aufwand): 1) Diesel, Brenner-Dosierkalender, EUROPHYT; 2) 
 - **Großhandel Deutschland (BLE):** gebaut (`BleMarktpreiseCollector`), Excel je Woche, Referenz.
 - **Großhandel Spanien (MAPA):** nur PDF-Wochenberichte ohne Datei-Schnittstelle; nicht gebaut. Mögliche Alternative: Mercamadrid-Reihe auf datos.gob.es (Link noch nicht gefunden).
 - **Großhandel Frankreich (RNM):** Cotations auf data.gouv.fr (Dateien); aus der Entwicklungsumgebung nicht abrufbar → erst nach Test vom Server aus entscheiden.
+- **Bananenpreis (IMF/FRED):** gebaut, Referenz im Reiter Einkauf der Banane.
+- **Drewry Container-Index:** Seite antwortet automatischen Abrufen mit HTTP 429 → nicht gebaut. **WAPA:** nicht erreichbar → nicht gebaut. **NY Fed GSCPI:** nur Binär-.xls → nicht gebaut (bräuchte PhpSpreadsheet).

@@ -274,6 +274,17 @@ return [
             'license' => 'Öffentlicher Bericht der BLE; Nutzungs-/Quellenbedingungen vor dem kommerziellen Betrieb prüfen.',
             'collector' => \App\Modules\FreshRadar\Collectors\BleMarktpreiseCollector::class,
         ],
+        'imf_banana' => [
+            'name' => 'Bananenpreis Weltmarkt (IMF)',
+            'provider' => 'IMF, bereitgestellt über FRED (St. Louis Fed)',
+            'role' => 'reference',
+            'cadence_minutes' => 1440,
+            'max_age_minutes' => 64800,   // Monatswert, der IMF-Wert kommt mit gut einem Monat Verzug: bis 45 Tage
+            'website' => 'https://fred.stlouisfed.org/series/PBANSOPUSDM',
+            'url' => 'https://fred.stlouisfed.org/graph/fredgraph.csv',
+            'license' => 'IMF-Daten über FRED (Quellenangabe nötig); Nutzungsbedingungen vor dem kommerziellen Betrieb prüfen.',
+            'collector' => \App\Modules\FreshRadar\Collectors\BananaPriceCollector::class,
+        ],
         'oil_bulletin' => [
             'name' => 'EU Oil Bulletin – Dieselpreis Österreich',
             'provider' => 'EU-Kommission (GD Energie)',

@@ -84,6 +84,20 @@
         @endif
         </div>
 
+        @if (! empty($extra['banana']) || $product->key === 'banane')
+            @php($bn = $extra['banana'] ?? null)
+            <h2 class="sec">Weltmarktpreis Bananen <span class="note" style="font-weight:400">(IMF, monatlich)</span></h2>
+            <div class="panel">
+            @if (! $bn)
+                <span class="gap">Datenlücke</span> <span class="note">– Bananenpreis (IMF) noch nicht abgerufen.</span>
+            @else
+                <p style="margin:0 0 4px"><b style="font-size:20px">{{ number_format($bn['value'], 0, ',', '.') }} $</b> <span class="note">je Tonne · {{ \Illuminate\Support\Carbon::parse($bn['period'].'-01')->locale('de')->translatedFormat('F Y') }}</span></p>
+                <p style="margin:0">Vormonat {{ $bn['mom'] === null ? 'Datenlücke' : (($bn['mom'] > 0 ? '+' : '').number_format($bn['mom'], 1, ',', '.').' %') }} · Vorjahresmonat {{ $bn['yoy'] === null ? 'Datenlücke' : (($bn['yoy'] > 0 ? '+' : '').number_format($bn['yoy'], 1, ',', '.').' %') }}</p>
+                <p class="note" style="margin:6px 0 0">Quelle: IMF Primary Commodity Prices über FRED, Weltmarktpreis (US-Dollar), Stand {{ $bn['fetched']->timezone('Europe/Vienna')->format('d.m.Y H:i') }}. Der Wert kommt mit gut einem Monat Verzug. Kein Teil des Risiko-Scores.</p>
+            @endif
+            </div>
+        @endif
+
         <h2 class="sec">Markt und Herkunft</h2>
         @php($m = $extra['market'] ?? null)
         <div class="stats">
