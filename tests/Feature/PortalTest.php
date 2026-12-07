@@ -27,4 +27,14 @@ class PortalTest extends TestCase
     {
         $this->get('/')->assertSee('eine Selbstregistrierung gibt es nicht');
     }
+
+    public function test_public_page_advertises_data_basis_and_method_without_naming_sources(): void
+    {
+        $body = $this->get('/')->assertOk()->assertSee('Datenquellen angebunden')->assertSee('fließen direkt in die Berechnung')
+            ->assertSee('Keine erfundenen Zahlen')->assertSee('Lage')->assertSee('Anfälligkeit')->assertSee('Wichtigkeit')->assertSee('Handlung')->getContent();
+
+        foreach (['MeteoAlarm', 'GDACS', 'Eurostat', 'EPPO', 'RASFF', 'Open-Meteo', 'MET Norway', 'BLE', 'IMF'] as $name) {
+            $this->assertStringNotContainsString($name, $body);
+        }
+    }
 }

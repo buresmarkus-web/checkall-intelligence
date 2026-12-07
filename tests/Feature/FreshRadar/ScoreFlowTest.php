@@ -27,6 +27,37 @@ class ScoreFlowTest extends TestCase
         ]);
     }
 
+    private function diesel(array $byWeek): void
+    {
+        foreach ($byWeek as $period => $v) {
+            Observation::create(['source_key' => 'oil_bulletin', 'subject_type' => 'market', 'subject_key' => 'AT', 'metric' => 'diesel_eur_per_1000l',
+                'period' => $period, 'value' => $v, 'status' => 'ok', 'fetched_at' => now()]);
+        }
+    }
+
+    public function test_diesel_input_compares_with_four_weeks_before_and_old_data_is_a_gap(): void
+    {
+        app(StammdatenImporter::class)->import();
+        $now = now()->setDate(2026, 12, 7);
+        $this->diesel(['2026-11-30' => 1900, '2026-11-23' => 1950, '2026-11-16' => 1980, '2026-11-09' => 2000, '2026-11-02' => 2000]);
+
+        $d = (new InputBuilder(config('freshradar_methodik'), $now))->build()['apfel']['diesel'];
+        $this->assertEqualsWithDelta(-5.0, $d['change_pct'], 0.01);   // 1900 gegen 2000
+        $this->assertSame('2026-11-30', $d['period']);
+
+        $old = (new InputBuilder(config('freshradar_methodik'), now()->setDate(2027, 1, 20)))->build()['apfel']['diesel'];
+        $this->assertStringContainsString('veraltet', $old['gap']);
+    }
+
+    public function test_diesel_without_enough_weeks_is_a_gap_not_zero(): void
+    {
+        app(StammdatenImporter::class)->import();
+        $this->diesel(['2026-11-30' => 1900, '2026-11-23' => 1950]);
+
+        $d = (new InputBuilder(config('freshradar_methodik'), now()->setDate(2026, 12, 7)))->build()['apfel']['diesel'];
+        $this->assertArrayHasKey('gap', $d);
+    }
+
     public function test_hhi_ignores_a_half_reported_latest_month(): void
     {
         app(StammdatenImporter::class)->import();

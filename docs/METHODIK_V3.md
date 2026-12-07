@@ -46,3 +46,7 @@ Für Herkunftsländer ohne MeteoAlarm (Türkei, Marokko, Peru, Ecuador, Chile, S
 ## 3.2.0 – Einkaufschancen (2026-12-07)
 Frage: Sollen fallende Preise berücksichtigt werden? Entscheidung: Ja, aber **nicht im Risiko-Score**. Begründung: Der Score beantwortet „Kann geliefert werden?“. Ein sinkender Preis kann Überangebot (gut für den Einkauf), aber auch Nachfrageeinbruch oder Qualitätsprobleme bedeuten – das lässt sich aus dem Preis allein nicht trennen. Deshalb eigener Hinweis „Einkaufschance“ mit Schwellen in `prices.opportunity`; bei sehr starkem Rückgang (≥ 10 %) zusätzlich „Ursache prüfen“. Der Score bleibt bei fallenden Preisen unverändert (Test `test_price_drop_is_a_buying_opportunity_but_never_changes_the_score`).
 Dieselpreis (EU Oil Bulletin) wird als Referenz in der Disposition gezeigt; Aufnahme in den Score erst nach einigen Wochen Beobachtung und mit neuer Version.
+
+
+## 3.3.0 – Dieselpreis im Score (2026-12-07)
+Der Dieselpreis (EU Oil Bulletin, Österreich, wöchentlich) ist ein belegter Kostentreiber für den Transport und wird Teil von „Preise & Kosten“: Anstieg gegenüber 4 Wochen davor, Stufen 2 % / 4 % / 8 % = 1 / 2 / 3 Punkte, Gewicht 0,5. Begründung für das halbe Gewicht: Der Wert gilt für alle Sorten gleich und diskriminiert nicht; die Dimension hat die Obergrenze 4. Ein Rückgang bleibt neutral und wird als Einkaufschance ausgewiesen. Bei aktuell fallendem Diesel ändert sich kein Score. Stufen sind Startwerte (nach 4 Wochen Echtdaten prüfen).

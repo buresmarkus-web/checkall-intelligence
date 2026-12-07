@@ -2,6 +2,7 @@
 
 namespace App\Modules\FreshRadar\Risk;
 
+use Illuminate\Support\Carbon;
 use App\Modules\FreshRadar\Models\Country;
 use App\Modules\FreshRadar\Models\Observation;
 use App\Modules\FreshRadar\Models\Product;
@@ -34,6 +35,7 @@ class InputBuilder
         $fx30 = $this->bySubject('fx', 'fx_rate_eur_30d');
         $power = $this->latest('awattar', 'power_ahead_avg', 'AT');
         $power7 = $this->latest('awattar', 'power_7d_avg', 'AT');
+        $diesel = $this->dieselInput();
         $imports = Observation::where('source_key', 'comext_imports')->where('metric', 'import_value_eur')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
         $importGaps = Observation::where('source_key', 'comext_imports')->where('metric', 'import_value_eur')->where('status', 'gap')->get()->keyBy('subject_key');
         $crops = Observation::where('source_key', 'apro_crops')->get()->groupBy('subject_key');
@@ -88,6 +90,7 @@ class InputBuilder
             $in['hhi'] = $this->hhiInput($p->hs_code, $imports, $importGaps);
             $in['hicp'] = $this->hicpInput($p->category);
             $in['power'] = $this->powerInput($power, $power7);
+            $in['diesel'] = $diesel;
             $out[$p->key] = $in;
         }
 
@@ -273,6 +276,27 @@ class InputBuilder
         }
 
         return ['value' => $o->value, 'period' => $o->period];
+    }
+
+    /** Dieselpreis AT: Veränderung der neuesten Woche gegenüber der Woche N davor; Lücke bei fehlenden oder zu alten Daten. */
+    private function dieselInput(): array
+    {
+        $weeks = (int) $this->cfg['prices']['diesel_weeks'];
+        $rows = Observation::where('source_key', 'oil_bulletin')->where('metric', 'diesel_eur_per_1000l')->where('status', 'ok')
+            ->orderByDesc('period')->limit($weeks + 1)->get();
+        if ($rows->count() < $weeks + 1) {
+            return ['gap' => 'kein Dieselpreis abgerufen'];
+        }
+        $latest = $rows->first();
+        $old = $rows->last();
+        if (Carbon::parse($latest->period)->lt($this->now->copy()->subDays((int) $this->cfg['prices']['diesel_max_age_days']))) {
+            return ['gap' => "Dieselpreis veraltet (letzte Woche {$latest->period})"];
+        }
+        if (! $old->value) {
+            return ['gap' => 'Dieselpreis nicht vergleichbar'];
+        }
+
+        return ['change_pct' => ($latest->value - $old->value) / $old->value * 100, 'weeks' => $weeks, 'period' => $latest->period, 'value' => (float) $latest->value];
     }
 
     private function powerInput(?Observation $now, ?Observation $past): array

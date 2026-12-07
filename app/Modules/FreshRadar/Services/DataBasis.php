@@ -10,6 +10,15 @@ use App\Modules\FreshRadar\Models\SourceStatus;
  */
 class DataBasis
 {
+    /** Anzahl der Quellen nur aus der Konfiguration (ohne Datenbank, für die öffentliche Startseite). @return array{connected:int,score:int,reference:int} */
+    public function counts(): array
+    {
+        $c = collect(config('freshradar.sources'))->filter(fn ($cfg, $key) => empty($cfg['managed_by']) && SourceStatus::isConnectable($key));
+        $score = $c->filter(fn ($cfg) => ($cfg['role'] ?? 'reference') === 'score')->count();
+
+        return ['connected' => $c->count(), 'score' => $score, 'reference' => $c->count() - $score];
+    }
+
     /** @return array{sources:list<array<string,mixed>>,connected:int,score:int,score_ok:int,reference:int,reference_ok:int,planned:int,problem:int} */
     public function summary(): array
     {

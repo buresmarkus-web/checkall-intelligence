@@ -6,7 +6,7 @@
  * Die Risikoberechnung ist reine Rechnung auf diesen Werten (kein Netzzugriff).
  */
 return [
-    'version' => '3.2.0',
+    'version' => '3.3.0',
     'since' => '2026-12-07',
 
     // Obergrenze je Dimension (Punktebudget). 'group': acute = aktuelles Signal, structural = dauerhafte Verwundbarkeit.
@@ -64,6 +64,10 @@ return [
         'fx_steps' => [6 => 3, 3 => 2, 1 => 1],        // Kostenanstieg der Herkunftswährung ggü. EUR in 30 Tagen (%)
         'power_steps' => [25 => 3, 10 => 2, 3 => 1],   // Anstieg Strom (Vorschau ggü. 7 Tage, %)
         'power_weight' => ['storable' => 1.0, 'fresh' => 0.4],
+        // Dieselpreis AT (EU Oil Bulletin, Wochenwert): Anstieg gegenüber 4 Wochen davor (%) → Punkte, mal Gewicht (Transportkosten wirken auf alle Sorten gleich;
+        // das halbe Gewicht verhindert, dass ein Kostenfaktor allein die Preis-Dimension dominiert). Nur Anstiege zählen; Daten älter als 'diesel_max_age_days' = Lücke.
+        'diesel_steps' => [8 => 3, 4 => 2, 2 => 1],
+        'diesel_weight' => 0.5, 'diesel_weeks' => 4, 'diesel_max_age_days' => 21,
         // Einkaufschancen: Preisrückgänge ändern den Risiko-Score NICHT (ein günstiger Preis sagt nichts über die Verfügbarkeit),
         // werden aber getrennt als Hinweis ausgewiesen. Ab 'extreme_drop' zusätzlich mit Warnung „Ursache prüfen“
         // (Überangebot, Qualitätsproblem oder Nachfrageeinbruch).

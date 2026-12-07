@@ -37,7 +37,7 @@ class RiskEngineTest extends TestCase
 
         $this->assertSame('stable', $r['level']);
         $this->assertContains('Keine amtlichen Wetterwarnungen in Spanien', $r['positives']);
-        $this->assertSame('3.2.0', $r['methodology']);
+        $this->assertSame('3.3.0', $r['methodology']);
     }
 
     public function test_missing_input_is_a_gap_never_zero(): void
@@ -106,6 +106,23 @@ class RiskEngineTest extends TestCase
         $this->assertCount(3, $drop['opportunities']);
         $this->assertSame([], $calm['opportunities']);
         $this->assertStringNotContainsString('Ursache prüfen', implode(' ', $drop['opportunities']));
+    }
+
+    public function test_diesel_rise_adds_weighted_points_fall_is_only_an_opportunity_and_gap_is_listed(): void
+    {
+        $base = $this->eval(['diesel' => ['change_pct' => 0.0, 'weeks' => 4, 'period' => '2026-11-30']]);
+        $rise = $this->eval(['diesel' => ['change_pct' => 9.0, 'weeks' => 4, 'period' => '2026-11-30']]);
+        $fall = $this->eval(['diesel' => ['change_pct' => -11.0, 'weeks' => 4, 'period' => '2026-11-30']]);
+        $gap = $this->eval(['diesel' => ['gap' => 'kein Dieselpreis abgerufen']]);
+
+        $this->assertSame(0.0, $base['dimensions']['prices']['parts']['diesel']);
+        $this->assertSame(1.5, $rise['dimensions']['prices']['parts']['diesel']);     // 3 Punkte × Gewicht 0,5
+        $this->assertSame(0.0, $fall['dimensions']['prices']['parts']['diesel']);
+        $this->assertSame($base['score'], $fall['score']);
+        $this->assertGreaterThan($base['score'], $rise['score']);
+        $this->assertNotEmpty(array_filter($fall['opportunities'], fn ($t) => str_contains($t, 'Diesel AT')));
+        $this->assertSame('partial', $gap['dimensions']['prices']['status']);
+        $this->assertContains('Dieselpreis: kein Dieselpreis abgerufen', $gap['dimensions']['prices']['missing']);
     }
 
     public function test_extreme_drop_warns_to_check_the_cause_and_gaps_give_no_hint(): void

@@ -55,3 +55,23 @@ footer{background:var(--surface);border-top:1px solid var(--line)}
 footer .wrap{padding-top:22px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;font-size:13px;color:var(--muted)}
 footer .links{display:flex;gap:24px}
 @media(max-width:720px){.hero h1{font-size:54px}.section h2{font-size:38px}.engine h2{font-size:44px}.hero .lead{font-size:20px}}
+
+/* Datenbasis (Werbung auf der Startseite) */
+.datasec{padding-bottom:110px}
+.databox{background:var(--surface);border-radius:36px;padding:44px 48px;max-width:1040px;margin:0 auto 28px}
+.datanums{display:flex;flex-wrap:wrap;gap:24px 48px;justify-content:center;text-align:center}
+.datanums div{flex:1 1 200px}
+.datanums b{display:block;font-size:84px;font-weight:600;letter-spacing:-.045em;line-height:1}
+.datanums span{display:block;margin-top:8px;color:var(--muted);font-size:19px}
+.databar{display:flex;gap:4px;height:16px;border-radius:999px;overflow:hidden;margin:36px 0 14px;background:#E8E8ED}
+.databar i{display:block;height:100%}
+.datalegend{display:flex;gap:8px 26px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:15px}
+.datalegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.steps{display:flex;flex-wrap:wrap;gap:16px;max-width:1040px;margin:0 auto}
+.steps div{flex:1 1 230px;background:var(--surface);border-radius:28px;padding:28px 28px 30px}
+.steps small{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:600;font-size:14px;align-items:center;justify-content:center}
+.steps h3{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:16px 0 8px}
+.steps p{margin:0;color:var(--muted);font-size:17px;line-height:1.45}
+.promise{max-width:760px;margin:40px auto 0;text-align:center;font-size:21px;line-height:1.4;font-weight:500}
+@media (max-width:700px){.databox{padding:30px 22px;border-radius:28px}.datanums b{font-size:64px}.datasec h2{font-size:38px}}
+.section{scroll-margin-top:72px}

@@ -10,9 +10,10 @@
 <body>
 @php($radars = collect(config('radars')))
 @php($hero = $radars->firstWhere('status', 'available'))
+@php($basis = app(\App\Modules\FreshRadar\Services\DataBasis::class)->counts())
 <header class="nav"><div class="wrap">
     <a class="brand" href="#top"><i><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i><span>CHECKALL Intelligence</span></a>
-    <nav aria-label="Hauptnavigation"><a href="#radare">Radare</a><a href="#engine">AI Engine</a><a href="#zugang">Zugang</a><a class="pill" href="/anmelden">Anmelden</a></nav>
+    <nav aria-label="Hauptnavigation"><a href="#radare">Radare</a><a href="#daten">Daten</a><a href="#engine">AI Engine</a><a href="#zugang">Zugang</a><a class="pill" href="/anmelden">Anmelden</a></nav>
 </div></header>
 
 <main id="top">
@@ -48,6 +49,29 @@
         @endforeach
         <article class="tile dashed"><div></div><div><h3>Weitere Kategorien</h3><p style="margin:0">Die Plattform wächst um neue Radare.</p></div></article>
     </div>
+</section>
+
+<section id="daten" class="section datasec">
+    <h2>Viele Quellen.<br>Eine klare Bewertung.</h2>
+    <p class="sub">Wetter, Ereignisse, Preise, Importe und Qualität – laufend zusammengeführt und nachvollziehbar gerechnet.</p>
+    <div class="databox">
+        <div class="datanums">
+            <div><b>{{ $basis['connected'] }}</b><span>Datenquellen angebunden</span></div>
+            <div><b style="color:var(--accent)">{{ $basis['score'] }}</b><span>fließen direkt in die Berechnung</span></div>
+            <div><b>{{ $basis['reference'] }}</b><span>liefern Kontext und Belege</span></div>
+        </div>
+        <div class="databar" role="img" aria-label="{{ $basis['score'] }} von {{ $basis['connected'] }} Quellen fließen in die Berechnung, {{ $basis['reference'] }} dienen als Referenz">
+            <i style="width:{{ $basis['connected'] ? round($basis['score'] / $basis['connected'] * 100, 2) : 0 }}%;background:var(--accent)"></i><i style="flex:1;background:#8FC2F5"></i>
+        </div>
+        <div class="datalegend"><span><i style="background:var(--accent)"></i>In der Berechnung</span><span><i style="background:#8FC2F5"></i>Referenz &amp; Beleg</span></div>
+    </div>
+    <div class="steps">
+        <div><small>1</small><h3>Lage</h3><p>Aktuelle Signale aus Wetterwarnungen, globalen Ereignissen sowie Preisen und Kosten – als Wert von 0 bis 100.</p></div>
+        <div><small>2</small><h3>Anfälligkeit</h3><p>Wie verwundbar ist eine Sorte dauerhaft? Importabhängigkeit, Transportweg und Haltbarkeit.</p></div>
+        <div><small>3</small><h3>Wichtigkeit</h3><p>Marktanteil, Herkunftskonzentration, Saison und Ersatzmöglichkeiten bestimmen, was zuerst zählt.</p></div>
+        <div><small>4</small><h3>Handlung</h3><p>Aus Lage und Wichtigkeit entsteht eine klare Empfehlung – von „Normal“ bis „Sofort prüfen“.</p></div>
+    </div>
+    <p class="promise">Keine erfundenen Zahlen. Fehlt ein Wert, steht „Datenlücke“ – nie eine Null, nie eine Schätzung. Die Methodik ist versioniert und offen dokumentiert.</p>
 </section>
 
 <section id="engine" class="engine"><div class="wrap">

@@ -157,9 +157,9 @@
         @else
             <p style="margin:0 0 4px"><b style="font-size:20px">{{ number_format($dz['latest'], 0, ',', '.') }} €</b> <span class="note">je 1.000 Liter inkl. Steuern · Woche {{ \Illuminate\Support\Carbon::parse($dz['period'])->format('d.m.Y') }}</span></p>
             @if ($dz['change'] !== null)
-                <p style="margin:0">{{ $dz['change'] > 0 ? '+' : '' }}{{ number_format($dz['change'], 1, ',', '.') }} % gegenüber {{ $dz['weeks'] }} Wochen davor{{ $dz['change'] <= -5 ? ' – Transportkosten sinken' : ($dz['change'] >= 5 ? ' – Transportkosten steigen' : '') }}</p>
+                <p style="margin:0">{{ $dz['change'] > 0 ? '+' : '' }}{{ number_format($dz['change'], 1, ',', '.') }} % gegenüber {{ $dz['weeks'] }} Wochen davor{{ $dz['change'] <= config('freshradar_methodik.prices.opportunity.diesel_drop_pct') ? ' – Transportkosten sinken' : ($dz['change'] >= 5 ? ' – Transportkosten steigen' : '') }}</p>
             @endif
-            <p class="note" style="margin:6px 0 0">Quelle: EU-Kommission, Weekly Oil Bulletin (wöchentlich). Kostenhinweis, kein Teil des Risiko-Scores.</p>
+            <p class="note" style="margin:6px 0 0">Quelle: EU-Kommission, Weekly Oil Bulletin (wöchentlich). Der Anstieg über 4 Wochen fließt mit halbem Gewicht in „Preise &amp; Kosten“ ein; ein Rückgang verändert den Score nicht.</p>
         @endif
         </div>
 

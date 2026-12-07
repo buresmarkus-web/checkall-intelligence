@@ -191,11 +191,22 @@ class RiskEngine
             $missing[] = 'Strompreis: '.($p['gap'] ?? 'keine Daten');
         }
 
+        if (array_key_exists('diesel', $in)) {   // fehlt der Eingang ganz, wird Diesel nicht bewertet (ältere Aufrufer/Tests)
+            $d = $in['diesel'];
+            if (is_array($d) && ! isset($d['gap'])) {
+                $eff = $c['mode'] === 'absolute' ? abs((float) $d['change_pct']) : max(0.0, (float) $d['change_pct']);
+                $parts['diesel'] = $this->step($eff, $c['diesel_steps']) * $c['diesel_weight'];
+                $texts[] = sprintf('Diesel AT %s %% in %d Wochen (%s)', $this->signed((float) $d['change_pct']), $d['weeks'], $d['period']);
+            } else {
+                $missing[] = 'Dieselpreis: '.($d['gap'] ?? 'keine Daten');
+            }
+        }
+
         $asof = is_array($hicp) ? ($hicp['period'] ?? null) : null;
         if ($parts === []) {
-            return $this->gap(implode('; ', $missing), 'Eurostat HICP, EZB, aWATTar');
+            return $this->gap(implode('; ', $missing), 'Eurostat HICP, EZB, aWATTar, EU Oil Bulletin');
         }
-        $d = $this->ok(array_sum($parts), implode('; ', $texts), 'Eurostat HICP, EZB, aWATTar', $asof);
+        $d = $this->ok(array_sum($parts), implode('; ', $texts), 'Eurostat HICP, EZB, aWATTar, EU Oil Bulletin', $asof);
         if ($missing !== []) {
             $d['status'] = 'partial';
             $d['missing'] = $missing;
@@ -438,6 +449,11 @@ class RiskEngine
         $p = $in['power'] ?? null;
         if (is_array($p) && ! isset($p['gap']) && (float) $p['change_pct'] <= $c['power_drop_pct']) {
             $o[] = sprintf('Strompreis AT %s %% (Vorschau ggü. 7 Tage) – günstigere Kühlung und Lagerung', $this->signed((float) $p['change_pct']));
+        }
+
+        $dz = $in['diesel'] ?? null;
+        if (is_array($dz) && ! isset($dz['gap']) && (float) $dz['change_pct'] <= $c['diesel_drop_pct']) {
+            $o[] = sprintf('Diesel AT %s %% in %d Wochen – sinkende Transportkosten', $this->signed((float) $dz['change_pct']), $dz['weeks']);
         }
 
         return $o;

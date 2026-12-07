@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Methodik 3.3.0: Dieselpreis im Score, öffentliche Startseite mit Datenbasis – 2026-12-07
+- **Dieselpreis AT geht in „Preise & Kosten“ ein**: Anstieg der neuesten Woche gegenüber 4 Wochen davor, ab 2 % = 1, ab 4 % = 2, ab 8 % = 3 Punkte, mal Gewicht 0,5 (wirkt auf alle Sorten gleich, soll die Dimension nicht dominieren). Rückgang ändert den Score nicht und erscheint als Einkaufschance (ab −5 %). Wochenwert älter als 21 Tage oder weniger als 5 Wochen Verlauf = Datenlücke („Fehlt noch: Dieselpreis“), nie 0. Alle Werte in `prices` (`diesel_*`), dargestellt auf der Methodik-Seite (Admin) und im Text der Dimension.
+- **Methodik-Seite (Admin)** zeigt jetzt alle Preisbestandteile mit ihren Schwellen (Verbraucherpreise, Wechselkurs, Strom, Diesel) und die Einkaufschancen-Schwellen aus 3.2.0 (waren dort noch nicht aufgeführt).
+- **Öffentliche Startseite** (ohne Anmeldung): neuer Abschnitt „Viele Quellen. Eine klare Bewertung.“ mit Zahlen und Balken (angebunden / in der Berechnung / Referenz), den vier Schritten Lage, Anfälligkeit, Wichtigkeit, Handlung und dem Versprechen „keine erfundenen Zahlen“. Keine Quellennamen, kein Datenbankzugriff (Zahlen aus der Konfiguration).
+
 ## Datenlücken und Exporte ohne Quellennamen – 2026-12-07
 - Für Kunden nennen Datenlücken nur noch, **was** fehlt (z. B. „Wetterwarnungen“, „Wechselkurse“), nicht **wer** es liefert (zentral `Labels::neutral()`; angewendet auf Überblick, Heute, Entscheidungen, Sortenseite, Wetter, Markt). Die Quellennamen sehen nur Administratoren (Admin → Datenquellen, Detailansicht). Auf „Heute“ steht statt der Quellenliste nur noch die Anzahl der Quellen mit Verzug.
 - **Alle Exporte** tragen das CHECKALL-Logo (PDF: Kopf mit Zeichen und Schriftzug; CSV: erste Zeile „✓ CHECKALL Intelligence“), nennen **keine Quellen**, sagen „Es werden keine Zahlen erfunden“ (Lücken gekennzeichnet, nie 0) und beschreiben die Methodik der Berechnung (Lage, Anfälligkeit, Wichtigkeit, Handlung, dünne Datenbasis = „Unklar“).
