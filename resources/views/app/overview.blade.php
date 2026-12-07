@@ -34,7 +34,7 @@
         @php($u = $r['urgency'] ?? 'data')
         <a class="row" href="{{ route('app.product', $x['product']->key) }}">
             <div class="who"><b>{{ trim(($x['product']->icon ?? '').' '.$x['product']->name_de) }}</b><small>{{ $x['product']->family }}</small></div>
-            <div class="state">@include('partials.level-chip', ['level' => $r['level'] ?? 'unclear']) @include('partials.trend', ['trend' => $trends[$x['product']->id] ?? null])<small>{{ $r['headline'] ?? '' }}</small></div>
+            <div class="state">@include('partials.level-chip', ['level' => $r['level'] ?? 'unclear']) @include('partials.trend', ['trend' => $trends[$x['product']->id] ?? null])<small>{{ \App\Modules\FreshRadar\Risk\Labels::neutral($r['headline'] ?? '') }}</small></div>
             <div class="cell"><small>Herkunft jetzt</small>
                 @if (! empty($r['region']))<b>{{ Labels::flag($r['region']['country'] ?? null) }} {{ $r['region']['label'] }}</b>@else<b>–</b>@endif</div>
             <div class="cell"><small>Wichtigkeit · Anfälligkeit</small><b>{{ Labels::IMPACT[$r['impact']['level'] ?? ''] ?? '–' }} · {{ ucfirst($r['vulnerability']['label'] ?? '–') }}</b></div>

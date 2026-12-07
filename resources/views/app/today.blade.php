@@ -37,7 +37,7 @@
                 <div><span class="chip" style="background:{{ $kind[$c['kind']][1] }}18;color:{{ $kind[$c['kind']][1] }}">{{ $kind[$c['kind']][0] }}</span></div>
                 <div class="cell"><b>{{ Labels::LEVEL[$c['from']] ?? $c['from'] }} → {{ Labels::LEVEL[$c['to']] ?? $c['to'] }}</b>
                     @if ($c['urgency_from'] !== $c['urgency_to'])<small>Handlung: {{ Labels::URGENCY[$c['urgency_from']] ?? '–' }} → {{ Labels::URGENCY[$c['urgency_to']] ?? '–' }}</small>@endif</div>
-                <div class="cell"><small>{{ $c['row']['r']['headline'] ?? '' }}</small></div>
+                <div class="cell"><small>{{ \App\Modules\FreshRadar\Risk\Labels::neutral($c['row']['r']['headline'] ?? '') }}</small></div>
             </a>
         @endforeach
         </div>
@@ -54,7 +54,7 @@
             <a class="item" href="{{ route('app.product', $x['product']->key) }}">
                 <h3><span class="dot" style="background:{{ $urgColor[$r['urgency']] }}"></span>{{ trim(($x['product']->icon ?? '').' '.$x['product']->name_de) }}</h3>
                 <div>@include('partials.level-chip', ['level' => $r['level'] ?? 'unclear']) <span class="meta">{{ Labels::URGENCY[$r['urgency']] }}</span></div>
-                <p>{{ $r['headline'] ?? '' }}</p>
+                <p>{{ \App\Modules\FreshRadar\Risk\Labels::neutral($r['headline'] ?? '') }}</p>
             </a>
         @endforeach
         </div>
@@ -119,8 +119,8 @@
         <h2 class="sec">Datenlage</h2>
         <div class="panel">
             @if (($counts['unclear'] ?? 0) > 0)<p style="margin:0 0 6px">{{ $counts['unclear'] }} Sorten sind „Unklar“, weil Daten fehlen – das ist keine Entwarnung.</p>
-                @foreach ($why as $label => $w)<p class="note" style="margin:0 0 4px">· {{ $label }}: bei {{ $w['n'] }} dieser Sorten nicht belegt – meist: {{ $w['top'] }}</p>@endforeach@endif
-            @if ($staleSources)<p style="margin:0" class="note">Quellen mit Verzug oder Fehler: {{ implode(', ', $staleSources) }}.</p>@endif
+                @foreach ($why as $label => $w)<p class="note" style="margin:0 0 4px">· {{ $label }}: bei {{ $w['n'] }} dieser Sorten nicht belegt – meist: {{ \App\Modules\FreshRadar\Risk\Labels::neutral($w['top']) }}</p>@endforeach@endif
+            @if ($staleSources)<p style="margin:0" class="note">Einzelne Datenquellen liefern zurzeit verzögert oder nicht ({{ count($staleSources) }}). Die betroffenen Aussagen zeigen „Datenlücke“.</p>@endif
         </div>
     @endif
 @endif

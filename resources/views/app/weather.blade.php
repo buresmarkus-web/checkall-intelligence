@@ -27,7 +27,7 @@
             @foreach ($proj->countries() as $c)<path d="{{ $c['d'] }}" fill="#fff" stroke="#D7DCE2" stroke-width=".8" fill-rule="evenodd"><title>{{ $c['name'] }}</title></path>@endforeach
             @foreach ($map['points'] as $pt)
                 <g>
-                    <title>{{ $pt['label'] }}: {{ $pt['value'] === null ? 'Datenlücke ('.$pt['gap'].')' : number_format($pt['value'], 1, ',', '.').' '.$map['unit'] }}{{ $pt['products'] ? ' · '.implode(', ', array_slice($pt['products'], 0, 6)) : '' }}</title>
+                    <title>{{ $pt['label'] }}: {{ $pt['value'] === null ? 'Datenlücke ('.\App\Modules\FreshRadar\Risk\Labels::neutral($pt['gap']).')' : number_format($pt['value'], 1, ',', '.').' '.$map['unit'] }}{{ $pt['products'] ? ' · '.implode(', ', array_slice($pt['products'], 0, 6)) : '' }}</title>
                     <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="{{ $pt['active'] ? 9 : 5.5 }}" fill="{{ $pt['color'] }}" stroke="{{ $pt['active'] ? '#1D1D1F' : '#fff' }}" stroke-width="{{ $pt['active'] ? 2 : 1.5 }}"/>
                     @if ($pt['active'] && $pt['value'] !== null)<text x="{{ $pt['x'] }}" y="{{ $pt['y'] + 21 }}" text-anchor="middle" class="wlabel">{{ number_format($pt['value'], 0, ',', '.') }}</text>@endif
                 </g>
@@ -44,7 +44,7 @@
         <details class="panel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Werte je Region ({{ count($map['points']) }})</summary>
             <div class="fc" style="margin-top:10px">
             @foreach ($map['points'] as $pt)
-                <div class="fcrow"><b>{{ $pt['label'] }}</b><span>{!! $pt['value'] === null ? '<span class="gap">Datenlücke · '.e($pt['gap']).'</span>' : e(number_format($pt['value'], 1, ',', '.').' '.$map['unit']) !!}{{ $pt['products'] ? ' · '.implode(', ', array_slice($pt['products'], 0, 5)) : '' }}</span></div>
+                <div class="fcrow"><b>{{ $pt['label'] }}</b><span>{!! $pt['value'] === null ? '<span class="gap">Datenlücke · '.e(\App\Modules\FreshRadar\Risk\Labels::neutral($pt['gap'])).'</span>' : e(number_format($pt['value'], 1, ',', '.').' '.$map['unit']) !!}{{ $pt['products'] ? ' · '.implode(', ', array_slice($pt['products'], 0, 5)) : '' }}</span></div>
             @endforeach
             </div>
         </details>
@@ -69,7 +69,7 @@
             <div class="fc">
             @foreach ($c['regions'] as $r)
                 @if (isset($r['gap']))
-                    <div class="fcrow"><b>{{ $r['label'] }}</b><span class="gap">Datenlücke · {{ $r['gap'] }}</span></div>
+                    <div class="fcrow"><b>{{ $r['label'] }}</b><span class="gap">Datenlücke · {{ \App\Modules\FreshRadar\Risk\Labels::neutral($r['gap']) }}</span></div>
                 @else
                     <div class="fcrow"><b>{{ $r['label'] }}</b>
                         <span>{{ number_format($r['tmin'], 0, ',', '.') }} bis {{ number_format($r['tmax'], 0, ',', '.') }} °C · Wind bis {{ $r['wind_kmh'] }} km/h
@@ -80,7 +80,7 @@
             </div>
             <p class="note">Vorhersage für 7 Tage, nicht amtlich. Für dieses Land liefert MeteoAlarm keine Warnungen.</p>
         @else
-            <p class="gap">{{ $c['text'] }}</p>
+            <p class="gap">{{ \App\Modules\FreshRadar\Risk\Labels::neutral($c['text']) }}</p>
         @endif
 
         @if (! empty($c['regional']))

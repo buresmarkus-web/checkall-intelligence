@@ -18,8 +18,13 @@ table.t { width: 100%; border-collapse: collapse; margin-top: 8px; }
     use App\Modules\FreshRadar\Risk\Labels;
     $colors = Labels::LEVEL_COLOR;
 @endphp
+<table width="100%" style="margin-bottom:10px"><tr>
+    <td style="vertical-align:middle"><span style="display:inline-block;background:#0071E3;color:#fff;border-radius:5px;width:18px;height:18px;line-height:18px;text-align:center;font-weight:bold;font-size:12px">&#10003;</span>
+        <span style="font-size:13px;font-weight:bold;letter-spacing:-.01em;margin-left:4px">CHECKALL Intelligence</span></td>
+    <td style="text-align:right;color:#6E6E73;font-size:8px">checkall.at</td>
+</tr></table>
 <h1>Entscheidungen – Obst &amp; Gemüse</h1>
-<p class="meta">Sicht: {{ $roleLabel }} · Stand {{ $at ? $at->format('d.m.Y H:i') : 'nicht berechnet' }} · Methodik {{ $method }} · CHECKALL Intelligence</p>
+<p class="meta">Sicht: {{ $roleLabel }} · Stand {{ $at ? $at->format('d.m.Y H:i') : 'nicht berechnet' }} · Methodik {{ $method }}</p>
 
 <table class="kpi" width="100%"><tr>
     @foreach (['now' => 'Sofort prüfen', 'high' => 'Hohe Aufmerksamkeit', 'watch' => 'Beobachten', 'data' => 'Datenlage prüfen'] as $k => $label)
@@ -49,7 +54,9 @@ table.t { width: 100%; border-collapse: collapse; margin-top: 8px; }
 @endif
 
 <div class="foot">
-    Jede Zahl mit Quelle und Stand: MeteoAlarm, GDACS, Eurostat, EZB u. a. (Stand je Quelle siehe Datenquellen in der Anwendung). Fehlende Daten sind als „Datenlücke“ gekennzeichnet, nie als 0. KI-Hinweise sind nicht Teil dieser Bewertung.<br>
-    Erstellt am {{ $created->format('d.m.Y H:i') }} von {{ $user }} · checkall.at
+    <b style="color:#1D1D1F">Keine erfundenen Zahlen.</b> {{ $honesty }}<br>
+    <b style="color:#1D1D1F">Methodik {{ $method }}:</b>
+    @foreach ($methodLines as $m){{ $m }} @endforeach<br>
+    Erstellt am {{ $created->format('d.m.Y H:i') }} von {{ $user }} · CHECKALL Intelligence · checkall.at
 </div>
 </body></html>

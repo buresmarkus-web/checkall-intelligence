@@ -22,7 +22,7 @@
 @else
     <div class="hero2" style="background:{{ $col }}14">
         <div class="big" style="color:{{ $col }}">{{ Labels::LEVEL[$level] }}@if ($level !== 'unclear' && ($r['score'] ?? null) !== null)<span style="font-size:20px;font-weight:500;color:var(--muted)"> · Lage-Wert {{ round($r['score']) }} von 100</span>@endif</div>
-        <p class="headline">{{ $r['headline'] ?? '' }}</p>
+        <p class="headline">{{ \App\Modules\FreshRadar\Risk\Labels::neutral($r['headline'] ?? '') }}</p>
         <div class="trendrow">@include('partials.trend', ['trend' => $trend]) <span class="note">{{ $trend['label'] }}</span><span class="sparkbox">@include('partials.spark', ['series' => $series])</span><span class="note">Lage-Wert, letzte 7 Tage</span></div>
         @if (! empty($r['region_note']))<p class="note" style="margin:10px 0 0">ℹ️ {{ $r['region_note'] }}</p>@endif
     </div>
@@ -65,13 +65,13 @@
         <h2 class="sec">Preise</h2>
         <div class="dimgrid">@foreach ($extra['dims'] as $d)@include('partials.dim', ['d' => $d])@endforeach</div>
         @if (! empty($extra['refs']))<div class="refs" style="margin-top:12px">@foreach ($extra['refs'] as $x)@include('partials.ref', ['ref' => $x])@endforeach</div>
-        @else<div class="panel" style="margin-top:12px"><span class="gap">Datenlücke</span> <span class="note">– für diese Sorte liegen keine Preisangaben aus AMA, DG AGRI oder Statistik Austria vor.</span></div>@endif
+        @else<div class="panel" style="margin-top:12px"><span class="gap">Datenlücke</span> <span class="note">– für diese Sorte liegen keine Preisangaben vor.</span></div>@endif
 
         <h2 class="sec">Großhandel Deutschland <span class="note" style="font-weight:400">(BLE, wöchentlich)</span></h2>
         @php($ble = $extra['ble'] ?? null)
         <div class="panel">
         @if (! $ble)
-            <span class="gap">Datenlücke</span> <span class="note">– für diese Sorte liegt kein aktueller Großhandelspreis aus dem BLE-Bericht vor.</span>
+            <span class="gap">Datenlücke</span> <span class="note">– für diese Sorte liegt kein aktueller Großhandelspreis vor.</span>
         @else
             @php($u = ($ble->payload['unit'] ?? 'kg') === 'stueck' ? 'Stück' : 'kg')
             <p style="margin:0 0 8px"><b style="font-size:20px">{{ number_format($ble->value / 100, 2, ',', '.') }} €</b> <span class="note">je {{ $u }} · Durchschnitt der gemeldeten Sorten und Größen · {{ str_replace('-W', ' KW ', $ble->period) }}</span></p>
@@ -89,7 +89,7 @@
             <h2 class="sec">Weltmarktpreis Bananen <span class="note" style="font-weight:400">(IMF, monatlich)</span></h2>
             <div class="panel">
             @if (! $bn)
-                <span class="gap">Datenlücke</span> <span class="note">– Bananenpreis (IMF) noch nicht abgerufen.</span>
+                <span class="gap">Datenlücke</span> <span class="note">– Bananenpreis noch nicht abgerufen.</span>
             @else
                 <p style="margin:0 0 4px"><b style="font-size:20px">{{ number_format($bn['value'], 0, ',', '.') }} $</b> <span class="note">je Tonne · {{ \Illuminate\Support\Carbon::parse($bn['period'].'-01')->locale('de')->translatedFormat('F Y') }}</span></p>
                 <p style="margin:0">Vormonat {{ $bn['mom'] === null ? 'Datenlücke' : (($bn['mom'] > 0 ? '+' : '').number_format($bn['mom'], 1, ',', '.').' %') }} · Vorjahresmonat {{ $bn['yoy'] === null ? 'Datenlücke' : (($bn['yoy'] > 0 ? '+' : '').number_format($bn['yoy'], 1, ',', '.').' %') }}</p>
@@ -153,7 +153,7 @@
         @php($dz = $extra['diesel'] ?? null)
         <div class="panel">
         @if (! $dz)
-            <span class="gap">Datenlücke</span> <span class="note">– Dieselpreis (EU Oil Bulletin) noch nicht abgerufen.</span>
+            <span class="gap">Datenlücke</span> <span class="note">– Dieselpreis noch nicht abgerufen.</span>
         @else
             <p style="margin:0 0 4px"><b style="font-size:20px">{{ number_format($dz['latest'], 0, ',', '.') }} €</b> <span class="note">je 1.000 Liter inkl. Steuern · Woche {{ \Illuminate\Support\Carbon::parse($dz['period'])->format('d.m.Y') }}</span></p>
             @if ($dz['change'] !== null)
@@ -191,7 +191,7 @@
         @php($ra = $extra['rasff'])
         <div class="panel">
         @if (! $ra)
-            <span class="gap">Datenlücke</span> <span class="note">– RASFF noch nicht abgerufen oder kein Herkunftsland.</span>
+            <span class="gap">Datenlücke</span> <span class="note">– Lebensmittelwarnungen noch nicht abgerufen oder kein Herkunftsland.</span>
         @else
             @php($sp = $extra['rasffSplit'])
             @if (isset($ra->payload['items']))
@@ -217,7 +217,7 @@
         @php($e = $extra['eppo'])
         <div class="panel">
         @if (empty($e) || isset($e['gap']))
-            <span class="gap">Datenlücke</span> <span class="note">– {{ $e['gap'] ?? 'EPPO noch nicht abgerufen' }}</span>
+            <span class="gap">Datenlücke</span> <span class="note">– {{ \App\Modules\FreshRadar\Risk\Labels::neutral($e['gap'] ?? 'Pflanzenschutzdaten noch nicht abgerufen') }}</span>
         @else
             <p style="margin:0">{{ $e['count'] ?? 0 }} neu regulierte(r) Schädling(e) in den letzten 2 Jahren{{ ! empty($e['names']) ? ': '.implode(', ', array_slice($e['names'], 0, 5)) : '' }}.</p>
             <p class="note" style="margin:6px 0 0">Quelle: EPPO Global Database · Stand {{ $e['asof'] ?? '–' }}. Das ist eine Regulierungsliste, kein aktueller Befall.</p>

@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Datenlücken und Exporte ohne Quellennamen – 2026-12-07
+- Für Kunden nennen Datenlücken nur noch, **was** fehlt (z. B. „Wetterwarnungen“, „Wechselkurse“), nicht **wer** es liefert (zentral `Labels::neutral()`; angewendet auf Überblick, Heute, Entscheidungen, Sortenseite, Wetter, Markt). Die Quellennamen sehen nur Administratoren (Admin → Datenquellen, Detailansicht). Auf „Heute“ steht statt der Quellenliste nur noch die Anzahl der Quellen mit Verzug.
+- **Alle Exporte** tragen das CHECKALL-Logo (PDF: Kopf mit Zeichen und Schriftzug; CSV: erste Zeile „✓ CHECKALL Intelligence“), nennen **keine Quellen**, sagen „Es werden keine Zahlen erfunden“ (Lücken gekennzeichnet, nie 0) und beschreiben die Methodik der Berechnung (Lage, Anfälligkeit, Wichtigkeit, Handlung, dünne Datenbasis = „Unklar“).
+
 ## Rückweg Admin → Webseite – 2026-12-07
 - Im Admin-Bereich gibt es links ganz oben „Zur Webseite (Kundenansicht)“ und denselben Punkt im Benutzermenü (oben rechts). Dieselbe Anmeldung, keine neue nötig; die Seite sieht aus wie bei den Kunden.
 

@@ -26,23 +26,23 @@
         <div class="cell"><small>Importwert (12 Monate)</small>
             @if (isset($r['imports']['eur']))<b>{{ $eur($r['imports']['eur']) }}</b>
                 <small>{{ isset($r['imports']['tons']) ? $t($r['imports']['tons']) : 'Menge: '.$r['imports']['gap_qty'] }} · {{ $ym($r['imports']['from']) }}–{{ $ym($r['imports']['to']) }}</small>
-            @else<span class="gap">Datenlücke</span><small>{{ $r['imports']['gap'] }}</small>@endif</div>
+            @else<span class="gap">Datenlücke</span><small>{{ \App\Modules\FreshRadar\Risk\Labels::neutral($r['imports']['gap']) }}</small>@endif</div>
 
         <div class="cell"><small>AT-Ernte</small>
             @if (isset($r['harvest']['t']))<b>{{ $t($r['harvest']['t']) }}</b><small>Ernte {{ $r['harvest']['year'] }}</small>
-            @else<span class="gap">Datenlücke</span><small>{{ $r['harvest']['gap'] }}</small>@endif</div>
+            @else<span class="gap">Datenlücke</span><small>{{ \App\Modules\FreshRadar\Risk\Labels::neutral($r['harvest']['gap']) }}</small>@endif</div>
 
         <div class="cell"><small>Inlandsanteil am Angebot</small>
             @if (isset($r['share']['value']))
                 <b>{{ number_format($r['share']['value'] * 100, 0, ',', '.') }} %</b>
                 <div class="bar"><i style="width:{{ round($r['share']['value'] * 100) }}%;background:#0071E3"></i></div>
-            @else<span class="gap">Datenlücke</span><small>{{ $r['share']['gap'] ?? '' }}</small>@endif</div>
+            @else<span class="gap">Datenlücke</span><small>{{ \App\Modules\FreshRadar\Risk\Labels::neutral($r['share']['gap'] ?? '') }}</small>@endif</div>
 
         <div class="cell"><small>Herkunftskonzentration</small>
             @if (isset($r['hhi']['label']))
                 <b style="color:{{ $hcol[$r['hhi']['label']] }}">{{ ucfirst($r['hhi']['label']) }}</b>
                 <small>{{ $r['hhi']['partners'] }} Länder · @foreach (array_slice($r['hhi']['top'], 0, 2, true) as $iso => $sh){{ \App\Modules\FreshRadar\Risk\Labels::flag($iso) }} {{ round($sh * 100) }} %{{ ! $loop->last ? ' · ' : '' }}@endforeach</small>
-            @else<span class="gap">Datenlücke</span><small>{{ $r['hhi']['gap'] }}</small>@endif</div>
+            @else<span class="gap">Datenlücke</span><small>{{ \App\Modules\FreshRadar\Risk\Labels::neutral($r['hhi']['gap']) }}</small>@endif</div>
     </a>
 @endforeach
 </div>

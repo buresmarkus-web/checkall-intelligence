@@ -36,8 +36,8 @@
                 <h3><span class="dot" style="background:{{ $meta[$urg][0] }}"></span>{{ trim(($x['product']->icon ?? '').' '.$x['product']->name_de) }}</h3>
                 <div>@include('partials.level-chip', ['level' => $r['level'] ?? 'unclear'])
                     <span class="meta"> Wichtigkeit {{ Labels::IMPACT[$r['impact']['level'] ?? ''] ?? '–' }} · Anfälligkeit {{ $r['vulnerability']['label'] ?? '–' }}</span></div>
-                <p>{{ $r['headline'] ?? '' }}</p>
-                @foreach (array_slice($r['drivers'] ?? [], 0, 2) as $d)<p class="meta">• {{ $d['label'] }}: {{ $d['text'] }}</p>@endforeach
+                <p>{{ \App\Modules\FreshRadar\Risk\Labels::neutral($r['headline'] ?? '') }}</p>
+                @foreach (array_slice($r['drivers'] ?? [], 0, 2) as $d)<p class="meta">• {{ $d['label'] }}: {{ \App\Modules\FreshRadar\Risk\Labels::neutral($d['text']) }}</p>@endforeach
                 <p class="meta">
                     @if ($x['role']) Zuständig: {{ $roles[$x['role']] }} · @endif
                     @if (! empty($r['region'])) Herkunft jetzt: {{ Labels::flag($r['region']['country'] ?? null) }} {{ $r['region']['label'] }}@endif

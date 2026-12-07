@@ -9,6 +9,16 @@ use Dompdf\Options;
 /** Export der Entscheidungen: CSV (Excel, Semikolon, UTF-8 mit BOM) und PDF-Bericht (A4). Wird bei Abruf erzeugt, nicht gespeichert. */
 class DecisionExport
 {
+    /** Sätze für alle Exporte: keine Quellennamen, dafür Zusicherung und Methodik. */
+    public const HONESTY = 'Es werden keine Zahlen erfunden: Fehlen Daten, ist das als „Datenlücke“ gekennzeichnet (in der CSV leer mit Grund in der Spalte „Lücken“) und fließt nie als 0 oder Schätzwert in die Bewertung ein.';
+
+    public const METHOD = [
+        'Lage (0–100): aktuelle Signale aus Wetterwarnungen, globalen Ereignissen sowie Preisen und Kosten.',
+        'Anfälligkeit: dauerhafte Struktur der Sorte aus Importabhängigkeit, Logistik und Qualität/Haltbarkeit.',
+        'Wichtigkeit: Marktanteil, Herkunftskonzentration, Saison und Ersatzmöglichkeiten.',
+        'Handlung: ergibt sich aus Lage und Wichtigkeit. Ist die Datenbasis zu dünn, steht „Unklar“ bzw. „Datenlage prüfen“ – das ist keine Entwarnung.',
+    ];
+
     public const HEAD = ['Sorte', 'Familie', 'Lage', 'Lage-Wert', 'Handlung', 'Wichtigkeit', 'Anfälligkeit', 'Herkunft', 'Land', 'Stärkster Treiber', 'Datenlage', 'Lücken', 'Stand', 'Methodik'];
 
     public function __construct(private DecisionBoard $board) {}
@@ -18,7 +28,7 @@ class DecisionExport
     {
         return $this->board->rows($role)->map(function ($x) {
             $r = $x['r'];
-            $gaps = collect($r['dimensions'] ?? [])->flatMap(fn ($d) => $d['missing'] ?? [])->unique()->values()->all();
+            $gaps = collect($r['dimensions'] ?? [])->flatMap(fn ($d) => $d['missing'] ?? [])->map(fn ($g) => Labels::neutral($g))->unique()->values()->all();
             $driver = $r['drivers'][0] ?? null;
 
             return [
@@ -29,7 +39,7 @@ class DecisionExport
                 'impact' => Labels::IMPACT[$r['impact']['level'] ?? ''] ?? null,
                 'vulnerability' => $r['vulnerability']['label'] ?? null,
                 'region' => $r['region']['label'] ?? null, 'country' => $r['region']['country'] ?? null,
-                'driver' => $driver ? $driver['label'].': '.$driver['text'] : null,
+                'driver' => $driver ? $driver['label'].': '.Labels::neutral($driver['text']) : null,
                 'coverage' => $r['coverage_label'] ?? null, 'gaps' => $gaps,
                 'at' => $x['at'], 'method' => $r['methodology'] ?? null,
             ];
@@ -38,7 +48,16 @@ class DecisionExport
 
     public function csv(?string $role): string
     {
-        $out = "\xEF\xBB\xBF".$this->row(self::HEAD);
+        $at = \App\Modules\FreshRadar\Models\Score::max('calculated_at');
+        $roleLabel = $role ? DecisionBoard::ROLES[$role] : 'Alle';
+        $method = config('freshradar_methodik.version');
+        $out = "\xEF\xBB\xBF"
+            .$this->row(['✓ CHECKALL Intelligence'])
+            .$this->row(['Entscheidungen – Obst & Gemüse · Sicht: '.$roleLabel.' · Stand '.($at ? \Illuminate\Support\Carbon::parse($at)->timezone('Europe/Vienna')->format('d.m.Y H:i') : 'nicht berechnet').' · Methodik '.$method])
+            .$this->row([self::HONESTY])
+            .$this->row(['Methodik: '.implode(' ', self::METHOD)])
+            .$this->row([])
+            .$this->row(self::HEAD);
         foreach ($this->lines($role) as $l) {
             $out .= $this->row([
                 $l['name'], $l['family'], $l['level_label'], $l['score'] === null ? '' : (string) round((float) $l['score']), $l['urgency_label'],
@@ -62,7 +81,7 @@ class DecisionExport
             'lines' => $lines, 'counts' => $counts, 'roleLabel' => $role ? DecisionBoard::ROLES[$role] : 'Alle',
             'at' => $at ? \Illuminate\Support\Carbon::parse($at)->timezone('Europe/Vienna') : null,
             'method' => $lines[0]['method'] ?? config('freshradar_methodik.version'), 'user' => $user,
-            'created' => now('Europe/Vienna'),
+            'created' => now('Europe/Vienna'), 'honesty' => self::HONESTY, 'methodLines' => self::METHOD,
         ])->render();
 
         $opt = new Options;
