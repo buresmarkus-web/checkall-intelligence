@@ -15,7 +15,7 @@ class GdacsCollector implements Collector
 {
     public function collect(): array
     {
-        $response = Http::timeout(30)->retry(2, 2000, throw: false)
+        $response = Http::timeout(60)->retry(3, 3000, throw: false)
             ->get(config('freshradar.sources.gdacs.url'), [
                 'alertlevel' => 'Orange;Red',
                 'eventlist' => 'EQ;TC;FL;VO;DR;WF',

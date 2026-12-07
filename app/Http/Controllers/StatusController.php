@@ -19,8 +19,9 @@ class StatusController extends Controller
     {
         $problems = [];
         foreach (SourceStatus::all() as $s) {
-            if (config("freshradar.sources.{$s->key}.role") === 'score' && SourceStatus::isConnectable($s->key) && in_array($s->health(), ['error', 'stale', 'never'], true)) {
-                $problems[$s->key] = $s->health();
+            // Alarm erst, wenn die Daten zu alt sind – ein einzelner Fehlversuch bei vorhandenen aktuellen Daten ist kein Ausfall.
+            if (config("freshradar.sources.{$s->key}.role") === 'score' && SourceStatus::isConnectable($s->key) && $s->beyondTolerance()) {
+                $problems[$s->key] = $s->last_ok_at === null ? 'never' : 'stale';
             }
         }
         $latest = Score::max('calculated_at');

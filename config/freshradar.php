@@ -28,6 +28,9 @@ return [
             'provider' => 'EU / UN',
             'role' => 'score',
             'cadence_minutes' => 60,
+            // Der Dienst antwortet manchmal erst nach 25 s oder gar nicht. Laufende Katastrophen-Ereignisse ändern sich über Tage:
+            // Daten bis 12 Stunden gelten als aktuell (Stand wird angezeigt), darüber Datenlücke.
+            'max_age_minutes' => 720,
             'url' => 'https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH',
             'license' => 'Frei nutzbar mit Quellenangabe (Bedingungen auf gdacs.org vor Livebetrieb prüfen).',
             'collector' => \App\Modules\FreshRadar\Collectors\GdacsCollector::class,

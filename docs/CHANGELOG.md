@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## GDACS robuster, Alarm erst bei echtem Verzug, Methodik 3.1.3 – 2026-12-07
+- Der Dienst GDACS antwortet manchmal erst nach über 20 Sekunden. Abruf jetzt mit 60 s Zeitlimit und 3 Wiederholungen; Daten gelten bis 12 Stunden als aktuell (Stand wird angezeigt), darüber Datenlücke (Einstellung `max_age_minutes` je Quelle).
+- `/status` und damit der Uptime-Monitor melden nur noch, wenn die Daten über die zulässige Höchstdauer hinaus alt sind – ein einzelner Fehlversuch bei aktuellen Daten löst keinen Alarm aus. In Datenquellen bleibt der Fehler sichtbar.
+- Cron-Anstoß von cron-job.org getestet: Antwort `{"status":"ok","ran":2,"deferred":0,"calculated":true}`.
+
 ## Cron-Anstoß ohne Geheimnis – 2026-12-07
 - cron-job.org verbietet Zugangsdaten in Adresse, Header und Antwort (Nutzungsbedingungen § 7) und speichert Antworten samt Headern. Deshalb braucht `/cron/run` jetzt **keinen Token** mehr: nur fällige Quellen, höchstens ein echter Lauf je 4 Minuten für alle Aufrufer, Begrenzung je Absender, Antwort nur als Zählung, keine Cookies/Sitzung. Token bleibt optional möglich.
 

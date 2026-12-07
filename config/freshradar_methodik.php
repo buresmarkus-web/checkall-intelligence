@@ -6,7 +6,7 @@
  * Die Risikoberechnung ist reine Rechnung auf diesen Werten (kein Netzzugriff).
  */
 return [
-    'version' => '3.1.2',
+    'version' => '3.1.3',
     'since' => '2026-12-06',
 
     // Obergrenze je Dimension (Punktebudget). 'group': acute = aktuelles Signal, structural = dauerhafte Verwundbarkeit.

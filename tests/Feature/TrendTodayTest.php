@@ -470,4 +470,27 @@ class TrendTodayTest extends TestCase
         $this->get('/app/obst-gemuese/sorte/apfel')->assertOk()->assertDontSee('Geheim privat');
         $this->get('/app/obst-gemuese')->assertOk()->assertDontSee('Geheim privat');
     }
+
+    public function test_gdacs_data_within_12_hours_counts_as_current_and_a_single_failed_run_does_not_trigger_the_alarm(): void
+    {
+        $this->seedScores();
+        \App\Modules\FreshRadar\Models\SourceStatus::syncWithConfig();
+        foreach (\App\Modules\FreshRadar\Models\SourceStatus::all() as $s) {
+            $s->update(['status' => 'ok', 'last_ok_at' => now(), 'last_run_at' => now()]);
+        }
+        // GDACS: letzter Erfolg vor 5 Stunden, danach ein Fehlversuch
+        \App\Modules\FreshRadar\Models\SourceStatus::find('gdacs')->update(['status' => 'error', 'last_ok_at' => now()->subHours(5), 'last_run_at' => now(), 'last_error' => 'Zeitüberschreitung']);
+        $this->get('/status')->assertOk()->assertJson(['status' => 'ok', 'problems' => []]);
+
+        \App\Modules\FreshRadar\Models\SourceStatus::find('gdacs')->update(['last_ok_at' => now()->subHours(13)]);
+        $this->get('/status')->assertStatus(503)->assertJson(['problems' => ['gdacs' => 'stale']]);
+
+        // Eingang: 5 Stunden alte Ereignisdaten sind noch „frisch“, 13 Stunden nicht
+        \App\Modules\FreshRadar\Models\SourceStatus::find('gdacs')->update(['last_ok_at' => now()->subHours(5)]);
+        $in = (new \App\Modules\FreshRadar\Risk\InputBuilder(config('freshradar_methodik')))->build();
+        $this->assertArrayNotHasKey('gap', $in['apfel']['events']);
+        \App\Modules\FreshRadar\Models\SourceStatus::find('gdacs')->update(['last_ok_at' => now()->subHours(13)]);
+        $in = (new \App\Modules\FreshRadar\Risk\InputBuilder(config('freshradar_methodik')))->build();
+        $this->assertArrayHasKey('gap', $in['apfel']['events']);
+    }
 }

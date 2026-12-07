@@ -46,6 +46,18 @@ class SourceStatus extends Model
         return config("freshradar.sources.$key.credential_optional") ? 'optional' : 'missing';
     }
 
+    /** Wie alt dürfen die Daten höchstens sein? Standard: 3 Takte; je Quelle überschreibbar (`max_age_minutes`). */
+    public static function maxAgeMinutes(string $key): int
+    {
+        return (int) config("freshradar.sources.$key.max_age_minutes", 3 * (int) config("freshradar.sources.$key.cadence_minutes", 60));
+    }
+
+    /** true, wenn es nie Daten gab oder der letzte Erfolg älter als die zulässige Höchstdauer ist (ein einzelner Fehlversuch genügt nicht). */
+    public function beyondTolerance(): bool
+    {
+        return $this->last_ok_at === null || $this->last_ok_at->lt(now()->subMinutes(static::maxAgeMinutes($this->key)));
+    }
+
     /** current | stale | error | never | not_connected – „veraltet“ = letzter Erfolg älter als 3 Takte. */
     public function health(): string
     {

@@ -368,9 +368,7 @@ class InputBuilder
 
     private function fresh(string $source, CarbonInterface $at): bool
     {
-        $cad = (int) config("freshradar.sources.$source.cadence_minutes", 60);
-
-        return $at->gte($this->now->copy()->subMinutes($cad * 3));
+        return $at->gte($this->now->copy()->subMinutes(\App\Modules\FreshRadar\Models\SourceStatus::maxAgeMinutes($source)));
     }
 
     private function monthsAgo(string $period): int
