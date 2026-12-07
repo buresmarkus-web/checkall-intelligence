@@ -33,7 +33,7 @@
         @foreach ($blips as [$deg, $r, $color])
             @php($x = 50 + $r * sin(deg2rad($deg)))
             @php($y = 50 - $r * cos(deg2rad($deg)))
-            <i class="r-blip" style="left:{{ round($x, 2) }}%;top:{{ round($y, 2) }}%;--c:{{ $color }};animation-delay:{{ round($deg / 360 * $period, 2) }}s"></i>
+            <i class="r-blip {{ ['#FF453A' => 'is-red', '#FFD60A' => 'is-amber'][$color] ?? 'is-green' }}" style="left:{{ round($x, 2) }}%;top:{{ round($y, 2) }}%;--c:{{ $color }};animation-delay:{{ round($deg / 360 * $period, 2) }}s"></i>
         @endforeach
         <b class="r-core"></b>
     </div>

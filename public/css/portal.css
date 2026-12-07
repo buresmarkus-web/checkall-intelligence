@@ -95,3 +95,10 @@ footer .links{display:flex;gap:24px}
 @keyframes r-spin{to{transform:rotate(360deg)}}
 @keyframes r-blip{0%{opacity:0;transform:scale(.5)}2%{opacity:1;transform:scale(1.7)}14%{opacity:.9;transform:scale(1)}58%{opacity:.18;transform:scale(.9)}100%{opacity:0;transform:scale(.8)}}
 @media (prefers-reduced-motion:reduce){.r-sweep{animation:none;transform:rotate(200deg)}.r-blip{animation:none;opacity:.9}}
+
+/* Handlungsmarken am Radar: Rot = Handlung erforderlich (Blitz + Welle), Gelb = Hinweis (kleines Warndreieck), Grün = ruhig */
+.r-blip.is-red::after{content:"";position:absolute;left:13px;top:-17px;width:17px;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1 3 14h7.5L9 23l12-14h-8z' fill='%23FF6A5E' stroke='%23FFE3E0' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 0 5px rgba(255,69,58,.95))}
+.r-blip.is-red::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid #FF453A;opacity:0;animation:r-ripple var(--period) linear infinite;animation-delay:inherit}
+.r-blip.is-amber::after{content:"";position:absolute;left:12px;top:-12px;width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 22.5 20.5h-21z' fill='%23FFD60A' stroke='%23FFD60A' stroke-width='1.5' stroke-linejoin='round'/%3E%3Crect x='11' y='9' width='2' height='6' rx='1' fill='%23332A00'/%3E%3Ccircle cx='12' cy='17.6' r='1.25' fill='%23332A00'/%3E%3C/svg%3E") no-repeat center/contain;opacity:.9}
+@keyframes r-ripple{0%{opacity:0;transform:scale(1)}2%{opacity:.95}24%{opacity:0;transform:scale(4.2)}100%{opacity:0;transform:scale(4.2)}}
+@media (prefers-reduced-motion:reduce){.r-blip.is-red::before{animation:none;opacity:0}}
