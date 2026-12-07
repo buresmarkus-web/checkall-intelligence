@@ -21,15 +21,19 @@ use Illuminate\Http\Request;
 /** Benutzerseite (Lesezugriff). Alle angemeldeten Benutzer sehen derzeit alle Dashboards; Einschränkungen folgen später. */
 class AppController extends Controller
 {
-    public function home()
+    public function home(Request $request)
     {
-        $available = collect(config('radars'))->where('status', 'available');
-        // Nur eine Warengruppe verfügbar: direkt dorthin, sonst Auswahl.
-        if ($available->count() === 1 && ! empty($available->first()['home'])) {
-            return redirect()->route($available->first()['home']);
+        $user = $request->user();
+        $all = collect(config('radars'));
+        // Verfügbare Radare nur, wenn freigeschaltet; geplante Radare bleiben als Vorschau sichtbar.
+        $allowed = $all->filter(fn ($r) => $r['status'] === 'planned' || $user->canSeeRadar($r['key']))->values();
+        $open = $allowed->filter(fn ($r) => $r['status'] !== 'planned' && ! empty($r['home']));
+        // Genau ein freigeschaltetes Radar: direkt dorthin, sonst Auswahl.
+        if ($open->count() === 1) {
+            return redirect()->route($open->first()['home']);
         }
 
-        return view('app.home', ['radars' => collect(config('radars'))]);
+        return view('app.home', ['radars' => $allowed, 'noneOpen' => $open->isEmpty(), 'denied' => session('radar_denied')]);
     }
 
     public function today(Request $request, DecisionBoard $board, TrendService $trend, WeatherBoard $weather)

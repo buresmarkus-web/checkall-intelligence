@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'active'])]
+#[Fillable(['name', 'email', 'password', 'role', 'active', 'radars'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -38,6 +38,21 @@ class User extends Authenticatable implements FilamentUser
         ));
     }
 
+    /** Schlüssel der Radare, die dieses Konto sehen darf. Administratoren: alle. Benutzer: nur die vom Administrator angehakten. */
+    public function radarKeys(): array
+    {
+        if ($this->isAdmin()) {
+            return array_column(config('radars'), 'key');
+        }
+
+        return array_values(array_filter((array) $this->radars, 'is_string'));
+    }
+
+    public function canSeeRadar(string $key): bool
+    {
+        return $this->active && in_array($key, $this->radarKeys(), true);
+    }
+
     public function isAdmin(): bool
     {
         return $this->active && $this->role === 'admin';
@@ -54,6 +69,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'active' => 'boolean',
+            'radars' => 'array',
         ];
     }
 }

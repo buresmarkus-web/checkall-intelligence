@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Radar-Auswahl je Benutzer – 2026-12-07
+- Neue Spalte `users.radars` (Liste der freigeschalteten Radare). **Administratoren sehen immer alle.** Benutzer sehen nur angehakte Radare; leer oder nicht gesetzt = keines (nie „alles“). Bestehende Benutzer behalten das FreshRadar.
+- Admin → Benutzer: Checkboxen „Sichtbare Radare“ beim Anlegen und Bearbeiten (nur bei Rolle Benutzer; Radare „in Planung“ können vorab angehakt werden). Auch beim **Freischalten einer Zugangsanfrage** wählbar (Standard: FreshRadar). In der Benutzerliste steht je Person, welche Radare sie sieht.
+- Prüfung vor jeder Seite des Radars (`RadarAccess`-Prüfung); ohne Freischaltung Weiterleitung zur Startseite mit Hinweis. Umschalter und Startseite zeigen nur freigeschaltete Radare; ist nur eines freigeschaltet, geht es direkt hinein. Konto und Passwort bleiben immer erreichbar.
+
 ## Radar-Grafik auf der öffentlichen Startseite – 2026-12-07
 - Unter dem Titel dreht sich ein Radar (reines CSS, kein Skript): Suchstrahl, Ringe, Signale in Grün/Gelb/Rot, die beim Überstreichen aufleuchten. Rot trägt einen Blitz mit Welle (Handlung erforderlich), Gelb ein kleines Warndreieck (Hinweis), Grün bleibt ruhig. Reine Dekoration (kein Messwert, `aria-hidden`); bei „Bewegung reduzieren“ steht sie still.
 

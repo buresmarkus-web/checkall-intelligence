@@ -202,8 +202,16 @@ class UserAreaTest extends TestCase
     public function test_group_picker_appears_when_a_second_group_becomes_available(): void
     {
         config(['radars' => array_map(fn ($r) => $r['key'] === 'energy' ? ['status' => 'available', 'home' => 'app.overview'] + $r : $r, config('radars'))]);
-        $this->actingAs(User::factory()->member()->create());
+        $this->actingAs(User::factory()->member()->create(['radars' => ['fresh', 'energy']]));
         $this->get('/app')->assertOk()->assertSee('Warengruppen')->assertSee('Energie');
         $this->get('/app/obst-gemuese/sorten')->assertSee('aria-label="Warengruppe"', false);
+    }
+
+    public function test_group_picker_shows_only_the_radars_released_for_the_account(): void
+    {
+        config(['radars' => array_map(fn ($r) => $r['key'] === 'energy' ? ['status' => 'available', 'home' => 'app.overview'] + $r : $r, config('radars'))]);
+        $this->actingAs(User::factory()->member()->create(['radars' => ['fresh']]));
+        $this->get('/app')->assertRedirect(route('app.today'));                                  // nur eines freigeschaltet: direkt hinein
+        $this->get('/app/obst-gemuese/sorten')->assertDontSee('aria-label="Warengruppe"', false)->assertDontSee('Energie');
     }
 }

@@ -10,7 +10,8 @@
 <body>
 @php
     $radars = collect(config('radars'));
-    $available = $radars->where('status', 'available');
+    // Umschalter nur mit den Radaren, die für dieses Konto freigeschaltet sind.
+    $available = $radars->where('status', 'available')->filter(fn ($r) => auth()->user()?->canSeeRadar($r['key']));
     // Aktuelle Warengruppe aus der Radar-Registry (heute nur Obst & Gemüse).
     $current = $radars->firstWhere('key', $radarKey ?? 'fresh');
     // Hauptmenü: wenige Punkte. Zusammengehöriges liegt hinter einem Umschalter (Sorten, Regionen).

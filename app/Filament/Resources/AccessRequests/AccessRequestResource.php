@@ -74,8 +74,12 @@ class AccessRequestResource extends Resource
                     ->visible(fn (AccessRequest $r) => $r->status === 'new')
                     ->modalHeading('Zugang freischalten')
                     ->modalDescription(fn (AccessRequest $r) => "Für {$r->name} ({$r->email}) wird ein Konto angelegt. Die Person erhält eine E-Mail mit einem Link und legt ihr Passwort selbst fest.")
-                    ->schema([Select::make('role')->label('Rolle')->options(['user' => 'Benutzer (nur Benutzerseite)', 'admin' => 'Administrator'])->default('user')->required()])
-                    ->action(fn (AccessRequest $record, array $data) => static::approve($record, $data['role'])),
+                    ->schema([
+                        Select::make('role')->label('Rolle')->options(['user' => 'Benutzer (nur Benutzerseite)', 'admin' => 'Administrator'])->default('user')->required()->live(),
+                        \Filament\Forms\Components\CheckboxList::make('radars')->label('Sichtbare Radare')->options(\App\Filament\Resources\Users\UserResource::radarOptions())->default(['fresh'])->columns(2)
+                            ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('role') !== 'admin'),
+                    ])
+                    ->action(fn (AccessRequest $record, array $data) => static::approve($record, $data['role'], $data['radars'] ?? ['fresh'])),
                 Action::make('reject')->label('Ablehnen')->icon('heroicon-o-x-circle')->color('danger')
                     ->visible(fn (AccessRequest $r) => $r->status === 'new')
                     ->modalHeading('Anfrage ablehnen')->modalDescription('Es wird keine E-Mail gesendet. Der Grund bleibt nur intern.')
@@ -92,14 +96,15 @@ class AccessRequestResource extends Resource
     }
 
     /** Konto anlegen und Einladung senden. Bei Mailproblem wird der Link angezeigt, damit der Administrator ihn selbst weitergeben kann. */
-    public static function approve(AccessRequest $r, string $role): void
+    public static function approve(AccessRequest $r, string $role, array $radars = ['fresh']): void
     {
         if (User::where('email', $r->email)->exists()) {
             Notification::make()->danger()->title('Für diese E-Mail-Adresse gibt es schon ein Konto')->body('Bitte unter „Benutzer“ prüfen. Die Anfrage bleibt offen.')->send();
 
             return;
         }
-        $user = User::create(['name' => $r->name, 'email' => $r->email, 'password' => Str::random(48), 'role' => in_array($role, ['user', 'admin'], true) ? $role : 'user', 'active' => true]);
+        $user = User::create(['name' => $r->name, 'email' => $r->email, 'password' => Str::random(48), 'role' => in_array($role, ['user', 'admin'], true) ? $role : 'user', 'active' => true,
+            'radars' => array_values(array_intersect($radars, array_column(config('radars'), 'key')))]);
         $token = Password::broker('invitations')->createToken($user);
         $url = route('password.reset', ['token' => $token, 'email' => $user->email, 'einladung' => 1]);
         $r->update(['status' => 'approved', 'user_id' => $user->id, 'handled_by' => auth()->id(), 'handled_at' => now()]);

@@ -11,6 +11,7 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -47,9 +48,18 @@ class UserResource extends Resource
                 ->minLength(10)
                 ->dehydrated(fn ($state) => filled($state))
                 ->helperText('Mindestens 10 Zeichen. Beim Bearbeiten leer lassen, wenn es gleich bleiben soll.'),
-            Select::make('role')->label('Rolle')->options(['user' => 'Benutzer (nur Benutzerseite)', 'admin' => 'Administrator (Benutzerseite und Admin)'])->default('user')->required(),
+            Select::make('role')->label('Rolle')->options(['user' => 'Benutzer (nur Benutzerseite)', 'admin' => 'Administrator (Benutzerseite und Admin)'])->default('user')->required()->live(),
+            CheckboxList::make('radars')->label('Sichtbare Radare')->options(static::radarOptions())->default(['fresh'])->columns(2)
+                ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('role') !== 'admin')
+                ->helperText('Nur angehakte Radare sieht die Person. Radare „in Planung“ schon jetzt anhaken = automatisch freigeschaltet, sobald sie starten. Administratoren sehen immer alle.'),
             Toggle::make('active')->label('Zugang aktiv')->default(true)->helperText('Aus = kann sich nicht mehr anmelden.'),
         ]);
+    }
+
+    /** @return array<string,string> Schlüssel => Anzeigename für die Checkboxen */
+    public static function radarOptions(): array
+    {
+        return collect(config('radars'))->mapWithKeys(fn ($r) => [$r['key'] => $r['name'].' – '.$r['subtitle'].($r['status'] === 'planned' ? ' (in Planung)' : '')])->all();
     }
 
     public static function table(Table $table): Table
@@ -61,6 +71,9 @@ class UserResource extends Resource
                 TextColumn::make('role')->label('Rolle')->badge()
                     ->formatStateUsing(fn ($state) => $state === 'admin' ? 'Administrator' : 'Benutzer')
                     ->color(fn ($state) => $state === 'admin' ? 'warning' : 'gray'),
+                TextColumn::make('radars')->label('Radare')->badge()->color('info')
+                    ->state(fn (User $r) => $r->isAdmin() ? ['alle'] : collect($r->radars ?? [])->map(fn ($k) => collect(config('radars'))->firstWhere('key', $k)['name'] ?? $k)->all())
+                    ->placeholder('keines'),
                 IconColumn::make('active')->label('Aktiv')->boolean(),
                 TextColumn::make('created_at')->label('Angelegt')->dateTime('d.m.Y')->timezone('Europe/Vienna'),
             ])

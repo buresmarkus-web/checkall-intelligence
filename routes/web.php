@@ -29,7 +29,7 @@ Route::middleware(['auth', ActiveUser::class])->prefix('app')->group(function ()
     Route::get('/', [AppController::class, 'home'])->name('app.home');
     Route::get('/konto', [\App\Http\Controllers\Portal\PasswordController::class, 'account'])->name('app.account');
     Route::post('/konto/passwort', [\App\Http\Controllers\Portal\PasswordController::class, 'change'])->middleware('throttle:10,1')->name('app.account.password');
-    Route::prefix('obst-gemuese')->group(function () {
+    Route::prefix('obst-gemuese')->middleware(\App\Http\Middleware\RadarAccess::class.':fresh')->group(function () {
         Route::get('/', [AppController::class, 'today'])->name('app.today');
         Route::get('/sorten', [AppController::class, 'overview'])->name('app.overview');
         Route::get('/entscheidungen', [AppController::class, 'decisions'])->name('app.decisions');
