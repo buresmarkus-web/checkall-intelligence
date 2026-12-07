@@ -34,6 +34,10 @@ class AiRunner
         if (Credentials::get('anthropic') === null) {
             return $this->fail($group, $function, 'error', 'Kein Anthropic-Zugang hinterlegt (Datenquellen → Zugang eintragen)');
         }
+        // Nach einem echten Fehlschlag nicht sofort wieder bezahlen: 2 Stunden Pause, höchstens 3 Fehlversuche je Tag (gilt nicht für „jetzt erzeugen“ von Hand).
+        if (! $force && ($wait = $this->backoff($group, $function)) !== null) {
+            return ['status' => 'skipped', 'message' => $wait, 'run' => null];
+        }
         $budget = (float) config('freshradar_ki.daily_budget_eur');
         if ($this->spentToday() >= $budget) {
             return $this->fail($group, $function, 'budget', sprintf('Tagesbudget von %s € erreicht – bis morgen keine weiteren KI-Läufe', number_format($budget, 2, ',', '.')));
@@ -83,6 +87,28 @@ class AiRunner
     }
 
     /** Heute (Wiener Zeit) verbrauchte Euro. */
+    /** Echte Fehlversuche (es wurde angefragt) – ohne „kein Zugang“ und „noch keine Berechnung“, bei denen nichts bezahlt wurde. */
+    private function realFailures(string $group, string $function)
+    {
+        return AiRun::where('group', $group)->where('function', $function)->where('status', 'error')
+            ->where('message', 'not like', 'Kein Anthropic-Zugang%')->where('message', 'not like', 'Noch keine Berechnung%');
+    }
+
+    /** @return ?string Hinweis, wenn noch pausiert wird */
+    private function backoff(string $group, string $function): ?string
+    {
+        $last = $this->realFailures($group, $function)->latest('started_at')->first();
+        if ($last && $last->started_at->gt(now()->subHours(2))) {
+            return 'Letzter Versuch fehlgeschlagen – nächster Versuch frühestens um '.$last->started_at->copy()->addHours(2)->timezone('Europe/Vienna')->format('H:i').' Uhr';
+        }
+        $today = $this->realFailures($group, $function)->where('started_at', '>=', now('Europe/Vienna')->startOfDay()->utc())->count();
+        if ($today >= 3) {
+            return 'Heute schon 3 Fehlversuche – weiterer Versuch erst morgen';
+        }
+
+        return null;
+    }
+
     public function spentToday(): float
     {
         return (float) AiRun::where('started_at', '>=', now('Europe/Vienna')->startOfDay()->utc())->sum('cost_eur');

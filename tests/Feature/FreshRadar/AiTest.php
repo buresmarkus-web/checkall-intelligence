@@ -257,4 +257,33 @@ class AiTest extends TestCase
             ->expectsOutputToContain('Tagesbudget erreicht')
             ->assertSuccessful();
     }
+
+    public function test_a_failed_attempt_pauses_the_job_for_two_hours_and_three_failures_stop_it_for_the_day_but_manual_runs_still_work(): void
+    {
+        $this->prepare();
+        $this->mockApi([new Response(500, [], 'x'), new Response(500, [], 'x'), new Response(500, [], 'x'), new Response(500, [], 'x'), new Response(500, [], 'x'), new Response(500, [], 'x')]);
+        $runner = app(AiRunner::class);
+
+        $this->assertSame('error', $runner->run('beeren', 'achtung')['status']);                      // echter Fehlschlag
+        $r = $runner->run('beeren', 'achtung');
+        $this->assertSame('skipped', $r['status']);                                                   // 2 Stunden Pause
+        $this->assertStringContainsString('frühestens um', $r['message']);
+        $this->assertSame('error', $runner->run('beeren', 'achtung', force: true)['status']);         // von Hand erlaubt
+
+        AiRun::where('group', 'beeren')->update(['started_at' => now()->subHours(3)]);              // Pause vorbei, aber heute schon 2 Fehlversuche
+        $this->assertSame('error', $runner->run('beeren', 'achtung')['status']);                      // 3. Versuch
+        AiRun::where('group', 'beeren')->update(['started_at' => now()->subHours(3)]);
+        $this->assertStringContainsString('3 Fehlversuche', $runner->run('beeren', 'achtung')['message']);
+    }
+
+    public function test_missing_key_never_blocks_later_runs_and_other_jobs_are_not_paused(): void
+    {
+        app(StammdatenImporter::class)->import();
+        app(ScoreRunner::class)->run();
+        $this->mockApi([$this->message([$this->toolUse('liefere_achtung', ['items' => []])], 'tool_use')]);
+
+        $this->assertSame('error', app(AiRunner::class)->run('beeren', 'achtung')['status']);        // kein Key
+        Credentials::set('anthropic', self::KEY);
+        $this->assertSame('ok', app(AiRunner::class)->run('beeren', 'achtung')['status']);            // sofort möglich, keine Pause
+    }
 }

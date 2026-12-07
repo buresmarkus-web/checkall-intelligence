@@ -2,6 +2,9 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## KI: nur bezahlen, wenn etwas fehlt – 2026-12-07
+- Jede Funktion je Warengruppe wird nur angefragt, wenn es keinen erfolgreichen Lauf innerhalb des Mindestabstands gibt (Achtung/Nachrichten 20 Stunden, Ausblick 72 Stunden). Neu: nach einem echten Fehlschlag 2 Stunden Pause und höchstens 3 Fehlversuche je Tag und Funktion, damit ein dauerhafter Fehler (z. B. abgelehnte oder abgeschnittene Antworten) nicht im 10-Minuten-Takt Kosten erzeugt. Fehlender Zugang und fehlende Berechnung zählen nicht. „Jetzt erzeugen“ von Hand bleibt möglich; das Tagesbudget gilt immer.
+
 ## Zeitdienst: drei Adressen, Hintergrundstart, AMA nur bei neuer Ausgabe – 2026-12-07
 - `/cron/run` startet den Datenabruf als Hintergrundprozess (Antwort in unter 1 s, kein Zeitlimit des Webservers); Ersatz im Aufruf, wenn der Hoster das nicht erlaubt. Neu: `/cron/ki` (KI-Läufe, nur Fälliges, Budget bleibt Obergrenze) und `/cron/backup` (täglich, höchstens alle 20 Stunden). Sperren in den Befehlen verhindern doppelte Läufe von Zeitdienst und GitHub.
 - AMA: Es wird täglich nur die Übersichtsseite geprüft; das PDF wird nur gelesen, wenn ein neuer Link erscheint (die AMA veröffentlicht etwa einmal im Monat).
