@@ -8,7 +8,11 @@
 return [
     // Zusätzlicher Anstoß von außen (siehe docs/DEPLOY.md): geheimer Token nur in der .env des Servers.
     // Abruf: je Quelle ein eigener Prozess (ein Abbruchfehler beendet nicht alle weiteren Quellen); im Test aus.
-    'collect' => ['isolate' => env('FRESHRADAR_ISOLATE', true), 'memory_limit' => '256M', 'retry_pause' => (int) env('FRESHRADAR_RETRY_PAUSE', 2)],
+    'collect' => [
+        'isolate' => env('FRESHRADAR_ISOLATE', true), 'memory_limit' => '256M', 'retry_pause' => (int) env('FRESHRADAR_RETRY_PAUSE', 2),
+        // Anstoß von außen startet die Arbeit als eigenen Hintergrundprozess (kein Zeitlimit des Webservers); ohne Möglichkeit läuft sie im Aufruf selbst.
+        'background' => env('FRESHRADAR_CRON_BACKGROUND', true), 'php_cli' => env('FRESHRADAR_PHP_CLI', '/usr/bin/php85'),
+    ],
     // Zugangsanfragen: Empfängerpostfach nur in der .env des Servers (nicht im Code, nicht auf der Seite sichtbar).
     'access' => ['notify_to' => env('FRESHRADAR_REQUEST_MAIL')],
     'cron' => ['token' => env('FRESHRADAR_CRON_TOKEN'), 'budget_seconds' => 20],
@@ -310,6 +314,7 @@ return [
             'website' => 'https://console.anthropic.com',
             'license' => 'Kostenpflichtig nach Verbrauch; Tagesbudget 2 € mit automatischer Abschaltung.',
             'credential' => 'anthropic',
+            'managed_by' => 'ki',   // wird unter „KI-Einschätzung“ gesteuert, kein Abruf in Datenquellen
             'not_connected' => 'Nur der Zugang wird hier eingetragen; die KI-Läufe (je Warengruppe Achtung, Ausblick, Nachrichten) steuerst du unter „KI-Einschätzung“. KI nur mit Quellenbeleg, nie im Score. Tagesbudget siehe config/freshradar_ki.php.',
             'howto' => 'Key in der Anthropic Console erzeugen, hier bei „Zugang eintragen“ hinterlegen.',
         ],

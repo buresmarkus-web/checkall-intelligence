@@ -64,10 +64,10 @@ class Datenquellen extends Page implements HasTable
                 TextColumn::make('health')->label('Status')->badge()
                     ->state(fn (SourceStatus $r) => $r->health())
                     ->formatStateUsing(fn (string $state) => match ($state) {
-                        'current' => 'Aktuell', 'stale' => 'Veraltet', 'error' => 'Fehler', 'not_connected' => 'Nicht verbunden', default => 'Noch nie abgerufen',
+                        'current' => 'Aktuell', 'stale' => 'Veraltet', 'error' => 'Fehler', 'not_connected' => 'Nicht verbunden', 'managed' => 'Eigener Bereich (KI-Einschätzung)', default => 'Noch nie abgerufen',
                     })
                     ->color(fn (string $state) => match ($state) {
-                        'current' => 'success', 'stale' => 'warning', 'error' => 'danger', 'not_connected' => 'danger', default => 'gray',
+                        'current' => 'success', 'stale' => 'warning', 'error' => 'danger', 'not_connected' => 'danger', 'managed' => 'info', default => 'gray',
                     }),
                 TextColumn::make('access')->label('Zugang')->badge()
                     ->state(fn (SourceStatus $r) => SourceStatus::keyState($r->key) ?? 'none')
@@ -90,8 +90,14 @@ class Datenquellen extends Page implements HasTable
                         return Credentials::origin($name) === 'env' ? 'aus der Server-Konfiguration' : 'in „Zugang eintragen“ hinterlegen';
                     }),
                 TextColumn::make('last_ok_at')->label('Letzte erfolgreiche Aktualisierung')
+                    // KI-Zeile: letzter erfolgreicher KI-Lauf statt eines Abrufs
+                    ->state(fn (SourceStatus $r) => config("freshradar.sources.{$r->key}.managed_by") === 'ki'
+                        ? \App\Modules\FreshRadar\Models\AiRun::where('status', 'ok')->latest('started_at')->value('started_at')
+                        : $r->last_ok_at)
                     ->dateTime('d.m.Y H:i', 'Europe/Vienna')->placeholder('Datenlücke – noch nie')
-                    ->description(fn (SourceStatus $r) => $r->last_ok_at?->diffForHumans()),
+                    ->description(fn (SourceStatus $r) => ($t = config("freshradar.sources.{$r->key}.managed_by") === 'ki'
+                        ? \App\Modules\FreshRadar\Models\AiRun::where('status', 'ok')->latest('started_at')->value('started_at')
+                        : $r->last_ok_at) ? \Illuminate\Support\Carbon::parse($t)->diffForHumans() : null),
                 TextColumn::make('records')->label('Gespeicherte Daten')
                     ->state(function (SourceStatus $r) {
                         $ok = Observation::where('source_key', $r->key)->where('status', 'ok')->count();

@@ -25,6 +25,17 @@ class AmaCollector implements Collector
             throw new RuntimeException('AMA: kein Marktbericht-Link auf der Übersichtsseite gefunden (Seitenaufbau geändert?)');
         }
 
+        // Die AMA veröffentlicht etwa einmal im Monat eine neue Ausgabe. Täglich wird nur die Übersichtsseite geprüft; das PDF wird nur
+        // gelesen, wenn ein neuer Link erscheint. Sonst gelten die gespeicherten Zeilen weiter (Stand = heutige Prüfung).
+        $known = \App\Modules\FreshRadar\Models\Observation::where('source_key', 'ama')->where('status', 'ok')->get()
+            ->filter(fn ($o) => ($o->payload['report'] ?? null) === $pdfUrl);
+        if ($known->isNotEmpty()) {
+            return $known->map(fn ($o) => [
+                'subject_type' => $o->subject_type, 'subject_key' => $o->subject_key, 'metric' => $o->metric, 'period' => $o->period,
+                'value' => $o->value, 'payload' => $o->payload,
+            ])->values()->all();
+        }
+
         $text = $this->pdfText($this->get($pdfUrl));
         $parsed = $this->parse($text);
         if ($parsed['items'] === []) {

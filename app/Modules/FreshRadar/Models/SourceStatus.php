@@ -61,6 +61,9 @@ class SourceStatus extends Model
     /** current | stale | error | never | not_connected – „veraltet“ = letzter Erfolg älter als 3 Takte. */
     public function health(): string
     {
+        if (config("freshradar.sources.{$this->key}.managed_by")) {
+            return 'managed';
+        }
         if (! static::isConnectable($this->key)) {
             return 'not_connected';
         }

@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Zeitdienst: drei Adressen, Hintergrundstart, AMA nur bei neuer Ausgabe – 2026-12-07
+- `/cron/run` startet den Datenabruf als Hintergrundprozess (Antwort in unter 1 s, kein Zeitlimit des Webservers); Ersatz im Aufruf, wenn der Hoster das nicht erlaubt. Neu: `/cron/ki` (KI-Läufe, nur Fälliges, Budget bleibt Obergrenze) und `/cron/backup` (täglich, höchstens alle 20 Stunden). Sperren in den Befehlen verhindern doppelte Läufe von Zeitdienst und GitHub.
+- AMA: Es wird täglich nur die Übersichtsseite geprüft; das PDF wird nur gelesen, wenn ein neuer Link erscheint (die AMA veröffentlicht etwa einmal im Monat).
+- Datenquellen: Die Zeile „Anthropic“ zeigt „Eigener Bereich (KI-Einschätzung)“ und den letzten KI-Lauf statt „Nicht verbunden / Datenlücke“.
+
 ## GDACS robuster, Alarm erst bei echtem Verzug, Methodik 3.1.3 – 2026-12-07
 - Der Dienst GDACS antwortet manchmal erst nach über 20 Sekunden. Abruf jetzt mit 60 s Zeitlimit und 3 Wiederholungen; Daten gelten bis 12 Stunden als aktuell (Stand wird angezeigt), darüber Datenlücke (Einstellung `max_age_minutes` je Quelle).
 - `/status` und damit der Uptime-Monitor melden nur noch, wenn die Daten über die zulässige Höchstdauer hinaus alt sind – ein einzelner Fehlversuch bei aktuellen Daten löst keinen Alarm aus. In Datenquellen bleibt der Fehler sichtbar.

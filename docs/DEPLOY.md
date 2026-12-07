@@ -24,9 +24,16 @@ Kein Cron beim Hosting → GitHub-Actions-Workflow mit `schedule:` ruft per SSH 
 Werden im Admin unter **Datenquellen → Zugang eintragen** hinterlegt (verschlüsselt mit `APP_KEY`, nur schreibend). `APP_KEY` darf nach dem ersten Eintragen nicht mehr geändert werden, sonst müssen die Zugänge neu eingetragen werden.
 
 ## Zuverlässiger Datenabruf (zusätzlich zu GitHub Actions)
-GitHub führt geplante Läufe bei Last verspätet oder gar nicht aus (beobachtet: 2 Läufe in 10 Stunden). Dann werden amtliche Wetterwarnungen und GDACS „veraltet“. Zwei Maßnahmen:
-1. Der Workflow „FreshRadar Datenabruf“ läuft alle 15 Minuten und holt nur fällige Quellen.
-2. Ein externer Zeitdienst (z. B. cron-job.org, kostenlos) ruft alle 10 Minuten `https://checkall.at/cron/run` auf (Methode GET, **kein Header, kein Token**). Die Nutzungsbedingungen solcher Dienste verbieten Zugangsdaten in Adresse, Header und Antwort; deshalb ist der Aufruf harmlos gebaut: nur fällige Quellen, höchstens ein echter Lauf je 4 Minuten für alle Aufrufer, Begrenzung je Absender, Antwort nur als Zählung, keine Cookies. Er startet fällige Quellen nur innerhalb von 20 Sekunden (`freshradar.cron.budget_seconds`; Zeitdienste brechen nach ca. 30 Sekunden ab, eine begonnene Quelle läuft trotzdem zu Ende), der Rest folgt beim nächsten Aufruf, danach wird neu berechnet. Optional kann mit `FRESHRADAR_CRON_TOKEN` ein Header-Token verlangt werden – für externe Zeitdienste nicht empfohlen.
+GitHub führt geplante Läufe bei Last verspätet oder gar nicht aus (beobachtet: 2 Läufe in 10 Stunden). Deshalb ruft ein kostenloser externer Zeitdienst (cron-job.org) drei Adressen auf. Die Nutzungsbedingungen solcher Dienste verbieten Zugangsdaten in Adresse, Header und Antwort – darum sind die Aufrufe **ohne Token**, Methode GET, **ohne Header**, und harmlos gebaut: Es passiert nur, was ohnehin fällig ist; höchstens ein echter Start je 4 Minuten; Begrenzung je Absender; Antwort nur als Status; keine Cookies.
+
+| Job | Adresse | Zeitplan | Wirkung |
+|---|---|---|---|
+| Datenabruf | `https://checkall.at/cron/run` | alle 10 Minuten | startet im Hintergrund `freshradar:collect` (nur fällige Quellen, je Quelle ein eigener Prozess) und danach die Berechnung |
+| KI | `https://checkall.at/cron/ki` | alle 10 Minuten, nur 06:00–08:59 Uhr | startet `freshradar:ki`: nur fällige Läufe (Mindestabstand), Tagesbudget 2 € bleibt Obergrenze; ohne KI-Zugang passiert nichts |
+| Sicherung | `https://checkall.at/cron/backup` | einmal täglich, z. B. 02:30 Uhr | startet `freshradar:backup`, höchstens alle 20 Stunden |
+
+Antworten: `gestartet` (Hintergrundprozess läuft), `ok` (im Aufruf erledigt, wenn der Hoster Hintergrundprozesse nicht erlaubt), `wait`/`busy` (gerade gelaufen), `aktuell`, `kein-zugang`, `nicht-moeglich`. Hintergrundprozesse schreiben ihr Protokoll nach `storage/logs/cron-spawn-<name>.log`. Läuft nichts im Hintergrund (Hoster sperrt `proc_open` oder das PHP-Programm `FRESHRADAR_PHP_CLI`, Standard `/usr/bin/php85`), arbeitet `/cron/run` innerhalb von 20 Sekunden im Aufruf (`freshradar.cron.budget_seconds`), `/cron/ki` höchstens einen Lauf, `/cron/backup` meldet `nicht-moeglich` (dann nur über GitHub).
+Der GitHub-Zeitplan bleibt als zweiter Weg bestehen; Sperren verhindern doppelte Läufe.
 Frische-Kontrolle: `https://checkall.at/status` (200 = frisch, 503 = Verzug).
 
 ## E-Mail (Zugangsanfragen, Passwort zurücksetzen, Einladungen)

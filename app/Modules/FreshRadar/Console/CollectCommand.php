@@ -22,6 +22,28 @@ class CollectCommand extends Command
         @ini_set('memory_limit', (string) config('freshradar.collect.memory_limit', '256M'));   // best effort; mancher Hoster erlaubt es nicht
         $failed = false;
 
+        // Läuft schon ein Gesamtabruf (z. B. vom Zeitdienst und von GitHub zugleich), startet kein zweiter.
+        $lock = null;
+        if (! $this->argument('source') && ! $this->option('inline')) {
+            $lock = \Illuminate\Support\Facades\Cache::lock('freshradar-collect', 1800);
+            if (! $lock->get()) {
+                $this->line('Ein Abruf läuft bereits – übersprungen.');
+
+                return self::SUCCESS;
+            }
+        }
+
+        try {
+            return $this->collectAll($runner, $keys, $isolate);
+        } finally {
+            $lock?->release();
+        }
+    }
+
+    private function collectAll(CollectorRunner $runner, array $keys, bool $isolate): int
+    {
+        $failed = false;
+
         foreach ($keys as $key) {
             if (! $this->option('force') && ! $runner->isDue($key)) {
                 $this->line("$key: nicht fällig");

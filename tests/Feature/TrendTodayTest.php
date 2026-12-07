@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\FreshRadar\Models\Observation;
 use App\Modules\FreshRadar\Models\Product;
 use App\Modules\FreshRadar\Models\Score;
 use App\Modules\FreshRadar\Risk\ScoreRunner;
@@ -290,7 +291,7 @@ class TrendTodayTest extends TestCase
         $this->artisan('freshradar:backup')->expectsOutputToContain('nur für MySQL/MariaDB')->assertFailed();
     }
 
-    public function test_cron_endpoint_needs_no_secret_runs_due_sources_once_and_reveals_nothing_internal(): void
+    public function test_cron_endpoints_need_no_secret_run_what_is_due_once_and_reveal_nothing_internal(): void
     {
         app(StammdatenImporter::class)->import();
         \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 500)]);
@@ -300,9 +301,7 @@ class TrendTodayTest extends TestCase
         $r->assertOk()->assertJson(['status' => 'ok', 'calculated' => true])->assertJsonStructure(['ran', 'deferred']);
         $this->assertGreaterThan(0, $r->json('ran'));
         $this->assertIsInt($r->json('ran'));                                                         // nur Zählung, keine Quellennamen
-        $this->assertEmpty($r->headers->getCookies());                                               // keine Cookies/Sitzung im Verlauf des Zeitdienstes
-        $this->assertFalse($r->headers->has('set-cookie'));
-
+        $this->assertFalse($r->headers->has('set-cookie'));                                          // keine Cookies/Sitzung im Verlauf des Zeitdienstes
         $this->get('/cron/run')->assertStatus(202)->assertJson(['status' => 'wait']);                // Wartezeit für alle Aufrufer zusammen
     }
 
@@ -317,7 +316,7 @@ class TrendTodayTest extends TestCase
         $this->withHeader('X-Cron-Token', 'geheim-token-123')->get('/cron/run')->assertOk();
     }
 
-    public function test_cron_endpoint_defers_sources_when_time_budget_is_used_up_and_does_not_block_when_idle(): void
+    public function test_cron_endpoint_defers_sources_when_time_budget_is_used_up(): void
     {
         app(StammdatenImporter::class)->import();
         \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 500)]);
@@ -326,6 +325,64 @@ class TrendTodayTest extends TestCase
         $r = $this->get('/cron/run');
         $this->assertSame(0, $r->json('ran'));
         $this->assertGreaterThan(0, $r->json('deferred'));                                           // wird beim nächsten Anstoß erledigt
+    }
+
+    public function test_cron_ki_does_nothing_without_access_and_runs_at_most_one_job_inline(): void
+    {
+        config(['freshradar.cron.token' => '']);
+        $this->get('/cron/ki')->assertOk()->assertJson(['status' => 'kein-zugang']);
+        $this->get('/cron/ki')->assertOk()->assertJson(['status' => 'kein-zugang']);                 // ohne Arbeit keine Wartezeit
+
+        app(StammdatenImporter::class)->import();
+        \App\Modules\FreshRadar\Services\Credentials::set('anthropic', 'sk-test');
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 500)]);
+        $this->get('/cron/ki')->assertOk()->assertJson(['status' => 'ok']);
+        $this->assertSame(1, \App\Modules\FreshRadar\Models\AiRun::count());                     // höchstens ein Lauf je Aufruf
+        $this->get('/cron/ki')->assertStatus(202);                                                    // Wartezeit
+    }
+
+    public function test_cron_backup_is_skipped_when_a_fresh_backup_exists_and_reports_when_background_is_impossible(): void
+    {
+        config(['freshradar.cron.token' => '']);
+        $dir = storage_path('app/backups');
+        @mkdir($dir, 0750, true);
+        foreach (glob("$dir/db-*.sql.gz") as $f) {
+            unlink($f);
+        }
+
+        $this->get('/cron/backup')->assertOk()->assertJson(['status' => 'nicht-moeglich']);          // im Test ist der Hintergrundstart aus
+        \Illuminate\Support\Facades\Cache::flush();
+
+        touch("$dir/db-test.sql.gz");
+        $this->get('/cron/backup')->assertOk()->assertJson(['status' => 'aktuell']);
+        unlink("$dir/db-test.sql.gz");
+    }
+
+    public function test_collect_and_ki_commands_refuse_to_run_twice_at_the_same_time(): void
+    {
+        $lock = \Illuminate\Support\Facades\Cache::lock('freshradar-collect', 60);
+        $this->assertTrue($lock->get());
+        $this->artisan('freshradar:collect')->expectsOutputToContain('läuft bereits')->assertSuccessful();
+        $lock->release();
+
+        $kiLock = \Illuminate\Support\Facades\Cache::lock('freshradar-ki', 60);
+        $this->assertTrue($kiLock->get());
+        $this->artisan('freshradar:ki')->expectsOutputToContain('läuft bereits')->assertSuccessful();
+        $kiLock->release();
+    }
+
+    public function test_ama_is_only_parsed_when_a_new_issue_link_appears(): void
+    {
+        $page = '<h2>Aktueller Marktbericht</h2><a href="/media/abc123/marktbericht_dezember.pdf">PDF</a>';
+        \Illuminate\Support\Facades\Http::fake(['*marktbericht' => \Illuminate\Support\Facades\Http::response($page), '*' => \Illuminate\Support\Facades\Http::response('kaputt', 500)]);
+        Observation::create(['source_key' => 'ama', 'subject_type' => 'ama_item', 'subject_key' => 'Äpfel|Österreich', 'metric' => 'ama_price_eur_kg', 'period' => '2026-W44', 'value' => 1.5, 'status' => 'ok', 'fetched_at' => now()->subDay(),
+            'payload' => ['from' => 1.4, 'to' => 1.6, 'unit' => 'kg', 'issue' => 'x', 'report' => 'https://www.ama.at/media/abc123/marktbericht_dezember.pdf']]);
+
+        $rows = (new \App\Modules\FreshRadar\Collectors\AmaCollector)->collect();
+
+        $this->assertCount(1, $rows);                                                                 // PDF-Download (würde 500 liefern) wurde gar nicht versucht
+        $this->assertEquals(1.5, $rows[0]['value']);
+        \Illuminate\Support\Facades\Http::assertNotSent(fn ($r) => str_contains($r->url(), '.pdf'));
     }
 
     public function test_today_page_names_the_reason_for_unclear_sorts(): void

@@ -6,9 +6,12 @@ use App\Http\Middleware\ActiveUser;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'portal')->name('portal');
-// Ohne Sitzung und Cookies (nichts davon soll im Verlauf eines Zeitdienstes landen).
-Route::get('/cron/run', \App\Http\Controllers\CronController::class)->middleware('throttle:20,1')->name('cron')
-    ->withoutMiddleware([\Illuminate\Session\Middleware\StartSession::class, \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class, \Illuminate\Cookie\Middleware\EncryptCookies::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class, \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class]);
+// Anstoß von außen (siehe CronController). Ohne Sitzung und Cookies: nichts davon soll im Verlauf eines Zeitdienstes landen.
+Route::middleware('throttle:20,1')->withoutMiddleware([\Illuminate\Session\Middleware\StartSession::class, \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class, \Illuminate\Cookie\Middleware\EncryptCookies::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class, \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])->group(function () {
+    Route::get('/cron/run', [\App\Http\Controllers\CronController::class, 'run'])->name('cron');
+    Route::get('/cron/ki', [\App\Http\Controllers\CronController::class, 'ki'])->name('cron.ki');
+    Route::get('/cron/backup', [\App\Http\Controllers\CronController::class, 'backup'])->name('cron.backup');
+});
 Route::get('/status', \App\Http\Controllers\StatusController::class)->name('status');
 
 Route::post('/zugang-anfragen', [\App\Http\Controllers\Portal\AccessRequestController::class, 'store'])->middleware('throttle:5,60')->name('access.request');
