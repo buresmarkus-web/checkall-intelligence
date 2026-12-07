@@ -290,38 +290,42 @@ class TrendTodayTest extends TestCase
         $this->artisan('freshradar:backup')->expectsOutputToContain('nur für MySQL/MariaDB')->assertFailed();
     }
 
-    public function test_cron_endpoint_is_hidden_without_token_checks_header_and_runs_due_sources(): void
+    public function test_cron_endpoint_needs_no_secret_runs_due_sources_once_and_reveals_nothing_internal(): void
     {
         app(StammdatenImporter::class)->import();
         \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 500)]);
+        config(['freshradar.cron.token' => '', 'freshradar.cron.budget_seconds' => 600]);
 
-        config(['freshradar.cron.token' => '']);
-        $this->get('/cron/run')->assertNotFound();
+        $r = $this->get('/cron/run');
+        $r->assertOk()->assertJson(['status' => 'ok', 'calculated' => true])->assertJsonStructure(['ran', 'deferred']);
+        $this->assertGreaterThan(0, $r->json('ran'));
+        $this->assertIsInt($r->json('ran'));                                                         // nur Zählung, keine Quellennamen
+        $this->assertEmpty($r->headers->getCookies());                                               // keine Cookies/Sitzung im Verlauf des Zeitdienstes
+        $this->assertFalse($r->headers->has('set-cookie'));
 
-        config(['freshradar.cron.token' => 'geheim-token-123', 'freshradar.cron.budget_seconds' => 40]);
-        $this->get('/cron/run')->assertForbidden();
-        $this->get('/cron/run?token=geheim-token-123')->assertForbidden();                              // nur Header, nicht Adresse
-        $this->withHeader('X-Cron-Token', 'falsch')->get('/cron/run')->assertForbidden();
-
-        $r = $this->withHeader('X-Cron-Token', 'geheim-token-123')->get('/cron/run');
-        $r->assertOk()->assertJson(['status' => 'ok'])->assertJsonStructure(['ran', 'deferred', 'calculated']);
-        $this->assertNotEmpty($r->json('ran'));                                                         // alle Quellen waren fällig
-        $this->assertTrue($r->json('calculated'));
-        $this->assertStringNotContainsString('geheim-token-123', $r->getContent());
-
-        // zweiter Aufruf direkt danach: nichts mehr fällig
-        $this->withHeader('X-Cron-Token', 'geheim-token-123')->get('/cron/run')->assertOk()->assertJson(['ran' => []]);
+        $this->get('/cron/run')->assertStatus(202)->assertJson(['status' => 'wait']);                // Wartezeit für alle Aufrufer zusammen
     }
 
-    public function test_cron_endpoint_defers_sources_when_time_budget_is_used_up(): void
+    public function test_cron_endpoint_can_optionally_require_a_token(): void
     {
         app(StammdatenImporter::class)->import();
         \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 500)]);
-        config(['freshradar.cron.token' => 't', 'freshradar.cron.budget_seconds' => 0]);
+        config(['freshradar.cron.token' => 'geheim-token-123']);
 
-        $r = $this->withHeader('X-Cron-Token', 't')->get('/cron/run');
-        $this->assertSame([], $r->json('ran'));
-        $this->assertNotEmpty($r->json('deferred'));          // wird beim nächsten Anstoß erledigt
+        $this->get('/cron/run')->assertForbidden();
+        $this->get('/cron/run?token=geheim-token-123')->assertForbidden();                            // nur Header
+        $this->withHeader('X-Cron-Token', 'geheim-token-123')->get('/cron/run')->assertOk();
+    }
+
+    public function test_cron_endpoint_defers_sources_when_time_budget_is_used_up_and_does_not_block_when_idle(): void
+    {
+        app(StammdatenImporter::class)->import();
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 500)]);
+        config(['freshradar.cron.token' => '', 'freshradar.cron.budget_seconds' => 0]);
+
+        $r = $this->get('/cron/run');
+        $this->assertSame(0, $r->json('ran'));
+        $this->assertGreaterThan(0, $r->json('deferred'));                                           // wird beim nächsten Anstoß erledigt
     }
 
     public function test_today_page_names_the_reason_for_unclear_sorts(): void

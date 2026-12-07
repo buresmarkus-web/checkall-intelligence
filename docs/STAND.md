@@ -21,9 +21,9 @@ Stand: 07.12.2026. Diese Datei ist das Gedächtnis des Projekts: Entscheidungen,
 ## Betrieb (Stand)
 - Hosting World4You, kein Cron: GitHub Actions per SSH. Datenabruf alle 15 Min (nur Fälliges), KI täglich, Backup täglich (14 Tage auf dem Server).
 - Frische-Kontrolle: `https://checkall.at/status` (200 frisch / 503 Verzug) – externen Uptime-Monitor mit E-Mail einrichten.
-- Zusätzlicher Anstoß: `/cron/run` mit Header `X-Cron-Token` (Token in `.env`, `FRESHRADAR_CRON_TOKEN`), von cron-job.org alle 10 Min – noch einzurichten.
+- Zusätzlicher Anstoß: `/cron/run` **ohne Token** (cron-job.org verbietet Zugangsdaten in Adresse/Header; der Aufruf ist deshalb harmlos gebaut, siehe `docs/DEPLOY.md`), von cron-job.org alle 10 Min, kostenlos – noch einzurichten.
 - Hauptursache früherer „Unklar“: MeteoAlarm-Speicherabbruch (behoben, Streaming + Prozess je Quelle) und unzuverlässige GitHub-Zeitpläne.
-- Mailversand: SMTP-Daten des Postfachs fehlen noch auf dem Server (siehe `docs/DEPLOY.md`). Vorschlag: vier GitHub-Secrets (`MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`) und ein Deploy-Schritt, der sie in die `.env` schreibt – wartet auf das „Ja“ des Auftraggebers.
+- Mailversand: SMTP-Daten des Postfachs fehlen noch auf dem Server (siehe `docs/DEPLOY.md`). Vorschlag: GitHub-Secrets für die Mail (`MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`; für Cron kein Secret nötig) und ein Deploy-Schritt, der sie in die `.env` schreibt – wartet auf das „Ja“ des Auftraggebers.
 
 ## Offene Aufgaben für den Auftraggeber
 1. SMTP-Daten des Postfachs bereitstellen (siehe oben), Test-Anfrage mit zweiter Adresse durchspielen.

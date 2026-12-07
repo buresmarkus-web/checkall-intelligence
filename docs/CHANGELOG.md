@@ -2,6 +2,9 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Cron-Anstoß ohne Geheimnis – 2026-12-07
+- cron-job.org verbietet Zugangsdaten in Adresse, Header und Antwort (Nutzungsbedingungen § 7) und speichert Antworten samt Headern. Deshalb braucht `/cron/run` jetzt **keinen Token** mehr: nur fällige Quellen, höchstens ein echter Lauf je 4 Minuten für alle Aufrufer, Begrenzung je Absender, Antwort nur als Zählung, keine Cookies/Sitzung. Token bleibt optional möglich.
+
 ## Maßnahmen: Sichtbarkeit und Löschung durch den Administrator – 2026-12-07
 - Bestätigt und per Test abgesichert: Private Maßnahmen sieht nur der Verfasser (auch Administratoren nicht), geteilte alle Angemeldeten mit Verfasser. Löschen darf nur der Verfasser.
 - Neu: Admin → Benutzer → „Maßnahmen löschen“: löscht alle Maßnahmen einer Person (auch geteilte) mit Bestätigung, ohne den Inhalt zu zeigen (nur die Anzahl). Im Protokoll steht nur Anzahl und Beteiligte, kein Inhalt.
