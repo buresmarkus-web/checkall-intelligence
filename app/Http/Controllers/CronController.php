@@ -119,22 +119,36 @@ class CronController extends Controller
     }
 
     /**
-     * Startet artisan-Befehle nacheinander als losgelösten Hintergrundprozess. false, wenn der Hoster das nicht erlaubt
-     * (proc_open gesperrt, PHP-Programm nicht gefunden) oder es abgeschaltet ist – dann arbeitet der Aufruf selbst.
+     * Startet artisan-Befehle nacheinander als losgelösten Hintergrundprozess und prüft kurz, ob er wirklich angelaufen ist
+     * (Lebenszeichen über den Cache). false, wenn das nicht erlaubt ist oder nicht anläuft – dann arbeitet der Aufruf selbst.
+     * Sperren in den Befehlen verhindern, dass ein verspätet anlaufender Prozess doppelt arbeitet.
      *
      * @param  list<list<string>>  $commands
      */
     private function spawn(string $name, array $commands): bool
     {
         $php = (string) config('freshradar.collect.php_cli');
-        if (! config('freshradar.collect.background') || ! function_exists('proc_open') || $php === '' || ! is_executable($php)) {
+        if (! config('freshradar.collect.background') || ! function_exists('proc_open') || $php === '') {
             return false;
         }
-        $parts = array_map(fn ($args) => escapeshellarg($php).' '.escapeshellarg(base_path('artisan')).' '.implode(' ', array_map('escapeshellarg', $args)), $commands);
-        $p = Process::fromShellCommandline('nohup sh -c '.escapeshellarg(implode('; ', $parts)).' > '.escapeshellarg(storage_path('logs/cron-spawn-'.$name.'.log')).' 2>&1 &', base_path(), null, null, 10);
-        $p->run();
+        try {
+            Cache::forget("freshradar-ping-$name");
+            $all = array_merge([['freshradar:ping', $name]], $commands);
+            $parts = array_map(fn ($args) => escapeshellarg($php).' '.escapeshellarg(base_path('artisan')).' '.implode(' ', array_map('escapeshellarg', $args)), $all);
+            $p = Process::fromShellCommandline('nohup sh -c '.escapeshellarg(implode('; ', $parts)).' > '.escapeshellarg(storage_path("logs/cron-spawn-$name.log")).' 2>&1 &', base_path(), null, null, 10);
+            $p->run();
 
-        return true;
+            for ($i = 0; $i < 25; $i++) {   // bis zu 5 Sekunden auf das Lebenszeichen warten
+                usleep(200_000);
+                if (Cache::has("freshradar-ping-$name")) {
+                    return true;
+                }
+            }
+        } catch (\Throwable) {
+            // fällt auf den Aufruf selbst zurück
+        }
+
+        return false;
     }
 
     private function reply(array $data, int $code = 200): JsonResponse
