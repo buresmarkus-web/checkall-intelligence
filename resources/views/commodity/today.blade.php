@@ -61,6 +61,7 @@
 </div>
 
 <h2 class="sec">Lage je Gruppe</h2>
+<p class="note" style="margin-top:-6px">Export für {{ $profile['name'] }}: <a href="{{ route('commodity.export', array_filter(['format' => 'pdf', 'w' => $usd ? 'usd' : null])) }}" style="color:var(--accent)">PDF</a> · <a href="{{ route('commodity.export', array_filter(['format' => 'csv', 'w' => $usd ? 'usd' : null])) }}" style="color:var(--accent)">CSV (Excel)</a></p>
 <div class="en-cards">
 @foreach ($groups as $gk => $gname)
     @php($gi = collect($items)->where('group', $gk))

@@ -65,9 +65,17 @@ class AiRunner
         $usage = ['in' => 0, 'out' => 0, 'search' => 0];
 
         try {
-            $data = $radar === 'energy' ? app(\App\Modules\EnergyRadar\Services\EnergyFactsBuilder::class)->forGroup($group) : $this->facts->forGroup($group);
+            $data = match ($radar) {
+                'energy' => app(\App\Modules\EnergyRadar\Services\EnergyFactsBuilder::class)->forGroup($group),
+                'commodity' => app(\App\Modules\CommodityRadar\Services\CommodityFactsBuilder::class)->forGroup($group),
+                default => $this->facts->forGroup($group),
+            };
             if ($data['asof'] === null) {
-                throw new RuntimeException($radar === 'energy' ? 'Noch keine Berechnung vorhanden (Energie: keine Messwerte)' : 'Noch keine Berechnung vorhanden (Obst & Gemüse → Jetzt berechnen)');
+                throw new RuntimeException(match ($radar) {
+                    'energy' => 'Noch keine Berechnung vorhanden (Energie: keine Messwerte)',
+                    'commodity' => 'Noch keine Berechnung vorhanden (Rohstoffe: keine Messwerte)',
+                    default => 'Noch keine Berechnung vorhanden (Obst & Gemüse → Jetzt berechnen)',
+                });
             }
             [$toolName, $tool] = Prompts::tool($function);
             $tools = [$tool];

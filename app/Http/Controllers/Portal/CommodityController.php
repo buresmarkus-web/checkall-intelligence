@@ -81,6 +81,33 @@ class CommodityController extends Controller
         return back()->with('ok', $share === null ? 'Kostenanteil gelöscht.' : 'Kostenanteil gespeichert.');
     }
 
+    public function ai()
+    {
+        $g = \App\Modules\FreshRadar\Ai\AiGroups::get('rohstoffe');
+        $fns = [];
+        foreach (\App\Modules\FreshRadar\Ai\AiGroups::functions('rohstoffe') as $fn) {
+            $fns[$fn] = \App\Modules\FreshRadar\Models\AiRun::where('group', 'rohstoffe')->where('function', $fn)->where('status', 'ok')->latest('started_at')->first();
+        }
+
+        return view('commodity.ai', [
+            'groups' => [['key' => 'rohstoffe', 'name' => $g['name'], 'functions' => $fns]],
+            'names' => collect(config('commodities.items'))->map(fn ($i) => $i['name'])->all(),
+            'aiOff' => ! \App\Modules\FreshRadar\Models\AiSwitch::enabled('commodity'), 'radarKey' => 'commodity',
+        ]);
+    }
+
+    public function export(Request $request, string $format, \App\Modules\CommodityRadar\Services\CommodityExport $export)
+    {
+        $market = Market::current();
+        $name = 'rohstoffe-lage-'.strtolower($market).'-'.now('Europe/Vienna')->format('Y-m-d').'.'.$format;
+        $headers = ['Content-Disposition' => 'attachment; filename="'.$name.'"', 'Cache-Control' => 'private, no-store'];
+        $usd = $request->query('w') === 'usd';
+
+        return $format === 'csv'
+            ? response($export->csv($market, $request->user()->id, $usd), 200, $headers + ['Content-Type' => 'text/csv; charset=UTF-8'])
+            : response($export->pdf($market, $request->user()->id, $request->user()->name ?: $request->user()->email, $usd), 200, $headers + ['Content-Type' => 'application/pdf']);
+    }
+
     public function explain()
     {
         return view('commodity.explain', ['radarKey' => 'commodity']);

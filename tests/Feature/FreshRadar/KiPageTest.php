@@ -49,12 +49,12 @@ class KiPageTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->artisan('freshradar:import-stammdaten');
 
-        $c = Livewire::test(KiEinschaetzung::class)->call('startAll')->assertSet('total', 25);
-        for ($i = 0; $i < 25; $i++) {
+        $c = Livewire::test(KiEinschaetzung::class)->call('startAll')->assertSet('total', 28);
+        for ($i = 0; $i < 28; $i++) {
             $c->call('runNext');
         }
         $c->assertSet('queue', []);
-        $this->assertSame(25, AiRun::count());           // ohne Key: 25 Fehlerzeilen (Obst & Gemüse 18, Energie 7), kein Absturz
+        $this->assertSame(28, AiRun::count());           // ohne Key: 28 Fehlerzeilen (Obst & Gemüse 18, Energie 7, Rohstoffe 3), kein Absturz
     }
 
     public function test_run_all_stops_when_budget_is_reached(): void
@@ -62,10 +62,23 @@ class KiPageTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->artisan('freshradar:import-stammdaten');
         \App\Modules\FreshRadar\Services\Credentials::set('anthropic', 'sk-test');
-        AiRun::create(['group' => 'beeren', 'function' => 'achtung', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'cost_eur' => 5]);
+        AiRun::create(['group' => 'beeren', 'function' => 'achtung', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'cost_eur' => 7]);   // mehr als das Gesamtbudget (6 €)
 
         Livewire::test(KiEinschaetzung::class)->call('startAll')->call('runNext')->assertSet('queue', []);
         $this->assertSame('budget', AiRun::latest('id')->first()->status);
+    }
+
+    public function test_when_only_one_area_is_out_of_budget_the_other_areas_keep_running(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->artisan('freshradar:import-stammdaten');
+        \App\Modules\FreshRadar\Services\Credentials::set('anthropic', 'sk-test');
+        AiRun::create(['group' => 'beeren', 'function' => 'achtung', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'cost_eur' => 3]);   // Obst & Gemüse über 2 €, Gesamt unter 6 €
+
+        $c = Livewire::test(KiEinschaetzung::class)->call('startAll')->call('runNext');
+        $left = $c->get('queue');
+        $this->assertNotEmpty($left);
+        $this->assertSame(['energy', 'commodity'], array_values(array_unique(array_map(fn ($j) => \App\Modules\FreshRadar\Ai\AiGroups::radar($j[0]), $left))));   // nur Obst & Gemüse entfällt
     }
 
     public function test_run_one_group_queues_three_runs(): void

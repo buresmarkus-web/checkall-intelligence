@@ -27,6 +27,7 @@
         'commodity' => [
             'commodity.today' => ['Heute', ['commodity.today']],
             'commodity.list' => ['Rohstoffe', ['commodity.list', 'commodity.show']],
+            'commodity.ai' => ['KI', ['commodity.ai']],
             'commodity.explain' => ['So wird bewertet', ['commodity.explain']],
         ],
         'energy' => [

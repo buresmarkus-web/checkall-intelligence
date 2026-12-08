@@ -8,12 +8,13 @@ return [
     // Modell: bewusst Sonnet (Kostenvorgabe des Auftraggebers aus dem Altsystem). Opus: 'claude-opus-5-5' (doppelter Preis).
     'model' => 'claude-sonnet-5-5',
 
-    // Harte Tagesgrenzen in Euro (Entscheidung des Auftraggebers 06.12.2026, erweitert für Energie am 10.12.2026): je Bereich 2 €, zusammen höchstens 4 €.
+    // Harte Tagesgrenzen in Euro (Entscheidung des Auftraggebers 06.12.2026, erweitert für Energie und Rohstoffe): je Bereich 2 €, zusammen höchstens 6 €.
     // Ist die Grenze erreicht, laufen für diesen Bereich keine KI-Anfragen mehr bis zum nächsten Tag.
-    'daily_budget_eur' => 4.0,
+    'daily_budget_eur' => 6.0,
     'radars' => [
         'fresh' => ['name' => 'Obst & Gemüse', 'budget_eur' => 2.0],
         'energy' => ['name' => 'Energie', 'budget_eur' => 2.0],
+        'commodity' => ['name' => 'Rohstoffe', 'budget_eur' => 2.0],
     ],
 
     // Preise je Million Token in USD (Anthropic-Preisliste, Sonnet 5.5) und je Websuche. Die Websuche ist eine ANNAHME
@@ -39,6 +40,11 @@ return [
         'energie_de' => ['name' => 'Energie – Deutschland', 'radar' => 'energy', 'market' => 'DE', 'functions' => ['achtung', 'ausblick'], 'min_hours' => ['ausblick' => 48]],
         'energie_ch' => ['name' => 'Energie – Schweiz', 'radar' => 'energy', 'market' => 'CH', 'functions' => ['achtung', 'ausblick'], 'min_hours' => ['ausblick' => 48]],
         'energie_news' => ['name' => 'Energie – Nachrichten (DACH und Europa)', 'radar' => 'energy', 'functions' => ['nachrichten']],
+    ],
+
+    // Rohstoffe: Weltmarktpreise sind für alle Märkte gleich – deshalb EINE Gruppe (Preise in US-Dollar, Währungseffekt allgemein) statt je Markt; das spart Kosten.
+    'commodity_groups' => [
+        'rohstoffe' => ['name' => 'Rohstoffe', 'radar' => 'commodity'],
     ],
 
     'functions' => [
