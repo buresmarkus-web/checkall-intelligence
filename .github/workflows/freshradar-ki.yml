@@ -5,6 +5,19 @@ on:
   schedule:
     - cron: '41 5 * * *'   # 05:41 UTC = 06:41 / 07:41 Wien
   workflow_dispatch:
+    inputs:
+      group:
+        description: 'Nur diese Gruppe (leer = alle fälligen), z. B. rohstoffe'
+        required: false
+        default: ''
+      function:
+        description: 'Nur diese Funktion (achtung | ausblick | nachrichten), leer = alle'
+        required: false
+        default: ''
+      force:
+        description: 'Mindestabstand ignorieren (Tagesbudget gilt immer)'
+        type: boolean
+        default: false
 concurrency: freshradar-ki
 env:
   PHP: /usr/bin/php85
@@ -20,4 +33,13 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
       - name: KI-Läufe
-        run: ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:ki"
+        env:
+          GRP: ${{ github.event.inputs.group }}
+          FN: ${{ github.event.inputs.function }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          ARGS=""
+          [[ "$GRP" =~ ^[a-z0-9_]+$ ]] && ARGS="$ARGS --group=$GRP"
+          [[ "$FN" =~ ^(achtung|ausblick|nachrichten)$ ]] && ARGS="$ARGS --function=$FN"
+          [ "$FORCE" = "true" ] && ARGS="$ARGS --force"
+          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:ki$ARGS"

@@ -47,6 +47,15 @@ class KiCommand extends Command
                 $done += in_array($r['status'], ['skipped'], true) ? 0 : 1;   // übersprungene (nicht fällige) Läufe zählen nicht
                 $cost = $r['run'] ? number_format($r['run']->cost_eur, 4, ',', '.').' €' : '–';
                 $this->line("$g/$f: {$r['status']} – {$r['message']} ($cost)");
+                // Liefert die KI nichts Belegtes, steht hier warum (ihre eigene Zusammenfassung/Unsicherheit und die Zahl der Suchtreffer) – zur Kontrolle im Protokoll.
+                if ($r['run'] && $r['status'] === 'ok' && empty($r['run']->items)) {
+                    foreach (['summary' => 'Zusammenfassung der KI', 'uncertainty' => 'Unsicherheit', 'searched_urls' => 'Suchtreffer'] as $k => $label) {
+                        if (isset($r['run']->meta[$k])) {
+                            $this->line("    $label: ".(is_scalar($r['run']->meta[$k]) ? $r['run']->meta[$k] : json_encode($r['run']->meta[$k], JSON_UNESCAPED_UNICODE)));
+                        }
+                    }
+                    $this->line('    Websuchen: '.(int) $r['run']->web_searches);
+                }
                 $failed = $failed || $r['status'] === 'error';
                 if ($r['status'] === 'budget') {
                     // Bereichs-Budget erreicht: nur diesen Bereich überspringen, andere Bereiche dürfen weiterlaufen; Gesamtbudget stoppt alles.
