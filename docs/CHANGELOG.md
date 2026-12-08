@@ -2,6 +2,9 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Berechnungen vollständig und komprimiert aufbewahrt – 2026-12-09
+- Siehe „Speicher (korrigiert)“ beim Grundgerüst der Märkte. Außerdem: Die Admin-Übersicht zeigt je Sorte die jüngste Berechnung des **aktuellen Marktes** (nicht mehr die zuletzt gerechnete).
+
 ## Märkte AT / DE / CH – Datenabrufe – 2026-12-09
 - **Je Markt geholt** (Beobachtungen tragen den Markt): Eurostat Importe (Meldeland AT, DE), Erntemengen (AT, DE), Verbraucherpreise (AT, DE, CH), EU Oil Bulletin Diesel (Spalten AT, DE), Strom (AT über aWATTar; **neu** Energy-Charts für DE-LU und CH, CC BY 4.0). Fällt ein fremder Markt aus, bleibt dort „Datenlücke“, Österreich und die übrigen Märkte laufen weiter; Österreich bleibt Pflicht.
 - **Schweiz:** Importstatistik (kein EU-Meldeland), Erntemengen und Diesel sind noch nicht angebunden und erscheinen mit Grund als Datenlücke; Sorten ohne Importdaten stehen daher auf „Unklar“. Verbraucherpreise, Wetter, Strom und Wechselkurs (Kreuzkurs in CHF) sind aktiv.
@@ -10,7 +13,7 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 ## Märkte AT / DE / CH – Grundgerüst – 2026-12-09
 - **Marktprofile** in `config/markets.php` (Österreich: Wien; Deutschland: Frankfurt am Main; Schweiz: Zürich) mit Währung, Bezugsort, Länderkennungen, Strom-/Dieselquelle und „unavailable“-Gründen. Gilt für alle Radare (`App\Support\Market`).
 - **Berechnung je Markt:** `fresh_scores.market`; alle Lese-Abfragen gelten automatisch für den aktuellen Markt. Entfernung ab dem Bezugsort des Marktes, Brenner-Regel nur AT/DE, heimischer Anbau/Saison nur dort, wo hinterlegt (heute Österreich; DE/CH = Importware, mit Hinweis). Währung des Marktes (CHF: Kreuzkurs aus EZB-Kursen). Beobachtungen tragen den Markt (`fresh_observations.market`, Eindeutigkeit inklusive Markt).
-- **Speicher:** Ergebnis und Eingänge einer Berechnung bleiben nur 3 Stunden vollständig gespeichert, danach nur Stufe/Wert/Handlung (sonst wären es durch 3 Märkte etwa dreimal so viele Daten).
+- **Speicher (korrigiert am 09.12.):** Zuerst wurden ältere Berechnungen auf Stufe/Wert/Handlung gekürzt – das war falsch, weil man sie dann nicht mehr nachvollziehen kann. Jetzt bleibt **jede Berechnung vollständig** (Ergebnis und alle Eingangswerte, komprimiert gespeichert, ca. 2,4 statt 5 KB): die letzten 14 Tage jeder stündliche Lauf, danach der letzte Lauf jedes Tages bis 400 Tage. **Verlust:** die Details der stündlichen Läufe vom 06.–08.12. (älter als 3 Stunden zum Zeitpunkt der ersten Kürzung) sind nicht mehr vorhanden, nur noch Stufe/Wert/Handlung.
 - **Benutzer:** Admin → Benutzer: Checkboxen „Sichtbare Märkte“ und „Startmarkt“ (auch beim Freischalten von Anfragen). Ohne Auswahl Österreich, Administratoren sehen alle. Bei mehreren Märkten erscheint ein Umschalter „🇦🇹 AT | 🇩🇪 DE | 🇨🇭 CH“ (Wahl bleibt in der Sitzung).
 - **Sortennamen je Markt** (`sortennamen_markt.json`): z. B. Deutschland „Tomate (Paradeiser)“, Schweiz „Peperoni (Paprika)“, „Süsskartoffel“. Die Suche kennt alle Namen. Exporte tragen Markt im Kopf und im Dateinamen.
 - Noch nicht in diesem Schritt: Datenabrufe für DE/CH (folgen), KI-Texte bleiben vorerst auf die österreichische Sicht bezogen.

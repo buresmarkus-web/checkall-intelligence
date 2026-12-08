@@ -12,7 +12,7 @@ class Score extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['result' => 'array', 'input' => 'array', 'calculated_at' => 'datetime', 'score' => 'float', 'coverage' => 'float'];
+    protected $casts = ['result' => \App\Casts\CompressedJson::class, 'input' => \App\Casts\CompressedJson::class, 'calculated_at' => 'datetime', 'score' => 'float', 'coverage' => 'float'];
 
     /** Alle Abfragen gelten für den aktuellen Markt (AT, DE, CH); neue Zeilen tragen ihn automatisch. */
     protected static function booted(): void

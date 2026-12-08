@@ -137,15 +137,15 @@ class ScoreFlowTest extends TestCase
         $this->assertStringContainsString('Quelle: MeteoAlarm', $html);
     }
 
-    public function test_old_scores_beyond_retention_are_deleted(): void
+    public function test_scores_beyond_the_daily_retention_of_400_days_are_deleted(): void
     {
         app(StammdatenImporter::class)->import();
         $p = Product::first();
-        Score::create(['product_id' => $p->id, 'calculated_at' => now()->subDays(90), 'methodology' => '3.0.0', 'level' => 'stable', 'score' => 1, 'coverage' => 1,
+        Score::create(['product_id' => $p->id, 'calculated_at' => now()->subDays(401), 'methodology' => '3.0.0', 'level' => 'stable', 'score' => 1, 'coverage' => 1,
             'impact' => 10, 'urgency' => 'normal', 'result' => [], 'input' => []]);
 
         app(ScoreRunner::class)->run();
 
-        $this->assertSame(0, Score::where('calculated_at', '<', now()->subDays(60))->count());
+        $this->assertSame(0, Score::where('calculated_at', '<', now()->subDays(400))->count());
     }
 }

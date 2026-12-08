@@ -49,15 +49,38 @@ class MarketTest extends TestCase
         $this->assertSame('DE', Score::first()->market);
     }
 
-    public function test_old_calculations_are_compacted_but_the_latest_stays_complete(): void
+    public function test_every_calculation_stays_complete_and_compressed_and_old_hourly_runs_thin_out_to_one_per_day(): void
     {
         $this->scores();
-        Score::withoutGlobalScopes()->update(['calculated_at' => now()->subHours(5)]);
+        $latest = Score::latest('calculated_at')->first();
+        $this->assertNotEmpty($latest->result['dimensions']);
+        $this->assertNotEmpty($latest->input['market']);
+        $raw = \Illuminate\Support\Facades\DB::table('fresh_scores')->where('id', $latest->id)->value('result');
+        $this->assertStringStartsWith('"', $raw);                       // als komprimierter JSON-String gespeichert
+        $this->assertLessThan(strlen(json_encode($latest->result)), strlen($raw));
+
+        // ältere Lauf-Zeitpunkte: 3 Läufe an einem Tag vor 20 Tagen, 3 Läufe vor 3 Tagen
+        $copy = fn ($at) => Score::withoutGlobalScopes()->where('market', 'AT')->limit(1)->get()->each(fn ($s) => Score::withoutGlobalScopes()->create($s->only(['product_id', 'market', 'methodology', 'level', 'score', 'coverage', 'impact', 'urgency', 'result', 'input']) + ['calculated_at' => $at]));
+        foreach ([20 * 24 + 5, 20 * 24 + 3, 20 * 24 + 1, 3 * 24 + 5, 3 * 24 + 3, 3 * 24 + 1] as $h) {
+            $copy(now()->subHours($h));
+        }
         app(ScoreRunner::class)->run();
 
-        $old = Score::withoutGlobalScopes()->where('calculated_at', '<', now()->subHours(4))->first();
-        $this->assertSame('{}', json_encode($old->result, JSON_FORCE_OBJECT));
-        $this->assertNotEmpty(Score::latest('calculated_at')->first()->result['dimensions']);
+        $count = fn ($daysFrom, $daysTo) => Score::withoutGlobalScopes()->where('market', 'AT')->whereBetween('calculated_at', [now()->subDays($daysFrom), now()->subDays($daysTo)])->distinct()->count('calculated_at');
+        $this->assertSame(1, $count(21, 19));      // vor 20 Tagen: nur der letzte Lauf des Tages
+        $this->assertSame(3, $count(4, 2));        // vor 3 Tagen: alle Stundenläufe
+        $this->assertNotEmpty(Score::withoutGlobalScopes()->where('calculated_at', '<', now()->subDays(15))->first()->result['dimensions']);   // der gebliebene Lauf ist vollständig
+    }
+
+    public function test_runs_older_than_the_daily_retention_are_removed_and_legacy_uncompressed_rows_still_read(): void
+    {
+        $this->scores();
+        $s = Score::withoutGlobalScopes()->where('market', 'AT')->first();
+        \Illuminate\Support\Facades\DB::table('fresh_scores')->where('id', $s->id)->update(['result' => json_encode(['level' => 'alt', 'dimensions' => []]), 'calculated_at' => now()->subDays(401)]);
+        $this->assertSame('alt', Score::withoutGlobalScopes()->find($s->id)->result['level']);   // alte, unkomprimierte Zeile lesbar
+
+        app(ScoreRunner::class)->run();
+        $this->assertNull(Score::withoutGlobalScopes()->find($s->id));
     }
 
     public function test_distance_uses_the_reference_location_of_the_market(): void
@@ -221,5 +244,16 @@ class MarketTest extends TestCase
 
         $this->assertStringContainsString('Strompreis DE', $in('DE'));
         $this->assertStringContainsString('Diesel CH', $in('CH'));
+    }
+
+    public function test_admin_overview_shows_the_austrian_calculation_not_the_last_calculated_market(): void
+    {
+        $this->scores();   // Reihenfolge der Berechnung: AT, DE, CH – die höchste ID gehört zur Schweiz
+        Score::withoutGlobalScopes()->whereIn('market', ['DE', 'CH'])->update(['level' => 'critical']);
+        $this->actingAs(User::factory()->create());
+
+        $levels = Livewire::test(\App\Filament\Pages\FreshRadarUebersicht::class)->instance()->getTableRecords()->pluck('lvl')->unique()->all();
+
+        $this->assertNotContains('critical', $levels);
     }
 }

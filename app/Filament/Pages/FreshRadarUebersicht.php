@@ -64,7 +64,7 @@ class FreshRadarUebersicht extends Page implements HasTable
                 ->select('fresh_products.*', 's.level as lvl', 's.score as lscore', 's.urgency as urg', 's.impact as imp', 's.coverage as cov', 's.result as res')
                 ->leftJoin('fresh_scores as s', function ($j) {
                     $j->on('s.product_id', '=', 'fresh_products.id')
-                        ->whereRaw('s.id = (select max(id) from fresh_scores where product_id = fresh_products.id)');
+                        ->whereRaw('s.id = (select max(id) from fresh_scores where product_id = fresh_products.id and market = ?)', [\App\Support\Market::current()]);   // jüngste Berechnung des aktuellen Marktes
                 })
                 ->where('fresh_products.active', true)
                 ->orderByRaw("case s.urgency when 'now' then 0 when 'high' then 1 when 'data' then 2 when 'watch' then 3 when 'normal' then 4 else 5 end")
@@ -149,6 +149,6 @@ class FreshRadarUebersicht extends Page implements HasTable
             return [];
         }
 
-        return $this->cache[$record->id] ??= is_array($raw) ? $raw : (json_decode($raw, true) ?: []);
+        return $this->cache[$record->id] ??= is_array($raw) ? $raw : ((new \App\Casts\CompressedJson)->get(null, 'res', $raw, []) ?: []);
     }
 }
