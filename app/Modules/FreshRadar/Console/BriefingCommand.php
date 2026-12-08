@@ -42,8 +42,8 @@ class BriefingCommand extends Command
             return self::SUCCESS;
         }
         $n = 0;
-        foreach (User::where('active', true)->where('briefing', true)->get() as $u) {
-            if ($u->radarKeys() === []) {
+        foreach (User::where('active', true)->whereNotNull('briefing_radars')->get() as $u) {
+            if ($u->briefingRadars() === []) {
                 continue;
             }
             try {

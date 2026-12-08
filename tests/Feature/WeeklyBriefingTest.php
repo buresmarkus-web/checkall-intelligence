@@ -16,7 +16,7 @@ class WeeklyBriefingTest extends TestCase
 
     public function test_briefing_covers_exactly_the_radars_of_the_account_and_shows_only_real_data(): void
     {
-        $u = User::factory()->create(['role' => 'user', 'radars' => ['energy', 'commodity']]);
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['energy', 'commodity'], 'briefing_radars' => ['energy', 'commodity']]);
         EnergyScore::create(['market' => 'AT', 'carrier' => 'gas', 'calculated_at' => now(), 'methodology' => '1.2.0', 'level' => 'elevated', 'urgency' => 'high', 'result' => [], 'input' => []]);
         $d = (new WeeklyBriefing)->forUser($u);
 
@@ -38,8 +38,8 @@ class WeeklyBriefingTest extends TestCase
     public function test_nothing_is_sent_without_release_and_only_to_opted_in_users(): void
     {
         Mail::fake();
-        User::factory()->create(['role' => 'user', 'radars' => ['energy'], 'briefing' => true]);
-        User::factory()->create(['role' => 'user', 'radars' => ['energy'], 'briefing' => false]);
+        User::factory()->create(['role' => 'user', 'radars' => ['energy'], 'briefing_radars' => ['energy']]);
+        User::factory()->create(['role' => 'user', 'radars' => ['energy'], 'briefing_radars' => []]);
 
         config(['freshradar.briefing.enabled' => false]);
         $this->artisan('freshradar:briefing')->assertSuccessful();
@@ -50,15 +50,32 @@ class WeeklyBriefingTest extends TestCase
         Mail::assertSent(BriefingMail::class, 1);
     }
 
-    public function test_opt_in_switch_only_visible_after_release(): void
+    public function test_customer_chooses_radars_for_the_briefing_and_only_visible_after_release(): void
     {
-        $u = User::factory()->create(['role' => 'user', 'radars' => ['energy']]);
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['energy', 'commodity']]);
         $this->actingAs($u);
         config(['freshradar.briefing.enabled' => false]);
-        $this->get('/app/alarme')->assertOk()->assertDontSee('Wochenbriefing erhalten');
+        $this->get('/app/alarme')->assertOk()->assertDontSee('Wählen Sie, für welche Bereiche');
         config(['freshradar.briefing.enabled' => true]);
-        $this->get('/app/alarme')->assertOk()->assertSee('Wochenbriefing erhalten');
-        $this->post('/app/alarme/briefing', ['briefing' => '1'])->assertRedirect();
-        $this->assertTrue($u->fresh()->briefing);
+        $this->get('/app/alarme')->assertOk()->assertSee('Wählen Sie, für welche Bereiche');
+        $this->post('/app/alarme/briefing', ['radars' => ['energy', 'fresh']])->assertRedirect();   // „fresh“ ist nicht freigeschaltet → wird verworfen
+        $this->assertSame(['energy'], $u->fresh()->briefingRadars());
+        $this->post('/app/alarme/briefing', [])->assertRedirect();
+        $this->assertSame([], $u->fresh()->briefingRadars());
+    }
+
+    public function test_briefing_contains_only_chosen_radars(): void
+    {
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['energy', 'commodity'], 'briefing_radars' => ['commodity', 'fresh']]);
+        $this->assertSame(['commodity'], array_column((new WeeklyBriefing)->forUser($u)['sections'], 'radar'));
+    }
+
+    public function test_admin_can_set_the_briefing_radars_of_a_user(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['energy', 'commodity']]);
+        \Livewire\Livewire::test(\App\Filament\Resources\Users\Pages\EditUser::class, ['record' => $u->getRouteKey()])
+            ->fillForm(['briefing_radars' => ['energy']])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(['energy'], $u->fresh()->briefingRadars());
     }
 }

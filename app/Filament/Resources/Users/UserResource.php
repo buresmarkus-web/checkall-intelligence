@@ -55,6 +55,8 @@ class UserResource extends Resource
             CheckboxList::make('markets')->label('Sichtbare Märkte')->options(static::marketOptions())->default(['AT'])->columns(3)
                 ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('role') !== 'admin')
                 ->helperText('Land, für das gerechnet und angezeigt wird (Sortennamen, Entfernungen, Preise). Bei mehreren Märkten erscheint ein Umschalter. Ohne Auswahl: Österreich. Administratoren sehen alle.'),
+            CheckboxList::make('briefing_radars')->label('Wochenbriefing per E-Mail für')->options(collect(config('radars'))->whereIn('status', ['available', 'beta'])->mapWithKeys(fn ($r) => [$r['key'] => $r['subtitle']])->all())->columns(3)
+                ->helperText('Je Bereich, den die Person als Briefing bekommen soll (nur freigeschaltete Radare zählen). Die Person kann es selbst unter „Alarme“ ändern. Der Versand startet erst nach Ihrer Freigabe.'),
             Select::make('default_market')->label('Startmarkt')->options(static::marketOptions())->default('AT')
                 ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('role') !== 'admin'),
             Toggle::make('active')->label('Zugang aktiv')->default(true)->helperText('Aus = kann sich nicht mehr anmelden.'),

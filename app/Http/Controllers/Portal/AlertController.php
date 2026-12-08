@@ -41,13 +41,15 @@ class AlertController extends Controller
         return back()->with('ok', 'Alarm gespeichert. Sie bekommen eine E-Mail, sobald die Lage diese Stufe erreicht.');
     }
 
-    /** Wochenbriefing per E-Mail ein-/ausschalten (wirksam erst nach Freigabe des Versands). */
+    /** Wochenbriefing je Bereich an-/abwählen (wirksam erst nach Freigabe des Versands). */
     public function briefing(Request $request)
     {
-        $on = $request->boolean('briefing');
-        $request->user()->update(['briefing' => $on]);
+        $u = $request->user();
+        $allowed = array_values(array_filter(['fresh', 'energy', 'commodity'], fn ($r) => $u->canSeeRadar($r)));
+        $chosen = array_values(array_intersect($allowed, array_map('strval', (array) $request->input('radars', []))));
+        $u->update(['briefing_radars' => $chosen]);
 
-        return back()->with('ok', $on ? 'Wochenbriefing eingeschaltet.' : 'Wochenbriefing ausgeschaltet.');
+        return back()->with('ok', $chosen === [] ? 'Wochenbriefing ausgeschaltet.' : 'Wochenbriefing gespeichert.');
     }
 
     public function destroy(Request $request, LevelAlert $alert)

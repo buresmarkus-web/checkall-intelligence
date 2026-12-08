@@ -20,10 +20,15 @@
 
 @if (config('freshradar.briefing.enabled'))
 <h2 class="sec">{{ __('Wochenbriefing') }}</h2>
-<form method="post" action="{{ route('app.alerts.briefing') }}" class="panel" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between">@csrf
-    <span>Eine kurze Zusammenfassung pro Woche per E-Mail – für alle Ihre Radare.</span>
-    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="briefing" value="1" @checked(auth()->user()->briefing) style="width:auto" onchange="this.form.submit()"> {{ __('Wochenbriefing erhalten') }}</label>
-    <noscript><button class="linkbtn" type="submit">{{ __('Speichern') }}</button></noscript>
+<form method="post" action="{{ route('app.alerts.briefing') }}" class="panel">@csrf
+    <p style="margin:0 0 10px">Eine kurze Zusammenfassung pro Woche per E-Mail. Wählen Sie, für welche Bereiche Sie sie erhalten möchten:</p>
+    <div style="display:flex;gap:18px;flex-wrap:wrap">
+        @foreach ($radars as $r)
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="radars[]" value="{{ $r }}" @checked(in_array($r, (array) auth()->user()->briefing_radars, true)) style="width:auto" onchange="this.form.submit()"> {{ \App\Support\Radars::label($r) }}</label>
+        @endforeach
+    </div>
+    <p class="note" style="margin:10px 0 0">Ohne Haken in allen Bereichen bekommen Sie kein Wochenbriefing. Jederzeit änderbar.</p>
+    <noscript><button class="linkbtn" type="submit">Speichern</button></noscript>
 </form>
 @endif
 

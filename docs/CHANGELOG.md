@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Wochenbriefing je Bereich wählbar – 2026-12-09
+- Kunden wählen das Wochenbriefing **je Bereich** (Obst & Gemüse, Energie, Rohstoffe) an oder ab (Seite „Alarme“); der Administrator stellt es je Benutzer im Benutzerformular ein. Es zählen nur freigeschaltete Radare; ohne Haken kein Briefing. Spalte `users.briefing` ersetzt durch `users.briefing_radars`. Versand weiterhin AUS bis zur Freigabe.
+- Muster **Wetter Europa** (Temperatur, Niederschlag, Pins für wichtige Meldungen) als Beispieldarstellung in `docs/mockups/wetter-europa-karte.html` – noch nicht gebaut, wartet auf Freigabe.
+
 ## Lage-Alarm, Märkte im Vergleich, Wochenbriefing (Muster), Englisch erweitert – 2026-12-09
 - **Lage-Alarm für alle Radare** („Alarme“ im Kopfmenü): Mail, sobald die Lage einer Sorte, eines Energieträgers oder Rohstoffs die gewählte Stufe (Beobachten/Erhöht/Kritisch) erreicht – einmal je Erreichen, erst wieder nach zwischenzeitlichem Absinken; „Unklar“ löst nichts aus. Neue Tabelle `level_alerts`; Prüfung nach jeder Berechnung.
 - **Märkte im Vergleich** für Rohstoffe und Energie: Lage, Handlung und Anfälligkeit je Markt nebeneinander (nur die Märkte des Kontos).

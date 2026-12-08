@@ -28,10 +28,8 @@ class WeeklyBriefing
         $market = $u->marketKeys()[0] ?? config('markets.default', 'AT');
         Market::set($market);
         $sections = [];
-        foreach (['fresh', 'energy', 'commodity'] as $radar) {
-            if ($u->canSeeRadar($radar)) {
-                $sections[] = $this->section($radar, $market, $u);
-            }
+        foreach ($u->briefingRadars() as $radar) {   // nur die Bereiche, die der Kunde gewählt hat (und sehen darf)
+            $sections[] = $this->section($radar, $market, $u);
         }
 
         return ['user' => $u->name, 'market' => $market, 'marketName' => config("markets.markets.$market.name", $market), 'week' => (int) now()->isoWeek, 'year' => (int) now()->isoWeekYear,
