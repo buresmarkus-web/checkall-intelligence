@@ -5,7 +5,7 @@
 @include('commodity.partials.method')
 <div class="panel"><h2 style="margin-top:0">Was Sie sehen</h2>
     <p>Preise von Metallen, Edelmetallen, Landwirtschafts- und Lebensmittelrohstoffen, Düngemitteln sowie Holz und Naturfasern – als <strong>Monatsdurchschnitt</strong> mit Veränderung zum Vormonat, zu drei Monaten und zum Vorjahr. Die Preise werden an den Weltmärkten in US-Dollar notiert und sind für Österreich, Deutschland und die Schweiz gleich; sie werden in Euro bzw. Schweizer Franken umgerechnet (Monatsdurchschnitt des Wechselkurses).</p>
-    <p>Herkunft und Versorgung sowie Ereignisse und Wetter sind noch nicht angebunden und zählen als Datenlücke; die Bewertung ist dann entsprechend vorsichtig zu lesen.</p></div>
+    <p>Ereignisse und Wetter sind noch nicht angebunden und zählen als Datenlücke; die Bewertung ist dann entsprechend vorsichtig zu lesen. Die Herkunft der Importe wird als Anfälligkeit daneben gezeigt.</p></div>
 <div class="panel"><h2 style="margin-top:0">Ehrlichkeit der Zahlen</h2>
     <ul>
         <li>Es sind <strong>Monatswerte mit etwa einem Monat Verzug</strong>. Das ist ein Lage- und Trendinstrument, kein Börsenterminal; Tages- und Terminpreise gibt es hier nicht.</li>

@@ -14,6 +14,9 @@ class CommodityBoard
 {
     private ?array $fx = null;
 
+    /** @var array<string,\Illuminate\Support\Collection> */
+    private array $originRows = [];
+
     /** Währung des Marktes: AT/DE = EUR, CH = CHF, oder USD. */
     public function currencyFor(string $market, bool $usd): string
     {
@@ -35,6 +38,61 @@ class CommodityBoard
         }
 
         return $this->fx;
+    }
+
+    /**
+     * Herkunft der Importe eines Rohstoffs in einem Markt (Summe der letzten 12 Monate nach Lieferland laut Zoll).
+     * Rückgabe: ['gap' => Grund] oder ['months','hhi','top_share','top' => [ISO => Anteil 0–1],'total_eur','from','to'].
+     */
+    public function origin(string $market, string $key): array
+    {
+        $codes = (array) config("commodities.items.$key.hs", []);
+        if (! isset(config('commodities.origin.markets')[$market])) {
+            return ['gap' => 'die Importstatistik für '.config("markets.markets.$market.name").' ist für Rohstoffe noch nicht angebunden'];
+        }
+        if ($codes === []) {
+            return ['gap' => 'kein Warencode für diesen Rohstoff hinterlegt'];
+        }
+        $this->originRows[$market] ??= Observation::where('source_key', 'comext_commodities')->where('market', $market)->where('subject_type', 'hs_commodity')
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))->get()->sortByDesc('fetched_at')->unique('subject_key')->keyBy('subject_key');
+        $rows = collect($codes)->map(fn ($c) => $this->originRows[$market]->get($c))->filter();
+        $ok = $rows->filter(fn ($o) => $o->status === 'ok' && $o->value > 0);
+        if ($ok->isEmpty()) {
+            return ['gap' => $rows->first()?->gap_reason ?? 'noch nicht abgerufen'];
+        }
+        $partners = [];
+        foreach ($ok as $o) {
+            foreach ((array) ($o->payload['partners'] ?? []) as $p => $v) {
+                $partners[$p] = ($partners[$p] ?? 0) + $v;
+            }
+        }
+        arsort($partners);
+        $total = array_sum($partners);
+        $shares = array_map(fn ($v) => $v / $total, $partners);
+
+        return [
+            'months' => (int) $ok->max(fn ($o) => $o->payload['months'] ?? 0), 'hhi' => array_sum(array_map(fn ($x) => $x * $x, $shares)),
+            'top_share' => (float) reset($shares), 'top' => array_slice($shares, 0, 6, true),
+            'eu_share' => array_sum(array_intersect_key($shares, array_flip((array) config('commodities.origin.eu')))), 'total_eur' => $total, 'from' => $ok->min(fn ($o) => $o->payload['from'] ?? null), 'to' => $ok->max('period'),
+        ];
+    }
+
+    /** Deutscher Ländername zu einem ISO-Code (Stammdaten, sonst Systemliste, sonst der Code selbst). */
+    public static function countryName(string $iso): string
+    {
+        static $names = null;
+        $names ??= \App\Modules\FreshRadar\Models\Country::pluck('name_de', 'iso2')->all();
+        if (! empty($names[$iso])) {
+            return $names[$iso];
+        }
+        if (class_exists(\Locale::class)) {
+            $n = \Locale::getDisplayRegion('-'.$iso, 'de');
+            if ($n && $n !== $iso && ! str_starts_with($n, 'Unbekannt')) {
+                return $n;
+            }
+        }
+
+        return $iso;
     }
 
     /** @return array<string,float> Monat => Preis in US-Dollar (leer bei Datenlücke) */

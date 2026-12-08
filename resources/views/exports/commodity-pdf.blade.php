@@ -50,21 +50,21 @@ table.t { width: 100%; border-collapse: collapse; margin-top: 3px; }
 @endif
 
 <h2>Alle Rohstoffe</h2>
-<table class="t"><thead><tr><th>Rohstoff</th><th class="r">Preis</th><th class="r">Monat</th><th class="r">3 Monate</th><th class="r">Jahr</th><th>Lage</th><th>Lücken</th></tr></thead><tbody>
+<table class="t"><thead><tr><th>Rohstoff</th><th class="r">Preis</th><th class="r">Monat</th><th class="r">3 Monate</th><th class="r">Jahr</th><th>Lage</th><th>Abhängigkeit</th><th>Lücken</th></tr></thead><tbody>
 @foreach ($items as $key => $i)
     @php($l = $lage['items'][$key])
-    @php($gaps = collect($l['dimensions'])->filter(fn ($x) => $x['score'] === null && ! in_array($x['key'], ['supply', 'events'], true))->pluck('label')->implode(', '))
+    @php($gaps = collect($l['dimensions'])->filter(fn ($x) => $x['score'] === null && ! in_array($x['key'], ['events'], true))->pluck('label')->implode(', '))
     <tr><td><b>{{ $i['name'] }}</b> <span style="color:#6E6E73">{{ $groups[$i['group']] }}</span></td>
     @if ($i['gap'])
-        <td colspan="4" style="color:#6E6E73"><b>Datenlücke</b> – {{ $i['reason'] }}</td><td>–</td><td>–</td>
+        <td colspan="4" style="color:#6E6E73"><b>Datenlücke</b> – {{ $i['reason'] }}</td><td>–</td><td>–</td><td>–</td>
     @else
         <td class="r"><b>{{ $fmt($i['value'], $i['value'] >= 100 ? 0 : 2) }}</b> {{ $unit($i) }}</td><td class="r">{{ $chg($i['m1']) }}</td><td class="r">{{ $chg($i['m3']) }}</td><td class="r">{{ $chg($i['y1']) }}</td>
-        <td style="font-weight:bold;color:{{ Labels::LEVEL_COLOR[$l['level']] }}">{{ Labels::LEVEL[$l['level']] }}</td><td style="color:#6E6E73">{{ $l['level'] === 'unclear' ? 'Datenlage zu dünn' : ($gaps ?: '–') }}</td>
+        <td style="font-weight:bold;color:{{ Labels::LEVEL_COLOR[$l['level']] }}">{{ Labels::LEVEL[$l['level']] }}</td><td>{{ $l['vulnerability']['level'] ? $l['vulnerability']['label'] : '–' }}</td><td style="color:#6E6E73">{{ $l['level'] === 'unclear' ? 'Datenlage zu dünn' : ($gaps ?: '–') }}</td>
     @endif
     </tr>
 @endforeach
 </tbody></table>
-<p class="meta" style="margin-top:4px">Bei allen Rohstoffen noch nicht angebunden (Datenlücke): Herkunft &amp; Versorgung sowie Ereignisse &amp; Wetter. Unter „Lücken“ stehen nur zusätzliche Lücken.</p>
+<p class="meta" style="margin-top:4px">Bei allen Rohstoffen noch nicht angebunden (Datenlücke): Ereignisse &amp; Wetter. Unter „Lücken“ stehen nur zusätzliche Lücken.</p>
 
 <div class="foot">
     <b style="color:#1D1D1F">Keine erfundenen Zahlen.</b> {{ $honesty }}<br>

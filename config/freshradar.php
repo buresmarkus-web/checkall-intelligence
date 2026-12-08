@@ -348,6 +348,18 @@ return [
             'license' => 'EIA-/IMF-Daten über FRED (Quellenangabe nötig); Nutzungsbedingungen vor dem kommerziellen Betrieb prüfen.',
             'collector' => \App\Modules\EnergyRadar\Collectors\FredEnergyCollector::class,
         ],
+        'comext_commodities' => [
+            'radar' => 'commodity',
+            'name' => 'Eurostat Comext – Rohstoff-Importe nach Herkunftsland',
+            'provider' => 'Eurostat',
+            'role' => 'score',
+            'cadence_minutes' => 4320,   // Monatsdaten: alle 3 Tage reicht
+            'max_age_minutes' => 64800,
+            'website' => 'https://ec.europa.eu/eurostat/web/international-trade-in-goods',
+            'url' => 'https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409',
+            'license' => 'Eurostat-Daten: frei nutzbar mit Quellenangabe.',
+            'collector' => \App\Modules\CommodityRadar\Collectors\CommodityImportsCollector::class,
+        ],
         'wb_pinksheet' => [
             'radar' => 'commodity',
             'name' => 'Rohstoffpreise (Weltbank „Pink Sheet“) und Wechselkurse (EZB)',

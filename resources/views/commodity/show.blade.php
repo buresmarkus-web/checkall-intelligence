@@ -41,5 +41,24 @@
 
 <h2 class="sec">Lage (Methodik {{ $lage['methodology'] }})</h2>
 <div class="en-cards">@include('energy.partials.lage-card', ['r' => $lage + ['name' => $item['name']]])</div>
+
+@php($v = $lage['vulnerability'])
+<h2 class="sec">Woher kommt {{ $item['name'] }}?</h2>
+<div class="panel">
+    @if ($v['level'] === null && ! isset($origin['top']))
+        <p style="margin:0"><strong>Datenlücke</strong> – {{ preg_replace('/^Datenlücke: /', '', $v['text']) }}.</p>
+    @else
+        @if ($v['level'] === null)
+        <p style="margin-top:0"><strong>Nicht aussagekräftig</strong> <span class="note">– {{ preg_replace('/^Datenlücke: /', '', $v['text']) }}.</span></p>
+        @else
+        <p style="margin-top:0">@include('partials.level-chip', ['level' => ['high' => 'critical', 'mid' => 'watch', 'low' => 'stable'][$v['level']]]) <strong>Abhängigkeit {{ $v['label'] }}</strong> <span class="note">– {{ preg_replace('/^Abhängigkeit \w+: /u', '', $v['text']) }}</span></p>
+        @endif
+        @foreach ($origin['top'] as $iso => $share)
+            <div style="display:flex;align-items:center;gap:12px;margin:6px 0"><span style="width:150px">{{ \App\Modules\CommodityRadar\Services\CommodityBoard::countryName($iso) }}</span>
+                <div class="bar" style="flex:1;margin:0"><i style="width:{{ round($share * 100) }}%;background:var(--accent)"></i></div><span style="width:48px;text-align:right">{{ $share * 100 < 0.5 ? '< 1' : number_format($share * 100, 0, ',', '.') }} %</span></div>
+        @endforeach
+        <p class="note" style="margin:10px 0 0">Importe nach {{ $profile['name'] }}, letzte {{ $origin['months'] }} Monate (bis {{ $origin['to'] }}), nach <strong>Lieferland laut Zoll</strong>: Bei Käufen innerhalb der EU ist das das Versandland, nicht immer das Land, in dem der Rohstoff gewonnen wurde. Die Abhängigkeit ist dauerhaft und fließt nicht in die Lage ein.</p>
+    @endif
+</div>
 @if ($lage['opportunity'])<div class="panel" style="margin-top:12px"><strong>Einkaufschance:</strong> {{ $lage['opportunity'] }}. <span class="note">Fallende Preise senken die Lage nicht.</span></div>@endif
 @endsection

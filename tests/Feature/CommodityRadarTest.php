@@ -194,4 +194,47 @@ class CommodityRadarTest extends TestCase
         $this->assertGreaterThan(24, $counts['connected']);
         $r->assertSee('Datenquellen angebunden');
     }
+
+    public function test_origin_collector_sums_twelve_months_per_supplier_and_marks_missing_codes_as_gaps(): void
+    {
+        config(['commodities.items' => [
+            'kupfer' => ['name' => 'Kupfer', 'group' => 'metalle', 'series' => 'copper', 'per' => 't', 'hs' => ['7403']],
+            'eisenerz' => ['name' => 'Eisenerz', 'group' => 'metalle', 'series' => 'iron ore, cfr spot', 'per' => 'dmtu', 'hs' => ['2601']],
+        ]]);
+        $stat = function (array $perMonth) {
+            $months = array_keys($perMonth);
+            $partners = ['DE', 'PL', 'QV'];   // QV = nicht zugeordneter Sammelcode, zählt nicht als Land
+            $values = [];
+            foreach ($partners as $pi => $p) {
+                foreach ($months as $mi => $m) {
+                    $values[$pi * count($months) + $mi] = $perMonth[$m][$p] ?? null;
+                }
+            }
+
+            return ['version' => '2.0', 'class' => 'dataset', 'id' => ['partner', 'time'], 'size' => [3, count($months)], 'value' => array_filter($values, fn ($v) => $v !== null),
+                'dimension' => ['partner' => ['category' => ['index' => array_flip($partners)]], 'time' => ['category' => ['index' => array_flip($months)]]]];
+        };
+        $ms = array_map(fn ($i) => now()->startOfMonth()->subMonths(14 - $i)->format('Y-m'), range(0, 13));
+        $copper = $stat(collect($ms)->mapWithKeys(fn ($m) => [$m => ['DE' => 90.0, 'PL' => 10.0, 'QV' => 500.0]])->all());
+        Http::fake(function ($request) use ($copper) {
+            if (str_contains($request->url(), 'product=7403')) {
+                return Http::response($copper);
+            }
+
+            return Http::response(['version' => '2.0', 'class' => 'dataset', 'id' => [], 'size' => [], 'value' => [], 'dimension' => []]);
+        });
+
+        $this->assertSame('ok', app(CollectorRunner::class)->run('comext_commodities')->status);
+
+        $cu = Observation::where(['source_key' => 'comext_commodities', 'market' => 'AT', 'subject_key' => '7403'])->first();
+        $this->assertSame('ok', $cu->status);
+        $this->assertSame(12, $cu->payload['months']);                    // nur die letzten 12 Monate
+        $this->assertEqualsWithDelta(120.0, $cu->payload['partners']['PL'] ?? 0, 0.1);   // 12 Monate × 10
+        $this->assertArrayNotHasKey('QV', $cu->payload['partners']);     // Sammelcode zählt nicht
+        $this->assertSame('DE', array_key_first($cu->payload['partners']));
+        $iron = Observation::where(['market' => 'AT', 'subject_key' => '2601'])->first();
+        $this->assertSame('gap', $iron->status);
+        $this->assertNull($iron->value);
+        $this->assertSame(0, Observation::where('source_key', 'comext_commodities')->where('value', 0)->count());
+    }
 }

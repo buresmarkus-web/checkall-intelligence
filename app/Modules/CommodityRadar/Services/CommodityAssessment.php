@@ -28,7 +28,7 @@ class CommodityAssessment
         $opps = [];
         foreach (config('commodities.items') as $key => $def) {
             $in = $this->input($this->board->rawUsd($key), $fxLoss);
-            $r = $engine->assess($in);
+            $r = $engine->assess($in, 'mid', $this->board->origin($market, $key));
             $items[$key] = $r + ['key' => $key, 'name' => $def['name'], 'group' => $def['group'], 'input' => $in];
             if ($r['opportunity']) {
                 $opps[] = ['key' => $key, 'name' => $def['name'], 'text' => $r['opportunity']];

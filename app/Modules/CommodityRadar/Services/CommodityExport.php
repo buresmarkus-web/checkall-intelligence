@@ -21,7 +21,7 @@ class CommodityExport
 
         return [
             'Lage: Anteil der erreichten Punkte an den möglichen Punkten der Dimensionen, für die Daten vorliegen (Preis gemessen an der üblichen Schwankung des Rohstoffs, Schwankung, Währung). Beobachten ab '.$lv('watch').' %, Erhöht ab '.$lv('elevated').' %, Kritisch ab '.$lv('critical').' %.',
-            'Haben weniger als '.$m['min_dimensions'].' Dimensionen Daten, steht „Unklar“ – das ist keine Entwarnung. Herkunft/Versorgung sowie Ereignisse/Wetter sind noch nicht angebunden (Datenlücke).',
+            'Haben weniger als '.$m['min_dimensions'].' Dimensionen Daten, steht „Unklar“ – das ist keine Entwarnung. Ereignisse/Wetter sind noch nicht angebunden (Datenlücke). Die Abhängigkeit von Lieferländern (Herkunft der Importe) wird getrennt von der Lage gezeigt.',
             'Die Preise sind Monatsdurchschnitte mit etwa einem Monat Verzug, kein Tageshandel. Einkaufschancen (ungewöhnlich starke Preisrückgänge) senken die Lage nicht.',
             'Wirkung auf Ihre Materialkosten = Ihr Kostenanteil × Preisänderung zum Vormonat; eine einfache Rechnung mit Ihren Angaben, keine Prognose.',
         ];
@@ -66,13 +66,13 @@ class CommodityExport
                 $out .= $this->row(['Zusammen', '', '', '', $this->num($d['mine']['share_sum']), $this->num($d['mine']['effect_sum'])]);
             }
         }
-        $out .= $this->row([]).$this->row(['Bei allen Rohstoffen noch nicht angebunden (Datenlücke): Herkunft und Versorgung sowie Ereignisse und Wetter. Die Spalte „Lücken“ nennt nur zusätzliche Lücken.']).$this->row(['Rohstoff', 'Gruppe', 'Preis', 'Einheit', 'Monat %', '3 Monate %', 'Jahr %', 'Monatswert', 'Lage', 'Lücken']);
+        $out .= $this->row([]).$this->row(['Bei allen Rohstoffen noch nicht angebunden (Datenlücke): Ereignisse und Wetter. Die Spalte „Lücken“ nennt nur zusätzliche Lücken. Abhängigkeit = Konzentration der Lieferländer laut Zoll (getrennt von der Lage).']).$this->row(['Rohstoff', 'Gruppe', 'Preis', 'Einheit', 'Monat %', '3 Monate %', 'Jahr %', 'Monatswert', 'Lage', 'Abhängigkeit', 'Lücken']);
         foreach ($d['items'] as $key => $i) {
             $l = $d['lage']['items'][$key];
-            $gaps = collect($l['dimensions'])->filter(fn ($x) => $x['score'] === null && ! in_array($x['key'], ['supply', 'events'], true))->map(fn ($x) => $x['label'].' – '.preg_replace('/^Datenlücke: /', '', $x['text']))->implode(' | ');
+            $gaps = collect($l['dimensions'])->filter(fn ($x) => $x['score'] === null && ! in_array($x['key'], ['events'], true))->map(fn ($x) => $x['label'].' – '.preg_replace('/^Datenlücke: /', '', $x['text']))->implode(' | ');
             $out .= $this->row($i['gap']
-                ? [$i['name'], $d['groups'][$i['group']], 'Datenlücke', '', '', '', '', '', '', $i['reason']]
-                : [$i['name'], $d['groups'][$i['group']], $this->num($i['value'], $i['value'] >= 100 ? 0 : 2), $this->unit($i), $this->num($i['m1']), $this->num($i['m3']), $this->num($i['y1']), $i['period'], Labels::LEVEL[$l['level']], $gaps]);
+                ? [$i['name'], $d['groups'][$i['group']], 'Datenlücke', '', '', '', '', '', '', '', $i['reason']]
+                : [$i['name'], $d['groups'][$i['group']], $this->num($i['value'], $i['value'] >= 100 ? 0 : 2), $this->unit($i), $this->num($i['m1']), $this->num($i['m3']), $this->num($i['y1']), $i['period'], Labels::LEVEL[$l['level']], $l['vulnerability']['level'] ? $l['vulnerability']['label'] : '', $gaps]);
         }
         if ($d['lage']['opportunities']) {
             $out .= $this->row([]).$this->row(['Einkaufschancen']);

@@ -12,19 +12,20 @@ namespace App\Modules\CommodityRadar\Risk;
  *  sigma_all   übliche Monatsschwankung (Standardabweichung der Monatsveränderungen, in %), gesamte gespeicherte Zeit
  *  sigma_recent  dieselbe für die letzten 12 Monate
  *  fx_loss_pct Wertverlust der eigenen Währung gegenüber dem US-Dollar in 3 Monaten in % (negativ = Währung hat gewonnen); null = Kurs fehlt
+ *
+ * Herkunft ($origin, getrennt von der Lage): ['months' => int, 'hhi' => float, 'top_share' => float, 'top' => ['DE' => 0.92, …]] oder ['gap' => 'Grund'] oder null (= keine Angabe).
  */
 class CommodityEngine
 {
     public function __construct(private array $cfg) {}
 
     /** @param string $impact high|mid|low (Wichtigkeit) */
-    public function assess(array $in, string $impact = 'mid'): array
+    public function assess(array $in, string $impact = 'mid', ?array $origin = null): array
     {
         $dims = [
             'price' => $this->price($in),
             'volatility' => $this->volatility($in),
             'currency' => $this->currency($in),
-            'supply' => $this->gap('Herkunft und Versorgung sind noch nicht angebunden'),
             'events' => $this->gap('Ereignisse und Wetter sind noch nicht angebunden'),
         ];
         foreach ($dims as $k => &$d) {
@@ -52,8 +53,37 @@ class CommodityEngine
             'dimensions' => array_values($dims), 'missing' => count($dims) - count($have),
             'impact' => $impact, 'urgency' => $this->urgency($level, $impact),
             'headline' => $level === 'unclear' ? 'Zu wenig Daten für eine verlässliche Bewertung.' : ($drivers ? implode(' · ', $drivers) : 'Keine Auffälligkeit in den verfügbaren Messwerten.'),
-            'opportunity' => $this->opportunity($in), 'methodology' => $this->cfg['version'],
+            'opportunity' => $this->opportunity($in), 'vulnerability' => $this->vulnerability($origin), 'methodology' => $this->cfg['version'],
         ];
+    }
+
+    /** Anfälligkeit durch Konzentration der Lieferländer: high | mid | low, oder level null bei Datenlücke. @return array{level:?string,label:string,text:string,hhi:?float,top_share:?float} */
+    public function vulnerability(?array $o): array
+    {
+        $c = $this->cfg['vulnerability'];
+        $gap = fn (string $why) => ['level' => null, 'label' => 'Datenlücke', 'text' => 'Datenlücke: '.$why, 'hhi' => null, 'top_share' => null];
+        if ($o === null) {
+            return $gap('Herkunft nicht abgerufen');
+        }
+        if (isset($o['gap'])) {
+            return $gap($o['gap']);
+        }
+        if (($o['months'] ?? 0) < $c['min_months']) {
+            return $gap('zu wenige Monate mit Importen gemeldet ('.(int) ($o['months'] ?? 0).', nötig sind '.$c['min_months'].')');
+        }
+        $hhi = (float) $o['hhi'];
+        $top = (float) $o['top_share'];
+        $level = ($hhi >= $c['hhi_high'] || $top >= $c['top_share_high']) ? 'high' : ($hhi >= $c['hhi_mid'] ? 'mid' : 'low');
+        if ($level === 'low' && ($o['eu_share'] ?? 0) >= $c['eu_share_unreliable']) {
+            // Überwiegend Handel innerhalb der EU: der Ursprung ist nicht erkennbar – „niedrig“ wäre eine unbelegte Entwarnung.
+            return ['level' => null, 'label' => 'nicht aussagekräftig', 'hhi' => round($hhi, 3), 'top_share' => round($top, 3),
+                'text' => 'Datenlücke: Die Importe kommen zu '.$this->num(($o['eu_share']) * 100, 0).' % aus EU-Ländern (Handel innerhalb der EU); das Ursprungsland ist daher nicht erkennbar'];
+        }
+        $label = ['high' => 'hoch', 'mid' => 'mittel', 'low' => 'niedrig'][$level];
+        $first = array_key_first($o['top']);
+
+        return ['level' => $level, 'label' => $label, 'hhi' => round($hhi, 3), 'top_share' => round($top, 3),
+            'text' => 'Abhängigkeit '.$label.': größtes Lieferland '.$first.' mit '.$this->num($top * 100).' % der Importe (Konzentration '.$this->num($hhi, 2).')'];
     }
 
     public function urgency(string $level, string $impact): string
@@ -165,8 +195,8 @@ class CommodityEngine
         return ($v > 0 ? '+' : '').$this->num($v).' %';
     }
 
-    private function num(float $v): string
+    private function num(float $v, int $d = 1): string
     {
-        return number_format($v, $v == floor($v) ? 0 : 1, ',', '.');
+        return number_format($v, $v == floor($v) ? 0 : $d, ',', '.');
     }
 }

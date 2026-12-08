@@ -28,13 +28,13 @@ class CommodityMethodikTest extends TestCase
         return $o + ['months' => 119, 'm1_pct' => 0.5, 'm3_pct' => 1.0, 'sigma_all' => 5.0, 'sigma_recent' => 5.0, 'fx_loss_pct' => 0.0];
     }
 
-    public function test_calm_market_is_stable_and_names_the_two_missing_dimensions(): void
+    public function test_calm_market_is_stable_and_names_the_missing_dimension(): void
     {
         $r = $this->engine()->assess($this->in());
 
         $this->assertSame('stable', $r['level']);
-        $this->assertSame(2, $r['missing']);   // Herkunft/Versorgung und Ereignisse sind noch nicht angebunden
-        foreach (['supply', 'events'] as $k) {
+        $this->assertSame(1, $r['missing']);   // Ereignisse & Wetter sind noch nicht angebunden
+        foreach (['events'] as $k) {
             $d = collect($r['dimensions'])->firstWhere('key', $k);
             $this->assertNull($d['score']);
             $this->assertStringContainsString('Datenlücke', $d['text']);
@@ -51,7 +51,7 @@ class CommodityMethodikTest extends TestCase
         $this->assertSame(2, $score('volatility'));   // 8 ÷ 5 = 1,6-fach
         $this->assertSame(2, $score('currency'));
         $this->assertSame(8, $r['score']);
-        $this->assertSame(8, $r['max']);   // Herkunft und Ereignisse zählen nicht mit
+        $this->assertSame(8, $r['max']);   // Ereignisse zählen nicht mit
         $this->assertSame('critical', $r['level']);
         $this->assertSame('now', $r['urgency']);
 
@@ -145,7 +145,7 @@ class CommodityMethodikTest extends TestCase
         $this->assertEqualsWithDelta(10.0, $ch['input']['fx_loss_pct'], 0.01);   // USD je CHF = (USD je EUR) ÷ (CHF je EUR): gleiche Relation
         $this->assertContains($at['level'], ['elevated', 'critical']);
         $gold = $a->forMarket('AT')['items']['gold'];                                  // Gold hat in diesem Test keine Preise
-        $this->assertSame(1, 5 - $gold['missing']);                                    // nur die Währung hat Daten
+        $this->assertSame(1, 4 - $gold['missing']);                                    // nur die Währung hat Daten
         $this->assertSame('unclear', $gold['level']);                                  // eine Dimension reicht nicht – nie Entwarnung
     }
 
@@ -210,7 +210,7 @@ class CommodityMethodikTest extends TestCase
         $this->assertSame([], $a->mine($other->id, $lage, [])['rows']);                  // jeder sieht nur die eigene Liste
 
         $this->get('/app/rohstoffe')->assertOk()->assertSee('Meine Rohstoffe')->assertSee('Kupfer')->assertSee('12,5 %')->assertSee('-1,25');
-        $this->get('/app/rohstoffe/kupfer')->assertOk()->assertSee('Anteil an Ihren Materialkosten: 12,50 %')->assertSee('Entfernen')->assertSee('Lage (Methodik 1.0.0)');
+        $this->get('/app/rohstoffe/kupfer')->assertOk()->assertSee('Anteil an Ihren Materialkosten: 12,50 %')->assertSee('Entfernen')->assertSee('Lage (Methodik 1.1.0)');
 
         $this->post('/app/rohstoffe/kupfer/anteil', ['cost_share' => ''])->assertRedirect();   // leer = Angabe löschen
         $this->assertNull(CommodityWatch::where('user_id', $u->id)->first()->cost_share);
@@ -223,10 +223,88 @@ class CommodityMethodikTest extends TestCase
     public function test_explanation_page_lists_the_thresholds_live_and_other_users_cannot_use_the_actions(): void
     {
         $this->actingAs(User::factory()->member()->create(['radars' => ['commodity']]));
-        $this->get('/app/rohstoffe/erklaerung')->assertOk()->assertSee('Methodik 1.0.0')->assertSee('Unklar statt Entwarnung')->assertSee('üblichen Schwankung')->assertSee('ab 1,5 = 2 Pkt.');
+        $this->get('/app/rohstoffe/erklaerung')->assertOk()->assertSee('Methodik 1.1.0')->assertSee('Unklar statt Entwarnung')->assertSee('üblichen Schwankung')->assertSee('ab 1,5 = 2 Pkt.');
 
         $this->actingAs(User::factory()->member()->create(['radars' => ['fresh']]));
         $this->post('/app/rohstoffe/kupfer/merkliste')->assertRedirect(route('app.home'));
         $this->post('/app/rohstoffe/kupfer/anteil', ['cost_share' => '5'])->assertRedirect(route('app.home'));
+    }
+
+    // ---------------------------------------------------------------- Anfälligkeit (Herkunft)
+
+    public function test_vulnerability_is_separate_from_the_level_and_names_gaps(): void
+    {
+        $e = $this->engine();
+        $o = fn (float $hhi, float $top, int $months = 12, string $first = 'DE') => ['months' => $months, 'hhi' => $hhi, 'top_share' => $top, 'top' => [$first => $top, 'PL' => 1 - $top]];
+
+        $this->assertSame('high', $e->vulnerability($o(0.85, 0.92))['level']);
+        $this->assertSame('high', $e->vulnerability($o(0.5, 0.82))['level']);      // ein Land liefert über 80 %
+        $this->assertSame('mid', $e->vulnerability($o(0.4, 0.55))['level']);
+        $this->assertSame('low', $e->vulnerability($o(0.1, 0.18))['level']);
+        $this->assertStringContainsString('größtes Lieferland DE mit 92 %', $e->vulnerability($o(0.85, 0.92))['text']);
+
+        // Niedrige Konzentration bei überwiegendem EU-Handel (z. B. Kakao über NL/BE): kein „niedrig“, sondern nicht aussagekräftig – ein Ursprung könnte dahinter verborgen sein
+        $hub = $e->vulnerability($o(0.25, 0.29) + ['eu_share' => 0.9]);
+        $this->assertNull($hub['level']);
+        $this->assertSame('nicht aussagekräftig', $hub['label']);
+        $this->assertStringContainsString('EU-Ländern', $hub['text']);
+        $this->assertSame('low', $e->vulnerability($o(0.1, 0.18) + ['eu_share' => 0.1])['level']);      // Lieferländer außerhalb der EU: niedrig ist belegt
+        $this->assertSame('high', $e->vulnerability($o(0.85, 0.92) + ['eu_share' => 1.0])['level']);    // hoch bleibt hoch (Abhängigkeit von einer Bezugsquelle)
+
+        foreach ([$e->vulnerability($o(0.9, 0.95, 3)), $e->vulnerability(['gap' => 'Importstatistik fehlt']), $e->vulnerability(null)] as $gap) {
+            $this->assertNull($gap['level']);            // zu kurz / keine Daten: nie „niedrig“ behaupten
+            $this->assertStringContainsString('Datenlücke', $gap['text']);
+        }
+
+        // hohe Abhängigkeit ändert die Lage NICHT (dauerhaft, getrennt)
+        $calm = $this->in();
+        $this->assertSame($e->assess($calm)['level'], $e->assess($calm, 'mid', $o(0.95, 0.99))['level']);
+        $this->assertSame('high', $e->assess($calm, 'mid', $o(0.95, 0.99))['vulnerability']['level']);
+    }
+
+    private function origin(string $market, string $code, array $partners, int $months = 12, string $period = null): void
+    {
+        Observation::create(['source_key' => 'comext_commodities', 'market' => $market, 'subject_type' => 'hs_commodity', 'subject_key' => $code, 'metric' => 'import_origin',
+            'period' => $period ?? now()->subMonths(2)->format('Y-m'), 'value' => array_sum($partners), 'status' => 'ok', 'fetched_at' => now(),
+            'payload' => ['partners' => $partners, 'months' => $months, 'from' => now()->subMonths(13)->format('Y-m')]]);
+    }
+
+    public function test_origin_is_read_per_market_sums_codes_and_ch_is_a_stated_gap(): void
+    {
+        $this->origin('AT', '7403', ['DE' => 920.0, 'PL' => 50.0, 'IT' => 30.0]);
+        $this->origin('AT', '0201', ['DE' => 10.0, 'IE' => 90.0]);
+        $this->origin('AT', '0202', ['IE' => 100.0, 'DE' => 0.0]);
+        $this->origin('DE', '7403', ['PL' => 180.0, 'NL' => 160.0, 'BE' => 140.0, 'FR' => 120.0, 'IT' => 100.0, 'ES' => 100.0, 'SE' => 100.0, 'AT' => 100.0]);
+        $b = new CommodityBoard;
+
+        $at = $b->origin('AT', 'kupfer');
+        $this->assertEqualsWithDelta(0.92, $at['top_share'], 0.001);
+        $this->assertEqualsWithDelta(0.92 ** 2 + 0.05 ** 2 + 0.03 ** 2, $at['hhi'], 0.001);
+        $this->assertSame('DE', array_key_first($at['top']));
+        $this->assertLessThan(0.15, (new CommodityBoard)->origin('DE', 'kupfer')['hhi']);
+
+        $beef = $b->origin('AT', 'rindfleisch');                                          // zwei Warencodes werden zusammengezählt
+        $this->assertSame('IE', array_key_first($beef['top']));
+        $this->assertEqualsWithDelta(190 / 200, $beef['top_share'], 0.001);   // IE 90 + 100 von 200
+
+        $this->assertStringContainsString('noch nicht angebunden', $b->origin('CH', 'kupfer')['gap']);
+        $this->assertArrayHasKey('gap', $b->origin('AT', 'gold'));                        // nicht abgerufen = Datenlücke
+        $this->assertSame('Chile', CommodityBoard::countryName('CL'));
+        $this->assertEqualsWithDelta(1.0, $at['eu_share'], 0.001);                       // DE, PL, IT = EU
+    }
+
+    public function test_the_item_page_shows_origin_with_the_customs_caveat_and_gaps_for_switzerland(): void
+    {
+        $ms = $this->months(60);
+        $this->series(collect($ms)->mapWithKeys(fn ($ym) => [$ym => 1000.0])->all());
+        $this->fxSeries('USD', collect($ms)->mapWithKeys(fn ($ym) => [$ym => 1.0])->all());
+        $this->fxSeries('CHF', collect($ms)->mapWithKeys(fn ($ym) => [$ym => 0.9])->all());
+        $this->origin('AT', '7403', ['DE' => 920.0, 'PL' => 50.0, 'IT' => 30.0]);
+        $this->actingAs(User::factory()->member()->create(['radars' => ['commodity'], 'markets' => ['AT', 'CH']]));
+
+        $this->get('/app/rohstoffe/kupfer')->assertOk()->assertSee('Woher kommt Kupfer?')->assertSee('Abhängigkeit hoch')->assertSee('Deutschland')->assertSee('Lieferland laut Zoll')->assertSee('fließt nicht in die Lage ein');
+        $this->get('/app/rohstoffe/kupfer?markt=CH')->assertOk()->assertSee('Datenlücke')->assertSee('noch nicht angebunden');
+        $this->get('/app/rohstoffe/liste?gruppe=metalle')->assertOk()->assertSee('Abhängigkeit');
+        $this->get('/app/rohstoffe/erklaerung')->assertOk()->assertSee('Anfälligkeit (Herkunft)')->assertSee('Versandland');
     }
 }

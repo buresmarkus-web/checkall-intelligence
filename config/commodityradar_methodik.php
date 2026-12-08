@@ -6,8 +6,8 @@
  * fallende Preise sind Einkaufschancen und senken die Lage nicht.
  */
 return [
-    'version' => '1.0.0',
-    'since' => '2026-12-08',
+    'version' => '1.1.0',
+    'since' => '2026-12-09',
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten. Stufen ab diesem Anteil.
     'levels' => ['watch' => 0.20, 'elevated' => 0.40, 'critical' => 0.60],
@@ -19,7 +19,6 @@ return [
         'price' => ['label' => 'Preis', 'max' => 4],
         'volatility' => ['label' => 'Schwankung', 'max' => 2],
         'currency' => ['label' => 'Währung', 'max' => 2],
-        'supply' => ['label' => 'Versorgung & Herkunft', 'max' => 4],
         'events' => ['label' => 'Ereignisse & Wetter', 'max' => 2],
     ],
 
@@ -37,6 +36,11 @@ return [
 
     // Währung: Wie hat sich Ihre Währung gegenüber dem US-Dollar in 3 Monaten verändert? Verliert sie, wird der Einkauf rechnerisch teurer.
     'currency' => ['months' => 3, 'loss_pct' => [8 => 2, 4 => 1]],
+
+    // Anfälligkeit (dauerhaft, getrennt von der Lage – wie im FreshRadar): Wie stark hängt der Bezug an wenigen Lieferländern? HHI = Summe der quadrierten Anteile (0–1).
+    // Lieferland laut Zoll: bei Käufen innerhalb der EU das Versandland, nicht immer das Ursprungsland. Zu kurzer Zeitraum = Datenlücke.
+    // „Niedrig“ wird nur behauptet, wenn die Importe nicht überwiegend (ab 'eu_share_unreliable') aus EU-Ländern kommen – sonst könnte ein konzentrierter Ursprung dahinter verborgen sein (nicht aussagekräftig).
+    'vulnerability' => ['min_months' => 6, 'hhi_high' => 0.60, 'hhi_mid' => 0.35, 'top_share_high' => 0.80, 'eu_share_unreliable' => 0.50],
 
     // Einkaufschance (nicht im Score): Rückgang ungewöhnlich stark, z-Wert ab Schwelle (negativ).
     'opportunity' => ['z_1m' => -1.5, 'z_3m' => -1.5],

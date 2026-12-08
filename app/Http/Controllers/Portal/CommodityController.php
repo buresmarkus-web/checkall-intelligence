@@ -56,7 +56,7 @@ class CommodityController extends Controller
         $engine = $assessment->engine();
         $impact = $engine->impactFromShare($watch?->cost_share);
 
-        return view('commodity.show', $c + ['lage' => $lage + ['urgency' => $engine->urgency($lage['level'], $impact), 'impact' => $impact], 'watch' => $watch, 'item' => $item, 'years' => $years, 'groups' => config('commodities.groups'), 'fetched' => $board->fetchedAt()]);
+        return view('commodity.show', $c + ['lage' => $lage + ['urgency' => $engine->urgency($lage['level'], $impact), 'impact' => $impact], 'origin' => $board->origin($c['market'], $key), 'watch' => $watch, 'item' => $item, 'years' => $years, 'groups' => config('commodities.groups'), 'fetched' => $board->fetchedAt()]);
     }
 
     /** Rohstoff in „Meine Rohstoffe“ aufnehmen oder entfernen. */

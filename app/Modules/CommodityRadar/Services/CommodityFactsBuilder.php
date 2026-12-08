@@ -57,6 +57,12 @@ class CommodityFactsBuilder
                 }
             }
         }
+        foreach ($lage['items'] as $key => $l) {
+            $v = $l['vulnerability'];
+            if ($v['level'] === 'high' || $v['level'] === 'mid') {   // nur wo es auffällt (spart Eingabe-Token)
+                $add($key, $l['name'].' – '.preg_replace('/^Abhängigkeit /', 'Anfälligkeit Herkunft (Österreich, Lieferland laut Zoll, kein Wert der Lage): ', $v['text']));
+            }
+        }
         foreach ($lage['opportunities'] as $o) {
             $add($o['key'], 'Einkaufschance (außerhalb der Lage): '.$o['name'].': '.$o['text']);
         }
@@ -69,7 +75,7 @@ class CommodityFactsBuilder
         } else {
             $add(null, 'Wechselkurs Euro/US-Dollar: Datenlücke');
         }
-        $add(null, 'Herkunft und Versorgung, Ereignisse und Wetter, Stahl-, Zellstoff- und Schrottpreise sowie Tages- und Terminpreise: Datenlücke (nicht angebunden)');
+        $add(null, 'Ereignisse und Wetter, Stahl-, Zellstoff- und Schrottpreise, Tages- und Terminpreise sowie die Herkunft für die Schweiz: Datenlücke (nicht angebunden)');
 
         $has = collect($items)->contains(fn ($i) => ! $i['gap']);
         $asof = CommodityScore::where('market', 'AT')->max('calculated_at');
