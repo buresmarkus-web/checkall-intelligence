@@ -80,7 +80,7 @@ class AiRunner
             [$toolName, $tool] = Prompts::tool($function);
             $tools = [$tool];
             if ($function === 'nachrichten') {
-                $tools[] = ['type' => 'web_search_20260318', 'name' => 'web_search', 'maxUses' => $fn['max_uses'],
+                $tools[] = ['type' => config("freshradar_ki.web_search.$radar") ?? config('freshradar_ki.web_search.default'), 'name' => 'web_search', 'maxUses' => $fn['max_uses'],
                     'userLocation' => ['type' => 'approximate', 'country' => 'AT', 'timezone' => 'Europe/Vienna']];
             }
             $shown = $function === 'nachrichten' ? $this->shownUrls($group) : [];

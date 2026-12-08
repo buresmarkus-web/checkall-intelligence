@@ -53,6 +53,10 @@ return [
         'nachrichten' => ['label' => 'Nachrichten', 'effort' => 'medium', 'min_hours' => 20, 'max_tokens' => 12000, 'max_items' => 5, 'max_uses' => 3],
     ],
 
+    // Websuche-Werkzeug je Bereich. „20260318“ filtert die Treffer per Code-Schritt (dynamische Filterung) – genauer, aber teurer und bei den Rohstoff-Nachrichten
+    // ohne Treffer abgebrochen (Ablauf: server_tool_use → code_execution_tool_result → leere Liste). „20250305“ ist die einfache Websuche.
+    'web_search' => ['default' => 'web_search_20260318', 'commodity' => 'web_search_20250305'],
+
     'max_continuations' => 4,   // pause_turn bei langen Suchläufen
     'dedupe_days' => 7,         // bereits gezeigte Quellen nicht wiederholen
 ];
