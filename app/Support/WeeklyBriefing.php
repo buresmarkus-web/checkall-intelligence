@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use App\Modules\CommodityRadar\Models\CommodityScore;
+use App\Modules\CommodityRadar\Services\CommodityAssessment;
+use App\Modules\EnergyRadar\Models\EnergyScore;
+use App\Modules\EnergyRadar\Services\EnergyAssessment;
+use App\Modules\FreshRadar\Models\Product;
+use App\Modules\FreshRadar\Models\Score;
+use App\Modules\FreshRadar\Risk\Labels;
+
+/**
+ * Wochenbriefing: kurz und kompakt, aber mit allem Wesentlichen aus jedem Radar, das das Konto sehen darf.
+ * Je Radar: Überblick (Anzahl je Stufe), das Wichtigste (höchstens 3), Veränderungen seit etwa einer Woche, Einkaufschancen, Datenlücken.
+ * Nur gemessene Werte und die Bewertung der Plattform – keine Prognose, keine Ersatzwerte.
+ */
+class WeeklyBriefing
+{
+    private const URG = ['now' => 0, 'high' => 1, 'watch' => 2, 'normal' => 3, 'data' => 4];
+
+    private const LEVEL = ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4];
+
+    /** @return array{user:string,market:string,marketName:string,week:int,year:int,sections:list<array<string,mixed>>,sample:bool} */
+    public function forUser(User $u): array
+    {
+        $market = $u->marketKeys()[0] ?? config('markets.default', 'AT');
+        Market::set($market);
+        $sections = [];
+        foreach (['fresh', 'energy', 'commodity'] as $radar) {
+            if ($u->canSeeRadar($radar)) {
+                $sections[] = $this->section($radar, $market, $u);
+            }
+        }
+
+        return ['user' => $u->name, 'market' => $market, 'marketName' => config("markets.markets.$market.name", $market), 'week' => (int) now()->isoWeek, 'year' => (int) now()->isoWeekYear,
+            'sections' => $sections, 'sample' => false];
+    }
+
+    private function section(string $radar, string $market, User $u): array
+    {
+        $items = match ($radar) {
+            'fresh' => $this->fresh($market),
+            'energy' => $this->energy($market),
+            default => $this->commodity($market, $u),
+        };
+        $rows = $items['rows'];
+        usort($rows, fn ($a, $b) => [self::URG[$a['urgency']] ?? 9, self::LEVEL[$a['level']] ?? 9] <=> [self::URG[$b['urgency']] ?? 9, self::LEVEL[$b['level']] ?? 9]);
+        $counts = collect($rows)->countBy('level')->all();
+        $top = array_values(array_filter($rows, fn ($r) => in_array($r['urgency'], ['now', 'high'], true) || in_array($r['level'], ['critical', 'elevated'], true)));
+
+        return ['radar' => $radar, 'label' => Radars::label($radar), 'asof' => $items['asof'], 'counts' => $counts, 'total' => count($rows),
+            'top' => array_slice($top, 0, 3), 'more' => max(0, count($top) - 3), 'changes' => array_slice($items['changes'], 0, 3), 'chances' => array_slice($items['chances'] ?? [], 0, 2),
+            'gaps' => $counts['unclear'] ?? 0, 'home' => ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today'][$radar]];
+    }
+
+    private function fresh(string $market): array
+    {
+        $latest = Score::withoutGlobalScopes()->where('market', $market)->max('calculated_at');
+        if (! $latest) {
+            return ['rows' => [], 'changes' => [], 'asof' => null];
+        }
+        $names = Product::displayNames()->all();
+        $keys = Product::pluck('key', 'id')->all();
+        $now = Score::withoutGlobalScopes()->where('market', $market)->where('calculated_at', $latest)->get();
+        $ref = Score::withoutGlobalScopes()->where('market', $market)->where('calculated_at', '<=', \Illuminate\Support\Carbon::parse($latest)->subDays(6))->max('calculated_at');
+        $before = $ref ? Score::withoutGlobalScopes()->where('market', $market)->where('calculated_at', $ref)->pluck('level', 'product_id') : collect();
+        $rows = [];
+        $changes = [];
+        foreach ($now as $s) {
+            $name = $names[$keys[$s->product_id] ?? ''] ?? ($keys[$s->product_id] ?? '–');
+            $rows[] = ['name' => $name, 'level' => $s->level, 'urgency' => $s->urgency, 'text' => (string) ($s->result['headline'] ?? '')];
+            $b = $before[$s->product_id] ?? null;
+            if ($b !== null && $b !== $s->level && $b !== 'unclear' && $s->level !== 'unclear') {
+                $changes[] = ['name' => $name, 'from' => $b, 'to' => $s->level];
+            }
+        }
+
+        return ['rows' => $rows, 'changes' => $this->sortChanges($changes), 'asof' => \Illuminate\Support\Carbon::parse($latest)];
+    }
+
+    private function energy(string $market): array
+    {
+        $a = app(EnergyAssessment::class)->forMarket($market);
+        $latest = EnergyScore::where('market', $market)->max('calculated_at');
+        $ref = $latest ? EnergyScore::where('market', $market)->where('calculated_at', '<=', \Illuminate\Support\Carbon::parse($latest)->subDays(6))->max('calculated_at') : null;
+        $before = $ref ? EnergyScore::where('market', $market)->where('calculated_at', $ref)->pluck('level', 'carrier') : collect();
+        $rows = [];
+        $changes = [];
+        foreach ($a['carriers'] as $key => $c) {
+            $rows[] = ['name' => $c['name'], 'level' => $c['level'], 'urgency' => $c['urgency'], 'text' => $c['headline']];
+            $b = $before[$key] ?? null;
+            if ($b !== null && $b !== $c['level'] && $b !== 'unclear' && $c['level'] !== 'unclear') {
+                $changes[] = ['name' => $c['name'], 'from' => $b, 'to' => $c['level']];
+            }
+        }
+
+        return ['rows' => $rows, 'changes' => $this->sortChanges($changes), 'chances' => array_map(fn ($o) => $o['carrier'].': '.$o['text'], $a['opportunities']),
+            'asof' => $latest ? \Illuminate\Support\Carbon::parse($latest) : null];
+    }
+
+    private function commodity(string $market, User $u): array
+    {
+        $assess = app(CommodityAssessment::class);
+        $a = $assess->forMarket($market);
+        $mine = collect($assess->mine($u->id, $a['items'], (new \App\Modules\CommodityRadar\Services\CommodityBoard)->items('EUR'))['rows'])->keyBy('key');
+        $latest = CommodityScore::where('market', $market)->max('calculated_at');
+        $rows = [];
+        $changes = [];
+        foreach ($a['items'] as $key => $i) {
+            $rows[] = ['name' => $i['name'], 'level' => $i['level'], 'urgency' => $mine->has($key) ? $mine[$key]['urgency'] : $i['urgency'], 'text' => $i['headline'], 'mine' => $mine->has($key)];
+            $b = CommodityScore::where('market', $market)->where('commodity', $key)->where('calculated_at', '<=', now()->subDays(6))->orderByDesc('calculated_at')->value('level');
+            if ($b !== null && $b !== $i['level'] && $b !== 'unclear' && $i['level'] !== 'unclear') {
+                $changes[] = ['name' => $i['name'], 'from' => $b, 'to' => $i['level']];
+            }
+        }
+
+        return ['rows' => $rows, 'changes' => $this->sortChanges($changes), 'chances' => array_map(fn ($o) => $o['name'].': '.$o['text'], $a['opportunities']),
+            'asof' => $latest ? \Illuminate\Support\Carbon::parse($latest) : null];
+    }
+
+    /** Verschlechterungen zuerst. */
+    private function sortChanges(array $c): array
+    {
+        usort($c, fn ($x, $y) => (self::LEVEL[$x['to']] ?? 9) <=> (self::LEVEL[$y['to']] ?? 9));
+
+        return $c;
+    }
+
+    /** Beispieldarstellung mit erfundenen Beispielwerten (klar gekennzeichnet) – nur zur Freigabe der Gestaltung, nie für den Versand. */
+    public static function sample(): array
+    {
+        $now = now();
+
+        return ['user' => 'Beispiel Kunde', 'market' => 'AT', 'marketName' => 'Österreich', 'week' => (int) $now->isoWeek, 'year' => (int) $now->isoWeekYear, 'sample' => true, 'sections' => [
+            ['radar' => 'fresh', 'label' => 'Obst & Gemüse', 'asof' => $now, 'total' => 24, 'counts' => ['stable' => 18, 'watch' => 4, 'elevated' => 2], 'more' => 0, 'gaps' => 0, 'home' => 'app.today', 'chances' => [],
+                'top' => [['name' => 'Beispiel-Sorte A', 'level' => 'elevated', 'urgency' => 'high', 'text' => 'Beispieltext: Wetterwarnung im Hauptanbaugebiet'], ['name' => 'Beispiel-Sorte B', 'level' => 'elevated', 'urgency' => 'high', 'text' => 'Beispieltext: Preisanstieg und Importabhängigkeit']],
+                'changes' => [['name' => 'Beispiel-Sorte B', 'from' => 'watch', 'to' => 'elevated']]],
+            ['radar' => 'energy', 'label' => 'Energie', 'asof' => $now, 'total' => 3, 'counts' => ['stable' => 2, 'watch' => 1], 'top' => [], 'more' => 0, 'gaps' => 0, 'home' => 'energy.today',
+                'chances' => ['Beispiel: Strom – Preis deutlich unter dem 7-Tage-Schnitt'], 'changes' => []],
+            ['radar' => 'commodity', 'label' => 'Rohstoffe', 'asof' => $now, 'total' => 42, 'counts' => ['stable' => 35, 'watch' => 5, 'elevated' => 1, 'unclear' => 1], 'more' => 0, 'gaps' => 1, 'home' => 'commodity.today',
+                'chances' => ['Beispiel: Rohstoff X – Preis fällt seit drei Monaten'],
+                'top' => [['name' => 'Beispiel-Rohstoff Y', 'level' => 'elevated', 'urgency' => 'high', 'text' => 'Beispieltext: Preis +8 % zum Vormonat; Seeweg auffällig', 'mine' => true]],
+                'changes' => [['name' => 'Beispiel-Rohstoff Y', 'from' => 'stable', 'to' => 'elevated']]],
+        ]];
+    }
+}

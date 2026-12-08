@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'active', 'radars', 'markets', 'default_market'])]
+#[Fillable(['name', 'email', 'password', 'role', 'active', 'radars', 'markets', 'default_market', 'briefing'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -104,6 +104,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'active' => 'boolean',
+            'briefing' => 'boolean',
             'radars' => 'array',
             'markets' => 'array',
         ];

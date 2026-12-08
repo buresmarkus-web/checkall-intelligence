@@ -116,7 +116,7 @@ class EnergyRadarTest extends TestCase
         $this->actingAs(User::factory()->member()->create(['radars' => ['energy'], 'markets' => ['AT', 'DE']]));
 
         $this->get('/app')->assertRedirect(route('energy.today'));
-        $this->get('/app/energie')->assertOk()->assertSee('Heute')->assertSee('Lage je Energieträger')->assertSee('Methodik 1.1.0')->assertSee('Rohöl Brent')->assertSee('DACH im Vergleich')
+        $this->get('/app/energie')->assertOk()->assertSee('Heute')->assertSee('Lage je Energieträger')->assertSee('Methodik 1.2.0')->assertSee('Rohöl Brent')->assertSee('DACH im Vergleich')
             ->assertSee('Gasspeicher EU')->assertSee('Datenlücke')->assertDontSee('Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).</footer>');
         $this->get('/app/energie/energietraeger')->assertOk()->assertSee('Wasserkraft')->assertSee('CO₂');
         $this->get('/app/energie/erklaerung')->assertOk()->assertSee('Unklar statt Entwarnung');
@@ -189,7 +189,7 @@ class EnergyRadarTest extends TestCase
 
         $this->assertSame(9, $runner->run());   // 3 Märkte × 3 Energieträger
         $row = \App\Modules\EnergyRadar\Models\EnergyScore::where(['market' => 'AT', 'carrier' => 'strom'])->first();
-        $this->assertSame('1.1.0', $row->methodology);
+        $this->assertSame('1.2.0', $row->methodology);
         $this->assertArrayHasKey('week_pct', $row->input);
         $this->assertArrayNotHasKey('input', $row->result);
         $this->assertNotEmpty($row->result['dimensions']);

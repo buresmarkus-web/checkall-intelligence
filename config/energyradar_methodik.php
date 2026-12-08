@@ -6,7 +6,7 @@
  * Einkaufschancen und senken die Lage nicht.
  */
 return [
-    'version' => '1.1.0',
+    'version' => '1.2.0',
     'since' => '2026-12-10',
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten. Stufen ab diesem Anteil.
@@ -28,6 +28,10 @@ return [
         'gas' => ['name' => 'Erdgas', 'dimensions' => ['price', 'supply', 'events']],
         'oel' => ['name' => 'Öl & Treibstoffe', 'dimensions' => ['price', 'events']],
     ],
+
+    // Anfälligkeit (ab 1.2.0, getrennt von der Lage): Importabhängigkeit des Energieträgers in % (Eurostat, Jahreswert). Strom: kein Jahreswert vorhanden → Datenlücke
+    // (der aktuelle Netto-Import fließt als „Versorgung“ in die Lage). Schweiz: von Eurostat nicht gemeldet → Datenlücke.
+    'vulnerability' => ['high_pct' => 90, 'mid_pct' => 60],
 
     // Preis-Stufen: Anstieg in % ab Schwelle ⇒ Punkte (höchste passende Stufe zählt).
     'price' => [

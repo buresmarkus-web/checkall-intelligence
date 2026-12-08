@@ -53,6 +53,33 @@ class EnergyEngine
         ];
     }
 
+    /**
+     * Anfälligkeit durch Importabhängigkeit: high | mid | low, oder level null bei Datenlücke. Reine Funktion.
+     *
+     * @param  ?array{pct:?float,year:?string,gap:?string}  $dep  null = nicht abgerufen
+     * @return array{level:?string,label:string,text:string,pct:?float,year:?string}
+     */
+    public function vulnerability(string $carrier, ?array $dep): array
+    {
+        $gap = fn (string $why) => ['level' => null, 'label' => 'Datenlücke', 'text' => 'Datenlücke: '.$why, 'pct' => null, 'year' => null];
+        if ($carrier === 'strom') {
+            return $gap('für Strom gibt es keinen Jahreswert zur Importabhängigkeit; der aktuelle Netto-Import steht in der Lage unter „Versorgung“');
+        }
+        if ($dep === null) {
+            return $gap('Importabhängigkeit nicht abgerufen');
+        }
+        if (isset($dep['gap'])) {
+            return $gap($dep['gap']);
+        }
+        $v = $this->cfg['vulnerability'];
+        $pct = (float) $dep['pct'];
+        $level = $pct >= $v['high_pct'] ? 'high' : ($pct >= $v['mid_pct'] ? 'mid' : 'low');
+        $word = ['high' => 'hoch', 'mid' => 'mittel', 'low' => 'niedrig'][$level];
+
+        return ['level' => $level, 'label' => ucfirst($word), 'pct' => round($pct, 1), 'year' => $dep['year'] ?? null,
+            'text' => 'Importabhängigkeit '.number_format(min($pct, 100), 0, ',', '.').' %'.($pct > 100 ? ' (gemeldet '.number_format($pct, 0, ',', '.').' %, u. a. wegen Lagerabbau)' : '').' ('.($dep['year'] ?? '–').') – '.$word];
+    }
+
     private function dimPrice(string $carrier, array $in): array
     {
         $p = $this->cfg['price'];

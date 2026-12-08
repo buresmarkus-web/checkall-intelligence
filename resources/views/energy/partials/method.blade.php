@@ -9,6 +9,9 @@
         <li><strong>Handlung</strong> = Lage × Wichtigkeit des Energieträgers für den Markt (Startwerte, noch keine Verbrauchsdaten): Kritisch/Erhöht bei hoher Wichtigkeit ergibt „Sofort prüfen“ bzw. „Hohe Aufmerksamkeit“.</li>
         <li><strong>Einkaufschancen:</strong> Fallende Preise werden getrennt gezeigt und senken die Lage nicht.</li>
     </ul></div>
+<div class="panel"><h3 style="margin-top:0">Anfälligkeit (Importabhängigkeit) – getrennt von der Lage</h3>
+    <p>Wie stark hängt ein Energieträger dauerhaft an Importen? Gezeigt wird der Jahreswert der Importabhängigkeit (Anteil der Einfuhren am Verbrauch): <strong>hoch</strong> ab {{ $m['vulnerability']['high_pct'] }} %, <strong>mittel</strong> ab {{ $m['vulnerability']['mid_pct'] }} %, sonst niedrig. Sie ist <strong>dauerhaft</strong> und fließt deshalb <em>nicht</em> in die Lage ein.</p>
+    <ul><li>Für Erdgas und Öl gibt es Zahlen für Österreich und Deutschland. Für Strom gibt es keinen Jahreswert (der aktuelle Netto-Import zählt als „Versorgung“ in der Lage), für die Schweiz meldet die Quelle nichts – dort steht „Datenlücke“.</li></ul></div>
 <div class="panel"><h3 style="margin-top:0">Welche Dimensionen gelten</h3>
     <ul>@foreach ($m['carriers'] as $c)<li><strong>{{ $c['name'] }}:</strong> {{ collect($c['dimensions'])->map(fn ($d) => $m['dimensions'][$d]['label'].' (max. '.$m['dimensions'][$d]['max'].')')->implode(', ') }}</li>@endforeach</ul>
     <h3>Punkte</h3>

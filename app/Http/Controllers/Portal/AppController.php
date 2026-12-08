@@ -79,7 +79,7 @@ class AppController extends Controller
         return view('app.today', [
             'basis' => app(\App\Modules\FreshRadar\Services\DataBasis::class)->summary(),
             'mine' => $rows->filter(fn ($x) => in_array($x['product']->key, $this->watched($request), true))->values(), 'trendSvc' => $trend,
-            'openActions' => Action::visibleTo($request->user()->id)->where('status', '!=', 'done')->count(),
+            'openActions' => Action::ofRadar()->visibleTo($request->user()->id)->where('status', '!=', 'done')->count(),
             'rows' => $rows, 'snap' => $snap, 'changes' => $changes, 'act' => $act, 'warnings' => $warnings, 'chokepoints' => $chokepoints,
             'ai' => array_slice($ai, 0, 5), 'names' => $names, 'why' => $why,
             'counts' => $rows->groupBy(fn ($x) => $x['r']['level'] ?? 'unclear')->map->count(),
@@ -216,7 +216,7 @@ class AppController extends Controller
             'trend' => app(TrendService::class)->trend($p->id), 'series' => app(TrendService::class)->series()[$p->id] ?? [],
             'reference' => $reference,
             'watching' => in_array($p->key, $this->watched($request), true),
-            'actions' => Action::visibleTo($request->user()->id)->where('product_key', $p->key)->where('status', '!=', 'done')->with('user')->latest()->get(),
+            'actions' => Action::ofRadar()->visibleTo($request->user()->id)->where('product_key', $p->key)->where('status', '!=', 'done')->with('user')->latest()->get(),
         ]);
     }
 
@@ -289,7 +289,7 @@ class AppController extends Controller
     {
         $me = $request->user()->id;
         $status = array_key_exists($request->query('status'), Action::STATUS) ? $request->query('status') : null;
-        $list = Action::visibleTo($me)->with('user')->when($status, fn ($q) => $q->where('status', $status), fn ($q) => $q->where('status', '!=', 'done'))
+        $list = Action::ofRadar()->visibleTo($me)->with('user')->when($status, fn ($q) => $q->where('status', $status), fn ($q) => $q->where('status', '!=', 'done'))
             ->orderByRaw('due_date is null')->orderBy('due_date')->get();
 
         return view('app.actions', ['list' => $list, 'status' => $status, 'products' => Product::displayNames(true), 'preselect' => $request->query('produkt'), 'me' => $me]);

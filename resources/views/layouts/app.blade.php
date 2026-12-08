@@ -27,12 +27,16 @@
         'commodity' => [
             'commodity.today' => ['Heute', ['commodity.today']],
             'commodity.list' => ['Rohstoffe', ['commodity.list', 'commodity.show']],
+            'commodity.compare' => ['Märkte im Vergleich', ['commodity.compare']],
+            'commodity.actions' => ['Maßnahmen', ['commodity.actions']],
             'commodity.ai' => ['KI', ['commodity.ai']],
             'commodity.explain' => ['So wird bewertet', ['commodity.explain']],
         ],
         'energy' => [
             'energy.today' => ['Heute', ['energy.today']],
             'energy.carriers' => ['Energieträger', ['energy.carriers']],
+            'energy.compare' => ['Märkte im Vergleich', ['energy.compare']],
+            'energy.actions' => ['Maßnahmen', ['energy.actions']],
             'energy.ai' => ['KI', ['energy.ai']],
             'energy.explain' => ['So wird bewertet', ['energy.explain']],
         ],
@@ -48,6 +52,7 @@
     <nav aria-label="Konto">
         @if (auth()->user()?->isAdmin())<a href="/admin">Admin</a>@endif
         <a href="{{ route('lang', app()->getLocale() === 'en' ? 'de' : 'en') }}" lang="{{ app()->getLocale() === 'en' ? 'de' : 'en' }}">{{ app()->getLocale() === 'en' ? 'DE' : 'EN' }}</a>
+        <a href="{{ route('app.alerts') }}">{{ __('Alarme') }}</a>
         <a href="{{ route('app.account') }}">{{ __('Konto') }}</a>
         <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">{{ __('Abmelden') }}</button></form>
     </nav>

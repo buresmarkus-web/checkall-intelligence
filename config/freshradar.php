@@ -20,6 +20,8 @@ return [
         // Antworten auf Mails der Plattform gehen an diese Adresse. Ohne Angabe gilt das Anfrage-Postfach.
         'contact' => env('FRESHRADAR_CONTACT_MAIL'),
     ],
+    // Wochenbriefing: der Versand bleibt AUS, bis der Auftraggeber das Muster freigegeben hat (FRESHRADAR_BRIEFING=true in der .env des Servers).
+    'briefing' => ['enabled' => (bool) env('FRESHRADAR_BRIEFING', false)],
     'cron' => ['token' => env('FRESHRADAR_CRON_TOKEN'), 'budget_seconds' => 20],
 
     // API-Zugänge Dritter. Eintragen im Admin (Datenquellen → Zugang eintragen); 'config' = Rückfall aus der .env.
@@ -349,6 +351,18 @@ return [
             'url' => 'https://fred.stlouisfed.org/graph/fredgraph.csv',
             'license' => 'EIA-/IMF-Daten über FRED (Quellenangabe nötig); Nutzungsbedingungen vor dem kommerziellen Betrieb prüfen.',
             'collector' => \App\Modules\EnergyRadar\Collectors\FredEnergyCollector::class,
+        ],
+        'eurostat_energy_dep' => [
+            'radars' => ['energy'],
+            'name' => 'Eurostat – Importabhängigkeit Energie (Erdgas, Öl)',
+            'provider' => 'Eurostat',
+            'role' => 'reference',
+            'cadence_minutes' => 10080,
+            'max_age_minutes' => 788400,   // Jahreswerte
+            'website' => 'https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_id/default/table',
+            'url' => 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_ind_id',
+            'license' => 'Eurostat-Daten: frei nutzbar mit Quellenangabe.',
+            'collector' => \App\Modules\EnergyRadar\Collectors\EnergyDependencyCollector::class,
         ],
         'comext_commodities' => [
             'radars' => ['commodity'],

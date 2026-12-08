@@ -29,6 +29,19 @@ class EnergyController extends Controller
         ]);
     }
 
+    /** Lage und Anfälligkeit je Energieträger in den Märkten des Kontos nebeneinander. */
+    public function compare(Request $request, EnergyAssessment $assessment)
+    {
+        $markets = $request->user()->marketKeys();
+        $by = [];
+        foreach ($markets as $m) {
+            $by[$m] = $assessment->forMarket($m)['carriers'];
+        }
+        $rows = collect(config('energyradar_methodik.carriers'))->map(fn ($c, $key) => ['key' => $key, 'name' => $c['name'], 'cells' => collect($markets)->mapWithKeys(fn ($m) => [$m => $by[$m][$key] ?? null])->all()]);
+
+        return view('energy.compare', ['markets' => $markets, 'rows' => $rows->values()->all(), 'radarKey' => 'energy']);
+    }
+
     public function carriers(Request $request, EnergyBoard $board, EnergyAssessment $assessment)
     {
         $market = Market::current();

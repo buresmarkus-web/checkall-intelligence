@@ -17,7 +17,7 @@
 
     <div class="cards">
         @foreach (['critical', 'elevated', 'watch', 'stable', 'unclear'] as $k)
-            <a class="card" href="{{ route('app.overview') }}" style="display:block"><b style="color:{{ Labels::LEVEL_COLOR[$k] }}">{{ $counts[$k] ?? 0 }}</b><span>{{ Labels::LEVEL[$k] }}</span></a>
+            <a class="card" href="{{ route('app.overview') }}" style="display:block"><b style="color:{{ Labels::LEVEL_COLOR[$k] }}">{{ $counts[$k] ?? 0 }}</b><span>{{ __(Labels::LEVEL[$k]) }}</span></a>
         @endforeach
     </div>
 

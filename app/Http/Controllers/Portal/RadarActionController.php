@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers\Portal;
+
+use App\Http\Controllers\Controller;
+use App\Modules\CommodityRadar\Services\CommodityAssessment;
+use App\Modules\EnergyRadar\Services\EnergyAssessment;
+use App\Modules\FreshRadar\Models\Action;
+use App\Modules\FreshRadar\Risk\Labels;
+use App\Support\Market;
+use Illuminate\Http\Request;
+
+/** Maßnahmen für Energie und Rohstoffe: eigene Liste (wie bei Obst & Gemüse) plus regelbasierte Vorschläge aus der aktuellen Handlung. */
+class RadarActionController extends Controller
+{
+    private function subjects(string $radar): array
+    {
+        return $radar === 'energy'
+            ? collect(config('energyradar_methodik.carriers'))->map(fn ($c) => $c['name'])->all()
+            : collect(config('commodities.items'))->map(fn ($i) => $i['name'])->all();
+    }
+
+    private function route(string $radar): string
+    {
+        return $radar === 'energy' ? 'energy.actions' : 'commodity.actions';
+    }
+
+    /** @return list<array{key:string,name:string,level:string,urgency:string,texts:list<string>}> */
+    public function suggestions(string $radar, string $market, ?int $userId = null): array
+    {
+        $cfg = config('massnahmen');
+        $out = [];
+        if ($radar === 'energy') {
+            foreach (app(EnergyAssessment::class)->forMarket($market)['carriers'] as $key => $c) {
+                $texts = $cfg['energy'][$key][$c['urgency']] ?? [];
+                if (in_array($c['urgency'], $cfg['urgencies'], true) && $texts) {
+                    $out[] = ['key' => $key, 'name' => $c['name'], 'level' => $c['level'], 'urgency' => $c['urgency'], 'texts' => $texts];
+                }
+            }
+
+            return $out;
+        }
+        $a = app(CommodityAssessment::class);
+        $lage = $a->forMarket($market)['items'];
+        $mine = $userId ? collect($a->mine($userId, $lage, (new \App\Modules\CommodityRadar\Services\CommodityBoard)->items('EUR'))['rows'])->keyBy('key') : collect();
+        foreach ($lage as $key => $l) {
+            $urgency = $mine->has($key) ? $mine[$key]['urgency'] : $l['urgency'];   // eigene Wichtigkeit, wenn auf „Meine Rohstoffe“
+            if (! in_array($urgency, $cfg['urgencies'], true)) {
+                continue;
+            }
+            $texts = $cfg['commodity']['default'][$urgency] ?? [];
+            if (($l['vulnerability']['level'] ?? null) === 'high') {
+                $texts = array_merge($texts, $cfg['commodity']['vulnerable']);
+            }
+            $out[] = ['key' => $key, 'name' => $l['name'], 'level' => $l['level'], 'urgency' => $urgency, 'texts' => $texts, 'mine' => $mine->has($key)];
+        }
+        usort($out, fn ($x, $y) => [$x['urgency'] === 'now' ? 0 : 1, empty($x['mine']) ? 1 : 0] <=> [$y['urgency'] === 'now' ? 0 : 1, empty($y['mine']) ? 1 : 0]);
+
+        return array_slice($out, 0, 10);
+    }
+
+    public function index(Request $request, string $radar)
+    {
+        abort_unless(in_array($radar, ['energy', 'commodity'], true), 404);
+        $me = $request->user()->id;
+        $status = array_key_exists($request->query('status'), Action::STATUS) ? $request->query('status') : null;
+        $list = Action::ofRadar($radar)->visibleTo($me)->with('user')->when($status, fn ($q) => $q->where('status', $status), fn ($q) => $q->where('status', '!=', 'done'))
+            ->orderByRaw('due_date is null')->orderBy('due_date')->get();
+
+        return view('radar.actions', [
+            'radar' => $radar, 'radarKey' => $radar, 'list' => $list, 'status' => $status, 'me' => $me, 'subjects' => $this->subjects($radar),
+            'subjectLabel' => $radar === 'energy' ? 'Energieträger' : 'Rohstoff', 'preselect' => $request->query('thema'), 'route' => $this->route($radar),
+            'suggestions' => $this->suggestions($radar, Market::current(), $me), 'version' => config('massnahmen.version'),
+        ]);
+    }
+
+    public function store(Request $request, string $radar)
+    {
+        abort_unless(in_array($radar, ['energy', 'commodity'], true), 404);
+        $d = $request->validate([
+            'title' => ['required', 'string', 'max:160'], 'product_key' => ['nullable', 'string', 'in:'.implode(',', array_keys($this->subjects($radar)))],
+            'owner' => ['nullable', 'string', 'max:80'], 'due_date' => ['nullable', 'date'], 'note' => ['nullable', 'string', 'max:1000'], 'shared' => ['nullable', 'boolean'],
+        ]);
+        Action::create($d + ['radar' => $radar, 'user_id' => $request->user()->id, 'shared' => $request->boolean('shared'), 'status' => 'open']);
+
+        return redirect()->route($this->route($radar))->with('ok', 'Maßnahme angelegt.');
+    }
+
+    public function status(Request $request, Action $action)
+    {
+        abort_unless($action->user_id === $request->user()->id || $action->shared, 403);
+        $action->update($request->validate(['status' => ['required', 'in:open,doing,done']]));
+
+        return back();
+    }
+
+    public function destroy(Request $request, Action $action)
+    {
+        abort_unless($action->user_id === $request->user()->id, 403);
+        $action->delete();
+
+        return back();
+    }
+}

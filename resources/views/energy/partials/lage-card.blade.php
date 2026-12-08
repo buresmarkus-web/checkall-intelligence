@@ -1,6 +1,6 @@
 @php($c = \App\Modules\FreshRadar\Risk\Labels::LEVEL_COLOR[$r['level']] ?? '#6E6E73')
 <div class="en-card" style="border-left:6px solid {{ $c }}">
-    <span class="tag">Lage</span><h3>{{ $r['name'] }}</h3>
+    <span class="tag">{{ __('Lage') }}</span><h3>{{ $r['name'] }}</h3>
     <div>@include('partials.level-chip', ['level' => $r['level']]) <span class="note">{{ \App\Modules\FreshRadar\Risk\Labels::URGENCY[$r['urgency']] }}</span></div>
     <p style="color:var(--text)">{{ $r['headline'] }}</p>
     @foreach ($r['dimensions'] as $d)
@@ -8,5 +8,10 @@
             <div class="bar"><i style="width:{{ $d['score'] === null ? 0 : round($d['score'] / $d['max'] * 100) }}%;background:{{ $c }}"></i></div>
             <span class="note">{{ $d['text'] }}</span></div>
     @endforeach
+    @if (isset($r['vulnerability']) && empty($noVuln))
+        <div style="margin-top:14px;padding-top:10px;border-top:1px solid #E8E8ED;font-size:14px"><strong>{{ __('Anfälligkeit') }}</strong> <span class="note">{{ __('(dauerhaft, nicht in der Lage)') }}</span><br>
+            @if ($r['vulnerability']['level'])<span class="chip" style="background:#F5F5F7">{{ $r['vulnerability']['label'] }}</span> <span class="note">{{ $r['vulnerability']['text'] }}</span>@else<span class="note">{{ $r['vulnerability']['text'] }}</span>@endif
+        </div>
+    @endif
     @if ($r['missing'] > 0 && $r['level'] !== 'unclear')<p class="note">{{ $r['missing'] }} {{ $r['missing'] === 1 ? 'Dimension hat' : 'Dimensionen haben' }} keine Daten und {{ $r['missing'] === 1 ? 'zählt' : 'zählen' }} nicht mit – die Bewertung ist vorsichtig zu lesen.</p>@endif
 </div>

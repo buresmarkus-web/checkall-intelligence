@@ -27,7 +27,7 @@
 
 @forelse (array_filter($groups, fn ($g) => $g->isNotEmpty()) as $urg => $items)
     <section class="col">
-        <h2 style="color:{{ $meta[$urg][0] }}">{{ Labels::URGENCY[$urg] }} <span class="note" style="font-weight:400">· {{ $items->count() }}</span></h2>
+        <h2 style="color:{{ $meta[$urg][0] }}">{{ __(Labels::URGENCY[$urg]) }} <span class="note" style="font-weight:400">· {{ $items->count() }}</span></h2>
         <p class="hint">{{ $meta[$urg][1] }}</p>
         <div class="grid">
         @foreach ($items as $x)

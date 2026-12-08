@@ -27,12 +27,12 @@
         @endforeach
         @if ($midnight > $t0 && $midnight < $t1)
             <line x1="{{ $x($midnight) }}" x2="{{ $x($midnight) }}" y1="{{ $pt }}" y2="{{ $H - $pb }}" stroke="#D2D2D7" stroke-dasharray="3 3"/>
-            <text x="{{ $x($midnight) + 6 }}" y="{{ $pt + 10 }}" font-size="11" fill="#6E6E73">morgen</text>
+            <text x="{{ $x($midnight) + 6 }}" y="{{ $pt + 10 }}" font-size="11" fill="#6E6E73">{{ __('morgen') }}</text>
         @endif
         <path d="{{ $path }}" fill="none" stroke="#0071E3" stroke-width="2" stroke-linejoin="round"/>
         @if ($nowTs > $t0 && $nowTs < $t1)
             <line x1="{{ $x($nowTs) }}" x2="{{ $x($nowTs) }}" y1="{{ $pt }}" y2="{{ $H - $pb }}" stroke="#C0261E" stroke-width="1.4"/>
-            <text x="{{ $x($nowTs) + 5 }}" y="{{ $H - $pb - 6 }}" font-size="11" fill="#C0261E">jetzt</text>
+            <text x="{{ $x($nowTs) + 5 }}" y="{{ $H - $pb - 6 }}" font-size="11" fill="#C0261E">{{ __('jetzt') }}</text>
         @endif
         @foreach ([0, 6, 12, 18] as $hr)
             @foreach ([0, 24] as $off)
@@ -43,5 +43,5 @@
     </svg>
     <p class="note" style="margin:6px 0 0">€/MWh, Stundenmittel (Wiener Zeit){{ ($tomorrow ?? false) ? '' : ' · die Preise für morgen sind noch nicht veröffentlicht' }}.</p>
 @else
-    <p><strong>Datenlücke</strong> – für diesen Markt liegt gerade kein Stundenverlauf vor.</p>
+    <p><strong>{{ __('Datenlücke') }}</strong> {{ __('– für diesen Markt liegt gerade kein Stundenverlauf vor.') }}</p>
 @endif

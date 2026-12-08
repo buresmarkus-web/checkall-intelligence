@@ -32,6 +32,10 @@ Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
 // Gliederung: /app = Warengruppen-Auswahl, darunter je Warengruppe die Bereiche (heute: Obst & Gemüse).
 Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext::class])->prefix('app')->group(function () {
     Route::get('/', [AppController::class, 'home'])->name('app.home');
+    Route::get('/alarme', [\App\Http\Controllers\Portal\AlertController::class, 'index'])->name('app.alerts');
+    Route::post('/alarme', [\App\Http\Controllers\Portal\AlertController::class, 'store'])->name('app.alerts.store');
+    Route::post('/alarme/briefing', [\App\Http\Controllers\Portal\AlertController::class, 'briefing'])->name('app.alerts.briefing');
+    Route::delete('/alarme/{alert}', [\App\Http\Controllers\Portal\AlertController::class, 'destroy'])->name('app.alerts.delete');
     Route::get('/konto', [\App\Http\Controllers\Portal\PasswordController::class, 'account'])->name('app.account');
     Route::post('/konto/passwort', [\App\Http\Controllers\Portal\PasswordController::class, 'change'])->middleware('throttle:10,1')->name('app.account.password');
     Route::prefix('obst-gemuese')->middleware(\App\Http\Middleware\RadarAccess::class.':fresh')->group(function () {
@@ -57,17 +61,27 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
     Route::prefix('energie')->middleware(\App\Http\Middleware\RadarAccess::class.':energy')->group(function () {
         Route::get('/', [\App\Http\Controllers\Portal\EnergyController::class, 'today'])->name('energy.today');
         Route::get('/energietraeger', [\App\Http\Controllers\Portal\EnergyController::class, 'carriers'])->name('energy.carriers');
+        Route::get('/vergleich', [\App\Http\Controllers\Portal\EnergyController::class, 'compare'])->name('energy.compare');
         Route::get('/export/{format}', [\App\Http\Controllers\Portal\EnergyController::class, 'export'])->whereIn('format', ['pdf', 'csv'])->name('energy.export');
         Route::get('/ki', [\App\Http\Controllers\Portal\EnergyController::class, 'ai'])->name('energy.ai');
         Route::get('/erklaerung', [\App\Http\Controllers\Portal\EnergyController::class, 'explain'])->name('energy.explain');
+        Route::get('/massnahmen', [\App\Http\Controllers\Portal\RadarActionController::class, 'index'])->defaults('radar', 'energy')->name('energy.actions');
+        Route::post('/massnahmen', [\App\Http\Controllers\Portal\RadarActionController::class, 'store'])->defaults('radar', 'energy')->name('energy.actions.store');
+        Route::post('/massnahmen/{action}/status', [\App\Http\Controllers\Portal\RadarActionController::class, 'status'])->name('energy.actions.status');
+        Route::delete('/massnahmen/{action}', [\App\Http\Controllers\Portal\RadarActionController::class, 'destroy'])->name('energy.actions.delete');
     });
 
     Route::prefix('rohstoffe')->middleware(\App\Http\Middleware\RadarAccess::class.':commodity')->group(function () {
         Route::get('/', [\App\Http\Controllers\Portal\CommodityController::class, 'today'])->name('commodity.today');
         Route::get('/liste', [\App\Http\Controllers\Portal\CommodityController::class, 'list'])->name('commodity.list');
         Route::get('/ki', [\App\Http\Controllers\Portal\CommodityController::class, 'ai'])->name('commodity.ai');
+        Route::get('/vergleich', [\App\Http\Controllers\Portal\CommodityController::class, 'compare'])->name('commodity.compare');
         Route::get('/export/{format}', [\App\Http\Controllers\Portal\CommodityController::class, 'export'])->whereIn('format', ['pdf', 'csv'])->name('commodity.export');
         Route::get('/erklaerung', [\App\Http\Controllers\Portal\CommodityController::class, 'explain'])->name('commodity.explain');
+        Route::get('/massnahmen', [\App\Http\Controllers\Portal\RadarActionController::class, 'index'])->defaults('radar', 'commodity')->name('commodity.actions');
+        Route::post('/massnahmen', [\App\Http\Controllers\Portal\RadarActionController::class, 'store'])->defaults('radar', 'commodity')->name('commodity.actions.store');
+        Route::post('/massnahmen/{action}/status', [\App\Http\Controllers\Portal\RadarActionController::class, 'status'])->name('commodity.actions.status');
+        Route::delete('/massnahmen/{action}', [\App\Http\Controllers\Portal\RadarActionController::class, 'destroy'])->name('commodity.actions.delete');
         Route::post('/{key}/merkliste', [\App\Http\Controllers\Portal\CommodityController::class, 'toggleWatch'])->where('key', '[a-z0-9_]+')->name('commodity.watch');
         Route::post('/{key}/anteil', [\App\Http\Controllers\Portal\CommodityController::class, 'setShare'])->where('key', '[a-z0-9_]+')->name('commodity.share');
         Route::post('/{key}/alarm', [\App\Http\Controllers\Portal\CommodityController::class, 'setAlert'])->where('key', '[a-z0-9_]+')->name('commodity.alert');

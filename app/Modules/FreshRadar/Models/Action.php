@@ -21,6 +21,12 @@ class Action extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** Maßnahmen eines Radars (Standard: Obst & Gemüse). */
+    public function scopeOfRadar($q, string $radar = 'fresh')
+    {
+        return $q->where('radar', $radar);
+    }
+
     public function scopeVisibleTo($q, int $userId)
     {
         return $q->where(fn ($w) => $w->where('user_id', $userId)->orWhere('shared', true));

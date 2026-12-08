@@ -18,7 +18,7 @@
         <p class="note" style="margin:6px 0 10px">
             Regionen: {{ implode(', ', array_slice($c['regions'], 0, 6)) }}{{ count($c['regions']) > 6 ? ' …' : '' }}
             · davon hohe Wichtigkeit: {{ $c['high_impact'] }}
-            @foreach (['critical', 'elevated', 'watch', 'unclear', 'stable'] as $l)@if (! empty($c['levels'][$l])) · {{ Labels::LEVEL[$l] }}: {{ $c['levels'][$l] }}@endif @endforeach
+            @foreach (['critical', 'elevated', 'watch', 'unclear', 'stable'] as $l)@if (! empty($c['levels'][$l])) · {{ __(Labels::LEVEL[$l]) }}: {{ $c['levels'][$l] }}@endif @endforeach
         </p>
         @if ($c['cluster'] && $c['signal'])<p style="margin:0 0 10px"><strong>Achtung:</strong> Bei einem Klumpen gibt es aktuelle Signale – mehrere Sorten sind zugleich betroffen.</p>@endif
         <p style="margin:0 0 10px"><a href="{{ route('app.scenario', ['land' => $c['iso']]) }}" style="color:var(--accent)">Ausfall simulieren: Was wäre, wenn {{ $c['name'] }} ausfällt? ›</a></p>

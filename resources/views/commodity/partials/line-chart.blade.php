@@ -33,5 +33,5 @@
         @endforeach
     </svg>
 @else
-    <p><strong>Datenlücke</strong> – zu wenige Monate für einen Verlauf.</p>
+    <p><strong>{{ __('Datenlücke') }}</strong> {{ __('– zu wenige Monate für einen Verlauf.') }}</p>
 @endif

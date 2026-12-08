@@ -45,6 +45,20 @@ class CommodityController extends Controller
         return view('commodity.list', $c + ['lage' => $assessment->forMarket($c['market']), 'items' => $items->all(), 'group' => $group, 'groups' => config('commodities.groups'), 'q' => trim((string) $request->query('q'))]);
     }
 
+    /** Lage und Anfälligkeit je Rohstoff in den Märkten des Kontos nebeneinander (Weltmarktpreise sind für alle gleich; Lage, Währung und Herkunft unterscheiden sich). */
+    public function compare(Request $request, CommodityAssessment $assessment)
+    {
+        $markets = $request->user()->marketKeys();
+        $by = [];
+        foreach ($markets as $m) {
+            $by[$m] = $assessment->forMarket($m)['items'];
+        }
+        $names = collect(config('commodities.items'))->map(fn ($i) => $i['name']);
+        $rows = $names->map(fn ($n, $key) => ['key' => $key, 'name' => $n, 'group' => config("commodities.items.$key.group"), 'cells' => collect($markets)->mapWithKeys(fn ($m) => [$m => $by[$m][$key] ?? null])->all()]);
+
+        return view('commodity.compare', ['markets' => $markets, 'rows' => $rows->values()->all(), 'groups' => config('commodities.groups'), 'radarKey' => 'commodity']);
+    }
+
     public function show(Request $request, CommodityBoard $board, CommodityAssessment $assessment, string $key)
     {
         $c = $this->ctx($request);

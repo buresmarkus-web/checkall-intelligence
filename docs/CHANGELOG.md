@@ -2,6 +2,16 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Lage-Alarm, Märkte im Vergleich, Wochenbriefing (Muster), Englisch erweitert – 2026-12-09
+- **Lage-Alarm für alle Radare** („Alarme“ im Kopfmenü): Mail, sobald die Lage einer Sorte, eines Energieträgers oder Rohstoffs die gewählte Stufe (Beobachten/Erhöht/Kritisch) erreicht – einmal je Erreichen, erst wieder nach zwischenzeitlichem Absinken; „Unklar“ löst nichts aus. Neue Tabelle `level_alerts`; Prüfung nach jeder Berechnung.
+- **Märkte im Vergleich** für Rohstoffe und Energie: Lage, Handlung und Anfälligkeit je Markt nebeneinander (nur die Märkte des Kontos).
+- **Wochenbriefing** (`freshradar:briefing`): kurz und kompakt, je freigeschaltetem Radar Überblick, Wichtigstes (max. 3), Veränderungen seit einer Woche, Einkaufschancen, Datenlücken. **Versand AUS** bis zur Freigabe (`FRESHRADAR_BRIEFING`); Muster als Beispieldarstellung in `docs/mockups/wochenbriefing-beispiel.html`. Neue Spalte `users.briefing` (Wunsch des Kunden, Schalter erscheint erst nach Freigabe).
+- **Englisch erweitert:** Stufen- und Handlungsnamen, Überschriften und Beschriftungen der Rohstoff-/Energieseiten, Alarme, Maßnahmen, Vergleich. Erklärseiten, erzeugte Bewertungssätze und KI-Texte bleiben deutsch.
+
+## Maßnahmen für Energie und Rohstoffe, Energie-Anfälligkeit – 2026-12-09
+- **Maßnahmen** auch für Energie und Rohstoffe: eigene Liste je Radar (wie bei Obst & Gemüse) plus regelbasierte **Vorschläge** aus der aktuellen Handlung (nur „Hohe Aufmerksamkeit“/„Sofort prüfen“; bei Rohstoffen mit der eigenen Wichtigkeit aus „Meine Rohstoffe“ und zusätzlich bei hoher Anfälligkeit). Regeln in `config/massnahmen.php` (Version 1.0.0), Hinweis „keine Prognose, keine Beratung“. Neue Spalte `radar` in `fresh_actions`.
+- **EnergyRadar Methodik 1.2.0: Anfälligkeit** (getrennt von der Lage): Importabhängigkeit Erdgas und Öl je Markt (Eurostat nrg_ind_id, Jahreswert; neue Quelle `eurostat_energy_dep`). Hoch ab 90 %, mittel ab 60 %. Strom und Schweiz: Datenlücke mit Grund.
+
 ## Preisalarm, Quellen-Mail, Englisch, Handyansicht – 2026-12-09
 - **Preisalarm (Rohstoffe):** In „Meine Rohstoffe“ und auf jeder Rohstoffseite wählt der Kunde Schwelle (ab 3 / 5 / 10 % Änderung zum Vormonat) und Richtung (Anstieg, Rückgang, beides); Auswahl speichert sofort, „Alarm aus“ schaltet ab. Hinweis im Text: Preise sind Monatswerte, je Monatswert höchstens eine Mail, neue Werte meist zu Monatsbeginn. Versand nach jeder Berechnung (`CommodityAlertRunner`, in `freshradar:berechnen`); Datenlücke löst nie aus; nur Konten mit Zugang zum Radar. Neue Spalten in `commodity_watch`.
 - **Mail bei Datenproblemen:** Anhaltender Ausfall oder veraltete Quelle → eine Sammelmail an die Administratoren, je Quelle höchstens einmal pro Tag (`SourceProblemMailer`). Kurze Einzelfehler und fehlende Zugänge (Auftraggeber trägt ein) lösen nichts aus.

@@ -5,7 +5,7 @@
 @endphp
 <form method="post" action="{{ route('commodity.alert', $key) }}" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">@csrf
     <select name="alert_pct" aria-label="Preisalarm: Schwelle" style="{{ $sel }}" onchange="this.form.submit()">
-        <option value="0" @selected($pct === 0)>Alarm aus</option>
+        <option value="0" @selected($pct === 0)>{{ __('Alarm aus') }}</option>
         @foreach (\App\Modules\CommodityRadar\Services\CommodityAlertRunner::PRESETS as $p)
             <option value="{{ (int) $p }}" @selected($pct === (int) $p)>ab {{ (int) $p }} % Änderung</option>
         @endforeach
@@ -15,5 +15,5 @@
             <option value="{{ $k }}" @selected($dir === $k)>{{ $label }}</option>
         @endforeach
     </select>
-    <noscript><button class="linkbtn" type="submit">Speichern</button></noscript>
+    <noscript><button class="linkbtn" type="submit">{{ __('Speichern') }}</button></noscript>
 </form>

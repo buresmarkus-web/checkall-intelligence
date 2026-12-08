@@ -33,13 +33,24 @@ class EnergyAssessment
         $carriers = [];
         $opps = [];
         foreach ($inputs as $key => $in) {
-            $carriers[$key] = $engine->assess($key, $in, $market) + ['input' => $in];
+            $carriers[$key] = $engine->assess($key, $in, $market) + ['input' => $in, 'vulnerability' => $engine->vulnerability($key, $this->dependency($market, $key))];
             foreach ($carriers[$key]['opportunities'] as $t) {
                 $opps[] = ['carrier' => $carriers[$key]['name'], 'text' => $t];
             }
         }
 
         return ['carriers' => $carriers, 'opportunities' => $opps, 'version' => config('energyradar_methodik.version')];
+    }
+
+    /** @return ?array{pct:?float,year:?string,gap:?string} jüngste Importabhängigkeit des Energieträgers im Markt; null = nie abgerufen */
+    private function dependency(string $market, string $carrier): ?array
+    {
+        $o = \App\Modules\FreshRadar\Models\Observation::where('source_key', 'eurostat_energy_dep')->where('market', $market)->where('subject_key', $carrier)->orderByDesc('fetched_at')->orderByDesc('id')->first();
+        if (! $o) {
+            return null;
+        }
+
+        return $o->status === 'ok' && $o->value !== null ? ['pct' => (float) $o->value, 'year' => $o->period] : ['gap' => $o->gap_reason ?: 'keine Angabe'];
     }
 
     /** Markierte Seewege (deutsche Namen) oder null, wenn gar keine Seewege-Daten vorliegen. */

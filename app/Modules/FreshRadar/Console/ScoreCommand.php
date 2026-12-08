@@ -35,6 +35,12 @@ class ScoreCommand extends Command
             $this->error('Preisalarm: '.$ex->getMessage());
         }
         try {
+            $l = app(\App\Support\LevelAlertRunner::class)->run();   // Lage-Alarm: nur beim Erreichen der gewählten Stufe
+            $this->info("$l Lage-Alarm-Mails gesendet");
+        } catch (\Throwable $ex) {
+            $this->error('Lage-Alarm: '.$ex->getMessage());
+        }
+        try {
             $m = app(\App\Modules\FreshRadar\Services\SourceProblemMailer::class)->run();   // Mail an Administratoren bei anhaltendem Quellenausfall
             $m > 0 && $this->warn("$m Quelle(n) mit Problem gemeldet");
         } catch (\Throwable $ex) {
