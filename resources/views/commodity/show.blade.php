@@ -23,6 +23,11 @@
     </div>
 </div>
 
+<div class="panel" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+    <div><strong>Preisalarm per E-Mail</strong><br><span class="note">Die Preise sind Monatswerte: Sie bekommen höchstens eine Mail je neuem Monatswert, wenn die Preisänderung zum Vormonat Ihre Schwelle erreicht.</span></div>
+    @include('commodity.partials.alert-form', ['key' => $item['key'], 'w' => $watch])
+</div>
+
 @if ($item['gap'])
     <div class="panel"><strong>Datenlücke</strong> – {{ $item['reason'] }}. Wir zeigen keinen geschätzten Wert.</div>
 @else

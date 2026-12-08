@@ -68,7 +68,7 @@ class CommodityAssessment
                 $eff === null ? $complete = false : $effect += $eff;
             }
             $rows[] = ['key' => $w->commodity, 'name' => $l['name'], 'level' => $l['level'], 'urgency' => $engine->urgency($l['level'], $impact), 'impact' => $impact,
-                'share' => $w->cost_share, 'm1' => $m1, 'effect' => $eff, 'price' => $p, 'headline' => $l['headline']];
+                'share' => $w->cost_share, 'alert_pct' => $w->alert_pct, 'alert_dir' => $w->alert_dir, 'm1' => $m1, 'effect' => $eff, 'price' => $p, 'headline' => $l['headline']];
         }
 
         return ['rows' => $rows, 'share_sum' => round($shareSum, 2), 'effect_sum' => $shareSum > 0 ? round($effect, 2) : null, 'effect_complete' => $complete];

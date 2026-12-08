@@ -106,3 +106,4 @@ footer .links{display:flex;gap:24px}
 .tile:not(.hero-tile) .state{display:inline-block;margin-bottom:6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 .tile:not(.hero-tile) .btn{display:inline-block;color:var(--accent);font-weight:500;font-size:15px}
 .tile:not(.hero-tile) .btn::after{content:" ›"}
+nav a.lang{font-size:13px;opacity:.7}

@@ -19,6 +19,11 @@ Route::get('/passwort-vergessen', [\App\Http\Controllers\Portal\PasswordControll
 Route::post('/passwort-vergessen', [\App\Http\Controllers\Portal\PasswordController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
 Route::get('/passwort/zuruecksetzen/{token}', [\App\Http\Controllers\Portal\PasswordController::class, 'resetForm'])->name('password.reset');
 Route::post('/passwort/zuruecksetzen', [\App\Http\Controllers\Portal\PasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
+Route::get('/sprache/{lang}', function (\Illuminate\Http\Request $request, string $lang) {
+    $request->session()->put('locale', in_array($lang, \App\Http\Middleware\SetLocale::LOCALES, true) ? $lang : 'de');
+
+    return back();
+})->whereIn('lang', ['de', 'en'])->name('lang');
 Route::get('/anmelden', [LoginController::class, 'show'])->name('login');
 Route::post('/anmelden', [LoginController::class, 'login'])->middleware('throttle:8,15')->name('login.post');
 Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
@@ -65,6 +70,7 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::get('/erklaerung', [\App\Http\Controllers\Portal\CommodityController::class, 'explain'])->name('commodity.explain');
         Route::post('/{key}/merkliste', [\App\Http\Controllers\Portal\CommodityController::class, 'toggleWatch'])->where('key', '[a-z0-9_]+')->name('commodity.watch');
         Route::post('/{key}/anteil', [\App\Http\Controllers\Portal\CommodityController::class, 'setShare'])->where('key', '[a-z0-9_]+')->name('commodity.share');
+        Route::post('/{key}/alarm', [\App\Http\Controllers\Portal\CommodityController::class, 'setAlert'])->where('key', '[a-z0-9_]+')->name('commodity.alert');
         Route::get('/{key}', [\App\Http\Controllers\Portal\CommodityController::class, 'show'])->where('key', '[a-z0-9_]+')->name('commodity.show');
     });
 

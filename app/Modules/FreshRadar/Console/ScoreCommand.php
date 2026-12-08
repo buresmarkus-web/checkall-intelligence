@@ -28,6 +28,18 @@ class ScoreCommand extends Command
         } catch (\Throwable $ex) {
             $this->error('CommodityRadar: '.$ex->getMessage());
         }
+        try {
+            $a = app(\App\Modules\CommodityRadar\Services\CommodityAlertRunner::class)->run();   // Preisalarm: nur bei neuem Monatswert über der Schwelle
+            $this->info("$a Preisalarm-Mails gesendet");
+        } catch (\Throwable $ex) {
+            $this->error('Preisalarm: '.$ex->getMessage());
+        }
+        try {
+            $m = app(\App\Modules\FreshRadar\Services\SourceProblemMailer::class)->run();   // Mail an Administratoren bei anhaltendem Quellenausfall
+            $m > 0 && $this->warn("$m Quelle(n) mit Problem gemeldet");
+        } catch (\Throwable $ex) {
+            $this->error('Quellenmeldung: '.$ex->getMessage());
+        }
         $this->info("$n Sorten berechnet (Methodik ".config('freshradar_methodik.version').')');
 
         return $n > 0 ? self::SUCCESS : self::FAILURE;

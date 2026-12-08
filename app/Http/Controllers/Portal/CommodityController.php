@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Modules\CommodityRadar\Models\CommodityWatch;
+use App\Modules\CommodityRadar\Services\CommodityAlertRunner;
 use App\Modules\CommodityRadar\Services\CommodityAssessment;
 use App\Modules\CommodityRadar\Services\CommodityBoard;
 use App\Modules\CommodityRadar\Services\CommodityTrend;
@@ -79,6 +80,21 @@ class CommodityController extends Controller
         CommodityWatch::updateOrCreate(['user_id' => $request->user()->id, 'commodity' => $key], ['cost_share' => $share]);
 
         return back()->with('ok', $share === null ? 'Kostenanteil gelöscht.' : 'Kostenanteil gespeichert.');
+    }
+
+    /** Preisalarm je Rohstoff: Schwelle (Preisänderung zum Vormonat in %) und Richtung; „aus“ löscht die Schwelle. Der Rohstoff kommt dabei auf die Liste. */
+    public function setAlert(Request $request, string $key)
+    {
+        abort_unless(config("commodities.items.$key"), 404);
+        $data = $request->validate([
+            'alert_pct' => ['nullable', 'in:,0,'.implode(',', array_map(fn ($p) => (string) (int) $p, CommodityAlertRunner::PRESETS))],
+            'alert_dir' => ['nullable', 'in:'.implode(',', array_keys(CommodityAlertRunner::DIRECTIONS))],
+        ], ['*' => 'Bitte eine der angebotenen Schwellen wählen.']);
+        $pct = ($data['alert_pct'] ?? '') === '' || $data['alert_pct'] === '0' ? null : (float) $data['alert_pct'];
+        CommodityWatch::updateOrCreate(['user_id' => $request->user()->id, 'commodity' => $key],
+            ['alert_pct' => $pct, 'alert_dir' => $data['alert_dir'] ?? 'both', 'alert_last_period' => null]);
+
+        return back()->with('ok', $pct === null ? 'Preisalarm ausgeschaltet.' : 'Preisalarm gespeichert: Sie bekommen eine E-Mail, sobald ein neuer Monatswert die Schwelle erreicht.');
     }
 
     public function ai()

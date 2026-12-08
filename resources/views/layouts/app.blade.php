@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="{{ app()->getLocale() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -47,17 +47,18 @@
     <a class="brand" href="{{ route('app.home') }}"><i><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i><span>CHECKALL Intelligence</span></a>
     <nav aria-label="Konto">
         @if (auth()->user()?->isAdmin())<a href="/admin">Admin</a>@endif
-        <a href="{{ route('app.account') }}">Konto</a>
-        <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">Abmelden</button></form>
+        <a href="{{ route('lang', app()->getLocale() === 'en' ? 'de' : 'en') }}" lang="{{ app()->getLocale() === 'en' ? 'de' : 'en' }}">{{ app()->getLocale() === 'en' ? 'DE' : 'EN' }}</a>
+        <a href="{{ route('app.account') }}">{{ __('Konto') }}</a>
+        <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">{{ __('Abmelden') }}</button></form>
     </nav>
 </div>
 <div class="subnav"><div class="wrap">
     @if ($available->count() > 1)
-        <div class="radars" aria-label="Warengruppe">
-            @foreach ($available as $r)<a href="{{ route($r['home']) }}" @class(['on' => ($r['key'] === ($current['key'] ?? null))])>{{ $r['subtitle'] }}</a>@endforeach
+        <div class="radars" aria-label="{{ __('Warengruppe') }}">
+            @foreach ($available as $r)<a href="{{ route($r['home']) }}" @class(['on' => ($r['key'] === ($current['key'] ?? null))])>{{ __($r['subtitle']) }}</a>@endforeach
         </div>
     @else
-        <strong class="radarname">{{ $current['subtitle'] ?? 'Obst & Gemüse' }}</strong>
+        <strong class="radarname">{{ __($current['subtitle'] ?? 'Obst & Gemüse') }}</strong>
     @endif
     @php($marketKeys = auth()->user()?->marketKeys() ?? [])
     @if (count($marketKeys) > 1)
@@ -65,9 +66,9 @@
             @foreach ($marketKeys as $mk)@php($mp = config('markets.markets')[$mk])<a href="{{ request()->fullUrlWithQuery(['markt' => $mk]) }}" @class(['on' => $mk === \App\Support\Market::current()]) title="{{ $mp['name'] }}">{{ $mp['flag'] }} {{ $mk }}</a>@endforeach
         </div>
     @endif
-    <nav aria-label="Bereiche">
+    <nav aria-label="{{ __('Bereiche') }}">
         @foreach ($sections as $route => [$label, $routes])
-            <a href="{{ route($route) }}" @class(['on' => request()->routeIs(...$routes)])>{{ $label }}</a>
+            <a href="{{ route($route) }}" @class(['on' => request()->routeIs(...$routes)])>{{ __($label) }}</a>
         @endforeach
     </nav>
 </div></div>
@@ -77,7 +78,7 @@
         <div class="seg switcher" role="tablist" aria-label="Ansicht">@foreach ($switch as $route => $label)<a href="{{ route($route) }}" @class(['on' => request()->routeIs($route)])>{{ $label }}</a>@endforeach</div>
     @endif
     @yield('content')
-    <footer><a href="{{ route(['energy' => 'energy.explain', 'commodity' => 'commodity.explain'][$radarKey ?? 'fresh'] ?? 'app.explain') }}" style="color:var(--accent)">So wird bewertet</a> · CHECKALL Intelligence · Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.@if (($radarKey ?? 'fresh') === 'energy')<br>Strommarktdaten: Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).@endif @if (($radarKey ?? 'fresh') === 'commodity')<br>Rohstoffpreise: Weltbank, Commodity Price Data (The Pink Sheet); Wechselkurse: EZB.@endif</footer>
+    <footer><a href="{{ route(['energy' => 'energy.explain', 'commodity' => 'commodity.explain'][$radarKey ?? 'fresh'] ?? 'app.explain') }}" style="color:var(--accent)">{{ __('So wird bewertet') }}</a> · CHECKALL Intelligence · {{ __('Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.') }}@if (app()->getLocale() === 'en') {{ __('Die Analyseseiten sind vorerst nur auf Deutsch verfügbar.') }}@endif@if (($radarKey ?? 'fresh') === 'energy')<br>Strommarktdaten: Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).@endif @if (($radarKey ?? 'fresh') === 'commodity')<br>Rohstoffpreise: Weltbank, Commodity Price Data (The Pink Sheet); Wechselkurse: EZB.@endif</footer>
 </main>
 </body>
 </html>

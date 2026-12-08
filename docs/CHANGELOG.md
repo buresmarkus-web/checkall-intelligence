@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Preisalarm, Quellen-Mail, Englisch, Handyansicht – 2026-12-09
+- **Preisalarm (Rohstoffe):** In „Meine Rohstoffe“ und auf jeder Rohstoffseite wählt der Kunde Schwelle (ab 3 / 5 / 10 % Änderung zum Vormonat) und Richtung (Anstieg, Rückgang, beides); Auswahl speichert sofort, „Alarm aus“ schaltet ab. Hinweis im Text: Preise sind Monatswerte, je Monatswert höchstens eine Mail, neue Werte meist zu Monatsbeginn. Versand nach jeder Berechnung (`CommodityAlertRunner`, in `freshradar:berechnen`); Datenlücke löst nie aus; nur Konten mit Zugang zum Radar. Neue Spalten in `commodity_watch`.
+- **Mail bei Datenproblemen:** Anhaltender Ausfall oder veraltete Quelle → eine Sammelmail an die Administratoren, je Quelle höchstens einmal pro Tag (`SourceProblemMailer`). Kurze Einzelfehler und fehlende Zugänge (Auftraggeber trägt ein) lösen nichts aus.
+- **Englisch:** Umschalter DE/EN (Sitzung, `/sprache/{de|en}`); übersetzt sind Startseite, Anmeldung/Passwort, Menü und Fußzeile (`lang/en.json`). Die Analyseseiten bleiben vorerst deutsch (Hinweis in der englischen Fußzeile).
+- **Handyansicht:** alle Kundenseiten bei 390 px Breite geprüft; die Rohstoffliste lief seitlich über (Umschalter) → umbrechend.
+
 ## CommodityRadar Methodik 1.2.0: Ereignisse & Wetter, Gegenprüfung IWF – 2026-12-09
 - **Vierte Dimension „Ereignisse & Wetter“** (max. 2 Punkte): auffällige Seewege-Engstellen, die für die Rohstoffgruppe eine Rolle spielen (PortWatch; 1 Engstelle = 1 Punkt, 2+ = 2), und El Niño/La Niña bei klimaempfindlichen Rohstoffen (moderat = 1, stark = 2; allgemeine Einschätzung, keine Ernteprognose). Summe höchstens 2. Ohne relevante oder abrufbare Quelle (z. B. Edelmetalle) bleibt es eine **Datenlücke**, nie „ruhig“. Zuordnung in `config/commodityradar_methodik.php` (`events`).
 - **Gegenprüfung Weltbank ↔ IWF** (neue Quelle `imf_crosscheck`, Rolle Beleg): acht Reihen mit gleicher Einheit (USD/t). Gleicher Monat, Abweichung über 3 % wird im Admin (Rohstoffe → Übersicht) markiert. Fließt nicht in die Lage ein.
