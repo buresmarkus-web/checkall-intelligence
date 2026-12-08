@@ -4,6 +4,7 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 
 ## Wochenbriefing: Versand eingeschaltet – 2026-12-09
 - **Freigabe des Auftraggebers (09.12.2026):** Versand an. Kunden bekommen das Briefing **nur, wenn sie es selbst aktivieren** (Seite „Alarme“, je Bereich); der Administrator kann es je Benutzer einstellen (Verwaltung → Benutzer).
+- **Administratoren:** Das Briefing ist für alle bestehenden Administratoren sofort aktiv (alle Bereiche; Migration). Jeder kann es unter „Alarme“ abwählen.
 - **Admin → Plattform → Wochenbriefing:** Schalter Versand an/aus (Tabelle `platform_settings`, hat Vorrang vor der Vorgabe), Übersicht wer es bekommt, „Briefing an mich senden“.
 - **Wöchentlicher Versand:** Workflow `freshradar-briefing.yml` jeden Montag früh (06:23/07:23 Uhr AT) per SSH; manuell mit Adresse startbar, dann geht das echte Briefing mit aktuellen Daten nur an dieses Konto (`freshradar:briefing --jetzt=…`).
 

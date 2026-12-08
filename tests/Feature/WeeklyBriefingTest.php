@@ -121,4 +121,15 @@ class WeeklyBriefingTest extends TestCase
         Mail::assertSent(BriefingMail::class, 1);
         $this->artisan('freshradar:briefing', ['--jetzt' => 'gibt-es-nicht@example.org'])->assertFailed();
     }
+
+    public function test_migration_activates_briefing_for_admins_only(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $chosen = User::factory()->create(['role' => 'admin', 'briefing_radars' => ['energy']]);
+        $customer = User::factory()->create(['role' => 'user', 'radars' => ['energy']]);
+        (require base_path('database/migrations/2026_12_19_110000_activate_briefing_for_admins.php'))->up();
+        $this->assertSame(['fresh', 'energy', 'commodity'], $admin->fresh()->briefingRadars());
+        $this->assertSame(['energy'], $chosen->fresh()->briefingRadars(), 'eigene Auswahl bleibt');
+        $this->assertSame([], $customer->fresh()->briefingRadars(), 'Kunden aktivieren selbst');
+    }
 }
