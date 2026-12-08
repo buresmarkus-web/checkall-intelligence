@@ -90,7 +90,7 @@ class LevelAlertRunner
         }
         $first = $hits[0][0]->radar;
         $home = ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today'][$first];
-        Mail::to($user->email)->send(new SimpleMail(
+        Mail::to($user->email)->locale($user->locale ?: 'de')->send(new SimpleMail(
             'Lage-Alarm – CHECKALL Intelligence', 'Ihr Lage-Alarm',
             [count($hits) === 1 ? 'Für einen Eintrag hat die Lage Ihre gewählte Stufe erreicht (Markt '.config("markets.markets.$market.name", $market).'):' : 'Für mehrere Einträge hat die Lage Ihre gewählte Stufe erreicht (Markt '.config("markets.markets.$market.name", $market).'):'],
             'Radar öffnen', route($home), null, $details, [], null,

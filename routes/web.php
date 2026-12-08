@@ -20,7 +20,9 @@ Route::post('/passwort-vergessen', [\App\Http\Controllers\Portal\PasswordControl
 Route::get('/passwort/zuruecksetzen/{token}', [\App\Http\Controllers\Portal\PasswordController::class, 'resetForm'])->name('password.reset');
 Route::post('/passwort/zuruecksetzen', [\App\Http\Controllers\Portal\PasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
 Route::get('/sprache/{lang}', function (\Illuminate\Http\Request $request, string $lang) {
-    $request->session()->put('locale', in_array($lang, \App\Http\Middleware\SetLocale::LOCALES, true) ? $lang : 'de');
+    $lang = in_array($lang, \App\Http\Middleware\SetLocale::LOCALES, true) ? $lang : 'de';
+    $request->session()->put('locale', $lang);
+    $request->user()?->forceFill(['locale' => $lang])->save();   // für Mails
 
     return back();
 })->whereIn('lang', ['de', 'en'])->name('lang');

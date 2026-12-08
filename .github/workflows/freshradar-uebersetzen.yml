@@ -1,0 +1,24 @@
+name: FreshRadar Übersetzung vorab
+# Übersetzt die Kundenseiten vorab ins Englische (füllt den Übersetzungsspeicher; nur neue Texte kosten etwas, Tagesbudget gilt).
+# Läuft einmal pro Woche in der Nacht und kann von Hand gestartet werden (z. B. nach neuen Funktionen).
+on:
+  schedule:
+    - cron: '41 2 * * 0'   # Sonntag 02:41 UTC
+  workflow_dispatch:
+concurrency: freshradar-uebersetzen
+env:
+  PHP: /usr/bin/php85
+jobs:
+  uebersetzen:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: SSH vorbereiten
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Seiten vorübersetzen
+        run: |
+          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:uebersetzen"

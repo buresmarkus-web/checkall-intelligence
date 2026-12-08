@@ -84,7 +84,7 @@
         <div class="seg switcher" role="tablist" aria-label="Ansicht">@foreach ($switch as $route => $label)<a href="{{ route($route) }}" @class(['on' => request()->routeIs($route)])>{{ $label }}</a>@endforeach</div>
     @endif
     @yield('content')
-    <footer><a href="{{ route(['energy' => 'energy.explain', 'commodity' => 'commodity.explain'][$radarKey ?? 'fresh'] ?? 'app.explain') }}" style="color:var(--accent)">{{ __('So wird bewertet') }}</a> · CHECKALL Intelligence · {{ __('Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.') }}@if (app()->getLocale() === 'en') {{ __('Die Analyseseiten sind vorerst nur auf Deutsch verfügbar.') }}@endif@if (($radarKey ?? 'fresh') === 'energy')<br>Strommarktdaten: Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).@endif @if (($radarKey ?? 'fresh') === 'commodity')<br>Rohstoffpreise: Weltbank, Commodity Price Data (The Pink Sheet); Wechselkurse: EZB.@endif</footer>
+    <footer><a href="{{ route(['energy' => 'energy.explain', 'commodity' => 'commodity.explain'][$radarKey ?? 'fresh'] ?? 'app.explain') }}" style="color:var(--accent)">{{ __('So wird bewertet') }}</a> · CHECKALL Intelligence · {{ __('Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.') }}@if (($radarKey ?? 'fresh') === 'energy')<br>Strommarktdaten: Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).@endif @if (($radarKey ?? 'fresh') === 'commodity')<br>Rohstoffpreise: Weltbank, Commodity Price Data (The Pink Sheet); Wechselkurse: EZB.@endif</footer>
 </main>
 </body>
 </html>

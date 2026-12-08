@@ -62,7 +62,7 @@ class BriefingCommand extends Command
                 return self::FAILURE;
             }
             try {
-                Mail::to($u->email)->send(new BriefingMail($data));
+                Mail::to($u->email)->locale($u->locale ?: 'de')->send(new BriefingMail($data));
             } catch (\Throwable $e) {
                 $this->error('Versand fehlgeschlagen: '.class_basename($e));
 
@@ -94,7 +94,7 @@ class BriefingCommand extends Command
                 continue;
             }
             try {
-                Mail::to($u->email)->send(new BriefingMail($b->forUser($u)));
+                Mail::to($u->email)->locale($u->locale ?: 'de')->send(new BriefingMail($b->forUser($u)));
                 $n++;
             } catch (\Throwable $e) {
                 report($e);

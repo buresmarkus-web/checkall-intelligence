@@ -15,7 +15,7 @@ class FreshRadarServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([CollectCommand::class, ImportStammdatenCommand::class, ScoreCommand::class, KiCommand::class, BackupCommand::class, PingCommand::class, Console\EnvSetCommand::class, Console\TestMailCommand::class, Console\BriefingCommand::class]);
+            $this->commands([CollectCommand::class, ImportStammdatenCommand::class, ScoreCommand::class, KiCommand::class, BackupCommand::class, PingCommand::class, Console\EnvSetCommand::class, Console\TestMailCommand::class, Console\BriefingCommand::class, Console\UebersetzenCommand::class]);
         }
     }
 }

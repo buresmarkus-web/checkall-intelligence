@@ -51,7 +51,7 @@ class Wochenbriefing extends Page
         $u = auth()->user();
         $radars = $u->briefingRadars() ?: array_values(array_filter(['fresh', 'energy', 'commodity'], fn ($r) => $u->canSeeRadar($r)));
         try {
-            Mail::to($u->email)->send(new BriefingMail(app(WeeklyBriefing::class)->forUser($u, $radars)));
+            Mail::to($u->email)->locale($u->locale ?: 'de')->send(new BriefingMail(app(WeeklyBriefing::class)->forUser($u, $radars)));
             Notification::make()->title('Briefing gesendet')->body('An Ihr eigenes Konto, mit aktuellen Daten aller Ihrer Bereiche.')->success()->send();
         } catch (\Throwable $e) {
             Notification::make()->title('Versand fehlgeschlagen')->body(class_basename($e))->danger()->send();

@@ -34,11 +34,11 @@ class SimpleMail extends Mailable
     {
         $reply = $this->replyAddress ?: static::contactAddress();   // Absender ist „noreply“ – Antworten gehen an die Kontaktadresse
 
-        return new Envelope(subject: $this->mailSubject, replyTo: $reply ? [$reply] : []);
+        return new Envelope(subject: \App\Support\Translator::text($this->mailSubject), replyTo: $reply ? [$reply] : []);
     }
 
     public function content(): Content
     {
-        return new Content(view: 'emails.simple');
+        return new Content(htmlString: \App\Support\Translator::page(view('emails.simple', ['heading' => $this->heading, 'lines' => $this->lines, 'actionLabel' => $this->actionLabel, 'actionUrl' => $this->actionUrl, 'details' => $this->details, 'steps' => $this->steps, 'stepsTitle' => $this->stepsTitle, 'note' => $this->note])->render()));
     }
 }

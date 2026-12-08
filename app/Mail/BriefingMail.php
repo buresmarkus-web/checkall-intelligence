@@ -15,11 +15,12 @@ class BriefingMail extends Mailable
     {
         $reply = SimpleMail::contactAddress();
 
-        return new Envelope(subject: ($this->data['sample'] ? '[Muster] ' : '').'Ihr Wochenbriefing KW '.$this->data['week'].' – CHECKALL Intelligence', replyTo: $reply ? [$reply] : []);
+        return new Envelope(subject: ($this->data['sample'] ? '[Muster] ' : '').\App\Support\Translator::text('Ihr Wochenbriefing KW '.$this->data['week'].' – CHECKALL Intelligence'), replyTo: $reply ? [$reply] : []);
     }
 
     public function content(): Content
     {
-        return new Content(view: 'emails.briefing');
+        // Bei englischer Sprache des Empfängers wird die fertige Mail übersetzt (Speicher, ggf. KI).
+        return new Content(htmlString: \App\Support\Translator::page(view('emails.briefing', ['data' => $this->data])->render()));
     }
 }

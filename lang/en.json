@@ -90,7 +90,6 @@
  "Konto": "Account",
  "Abmelden": "Sign out",
  "Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.": "Every number with source and date. If a source is missing it says “Data gap” – never a substitute value.",
- "Die Analyseseiten sind vorerst nur auf Deutsch verfügbar.": "Menus, headings and level names are in English; explanations, generated assessment texts and AI texts are currently available in German only.",
  "Warengruppe": "Radar",
  "Bereiche": "Sections",
  ":score of :total sources feed into the calculation, :ref serve as reference": ":score of :total sources feed into the calculation, :ref serve as reference",

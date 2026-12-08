@@ -31,7 +31,7 @@ class LocaleTest extends TestCase
     public function test_app_navigation_is_translated_and_says_analysis_is_german(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'user', 'radars' => ['commodity']]));
-        $this->withSession(['locale' => 'en'])->get('/app/rohstoffe')->assertOk()->assertSee('Sign out')->assertSee('Today')->assertSee('available in German only');
+        $this->withSession(['locale' => 'en'])->get('/app/rohstoffe')->assertOk()->assertSee('Sign out')->assertSee('Today')->assertDontSee('available in German only');
     }
 
     public function test_levels_and_analysis_pages_are_translated(): void

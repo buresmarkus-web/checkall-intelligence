@@ -17,6 +17,10 @@ return [
         'commodity' => ['name' => 'Rohstoffe', 'budget_eur' => 2.0],
     ],
 
+    // Übersetzung der Kundenseiten ins Englische (nur Anzeige; übersetzt wird gespeichert, jeder Text höchstens einmal).
+    // Eigenes Tagesbudget mit automatischer Abschaltung: danach bleibt ein noch nicht übersetzter Text deutsch (nie ein falscher Text).
+    'translation' => ['model' => 'claude-haiku-5-5', 'daily_budget_eur' => 1.0, 'batch' => 50, 'max_new_per_request' => 150, 'max_tokens' => 8000],
+
     // Preise je Million Token in USD (Anthropic-Preisliste, Sonnet 5.5) und je Websuche. Die Websuche ist eine ANNAHME
     // (10 USD je 1.000 Suchen) und vom Auftraggeber mit der aktuellen Preisliste abzugleichen. Bei Änderung des Modells anpassen.
     'prices_usd' => ['input_per_mtok' => 2.0, 'output_per_mtok' => 10.0, 'web_search_each' => 0.01],

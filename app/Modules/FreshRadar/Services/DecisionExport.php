@@ -88,7 +88,7 @@ class DecisionExport
         $opt->set('isRemoteEnabled', false);
         $opt->set('defaultFont', 'DejaVu Sans');
         $pdf = new Dompdf($opt);
-        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->loadHtml(\App\Support\Translator::page($html), 'UTF-8');   // bei Englisch übersetzt
         $pdf->setPaper('A4', 'landscape');
         $pdf->render();
 

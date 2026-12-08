@@ -78,7 +78,7 @@ class CommodityAlertRunner
         foreach ($hits as [$w, $h]) {
             $details[$h['name']] = ($h['pct'] > 0 ? '+' : '').$fmt($h['pct']).' % zum Vormonat ('.$h['period'].'), Preis '.number_format($h['value'], 2, ',', '.').' '.$h['currency'].' je '.$h['per'];
         }
-        Mail::to($user->email)->send(new SimpleMail(
+        Mail::to($user->email)->locale($user->locale ?: 'de')->send(new SimpleMail(
             'Preisalarm – CHECKALL Intelligence', 'Ihr Preisalarm',
             [count($hits) === 1 ? 'Für einen Rohstoff auf Ihrer Liste wurde die eingestellte Schwelle erreicht:' : 'Für Rohstoffe auf Ihrer Liste wurde die eingestellte Schwelle erreicht:'],
             'Meine Rohstoffe öffnen', route('commodity.today'), null, $details, [], null,

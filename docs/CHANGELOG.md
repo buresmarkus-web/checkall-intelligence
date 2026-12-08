@@ -2,6 +2,13 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Alles auf Englisch beim Umschalten – 2026-12-09
+- **Alle Kundenseiten** werden auf Englisch gezeigt, wenn der Kunde „EN“ wählt – auch berechnete Texte (Bewertungssätze), KI-Texte, Erklärseiten, Sortennamen, Mails und PDF. Aufbau: festes Wörterbuch (`lang/en.json`) → Übersetzungsspeicher (Tabelle `translations`) → KI (Haiku, in Gruppen) für alles Neue; das Ergebnis wird gespeichert, jeder Text wird nur einmal übersetzt.
+- **Zahlen** stehen als Platzhalter im Speicher (ein Satz mit anderen Zahlen = derselbe Eintrag) und erscheinen im englischen Format (1.234,5 → 1,234.5). Quelle, Stand und Zahlen werden nie von der KI verändert; fehlt ein Platzhalter in der Übersetzung, wird sie verworfen.
+- **Sicherheitsregeln:** eigenes Tagesbudget 1 € mit automatischer Abschaltung (danach bleibt ein neuer Text deutsch – nie ein falscher Text), Schalter im Admin, Admin-Bereich bleibt deutsch.
+- **Admin → Plattform → Übersetzungen (Englisch):** Schalter, Verbrauch, alle Übersetzungen prüfen und **korrigieren** (korrigierte gelten dauerhaft), „Seiten jetzt vorübersetzen“. Befehl `freshradar:uebersetzen` und Workflow `freshradar-uebersetzen.yml` (wöchentlich, manuell startbar).
+- Mails (Briefing, Alarme) gehen in der Sprache, die der Kunde zuletzt gewählt hat (`users.locale`). **CSV-Exporte bleiben deutsch.**
+
 ## Wochenbriefing: Wetter und Meldungen, Admin-Nachbesserung – 2026-12-09
 - **Neu im Briefing:** Block „Wetter und Meldungen der Woche“ – Zusammenfassung der nächsten 7 Tage im Markt des Kunden (Temperatur, Niederschlag; sonst ausdrücklich „Datenlücke“) und die auf der Karte markierten Meldungen (bis 5, gelb/orange/rot, mit Quelle) mit Link zur Wetterkarte.
 - **Nachbesserung Admin-Aktivierung:** Administratoren mit leerer Auswahl (auch „leere Liste“ nach dem Speichern des Benutzerformulars) bekommen das Briefing für alle Bereiche (Migration); eine bewusst getroffene Auswahl bleibt.
