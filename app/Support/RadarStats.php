@@ -55,6 +55,7 @@ class RadarStats
                 ? Score::withoutGlobalScopes()->where('market', $market)->where('calculated_at', $t)->pluck('level') : collect(),
             'energy' => EnergyScore::where('market', $market)->orderByDesc('calculated_at')->get(['carrier', 'level'])->unique('carrier')->pluck('level'),
             'commodity' => CommodityScore::where('market', $market)->orderByDesc('calculated_at')->get(['commodity', 'level'])->unique('commodity')->pluck('level'),
+            'logistics' => \App\Modules\LogisticsRadar\Models\LogisticsScore::where('market', $market)->orderByDesc('calculated_at')->get(['mode', 'level'])->unique('mode')->pluck('level'),
             default => collect(),
         };
 

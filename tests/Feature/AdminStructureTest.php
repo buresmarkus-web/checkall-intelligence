@@ -42,7 +42,7 @@ class AdminStructureTest extends TestCase
     {
         foreach (array_keys(config('freshradar.sources')) as $k) {
             foreach (\App\Support\Radars::ofSource($k) as $r) {
-                $this->assertContains($r, ['fresh', 'energy', 'commodity'], "$k");
+                $this->assertContains($r, ['fresh', 'energy', 'commodity', 'logistics'], "$k");
             }
         }
         $this->assertContains('energy', \App\Support\Radars::ofSource('portwatch'));

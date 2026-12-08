@@ -46,6 +46,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Obst & Gemüse'),
                 NavigationGroup::make('Energie'),
                 NavigationGroup::make('Rohstoffe'),
+                NavigationGroup::make('Logistik'),
                 NavigationGroup::make('Verwaltung'),
             ])
             ->navigationItems([
@@ -88,7 +89,7 @@ class AdminPanelProvider extends PanelProvider
     private static function radarItems(): array
     {
         $items = [];
-        foreach (['fresh' => ['Obst & Gemüse', 10], 'energy' => ['Energie', 10], 'commodity' => ['Rohstoffe', 10]] as $radar => [$group, $base]) {
+        foreach (['fresh' => ['Obst & Gemüse', 10], 'energy' => ['Energie', 10], 'commodity' => ['Rohstoffe', 10], 'logistics' => ['Logistik', 10]] as $radar => [$group, $base]) {
             $isRadar = fn (string $page) => fn (): bool => request()->routeIs($page::getRouteName()) && request()->query('radar', $page === Methodik::class ? 'fresh' : '') === $radar;
             $items[] = NavigationItem::make('Datenquellen')->group($group)->sort($base)->icon('heroicon-o-circle-stack')
                 ->url(fn () => Datenquellen::getUrl(['radar' => $radar]))->isActiveWhen($isRadar(Datenquellen::class));

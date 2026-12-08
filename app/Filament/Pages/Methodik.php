@@ -38,7 +38,7 @@ class Methodik extends Page
 
     public function updatedRadar(): void
     {
-        if (! in_array($this->radar, ['fresh', 'energy', 'commodity'], true)) {
+        if (! in_array($this->radar, ['fresh', 'energy', 'commodity', 'logistics'], true)) {
             $this->radar = 'fresh';
         }
     }

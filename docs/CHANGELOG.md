@@ -2,6 +2,13 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## LogisticsRadar Schritt 1 (Beta) – 2026-12-09
+- **Neues Radar „Logistik“ (Beta)**, sichtbar für alle mit Haken (Admins immer): Seiten „Heute“ (Lage je Verkehrsträger, Karte der Knoten, „seit gestern“, ehrliche Liste „Was fehlt noch“), „Verkehrsträger“ (alle Messwerte mit Quelle und Stand), „So wird bewertet“. Konzept und Mockup: `docs/LOGISTICSRADAR_KONZEPT.md`, `docs/mockups/logistik-radar.html`.
+- **Neue Quellen (alle frei, ohne Anmeldung):** IMF PortWatch Häfen (10 Häfen, tägliche Schiffsanläufe, Abweichung zu den 28 Tagen davor), PEGELONLINE (Rhein-Pegel gegen gleichwertigen Wasserstand, Donau-Pegel nach Einstufung; österreichische Donau-Pegel nur Anzeige), Autobahn GmbH (12 Fernstraßen: Sperrungen, Verkehrsmeldungen, Baustellen). Dazu die vorhandenen: PortWatch-Engstellen, EU Oil Bulletin (Diesel), MeteoAlarm.
+- **Methodik 1.0.0** (`config/logisticsradar_methodik.php`, reine Engine `LogisticsEngine`): Straße (Sperrungen, Verkehrsmeldungen, Diesel, Wetterwarnung), See (Häfen, Engstellen), Binnenschiff (Rhein, Donau); Schiene und Luft = Datenlücke mit Grund. Weniger als 2 Dimensionen mit Daten = „Unklar“. Schwellen sind Startwerte und werden mit dem Verlauf überprüft. Lage wird gespeichert (`logistics_scores`).
+- **Admin:** eigene Gruppe „Logistik“ (Übersicht, Datenquellen, Methodik), Steuerzentrale und „Was fehlt noch“ um die Logistik ergänzt. Landing zählt die neuen Quellen mit.
+- Noch nicht in Schritt 1: „Meine Routen“, Maßnahmen, Alarme, Märkte-Vergleich, Export, KI, Briefing (Schritt 2); Österreich/Schweiz Straße und Alpenübergänge (Schritt 3); Schiene und Luft (Schritt 4).
+
 ## Alles auf Englisch beim Umschalten – 2026-12-09
 - **Alle Kundenseiten** werden auf Englisch gezeigt, wenn der Kunde „EN“ wählt – auch berechnete Texte (Bewertungssätze), KI-Texte, Erklärseiten, Sortennamen, Mails und PDF. Aufbau: festes Wörterbuch (`lang/en.json`) → Übersetzungsspeicher (Tabelle `translations`) → KI (Haiku, in Gruppen) für alles Neue; das Ergebnis wird gespeichert, jeder Text wird nur einmal übersetzt.
 - **Zahlen** stehen als Platzhalter im Speicher (ein Satz mit anderen Zahlen = derselbe Eintrag) und erscheinen im englischen Format (1.234,5 → 1,234.5). Quelle, Stand und Zahlen werden nie von der KI verändert; fehlt ein Platzhalter in der Übersetzung, wird sie verworfen.

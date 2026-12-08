@@ -47,6 +47,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\GdacsCollector::class,
         ],
         'meteoalarm' => [
+            'radars' => ['fresh', 'logistics'],
             'website' => 'https://meteoalarm.org',
             'name' => 'MeteoAlarm – Wetterwarnungen Europa',
             'provider' => 'EUMETNET',
@@ -142,7 +143,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\EnsoCollector::class,
         ],
         'portwatch' => [
-            'radars' => ['fresh', 'energy', 'commodity'],   // genutzt in diesen Radaren (Admin: Datenquellen)
+            'radars' => ['fresh', 'energy', 'commodity', 'logistics'],   // genutzt in diesen Radaren (Admin: Datenquellen)
             'name' => 'IMF PortWatch – Seewege-Engstellen',
             'provider' => 'IMF',
             'role' => 'reference',
@@ -364,6 +365,43 @@ return [
             'license' => 'Eurostat-Daten: frei nutzbar mit Quellenangabe.',
             'collector' => \App\Modules\EnergyRadar\Collectors\EnergyDependencyCollector::class,
         ],
+        'portwatch_ports' => [
+            'radars' => ['logistics'],
+            'name' => 'IMF PortWatch – Häfen (tägliche Schiffsanläufe)',
+            'provider' => 'IMF',
+            'role' => 'score',
+            'cadence_minutes' => 720,
+            'max_age_minutes' => 4320,
+            'website' => 'https://portwatch.imf.org',
+            'url' => 'https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0/query',
+            'license' => 'Offene Daten des IWF (Quelle „IMF PortWatch / UN Global Platform“ nennen); Satelliten-AIS, geschätzt, etwa 1 Woche Verzug. Nutzungsbedingungen vor dem Livebetrieb bestätigen.',
+            'thresholds' => ['drop_pct' => 20, 'min_calls' => 15],
+            'collector' => \App\Modules\LogisticsRadar\Collectors\PortsCollector::class,
+        ],
+        'pegelonline' => [
+            'radars' => ['logistics'],
+            'name' => 'PEGELONLINE – Wasserstände Rhein und Donau',
+            'provider' => 'Wasserstraßen- und Schifffahrtsverwaltung des Bundes (WSV); Donau Österreich: via donau',
+            'role' => 'score',
+            'cadence_minutes' => 60,
+            'max_age_minutes' => 360,
+            'website' => 'https://www.pegelonline.wsv.de',
+            'url' => 'https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json',
+            'license' => 'Offene Daten der WSV (Quelle „WSV / PEGELONLINE“ nennen); Nutzungsbedingungen auf pegelonline.wsv.de vor dem Livebetrieb bestätigen.',
+            'collector' => \App\Modules\LogisticsRadar\Collectors\GaugesCollector::class,
+        ],
+        'autobahn_api' => [
+            'radars' => ['logistics'],
+            'name' => 'Autobahn GmbH – Sperrungen, Baustellen, Verkehrsmeldungen (Deutschland)',
+            'provider' => 'Die Autobahn GmbH des Bundes',
+            'role' => 'score',
+            'cadence_minutes' => 30,
+            'max_age_minutes' => 180,
+            'website' => 'https://autobahn.api.bund.dev',
+            'url' => 'https://verkehr.autobahn.de/o/autobahn',
+            'license' => 'Offene Daten der Autobahn GmbH (Bundesverwaltung); Lizenzhinweise auf autobahn.api.bund.dev vor dem Livebetrieb bestätigen.',
+            'collector' => \App\Modules\LogisticsRadar\Collectors\AutobahnCollector::class,
+        ],
         'comext_commodities' => [
             'radars' => ['commodity'],
             'name' => 'Eurostat Comext – Rohstoff-Importe nach Herkunftsland',
@@ -403,7 +441,7 @@ return [
             'collector' => \App\Modules\CommodityRadar\Collectors\ImfCrossCheckCollector::class,
         ],
         'oil_bulletin' => [
-            'radars' => ['fresh', 'energy'],   // genutzt in diesen Radaren (Admin: Datenquellen)
+            'radars' => ['fresh', 'energy', 'logistics'],   // genutzt in diesen Radaren (Admin: Datenquellen)
             'name' => 'EU Oil Bulletin – Dieselpreis Österreich',
             'provider' => 'EU-Kommission (GD Energie)',
             'role' => 'reference',
@@ -415,6 +453,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\OilBulletinCollector::class,
         ],
         'asfinag' => [
+            'radars' => ['fresh', 'logistics'],
             'name' => 'ASFINAG SRTI – Verkehr/Transit',
             'provider' => 'ASFINAG',
             'role' => 'reference',

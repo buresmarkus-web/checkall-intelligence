@@ -74,6 +74,12 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::delete('/massnahmen/{action}', [\App\Http\Controllers\Portal\RadarActionController::class, 'destroy'])->name('energy.actions.delete');
     });
 
+    Route::prefix('logistik')->middleware(\App\Http\Middleware\RadarAccess::class.':logistics')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Portal\LogisticsController::class, 'today'])->name('logistics.today');
+        Route::get('/verkehrstraeger', [\App\Http\Controllers\Portal\LogisticsController::class, 'modes'])->name('logistics.modes');
+        Route::get('/erklaerung', [\App\Http\Controllers\Portal\LogisticsController::class, 'explain'])->name('logistics.explain');
+    });
+
     Route::prefix('rohstoffe')->middleware(\App\Http\Middleware\RadarAccess::class.':commodity')->group(function () {
         Route::get('/', [\App\Http\Controllers\Portal\CommodityController::class, 'today'])->name('commodity.today');
         Route::get('/liste', [\App\Http\Controllers\Portal\CommodityController::class, 'list'])->name('commodity.list');

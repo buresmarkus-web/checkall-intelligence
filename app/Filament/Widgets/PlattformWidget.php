@@ -26,7 +26,7 @@ class PlattformWidget extends Widget
                 continue;
             }
             $k = $r['key'];
-            $page = ['fresh' => \App\Filament\Pages\FreshRadarUebersicht::class, 'energy' => \App\Filament\Pages\EnergieUebersicht::class, 'commodity' => \App\Filament\Pages\RohstoffeUebersicht::class][$k] ?? null;
+            $page = ['fresh' => \App\Filament\Pages\FreshRadarUebersicht::class, 'energy' => \App\Filament\Pages\EnergieUebersicht::class, 'commodity' => \App\Filament\Pages\RohstoffeUebersicht::class, 'logistics' => \App\Filament\Pages\LogistikUebersicht::class][$k] ?? null;
             $out[] = ['key' => $k, 'name' => Radars::label($k), 'status' => $r['status'], 'sources' => RadarStats::sources($k), 'ki' => RadarStats::ki($k),
                 'users' => RadarStats::users($k), 'gaps' => RadarStats::gaps($k), 'url' => $page ? $page::getUrl() : null];
         }

@@ -35,6 +35,12 @@ class ScoreCommand extends Command
             $this->error('Preisalarm: '.$ex->getMessage());
         }
         try {
+            $lg = app(\App\Modules\LogisticsRadar\Services\LogisticsScoreRunner::class)->run();   // Logistik: nur geänderte Bewertungen werden gespeichert
+            $this->info("$lg Logistik-Bewertungen gespeichert (Methodik ".config('logisticsradar_methodik.version').')');
+        } catch (\Throwable $ex) {
+            $this->error('LogisticsRadar: '.$ex->getMessage());
+        }
+        try {
             $l = app(\App\Support\LevelAlertRunner::class)->run();   // Lage-Alarm: nur beim Erreichen der gewählten Stufe
             $this->info("$l Lage-Alarm-Mails gesendet");
         } catch (\Throwable $ex) {

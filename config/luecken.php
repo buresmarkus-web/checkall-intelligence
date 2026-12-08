@@ -42,5 +42,12 @@ return [
         ['radar' => 'commodity', 'status' => 'nicht_machbar', 'title' => 'Stahl-, Zellstoff- und Schrottpreise', 'why' => 'Keine freie Quelle.', 'next' => 'Nur bei Lizenz.'],
         ['radar' => 'commodity', 'status' => 'wir', 'title' => 'Herkunft der Importe für die Schweiz', 'why' => 'Die Schweizer Zollstatistik ist für diese Warengruppen noch nicht angebunden.', 'next' => 'BAZG-Daten (Kapitel 25 bis 80) anbinden – aufwendiger als Obst und Gemüse.'],
         ['radar' => 'commodity', 'status' => 'nicht_machbar', 'title' => 'Ursprungsland statt Versandland', 'why' => 'Die EU-Zollstatistik nennt bei EU-Käufen nur das Versandland.', 'next' => 'Wird in der Anzeige erklärt; „nicht aussagekräftig“ statt Entwarnung.'],
+        ['radar' => 'logistics', 'status' => 'nicht_machbar', 'title' => 'Schiene: Störungen und Streckensperren (DB, ÖBB, SBB)', 'why' => 'Keine offene Schnittstelle gefunden (DB-Marktplatz: nur Bahnhofsdaten; RNE TCR/TIS nur für Mitglieder).', 'next' => 'Nur Nachrichten mit Beleg; sonst Datenlücke.'],
+        ['radar' => 'logistics', 'status' => 'nicht_machbar', 'title' => 'Luft: Tageslage und Frachtraten', 'why' => 'Nur monatliche Eurostat-Zahlen; Live-Flugdaten (OpenSky) nur nicht-kommerziell frei; Luftfrachtraten kostenpflichtig.', 'next' => 'Eurostat als Kontext in Schritt 4.'],
+        ['radar' => 'logistics', 'status' => 'nicht_machbar', 'title' => 'Frachtraten (Straße, Container, Luft)', 'why' => 'Nicht frei bzw. nur mit Lizenz (z. B. FBX, Drewry, Upply).', 'next' => 'Entscheidung des Auftraggebers: Lizenz ja/nein.'],
+        ['radar' => 'logistics', 'status' => 'auftraggeber', 'title' => 'ASFINAG (Österreich) – Verkehrsdaten', 'why' => 'Straße Österreich: DATEX-II-Abo über content.asfinag.at.', 'next' => 'Kostenlos registrieren und den Zugang unter Datenquellen eintragen.', 'source' => 'asfinag'],
+        ['radar' => 'logistics', 'status' => 'auftraggeber', 'title' => 'opentransportdata.swiss (Schweiz)', 'why' => 'Straße und Bahn Schweiz.', 'next' => 'Kostenlosen API-Schlüssel beantragen.'],
+        ['radar' => 'logistics', 'status' => 'wir', 'title' => 'Alpenübergänge: Blockabfertigung Brenner (redaktioneller Kalender)', 'why' => 'Keine Schnittstelle; das Land Tirol veröffentlicht Termine.', 'next' => 'Als redaktionelle Stammdaten mit Quelle und Stand (Schritt 3).'],
+        ['radar' => 'logistics', 'status' => 'wir', 'title' => 'Meine Routen, Maßnahmen, Alarme, Export, KI, Englisch für Logistik', 'why' => 'Schritt 2 des Konzepts.', 'next' => 'Nach Freigabe von Schritt 1.'],
     ],
 ];
