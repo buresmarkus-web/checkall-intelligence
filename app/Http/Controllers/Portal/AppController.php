@@ -47,7 +47,7 @@ class AppController extends Controller
         $chokepoints = collect(app(ReferenceData::class)->climate()['chokepoints'])->where('flag', true)->values();
 
         $ai = [];
-        foreach (array_keys(config('freshradar_ki.groups')) as $g) {
+        foreach (\App\Modules\FreshRadar\Models\AiSwitch::enabled('fresh') ? array_keys(config('freshradar_ki.groups')) : [] as $g) {
             $run = AiRun::where('group', $g)->where('function', 'achtung')->where('status', 'ok')->latest('started_at')->first();
             foreach ($run?->items ?? [] as $it) {
                 $ai[] = $it + ['_at' => $run->started_at];
@@ -340,6 +340,6 @@ class AppController extends Controller
             $groups[] = ['key' => $key, 'name' => $g['name'], 'functions' => $fns];
         }
 
-        return view('app.ai', ['groups' => $groups, 'names' => Product::displayNames()]);
+        return view('app.ai', ['groups' => $groups, 'names' => Product::displayNames(), 'aiOff' => ! \App\Modules\FreshRadar\Models\AiSwitch::enabled('fresh')]);
     }
 }

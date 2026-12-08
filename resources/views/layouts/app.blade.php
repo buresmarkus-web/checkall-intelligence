@@ -26,6 +26,7 @@
         'energy' => [
             'energy.today' => ['Heute', ['energy.today']],
             'energy.carriers' => ['Energieträger', ['energy.carriers']],
+            'energy.ai' => ['KI', ['energy.ai']],
             'energy.explain' => ['So wird bewertet', ['energy.explain']],
         ],
     ][$current['key'] ?? 'fresh'] ?? [];

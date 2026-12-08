@@ -49,12 +49,12 @@ class KiPageTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->artisan('freshradar:import-stammdaten');
 
-        $c = Livewire::test(KiEinschaetzung::class)->call('startAll')->assertSet('total', 18);
-        for ($i = 0; $i < 18; $i++) {
+        $c = Livewire::test(KiEinschaetzung::class)->call('startAll')->assertSet('total', 25);
+        for ($i = 0; $i < 25; $i++) {
             $c->call('runNext');
         }
         $c->assertSet('queue', []);
-        $this->assertSame(18, AiRun::count());           // ohne Key: 18 Fehlerzeilen, kein Absturz
+        $this->assertSame(25, AiRun::count());           // ohne Key: 25 Fehlerzeilen (Obst & Gemüse 18, Energie 7), kein Absturz
     }
 
     public function test_run_all_stops_when_budget_is_reached(): void

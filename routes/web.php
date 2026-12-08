@@ -53,6 +53,7 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::get('/', [\App\Http\Controllers\Portal\EnergyController::class, 'today'])->name('energy.today');
         Route::get('/energietraeger', [\App\Http\Controllers\Portal\EnergyController::class, 'carriers'])->name('energy.carriers');
         Route::get('/export/{format}', [\App\Http\Controllers\Portal\EnergyController::class, 'export'])->whereIn('format', ['pdf', 'csv'])->name('energy.export');
+        Route::get('/ki', [\App\Http\Controllers\Portal\EnergyController::class, 'ai'])->name('energy.ai');
         Route::get('/erklaerung', [\App\Http\Controllers\Portal\EnergyController::class, 'explain'])->name('energy.explain');
     });
 

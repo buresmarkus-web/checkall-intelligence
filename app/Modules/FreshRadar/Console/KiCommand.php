@@ -31,12 +31,15 @@ class KiCommand extends Command
     {
         $max = $this->option('max') !== null ? max(1, (int) $this->option('max')) : null;
         $done = 0;
-        $groups = $this->option('group') ? [$this->option('group')] : array_keys(config('freshradar_ki.groups'));
-        $functions = $this->option('function') ? [$this->option('function')] : array_keys(config('freshradar_ki.functions'));
+        $groups = $this->option('group') ? [$this->option('group')] : array_keys(\App\Modules\FreshRadar\Ai\AiGroups::all());
         $failed = false;
 
         foreach ($groups as $g) {
+            $functions = $this->option('function') ? [$this->option('function')] : \App\Modules\FreshRadar\Ai\AiGroups::functions($g);
             foreach ($functions as $f) {
+                if (! in_array($f, \App\Modules\FreshRadar\Ai\AiGroups::functions($g), true)) {
+                    continue;
+                }
                 if ($max !== null && $done >= $max) {
                     break 2;
                 }
@@ -46,13 +49,21 @@ class KiCommand extends Command
                 $this->line("$g/$f: {$r['status']} – {$r['message']} ($cost)");
                 $failed = $failed || $r['status'] === 'error';
                 if ($r['status'] === 'budget') {
-                    $this->warn('Tagesbudget erreicht, Abbruch.');
+                    // Bereichs-Budget erreicht: nur diesen Bereich überspringen, andere Bereiche dürfen weiterlaufen; Gesamtbudget stoppt alles.
+                    if ($runner->spentToday() >= (float) config('freshradar_ki.daily_budget_eur')) {
+                        $this->warn('Gesamt-Tagesbudget erreicht, Abbruch.');
 
-                    return self::SUCCESS;
+                        return self::SUCCESS;
+                    }
+                    $this->warn('Tagesbudget dieses Bereichs erreicht.');
                 }
             }
         }
-        $this->info(sprintf('Heute verbraucht: %s € von %s €', number_format($runner->spentToday(), 4, ',', '.'), number_format(config('freshradar_ki.daily_budget_eur'), 2, ',', '.')));
+        foreach (config('freshradar_ki.radars') as $radar => $r) {
+            $this->info(sprintf('%s heute verbraucht: %s € von %s € (%s)', $r['name'], number_format($runner->spentToday($radar), 4, ',', '.'), number_format($r['budget_eur'], 2, ',', '.'),
+                \App\Modules\FreshRadar\Models\AiSwitch::enabled($radar) ? 'KI an' : 'KI aus'));
+        }
+        $this->info(sprintf('Gesamt heute: %s € von %s €', number_format($runner->spentToday(), 4, ',', '.'), number_format(config('freshradar_ki.daily_budget_eur'), 2, ',', '.')));
 
         return $failed ? self::FAILURE : self::SUCCESS;
     }

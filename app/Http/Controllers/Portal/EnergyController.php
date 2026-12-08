@@ -53,6 +53,26 @@ class EnergyController extends Controller
             : response($export->pdf($market, $request->user()->name ?: $request->user()->email), 200, $headers + ['Content-Type' => 'application/pdf']);
     }
 
+    public function ai()
+    {
+        $market = Market::current();
+        $groups = [];
+        foreach (['energie_'.strtolower($market), 'energie_news'] as $key) {
+            $g = \App\Modules\FreshRadar\Ai\AiGroups::get($key);
+            $fns = [];
+            foreach ($g['functions'] as $fn) {
+                $fns[$fn] = \App\Modules\FreshRadar\Models\AiRun::where('group', $key)->where('function', $fn)->where('status', 'ok')->latest('started_at')->first();
+            }
+            $groups[] = ['key' => $key, 'name' => $g['name'], 'functions' => $fns];
+        }
+
+        return view('energy.ai', [
+            'groups' => $groups, 'names' => collect(config('energyradar_methodik.carriers'))->map(fn ($c) => $c['name'])->all(),
+            'aiOff' => ! \App\Modules\FreshRadar\Models\AiSwitch::enabled('energy'),
+            'market' => $market, 'profile' => config("markets.markets.$market"), 'radarKey' => 'energy',
+        ]);
+    }
+
     public function explain()
     {
         return view('energy.explain', ['radarKey' => 'energy']);

@@ -8,8 +8,13 @@ return [
     // Modell: bewusst Sonnet (Kostenvorgabe des Auftraggebers aus dem Altsystem). Opus: 'claude-opus-5-5' (doppelter Preis).
     'model' => 'claude-sonnet-5-5',
 
-    // Harte Tagesgrenze in Euro (Entscheidung des Auftraggebers 06.12.2026). Danach laufen keine KI-Anfragen mehr bis zum nächsten Tag.
-    'daily_budget_eur' => 2.0,
+    // Harte Tagesgrenzen in Euro (Entscheidung des Auftraggebers 06.12.2026, erweitert für Energie am 10.12.2026): je Bereich 2 €, zusammen höchstens 4 €.
+    // Ist die Grenze erreicht, laufen für diesen Bereich keine KI-Anfragen mehr bis zum nächsten Tag.
+    'daily_budget_eur' => 4.0,
+    'radars' => [
+        'fresh' => ['name' => 'Obst & Gemüse', 'budget_eur' => 2.0],
+        'energy' => ['name' => 'Energie', 'budget_eur' => 2.0],
+    ],
 
     // Preise je Million Token in USD (Anthropic-Preisliste, Sonnet 5.5) und je Websuche. Die Websuche ist eine ANNAHME
     // (10 USD je 1.000 Suchen) und vom Auftraggeber mit der aktuellen Preisliste abzugleichen. Bei Änderung des Modells anpassen.
@@ -25,6 +30,15 @@ return [
         'frucht_kohl' => ['name' => 'Frucht- und Kohlgemüse', 'families' => ['Fruchtgemüse', 'Kohlgemüse']],
         'wurzel_blatt' => ['name' => 'Wurzel-, Knollen- und Blattgemüse', 'families' => ['Wurzel- & Knollengemüse', 'Blattgemüse']],
         'sonstiges' => ['name' => 'Sonstiges (Spargel, Fisolen, Nüsse, Rhabarber …)', 'families' => ['Sonstiges Gemüse', 'Nüsse', 'Sonstiges Obst']],
+    ],
+
+    // Energie: je Markt Achtung und Ausblick aus den Messwerten (nur für Märkte, die ein Kunde nutzt – Österreich immer), dazu einmal DACH-weite Nachrichten.
+    // 'radar' fehlt = fresh. 'functions' fehlt = alle drei. 'min_hours' überschreibt den Mindestabstand je Funktion.
+    'energy_groups' => [
+        'energie_at' => ['name' => 'Energie – Österreich', 'radar' => 'energy', 'market' => 'AT', 'functions' => ['achtung', 'ausblick'], 'min_hours' => ['ausblick' => 48]],
+        'energie_de' => ['name' => 'Energie – Deutschland', 'radar' => 'energy', 'market' => 'DE', 'functions' => ['achtung', 'ausblick'], 'min_hours' => ['ausblick' => 48]],
+        'energie_ch' => ['name' => 'Energie – Schweiz', 'radar' => 'energy', 'market' => 'CH', 'functions' => ['achtung', 'ausblick'], 'min_hours' => ['ausblick' => 48]],
+        'energie_news' => ['name' => 'Energie – Nachrichten (DACH und Europa)', 'radar' => 'energy', 'functions' => ['nachrichten']],
     ],
 
     'functions' => [

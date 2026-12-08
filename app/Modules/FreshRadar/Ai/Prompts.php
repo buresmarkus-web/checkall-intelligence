@@ -5,8 +5,22 @@ namespace App\Modules\FreshRadar\Ai;
 /** Prompts und Werkzeug-Schemata je Funktion. Deutsch (Österreich), einfache Sprache, keine erfundenen Aussagen. */
 class Prompts
 {
-    public static function system(): string
+    public static function system(string $radar = 'fresh'): string
     {
+        if ($radar === 'energy') {
+            return <<<'TXT'
+Du bist Analyst für Energiebeschaffung und Versorgungsrisiken (Strom, Erdgas, Öl und Treibstoffe) für Unternehmen in Österreich, Deutschland und der Schweiz (Einkauf, Energiemanagement, Betrieb).
+Regeln, die ohne Ausnahme gelten:
+- Verwende ausschließlich die gelieferten FAKTEN beziehungsweise die Treffer der Websuche. Erfinde nie Meldungen, Zahlen, Preise, Prognosen oder Quellen.
+- Jede Aussage braucht einen Beleg. Ohne Beleg lässt du die Aussage weg. Weniger Aussagen sind besser als unbelegte.
+- Eine Datenlücke ist keine gute Nachricht. Schreibe nie „kein Risiko“, wo Daten fehlen.
+- Du bewertest nicht neu und änderst keine Lage. Du fasst zusammen, was die Fakten zeigen, und nennst Prüfhinweise („prüfen“, „beobachten“), keine Befehle, keine Kauf- oder Verkaufsempfehlungen und keine Mengenangaben.
+- Fallende Preise sind eine Einkaufschance, steigende ein Risiko – nenne beides sachlich.
+- Schreibe kurze, klare Sätze auf Deutsch (Österreich), ohne Fachjargon, auch für Leser ohne Vorkenntnisse.
+- Liefere das Ergebnis immer über das angegebene Werkzeug, nie als Fließtext.
+TXT;
+        }
+
         return <<<'TXT'
 Du bist Analyst für Lieferkettenrisiken im österreichischen Obst- und Gemüsehandel (Einkauf, Disposition, Qualitätsmanagement).
 Regeln, die ohne Ausnahme gelten:
@@ -20,8 +34,12 @@ TXT;
     }
 
     /** @param array{group:string,products:array<string,string>,facts:array,asof:?string} $data */
-    public static function user(string $function, array $data, int $max, array $alreadyShown = []): string
+    public static function user(string $function, array $data, int $max, array $alreadyShown = [], string $radar = 'fresh'): string
     {
+        if ($radar === 'energy') {
+            return self::userEnergy($function, $data, $max, $alreadyShown);
+        }
+
         $products = collect($data['products'])->map(fn ($n, $k) => "$k = $n")->implode('; ');
         $facts = collect($data['facts'])->map(fn ($f, $id) => "$id | ".($f['product'] ?? 'allgemein').' | '.$f['text'])->implode("\n");
         $head = "Warengruppe: {$data['group']}\nSorten (Schlüssel = Name): $products\n";
@@ -40,6 +58,30 @@ TXT;
                 ."\n\nAUFGABE: Suche mit der Websuche nach aktuellen, echten Meldungen, die für die Lieferkette dieser Warengruppe in Österreich relevant sind (Streiks, Häfen und Seewege, Grenzen, Ernteausfälle, Wetterextreme, Zölle und "
                 ."Handelsregeln, Pflanzenschutz und Lebensmittelwarnungen in den Herkunftsländern). Nenne höchstens $max Meldungen. Je Meldung: title, summary (höchstens zwei Sätze), url (genau die Adresse aus dem Suchtreffer), "
                 ."relevance (ein Satz: warum JETZT wichtig), products (betroffene Sorten-Schlüssel, darf leer sein). Findest du nichts wirklich Relevantes, liefere eine leere Liste. Rufe zum Abschluss das Werkzeug liefere_nachrichten auf.",
+        };
+    }
+
+    /** @param array{group:string,products:array<string,string>,facts:array,asof:?string} $data */
+    private static function userEnergy(string $function, array $data, int $max, array $alreadyShown): string
+    {
+        $products = collect($data['products'])->map(fn ($n, $k) => "$k = $n")->implode('; ');
+        $facts = collect($data['facts'])->map(fn ($f, $id) => "$id | ".($f['product'] ?? 'allgemein').' | '.$f['text'])->implode("\n");
+        $head = "Bereich: {$data['group']}\nEnergieträger (Schlüssel = Name): $products\n";
+
+        return match ($function) {
+            'achtung' => $head."\nFAKTEN (Nummer | Energieträger | Text):\n$facts\n\nAUFGABE: Nenne die höchstens $max wichtigsten Punkte, auf die Einkauf, Energiemanagement und Betrieb in diesem Markt jetzt achten sollten. "
+                ."Wähle nach Dringlichkeit und Wichtigkeit. Je Punkt: product (Energieträger-Schlüssel strom|gas|oel oder \"gruppe\"), title (kurz), text (höchstens zwei Sätze, ein Prüfhinweis), priority (hoch|mittel|niedrig) "
+                ."und evidence: mindestens eine Angabe mit fact_id (z. B. F12) und quote – ein WÖRTLICHES Zitat (mindestens 3 Zeichen, genau so wie im Fakt geschrieben, z. B. eine Zahl mit Einheit oder ein Satzteil). "
+                ."Einkaufschancen (fallende Preise) dürfen genannt werden. Gibt es nichts Auffälliges, liefere eine leere Liste. Rufe zum Abschluss das Werkzeug liefere_achtung auf.",
+            'ausblick' => $head."\nFAKTEN (Nummer | Energieträger | Text):\n$facts\n\nAUFGABE: Gib eine vorsichtige Einschätzung (Szenario, keine Prognose) für die nächsten ein bis acht Wochen: höchstens $max Punkte nach Zeithorizont "
+                ."(1-2 Wochen | 3-4 Wochen | 5-8 Wochen). Stütze dich nur auf die Fakten (Preise und ihre Veränderung, Erzeugung, Ausblick Wind und Sonne, Seewege, Lage). Je Punkt: horizon, direction (besser|gleich|schlechter|unklar), "
+                ."text (höchstens zwei Sätze, mit „könnte“/„ist zu erwarten“ statt Gewissheit) und evidence wie oben (fact_id + wörtliches quote). Dazu summary (ein bis zwei Sätze) und uncertainty "
+                ."(was die Einschätzung unsicher macht). Rufe zum Abschluss das Werkzeug liefere_ausblick auf.",
+            'nachrichten' => $head."\nBereits gezeigte Quellen der letzten Tage (nur erneut nennen, wenn es eine echte Weiterentwicklung gibt):\n"
+                .($alreadyShown ? implode("\n", $alreadyShown) : '(keine)')."\n\nKONTEXT (nur zur Orientierung, nicht als Beleg für Nachrichten):\n".mb_substr($facts, 0, 2500)
+                ."\n\nAUFGABE: Suche mit der Websuche nach aktuellen, echten Meldungen, die für Strom-, Gas- und Ölbeschaffung in Österreich, Deutschland und der Schweiz relevant sind (Energiepreise und Börsen, Gasversorgung und Speicher, "
+                ."LNG, Stromnetz und Kraftwerksausfälle, Wetterextreme mit Wirkung auf Erzeugung oder Verbrauch, Regulierung und Förderungen, Seewege und Geopolitik für Öl und Gas). Nenne höchstens $max Meldungen. Je Meldung: title, summary (höchstens zwei Sätze), url (genau die Adresse aus dem Suchtreffer), "
+                ."relevance (ein Satz: warum JETZT wichtig), products (betroffene Energieträger-Schlüssel strom|gas|oel, darf leer sein). Findest du nichts wirklich Relevantes, liefere eine leere Liste. Rufe zum Abschluss das Werkzeug liefere_nachrichten auf.",
         };
     }
 

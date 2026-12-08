@@ -11,10 +11,29 @@
         </x-filament::section>
     @endunless
 
+    <x-filament::section heading="KI je Bereich ein- und ausschalten">
+        <p style="margin:0 0 .75rem; color: var(--gray-600);">Ausgeschaltet entstehen <strong>keine KI-Kosten</strong> (auch nicht durch „Jetzt erzeugen“), und Kunden sehen für diesen Bereich keine KI-Texte. Gut, solange es wenige Kunden gibt; bei Bedarf wieder einschalten. Je Bereich gilt ein eigenes Tagesbudget.</p>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap:1rem;">
+            @foreach ($this->radars() as $r)
+                <div style="border:1px solid var(--gray-200); border-radius:1rem; padding:1rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:.5rem;">
+                        <strong>{{ $r['name'] }}</strong>
+                        <span style="font-weight:600; color: {{ $r['on'] ? '#15803d' : '#b91c1c' }}">{{ $r['on'] ? 'KI an' : 'KI aus' }}</span>
+                    </div>
+                    <p style="margin:.5rem 0; font-size:.9rem;">Heute: <strong>{{ number_format($r['spent'], 2, ',', '.') }} €</strong> von {{ number_format($r['budget'], 2, ',', '.') }} €
+                        @if ($r['on'] && $r['spent'] >= $r['budget']) – <strong style="color:#b91c1c">Budget erreicht, pausiert bis morgen.</strong>@endif</p>
+                    <x-filament::button size="sm" :color="$r['on'] ? 'danger' : 'success'" wire:click="toggle('{{ $r['radar'] }}')"
+                        wire:confirm="{{ $r['on'] ? 'KI für '.$r['name'].' ausschalten? Es entstehen dann keine Kosten mehr und Kunden sehen keine KI-Texte.' : 'KI für '.$r['name'].' einschalten?' }}">{{ $r['on'] ? 'Ausschalten' : 'Einschalten' }}</x-filament::button>
+                </div>
+            @endforeach
+        </div>
+    </x-filament::section>
+
     <x-filament::section heading="Läufe">
         <p style="margin:0 0 .5rem;">
             <strong>Automatisch</strong> läuft täglich gegen 06:41 Uhr (Wiener Zeit) jede Funktion, wenn ihr Mindestabstand abgelaufen ist
-            (Achtung und Nachrichten 20 Stunden, Ausblick 72 Stunden) und das Tagesbudget reicht.
+            (Achtung und Nachrichten 20 Stunden, Ausblick 72 Stunden, bei Energie 48 Stunden) und das Tagesbudget des Bereichs reicht.
+            Energie-Märkte, die kein Kunde nutzt (Deutschland, Schweiz), werden automatisch ausgelassen – das spart Kosten.
             <strong>Von Hand</strong> startest du hier alle Läufe sofort – unabhängig vom Mindestabstand, aber nie über das Tagesbudget hinaus.
         </p>
         @if ($this->queue !== [])
@@ -23,7 +42,7 @@
                 <span style="color: var(--gray-500);">Bitte diese Seite offen lassen; jeder Lauf dauert bis zu einer Minute.</span>
             </div>
         @else
-            <x-filament::button wire:click="startAll" wire:confirm="Alle 18 KI-Läufe jetzt starten? Das verbraucht Tagesbudget (geschätzt 0,5 bis 1,5 €).">Alle 18 jetzt erzeugen</x-filament::button>
+            <x-filament::button wire:click="startAll" wire:confirm="Alle KI-Läufe der eingeschalteten Bereiche jetzt starten? Das verbraucht Tagesbudget (geschätzt 0,5 bis 2 €).">Alle jetzt erzeugen</x-filament::button>
         @endif
         @if ($this->results !== [] && $this->queue === [])
             <ul style="margin-top:.75rem; font-size:.85rem;">
@@ -32,8 +51,8 @@
         @endif
     </x-filament::section>
 
-    <x-filament::section heading="Verbrauch und Tagesbudget">
-        <p>Heute: <strong>{{ number_format($b['spent'], 2, ',', '.') }} €</strong> von {{ number_format($b['budget'], 2, ',', '.') }} €
+    <x-filament::section heading="Verbrauch und Tagesbudget (gesamt)">
+        <p>Heute gesamt: <strong>{{ number_format($b['spent'], 2, ',', '.') }} €</strong> von {{ number_format($b['budget'], 2, ',', '.') }} €
             @if ($b['spent'] >= $b['budget']) – <strong style="color:#b91c1c">Budget erreicht, KI pausiert bis morgen.</strong> @endif
         </p>
         <div style="display:flex; gap:2rem; flex-wrap:wrap; margin-top:.5rem; color: var(--gray-600);">
@@ -45,9 +64,9 @@
     </x-filament::section>
 
     @foreach ($this->groups() as $g)
-        <x-filament::section :heading="$g['name']">
+        <x-filament::section :heading="\App\Modules\FreshRadar\Ai\AiGroups::radarName($g['radar']).' · '.$g['name']">
             @if ($this->queue === [])
-                <div style="text-align:right; margin-bottom:.5rem;"><x-filament::button size="xs" color="gray" wire:click="startAll('{{ $g['key'] }}')">Diese Gruppe erzeugen (3 Läufe)</x-filament::button></div>
+                <div style="text-align:right; margin-bottom:.5rem;"><x-filament::button size="xs" color="gray" wire:click="startAll('{{ $g['key'] }}')">Diese Gruppe erzeugen ({{ count($g['functions']) }} {{ count($g['functions']) === 1 ? 'Lauf' : 'Läufe' }})</x-filament::button></div>
             @endif
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap:1rem;">
                 @foreach ($g['functions'] as $fn => $d)

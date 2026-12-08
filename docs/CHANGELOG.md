@@ -195,6 +195,12 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 - Daten: Collector GDACS, MeteoAlarm, Wechselkurse, Strompreis, Comext-Importe, HICP-Preisindex, Erntemenge (Eurostat). Stammdaten: 60 Sorten, Regionen, Länder.
 - Abruf per GitHub Actions (stündlich, nur fällige Quellen), Berechnung danach.
 
+## Unveröffentlicht – EnergyRadar: KI-Einschätzung, Budget je Bereich, Ein-/Aus-Schalter
+- **KI im EnergyRadar** (gleiche Regeln wie FreshRadar: nur mit Beleg, Belegprüfung im Code, nie in der Lage, keine Kauf-/Verkaufsempfehlung): je Markt **Achtung** (alle 20 Std.) und **Ausblick** (alle 48 Std.), dazu einmal **Nachrichten** für DACH/Europa (Websuche, alle 20 Std.). Die Fakten sind die Messwerte, Lage und Datenlücken des Marktes, ohne Quellennamen. Neue Kundenseite „KI“ im EnergyRadar.
+- **Budget je Bereich:** Obst & Gemüse 2 €, Energie 2 € pro Tag, zusammen höchstens 4 € (`config/freshradar_ki.php`). Ist ein Bereich erreicht, pausiert nur dieser; das Gesamtbudget stoppt alles.
+- **Ein-/Aus-Schalter je Bereich** im Admin unter KI-Einschätzung (Tabelle `ai_switches`; ohne Eintrag = an, aktuell beide an). Aus = keine Anfragen, keine Kosten (auch nicht von Hand), und Kunden sehen für diesen Bereich keine KI-Texte.
+- **Kostenbremse:** Märkte, die kein Kunde nutzt (Deutschland, Schweiz), bekommen keine KI-Läufe; Österreich läuft immer. Modell bleibt Sonnet mit niedrigem/mittlerem Aufwand; Websuche nur bei den Nachrichten (höchstens 3 Suchen je Lauf).
+
 ## Unveröffentlicht – EnergyRadar: Methodik 1.1.0 – Ausblick Wind und Sonne
 - Neuer Abruf `energy_forecast` (Energy-Charts, Day-Ahead-Prognose für Wind, Photovoltaik und Last; AT, DE, CH, alle 3 Stunden). Für jeden Markt: Wie viel vom erwarteten Verbrauch decken Wind und Sonne in den nächsten Stunden – verglichen mit den letzten 7 Tagen zur gleichen Tageszeit. Fehlt eine der drei Prognosen (z. B. Schweiz: nur heute), gibt es keinen Wert (Datenlücke), nichts wird ergänzt.
 - Methodik **1.1.0**: Dimension „Erzeugungspotenzial“ beim Strom ist jetzt befüllt: Rückgang gegenüber den letzten 7 Tagen ab 15/30/50 % = 1/2/3 Punkte, dazu +1 bei Dunkelflaute (unter 10 % Deckung in einem 6-Stunden-Fenster). Prognosezeitraum unter 6 Stunden = Datenlücke. Ist die übliche Abdeckung zur Tageszeit ohnehin unter 10 % (nachts), ist ein niedriger Wert nicht auffällig.

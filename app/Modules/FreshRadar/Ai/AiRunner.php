@@ -4,6 +4,7 @@ namespace App\Modules\FreshRadar\Ai;
 
 use Anthropic\Messages\Message;
 use App\Modules\FreshRadar\Models\AiRun;
+use App\Modules\FreshRadar\Models\AiSwitch;
 use App\Modules\FreshRadar\Models\Observation;
 use App\Modules\FreshRadar\Services\Credentials;
 use RuntimeException;
@@ -23,12 +24,25 @@ class AiRunner
     public function run(string $group, string $function, bool $force = false): array
     {
         $fn = config("freshradar_ki.functions.$function") ?? throw new \InvalidArgumentException("Unbekannte Funktion: $function");
-        config("freshradar_ki.groups.$group") ?? throw new \InvalidArgumentException("Unbekannte Warengruppe: $group");
+        $cfgGroup = AiGroups::get($group) ?? throw new \InvalidArgumentException("Unbekannte Warengruppe: $group");
+        if (! in_array($function, AiGroups::functions($group), true)) {
+            throw new \InvalidArgumentException("Funktion $function gibt es für $group nicht");
+        }
+        $radar = $cfgGroup['radar'];
 
+        // Schalter im Admin: ausgeschaltet = keine Anfrage, keine Kosten (auch nicht „von Hand“).
+        if (! AiSwitch::enabled($radar)) {
+            return ['status' => 'skipped', 'message' => 'KI für '.AiGroups::radarName($radar).' ist ausgeschaltet (Admin → KI-Einschätzung)', 'run' => null];
+        }
         if (! $force) {
+            $minHours = AiGroups::minHours($group, $function);
             $last = AiRun::where('group', $group)->where('function', $function)->where('status', 'ok')->latest('started_at')->first();
-            if ($last && $last->started_at->gt(now()->subHours($fn['min_hours']))) {
-                return ['status' => 'skipped', 'message' => "Letzter Lauf vor weniger als {$fn['min_hours']} Stunden", 'run' => $last];
+            if ($last && $last->started_at->gt(now()->subHours($minHours))) {
+                return ['status' => 'skipped', 'message' => "Letzter Lauf vor weniger als $minHours Stunden", 'run' => $last];
+            }
+            // Märkte, die kein Kunde nutzt, kosten kein Geld (Österreich läuft immer).
+            if (isset($cfgGroup['market']) && ! $this->marketInUse($cfgGroup['market'])) {
+                return ['status' => 'skipped', 'message' => 'Kein Kunde nutzt diesen Markt – kein KI-Lauf nötig', 'run' => null];
             }
         }
         if (Credentials::get('anthropic') === null) {
@@ -38,18 +52,22 @@ class AiRunner
         if (! $force && ($wait = $this->backoff($group, $function)) !== null) {
             return ['status' => 'skipped', 'message' => $wait, 'run' => null];
         }
-        $budget = (float) config('freshradar_ki.daily_budget_eur');
-        if ($this->spentToday() >= $budget) {
-            return $this->fail($group, $function, 'budget', sprintf('Tagesbudget von %s € erreicht – bis morgen keine weiteren KI-Läufe', number_format($budget, 2, ',', '.')));
+        $budget = (float) config("freshradar_ki.radars.$radar.budget_eur", config('freshradar_ki.daily_budget_eur'));
+        if ($this->spentToday($radar) >= $budget) {
+            return $this->fail($group, $function, 'budget', sprintf('Tagesbudget %s von %s € erreicht – bis morgen keine weiteren KI-Läufe', AiGroups::radarName($radar), number_format($budget, 2, ',', '.')));
+        }
+        $total = (float) config('freshradar_ki.daily_budget_eur');
+        if ($this->spentToday() >= $total) {
+            return $this->fail($group, $function, 'budget', sprintf('Gesamt-Tagesbudget von %s € erreicht – bis morgen keine weiteren KI-Läufe', number_format($total, 2, ',', '.')));
         }
 
         $run = AiRun::create(['group' => $group, 'function' => $function, 'model' => config('freshradar_ki.model'), 'status' => 'error', 'started_at' => now()]);
         $usage = ['in' => 0, 'out' => 0, 'search' => 0];
 
         try {
-            $data = $this->facts->forGroup($group);
+            $data = $radar === 'energy' ? app(\App\Modules\EnergyRadar\Services\EnergyFactsBuilder::class)->forGroup($group) : $this->facts->forGroup($group);
             if ($data['asof'] === null) {
-                throw new RuntimeException('Noch keine Berechnung vorhanden (Obst & Gemüse → Jetzt berechnen)');
+                throw new RuntimeException($radar === 'energy' ? 'Noch keine Berechnung vorhanden (Energie: keine Messwerte)' : 'Noch keine Berechnung vorhanden (Obst & Gemüse → Jetzt berechnen)');
             }
             [$toolName, $tool] = Prompts::tool($function);
             $tools = [$tool];
@@ -58,10 +76,10 @@ class AiRunner
                     'userLocation' => ['type' => 'approximate', 'country' => 'AT', 'timezone' => 'Europe/Vienna']];
             }
             $shown = $function === 'nachrichten' ? $this->shownUrls($group) : [];
-            $messages = [['role' => 'user', 'content' => Prompts::user($function, $data, $fn['max_items'], $shown)]];
+            $messages = [['role' => 'user', 'content' => Prompts::user($function, $data, $fn['max_items'], $shown, $radar)]];
 
             $found = [];
-            $input = $this->converse($messages, $tools, $toolName, $fn, $usage, $found);
+            $input = $this->converse($messages, $tools, $toolName, $fn, $usage, $found, $radar);
 
             $items = is_array($input['items'] ?? null) ? $input['items'] : [];
             [$ok, $dropped] = $function === 'nachrichten'
@@ -109,9 +127,26 @@ class AiRunner
         return null;
     }
 
-    public function spentToday(): float
+    /** Heute (Wiener Zeit) verbrauchte Euro – für einen Bereich ('fresh' | 'energy') oder insgesamt. */
+    public function spentToday(?string $radar = null): float
     {
-        return (float) AiRun::where('started_at', '>=', now('Europe/Vienna')->startOfDay()->utc())->sum('cost_eur');
+        $q = AiRun::where('started_at', '>=', now('Europe/Vienna')->startOfDay()->utc());
+        if ($radar !== null) {
+            $q->whereIn('group', AiGroups::ofRadar($radar));
+        }
+
+        return (float) $q->sum('cost_eur');
+    }
+
+    /** Nutzt ein aktiver Kunde mit freigeschaltetem EnergyRadar diesen Markt? Österreich (Startmarkt, Admin-Sicht) zählt immer. */
+    private function marketInUse(string $market): bool
+    {
+        if ($market === config('markets.default', 'AT')) {
+            return true;
+        }
+
+        return \App\Models\User::where('active', true)->where('role', 'user')->get()
+            ->contains(fn ($u) => $u->canSeeRadar('energy') && in_array($market, $u->marketKeys(), true));
     }
 
     public function cost(array $u): float
@@ -129,11 +164,11 @@ class AiRunner
      * @param  array<string,array{raw:string,age:?string,title:?string}>  $found
      * @return array<string,mixed> Eingabe des Ergebnis-Werkzeugs
      */
-    private function converse(array $messages, array $tools, string $toolName, array $fn, array &$usage, array &$found): array
+    private function converse(array $messages, array $tools, string $toolName, array $fn, array &$usage, array &$found, string $radar = 'fresh'): array
     {
         $retriedForTool = false;
         for ($i = 0; $i <= config('freshradar_ki.max_continuations') + 1; $i++) {
-            $m = $this->gateway->create(config('freshradar_ki.model'), Prompts::system(), $messages, $tools, $fn['effort'], $fn['max_tokens']);
+            $m = $this->gateway->create(config('freshradar_ki.model'), Prompts::system($radar), $messages, $tools, $fn['effort'], $fn['max_tokens']);
             $usage['in'] += $m->usage->inputTokens;
             $usage['out'] += $m->usage->outputTokens;
             $usage['search'] += $m->usage->serverToolUse?->webSearchRequests ?? 0;
