@@ -38,11 +38,13 @@ class TrendTodayTest extends TestCase
     {
         app(StammdatenImporter::class)->import();
         [$a, $b, $c, $d] = Product::orderBy('id')->take(4)->get()->all();
-        $y = now()->subHours(24);
-        $this->score($a, $y, 'watch', 30);   $this->score($a, now(), 'elevated', 50, 'high');   // schlechter
-        $this->score($b, $y, 'elevated', 50); $this->score($b, now(), 'watch', 30);              // besser
-        $this->score($c, $y, 'stable', 10);   $this->score($c, now(), 'stable', 12);             // unverändert (unter Schwelle)
-        $this->score($d, $y, 'unclear', null); $this->score($d, now(), 'watch', 30);            // Datenlage
+        // Ein gemeinsamer Zeitpunkt je Lauf (wie im ScoreRunner): getrennte now()-Aufrufe konnten über eine Sekundengrenze laufen und den Test zufällig scheitern lassen.
+        $y = now()->subHours(24)->startOfSecond();
+        $n = now()->startOfSecond();
+        $this->score($a, $y, 'watch', 30);   $this->score($a, $n, 'elevated', 50, 'high');   // schlechter
+        $this->score($b, $y, 'elevated', 50); $this->score($b, $n, 'watch', 30);              // besser
+        $this->score($c, $y, 'stable', 10);   $this->score($c, $n, 'stable', 12);             // unverändert (unter Schwelle)
+        $this->score($d, $y, 'unclear', null); $this->score($d, $n, 'watch', 30);            // Datenlage
 
         $t = new TrendService;
         $this->assertSame('up', $t->trend($a->id)['dir']);
