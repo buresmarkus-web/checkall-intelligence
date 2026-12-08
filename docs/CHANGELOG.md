@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Mailversand einrichten – 2026-12-09
+- **Mail-Zugang über GitHub-Secrets:** Der Deploy übernimmt `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `FRESHRADAR_REQUEST_MAIL` (optional `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_FROM_NAME`) in die `.env` des Servers – über die Standardeingabe, nur erlaubte Namen, keine Ausgabe der Werte (`freshradar:env-set`). Ohne Secrets bleibt alles wie bisher.
+- **Admin → Zugangsanfragen:** „Testmail senden“ (zeigt sofort, ob der Versand klappt, ohne Zugangsdaten in Fehlermeldungen) und „Einladung erneut senden“ (neuer Link, ältere Links werden ungültig).
+- Ist nur der Protokoll-Versand (`log`) aktiv, wird nichts als „gesendet“ vorgetäuscht: Anfrage = „Postfach nicht eingerichtet“, Einladung zeigt den Link zur persönlichen Weitergabe.
+- Ablauf unverändert: Anfrage → Eingangsbestätigung an den Kunden („wird bearbeitet“, mit nächsten Schritten) + Benachrichtigung ans Büro → Freischalten per Knopf → Einladungsmail mit Link, über den der Kunde sein Passwort selbst festlegt (3 Tage gültig).
+
 ## Berechnungen vollständig und komprimiert aufbewahrt – 2026-12-09
 - Siehe „Speicher (korrigiert)“ beim Grundgerüst der Märkte. Außerdem: Die Admin-Übersicht zeigt je Sorte die jüngste Berechnung des **aktuellen Marktes** (nicht mehr die zuletzt gerechnete).
 

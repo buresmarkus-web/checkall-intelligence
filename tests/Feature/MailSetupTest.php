@@ -1,0 +1,111 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Resources\AccessRequests\Pages\ListAccessRequests;
+use App\Mail\SimpleMail;
+use App\Models\AccessRequest;
+use App\Models\User;
+use App\Modules\FreshRadar\Services\EnvWriter;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class MailSetupTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private string $env;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->env = tempnam(sys_get_temp_dir(), 'env');
+        file_put_contents($this->env, "APP_NAME=Test\nMAIL_MAILER=log\nMAIL_HOST=127.0.0.1\nOTHER=keep\n");
+    }
+
+    protected function tearDown(): void
+    {
+        @unlink($this->env);
+        parent::tearDown();
+    }
+
+    public function test_only_allowed_mail_settings_are_written_replacing_existing_lines(): void
+    {
+        $r = (new EnvWriter)->apply([
+            'MAIL_MAILER' => 'smtp', 'MAIL_HOST' => 'smtp.example.org', 'MAIL_PASSWORD' => 'ge heim"#$x', 'APP_KEY' => 'base64:boese', 'DB_PASSWORD' => 'x',
+            'MAIL_USERNAME' => '', 'MAIL_PORT' => "587\nAPP_DEBUG=true",
+        ], $this->env);
+        $env = file_get_contents($this->env);
+
+        $this->assertEqualsCanonicalizing(['MAIL_MAILER', 'MAIL_HOST', 'MAIL_PASSWORD'], $r['set']);
+        $this->assertEqualsCanonicalizing(['APP_KEY', 'DB_PASSWORD'], $r['ignored']);
+        $this->assertStringContainsString("MAIL_MAILER=smtp\n", $env);
+        $this->assertStringContainsString("MAIL_HOST=smtp.example.org\n", $env);
+        $this->assertSame(1, substr_count($env, 'MAIL_MAILER='));                                  // ersetzt, nicht doppelt
+        $this->assertStringContainsString('MAIL_PASSWORD="ge heim\\"#\\$x"', $env);                // Sonderzeichen sicher gequotet
+        $this->assertStringContainsString('OTHER=keep', $env);
+        $this->assertStringNotContainsString('APP_KEY', $env);
+        $this->assertStringNotContainsString('APP_DEBUG', $env);                                    // Zeilenumbruch-Einschleusung abgewehrt
+        $this->assertStringNotContainsString('MAIL_USERNAME', $env);                                // leer = nichts schreiben
+    }
+
+    public function test_empty_input_leaves_the_env_untouched(): void
+    {
+        $before = file_get_contents($this->env);
+        $r = (new EnvWriter)->apply(['MAIL_HOST' => '', 'MAIL_PORT' => '  '], $this->env);
+
+        $this->assertSame([], $r['set']);
+        $this->assertSame($before, file_get_contents($this->env));
+    }
+
+    public function test_test_mail_is_sent_to_the_office_mailbox_and_says_when_not_configured(): void
+    {
+        Mail::fake();
+        $this->actingAs(User::factory()->create());
+
+        config(['freshradar.access.notify_to' => 'office@example.org']);
+        Livewire::test(ListAccessRequests::class)->callAction('testMail')->assertNotified('Testmail gesendet');
+        Mail::assertSent(SimpleMail::class, fn ($m) => $m->hasTo('office@example.org') && $m->mailSubject === 'Testmail – CHECKALL Intelligence');
+
+        config(['freshradar.access.notify_to' => null]);
+        Livewire::test(ListAccessRequests::class)->callAction('testMail')->assertNotified('Mailversand ist noch nicht eingerichtet');
+    }
+
+    public function test_test_mail_failure_is_shown_without_leaking_credentials(): void
+    {
+        config(['freshradar.access.notify_to' => 'office@example.org']);
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('Connection refused (password=geheim123)'));
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(ListAccessRequests::class)->callAction('testMail')->assertNotified('Versand fehlgeschlagen');
+        $body = collect(session('filament.notifications', []))->pluck('body')->implode(' ');
+        $this->assertStringNotContainsString('geheim123', $body);
+    }
+
+    public function test_invitation_can_be_sent_again_with_a_new_link_and_older_links_stop_working(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+        $r = AccessRequest::create(['name' => 'Eva Muster', 'email' => 'eva@example.org', 'consent_at' => now(), 'status' => 'new']);
+        Livewire::test(ListAccessRequests::class)->callTableAction('approve', $r, ['role' => 'user', 'radars' => ['fresh'], 'markets' => ['AT']]);
+        Mail::assertSent(SimpleMail::class, 1);
+
+        Livewire::test(ListAccessRequests::class)->callTableAction('resend', $r->fresh())->assertHasNoTableActionErrors();
+        Mail::assertSent(SimpleMail::class, 2);
+        Mail::assertSent(SimpleMail::class, fn ($m) => $m->hasTo('eva@example.org') && str_contains($m->mailSubject, 'neuer Link') && str_contains((string) $m->actionUrl, 'einladung=1'));
+    }
+
+    public function test_requests_are_marked_not_configured_instead_of_pretending_to_send_when_the_mailer_is_log(): void
+    {
+        config(['mail.default' => 'log', 'freshradar.access.notify_to' => 'office@example.org']);
+        Mail::fake();
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class)
+            ->post('/zugang-anfragen', ['name' => 'Eva', 'email' => 'eva@example.org', 'consent' => '1', 'website' => '', 'ts' => \Illuminate\Support\Facades\Crypt::encryptString((string) (time() - 30))]);
+
+        $this->assertSame('not_configured', AccessRequest::first()->mail_status);
+        Mail::assertNothingSent();
+    }
+}

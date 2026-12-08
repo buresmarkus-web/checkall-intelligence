@@ -52,8 +52,10 @@ class AccessRequestController extends Controller
     {
         $to = config('freshradar.access.notify_to');
         try {
-            if (! $to) {
-                $r->update(['mail_status' => 'not_configured']);   // Anfrage bleibt im Admin sichtbar
+            if (! $to || config('mail.default') === 'log') {
+                $r->update(['mail_status' => 'not_configured']);   // Anfrage bleibt im Admin sichtbar; ohne echten Versand keine „Bestätigung“ vortäuschen
+
+                return;
             } else {
                 Mail::to($to)->send(new SimpleMail('Neue Zugangsanfrage – CHECKALL Intelligence', 'Neue Zugangsanfrage', [
                     "Name: {$r->name}", 'Unternehmen: '.($r->company ?: '–'), "E-Mail: {$r->email}", 'Interesse: '.($r->interest ?: '–'),

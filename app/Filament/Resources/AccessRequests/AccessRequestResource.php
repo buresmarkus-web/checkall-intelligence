@@ -82,6 +82,11 @@ class AccessRequestResource extends Resource
                             ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('role') !== 'admin'),
                     ])
                     ->action(fn (AccessRequest $record, array $data) => static::approve($record, $data['role'], $data['radars'] ?? ['fresh'], $data['markets'] ?? ['AT'])),
+                Action::make('resend')->label('Einladung erneut senden')->icon('heroicon-o-envelope')->color('gray')
+                    ->visible(fn (AccessRequest $r) => $r->status === 'approved' && $r->user_id !== null && User::find($r->user_id) !== null)
+                    ->requiresConfirmation()->modalHeading('Einladung erneut senden?')
+                    ->modalDescription(fn (AccessRequest $r) => "{$r->email} erhält einen neuen Link zum Festlegen des Passworts (3 Tage gültig). Ältere Links werden ungültig.")
+                    ->action(fn (AccessRequest $record) => static::sendInvitation(User::findOrFail($record->user_id))),
                 Action::make('reject')->label('Ablehnen')->icon('heroicon-o-x-circle')->color('danger')
                     ->visible(fn (AccessRequest $r) => $r->status === 'new')
                     ->modalHeading('Anfrage ablehnen')->modalDescription('Es wird keine E-Mail gesendet. Der Grund bleibt nur intern.')
@@ -108,25 +113,37 @@ class AccessRequestResource extends Resource
         $user = User::create(['name' => $r->name, 'email' => $r->email, 'password' => Str::random(48), 'role' => in_array($role, ['user', 'admin'], true) ? $role : 'user', 'active' => true,
             'radars' => array_values(array_intersect($radars, array_column(config('radars'), 'key'))),
             'markets' => array_values(array_intersect($markets, \App\Support\Market::keys())) ?: ['AT'], 'default_market' => array_values(array_intersect($markets, \App\Support\Market::keys()))[0] ?? 'AT']);
+        $r->update(['status' => 'approved', 'user_id' => $user->id, 'handled_by' => auth()->id(), 'handled_at' => now()]);
+        static::sendInvitation($user, true);
+    }
+
+    /**
+     * Einladung mit persönlichem Link (Passwort selbst festlegen, 3 Tage gültig) senden. Bei Mailproblem zeigt das Admin den Link,
+     * damit der Administrator ihn selbst weitergeben kann. $first = erste Einladung (Text „freigeschaltet“), sonst erneute Einladung.
+     */
+    public static function sendInvitation(User $user, bool $first = false): void
+    {
         $token = Password::broker('invitations')->createToken($user);
         $url = route('password.reset', ['token' => $token, 'email' => $user->email, 'einladung' => 1]);
-        $r->update(['status' => 'approved', 'user_id' => $user->id, 'handled_by' => auth()->id(), 'handled_at' => now()]);
 
         try {
+            if (config('mail.default') === 'log') {
+                throw new \RuntimeException('Mailversand nicht eingerichtet');
+            }
             $days = (int) round(config('auth.passwords.invitations.expire') / 1440);
             $until = now('Europe/Vienna')->addMinutes((int) config('auth.passwords.invitations.expire'))->format('d.m.Y \\u\\m H:i \\U\\h\\r');
-            Mail::to($user->email)->send(new SimpleMail('Ihr Zugang zu CHECKALL Intelligence ist freigeschaltet', 'Willkommen bei CHECKALL Intelligence', [
+            Mail::to($user->email)->send(new SimpleMail($first ? 'Ihr Zugang zu CHECKALL Intelligence ist freigeschaltet' : 'Ihr Zugang zu CHECKALL Intelligence – neuer Link', $first ? 'Willkommen bei CHECKALL Intelligence' : 'Ihr neuer Link', [
                 "Guten Tag {$user->name},",
-                'Ihr Zugang wurde freigeschaltet. Mit einem Klick legen Sie Ihr persönliches Passwort fest – danach können Sie sich sofort anmelden.',
+                $first ? 'Ihr Zugang wurde freigeschaltet. Mit einem Klick legen Sie Ihr persönliches Passwort fest – danach können Sie sich sofort anmelden.' : 'Hier ist Ihr neuer Link, um Ihr persönliches Passwort festzulegen – danach können Sie sich anmelden.',
                 "Der Link ist $days Tage gültig, bis $until.",
             ], 'Passwort festlegen', $url, details: ['Benutzername' => $user->email], steps: [
                 'Auf „Passwort festlegen“ klicken.',
                 'Ein Passwort mit mindestens 10 Zeichen wählen.',
                 'Unter checkall.at/anmelden mit Ihrer E-Mail-Adresse und dem Passwort anmelden.',
             ], stepsTitle: 'In drei Schritten zum Start', note: 'Ist der Link abgelaufen, wählen Sie auf der Anmeldeseite „Passwort vergessen?“ – dann senden wir einen neuen Link. Wenn Sie diesen Zugang nicht erwarten, ignorieren Sie diese E-Mail.'));
-            Notification::make()->success()->title('Freigeschaltet')->body("Einladung an {$user->email} gesendet.")->send();
+            Notification::make()->success()->title($first ? 'Freigeschaltet' : 'Einladung gesendet')->body("E-Mail an {$user->email} gesendet.")->send();
         } catch (\Throwable) {
-            Notification::make()->warning()->persistent()->title('Konto angelegt, aber die E-Mail konnte nicht gesendet werden')
+            Notification::make()->warning()->persistent()->title(($first ? 'Konto angelegt, aber ' : '').'die E-Mail konnte nicht gesendet werden')
                 ->body("Bitte diesen Link persönlich an {$user->email} weitergeben (3 Tage gültig): $url")->send();
         }
     }

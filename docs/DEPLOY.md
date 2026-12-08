@@ -37,22 +37,24 @@ Der GitHub-Zeitplan bleibt als zweiter Weg bestehen; Sperren verhindern doppelte
 Frische-Kontrolle: `https://checkall.at/status` (200 = frisch, 503 = Verzug).
 
 ## E-Mail (Zugangsanfragen, Passwort zurücksetzen, Einladungen)
-In der `.env` des Servers (nie im Code):
-```
-MAIL_MAILER=smtp
-MAIL_HOST=<SMTP-Server des Postfachs laut Hoster>
-MAIL_PORT=587
-MAIL_USERNAME=<Postfach-Benutzer>
-MAIL_PASSWORD=<Postfach-Passwort>
-MAIL_FROM_ADDRESS=<Absenderadresse auf checkall.at>
-MAIL_FROM_NAME="CHECKALL Intelligence"
-FRESHRADAR_REQUEST_MAIL=<Postfach, das neue Anfragen erhält>
-```
-Danach `php artisan config:cache`. Ohne Mail-Einstellungen werden Anfragen trotzdem gespeichert und im Admin unter „Zugangsanfragen“ angezeigt (Hinweis „Postfach nicht eingerichtet“).
+Die Zugangsdaten des Postfachs stehen **nie im Code und nie im Chat**, sondern als **GitHub-Secrets** (Repository → Settings → Environments → `production` → Environment secrets, oder Settings → Secrets and variables → Actions). Der Deploy schreibt sie bei jedem Lauf über die Standardeingabe in die `.env` des Servers (`php artisan freshradar:env-set`, nur diese Namen sind erlaubt, nichts wird ausgegeben):
+
+| Secret | Pflicht | Inhalt |
+|---|---|---|
+| `MAIL_HOST` | ja | SMTP-Server laut Postfach-Einstellungen beim Hoster |
+| `MAIL_USERNAME` | ja | Benutzername des Postfachs (meist die volle Adresse) |
+| `MAIL_PASSWORD` | ja | Passwort des Postfachs |
+| `MAIL_FROM_ADDRESS` | ja | Absenderadresse auf checkall.at (z. B. die Büro-Adresse) |
+| `FRESHRADAR_REQUEST_MAIL` | ja | Postfach, das neue Anfragen erhält (wird dem Kunden nicht gezeigt) |
+| `MAIL_PORT` | nein | Standard 587 |
+| `MAIL_SCHEME` | nein | leer = STARTTLS (Port 587); `smtps` für Port 465 |
+| `MAIL_FROM_NAME` | nein | Standard „CHECKALL Intelligence“ |
+
+Danach Actions → **Deploy → Run workflow** (oder der nächste Push). Prüfung: Admin → Zugangsanfragen → **Testmail senden**. Ohne Mail-Secrets werden Anfragen trotzdem gespeichert und im Admin angezeigt („Postfach nicht eingerichtet“); Einladungen zeigen dann den Link zur persönlichen Weitergabe. Damit Mails nicht im Spam landen, beim Hoster SPF (und wenn angeboten DKIM) für checkall.at aktivieren und eine Testmail an eine fremde Adresse (z. B. Gmail) senden.
 
 ## Ablauf Zugang
 1. Besucher sendet das Formular auf der Startseite (Name, Unternehmen, E-Mail, Interesse, Einwilligung). Spamschutz: Köderfeld, Zeit-Token, 5 Anfragen je Stunde.
 2. Die Anfrage wird gespeichert; das Postfach bekommt eine Benachrichtigung (Antworten gehen an den Anfragenden), der Anfragende eine Eingangsbestätigung.
 3. Admin → „Zugangsanfragen“ → Freischalten (Rolle wählen) oder Ablehnen (ohne E-Mail, interne Notiz).
-4. Freischalten legt das Konto an und sendet eine Einladung mit Link (3 Tage gültig). Die Person legt ihr Passwort selbst fest; der Administrator sieht oder vergibt nie ein Passwort. Geht die Mail nicht, zeigt das Admin den Link zur persönlichen Weitergabe.
+4. Freischalten legt das Konto an und sendet eine Einladung mit Link (3 Tage gültig); „Einladung erneut senden“ erzeugt bei Bedarf einen neuen Link. Die Person legt ihr Passwort selbst fest; der Administrator sieht oder vergibt nie ein Passwort. Geht die Mail nicht, zeigt das Admin den Link zur persönlichen Weitergabe.
 5. Passwort vergessen: Link auf der Anmeldeseite (60 Minuten gültig). Passwort ändern: Konto → Passwort ändern.

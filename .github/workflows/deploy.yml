@@ -41,7 +41,26 @@ jobs:
         run: |
           SSH="ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
           scp -i ~/.ssh/id_deploy -P ${{ secrets.SSH_PORT }} /tmp/release.tgz ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:release.tgz
-          $SSH "mkdir -p '${{ secrets.DEPLOY_PATH }}' && tar -xzf release.tgz -C '${{ secrets.DEPLOY_PATH }}' && rm release.tgz && cd '${{ secrets.DEPLOY_PATH }}' && cp deploy/root.htaccess ../.htaccess && rm -f public/test.php public/test.html public/diag.php storage/framework/views/*.php && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache && if [ -f .env ]; then $PHP artisan migrate --force && $PHP artisan freshradar:import-stammdaten && $PHP artisan config:cache && $PHP artisan route:cache && $PHP artisan view:cache; else echo 'Hinweis: keine .env auf dem Server, Migration und Caches uebersprungen'; fi"
+          $SSH "mkdir -p '${{ secrets.DEPLOY_PATH }}' && tar -xzf release.tgz -C '${{ secrets.DEPLOY_PATH }}' && rm release.tgz && cd '${{ secrets.DEPLOY_PATH }}' && cp deploy/root.htaccess ../.htaccess && rm -f public/test.php public/test.html public/diag.php storage/framework/views/*.php && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache"
+      - name: Mail-Einstellungen aus GitHub-Secrets übernehmen
+        # Werte gehen über die Standardeingabe (nicht als Befehlszeile) und werden nie ausgegeben. Ohne Secrets bleibt die .env unverändert.
+        env:
+          M_HOST: ${{ secrets.MAIL_HOST }}
+          M_PORT: ${{ secrets.MAIL_PORT }}
+          M_SCHEME: ${{ secrets.MAIL_SCHEME }}
+          M_USER: ${{ secrets.MAIL_USERNAME }}
+          M_PASS: ${{ secrets.MAIL_PASSWORD }}
+          M_FROM: ${{ secrets.MAIL_FROM_ADDRESS }}
+          M_FROM_NAME: ${{ secrets.MAIL_FROM_NAME }}
+          M_REQ: ${{ secrets.FRESHRADAR_REQUEST_MAIL }}
+        run: |
+          SSH="ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
+          jq -n '{MAIL_MAILER: (if env.M_HOST != "" then "smtp" else "" end), MAIL_HOST: env.M_HOST, MAIL_PORT: env.M_PORT, MAIL_SCHEME: env.M_SCHEME, MAIL_USERNAME: env.M_USER, MAIL_PASSWORD: env.M_PASS, MAIL_FROM_ADDRESS: env.M_FROM, MAIL_FROM_NAME: env.M_FROM_NAME, FRESHRADAR_REQUEST_MAIL: env.M_REQ}' \
+            | $SSH "cd '${{ secrets.DEPLOY_PATH }}' && if [ -f .env ]; then $PHP artisan freshradar:env-set; else echo 'keine .env auf dem Server'; fi"
+      - name: Migration und Zwischenspeicher
+        run: |
+          SSH="ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
+          $SSH "cd '${{ secrets.DEPLOY_PATH }}' && if [ -f .env ]; then $PHP artisan migrate --force && $PHP artisan freshradar:import-stammdaten && $PHP artisan config:cache && $PHP artisan route:cache && $PHP artisan view:cache; else echo 'Hinweis: keine .env auf dem Server, Migration und Caches uebersprungen'; fi"
       - name: Kontrolle auf dem Server
         run: |
           ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "ls -la '${{ secrets.DEPLOY_PATH }}/public' | head -20"
