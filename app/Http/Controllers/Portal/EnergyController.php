@@ -22,7 +22,7 @@ class EnergyController extends Controller
 
         return view('energy.today', [
             'market' => $market, 'profile' => config("markets.markets.$market"),
-            'power' => $board->power($market), 'mix' => $board->mix($market),
+            'power' => $board->power($market), 'mix' => $board->mix($market), 'outlook' => $board->outlook($market),
             'brent' => $board->commodity('brent'), 'diesel' => $board->diesel($market),
             'gas' => $board->commodity('gas_eu'), 'coal' => $board->commodity('coal'), 'uranium' => $board->commodity('uranium'),
             'compare' => $compare, 'lage' => $assessment->forMarket($market), 'trend' => $trend->changes($market, array_map(fn ($c) => $c['name'], config('energyradar_methodik.carriers'))), 'isAdmin' => $request->user()->isAdmin(), 'radarKey' => 'energy',

@@ -195,6 +195,12 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 - Daten: Collector GDACS, MeteoAlarm, Wechselkurse, Strompreis, Comext-Importe, HICP-Preisindex, Erntemenge (Eurostat). Stammdaten: 60 Sorten, Regionen, Länder.
 - Abruf per GitHub Actions (stündlich, nur fällige Quellen), Berechnung danach.
 
+## Unveröffentlicht – EnergyRadar: Methodik 1.1.0 – Ausblick Wind und Sonne
+- Neuer Abruf `energy_forecast` (Energy-Charts, Day-Ahead-Prognose für Wind, Photovoltaik und Last; AT, DE, CH, alle 3 Stunden). Für jeden Markt: Wie viel vom erwarteten Verbrauch decken Wind und Sonne in den nächsten Stunden – verglichen mit den letzten 7 Tagen zur gleichen Tageszeit. Fehlt eine der drei Prognosen (z. B. Schweiz: nur heute), gibt es keinen Wert (Datenlücke), nichts wird ergänzt.
+- Methodik **1.1.0**: Dimension „Erzeugungspotenzial“ beim Strom ist jetzt befüllt: Rückgang gegenüber den letzten 7 Tagen ab 15/30/50 % = 1/2/3 Punkte, dazu +1 bei Dunkelflaute (unter 10 % Deckung in einem 6-Stunden-Fenster). Prognosezeitraum unter 6 Stunden = Datenlücke. Ist die übliche Abdeckung zur Tageszeit ohnehin unter 10 % (nachts), ist ein niedriger Wert nicht auffällig.
+- „Heute“: neuer Abschnitt „Ausblick Wind und Sonne“ mit Zeitraum, Abdeckung und Vergleich.
+- Hinweis: Die Prognose reicht je nach Markt und Tageszeit nur etwa 9–48 Stunden voraus (nicht 7 Tage); der Zeitraum steht immer dabei.
+
 ## Unveröffentlicht – EnergyRadar: Export
 - Export der Lage je Markt als **PDF (A4)** und **CSV (Excel)**: Lage und Handlung je Energieträger mit Begründung und Datenlücken, Einkaufschancen, Kennzahlen mit Vorperiode/Vorjahr und Bezug. Mit CHECKALL-Logo, Satz „Keine erfundenen Zahlen“ und Methodik; keine Quellennamen (nur die lizenzbedingte Namensnennung der Strommarktdaten, CC BY 4.0). Links unter „Lage je Energieträger“ auf „Heute“; nur mit freigeschaltetem Radar.
 

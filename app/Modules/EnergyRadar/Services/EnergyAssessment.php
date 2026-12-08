@@ -19,13 +19,14 @@ class EnergyAssessment
         $brent = $this->board->commodity('brent');
         $gas = $this->board->commodity('gas_eu');
         $diesel = $this->board->diesel($market);
+        $outlook = $this->board->outlook($market);
         $flags = $this->chokepoints();
 
         $import = $mix && ($mix['load_mw'] ?? 0) > 0 && $mix['net_import_mw'] !== null ? round($mix['net_import_mw'] / $mix['load_mw'] * 100, 1) : null;
         $peak = $power && ($power['week_avg'] ?? 0) > 0 && $power['max'] !== null ? $power['max'] / $power['week_avg'] : null;
 
         $inputs = [
-            'strom' => ['week_pct' => $power['week'] ?? null, 'peak_ratio' => $peak, 'import_share_pct' => $import],
+            'strom' => ['week_pct' => $power['week'] ?? null, 'peak_ratio' => $peak, 'import_share_pct' => $import, 'outlook' => $outlook ? array_intersect_key($outlook, array_flip(['coverage_pct', 'ref_pct', 'lowest_pct', 'hours'])) : null],
             'gas' => ['month_pct' => $gas['prev'] ?? null, 'year_pct' => $gas['year'] ?? null, 'chokepoints' => $flags],
             'oel' => ['brent_30d_pct' => $brent['m30'] ?? null, 'diesel_week_pct' => $diesel['prev'] ?? null, 'chokepoints' => $flags],
         ];

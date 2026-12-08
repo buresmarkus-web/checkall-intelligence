@@ -6,7 +6,7 @@ namespace App\Modules\EnergyRadar\Risk;
  * EnergyRadar Risk Engine: reine Funktion. Gleiche Eingabe + gleiche Konfiguration = gleiches Ergebnis; kein Datenbank-/Netzzugriff.
  *
  * Eingabe je Energieträger (fehlende Werte = null = Datenlücke):
- *  strom: week_pct, peak_ratio, import_share_pct
+ *  strom: week_pct, peak_ratio, import_share_pct, outlook (coverage_pct, ref_pct, lowest_pct, hours | null)
  *  gas:   month_pct, year_pct, chokepoints (Liste markierter Seewege | null)
  *  oel:   brent_30d_pct, diesel_week_pct, chokepoints
  */
@@ -99,7 +99,27 @@ class EnergyEngine
 
     private function dimPotential(string $carrier, array $in): array
     {
-        return $this->gap('Wind- und Sonnenprognose ist noch nicht angebunden');
+        $o = $in['outlook'] ?? null;
+        if (! is_array($o)) {
+            return $this->gap('Wind- und Sonnenprognose liegt für diesen Markt gerade nicht vor');
+        }
+        $c = $this->cfg['potential'];
+        if (($o['hours'] ?? 0) < $c['min_hours']) {
+            return $this->gap('Prognosezeitraum zu kurz ('.(int) ($o['hours'] ?? 0).' Stunden, nötig sind '.$c['min_hours'].')');
+        }
+        if (($o['ref_pct'] ?? null) === null || $o['ref_pct'] <= 0) {
+            return $this->gap('Vergleichswert der letzten 7 Tage fehlt');
+        }
+        // Ist die Abdeckung zu dieser Tageszeit üblicherweise ohnehin kaum vorhanden (z. B. nachts ohne Sonne), ist ein niedriger Wert normal.
+        if ($o['ref_pct'] < $c['dark']['below_pct']) {
+            return $this->ok(0, 'Wind und Sonne decken in den nächsten '.(int) $o['hours'].' Stunden '.$this->num($o['coverage_pct']).' % des Verbrauchs – zu dieser Tageszeit üblich ('.$this->num($o['ref_pct']).' % in den letzten 7 Tagen)');
+        }
+        $drop = (1 - $o['coverage_pct'] / $o['ref_pct']) * 100;
+        $pts = $this->step($drop, $c['drop_vs_week']);
+        $dark = ($o['lowest_pct'] ?? null) !== null && $o['lowest_pct'] < $c['dark']['below_pct'];
+        $pts = min(4, $pts + ($dark ? $c['dark']['points'] : 0));
+
+        return $this->ok($pts, 'Wind und Sonne decken in den nächsten '.(int) $o['hours'].' Stunden '.$this->num($o['coverage_pct']).' % des Verbrauchs (letzte 7 Tage zur gleichen Tageszeit: '.$this->num($o['ref_pct']).' %)'.($dark ? '; zeitweise unter '.$this->num($c['dark']['below_pct']).' % (Dunkelflaute)' : ''));
     }
 
     private function dimEvents(string $carrier, array $in): array

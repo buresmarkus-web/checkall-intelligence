@@ -27,6 +27,17 @@ class EnergyRadarTest extends TestCase
         $csv = fn ($id, $rows) => "observation_date,$id\n".implode("\n", array_map(fn ($r) => "$r[0],$r[1]", $rows))."\n";
         Http::fake(function ($request) use ($ts, $price, $type, $csv, $fredBrentOnly) {
             $url = $request->url();
+            if (str_contains($url, '/public_power_forecast')) {
+                $from = intdiv(now()->getTimestamp(), 3600) * 3600 - 3600;
+                $fts = [];
+                for ($i = 0; $i < 72; $i++) {
+                    $fts[] = $from + $i * 3600;
+                }
+                $type = $request['production_type'];
+                $v = ['solar' => 100.0, 'wind_onshore' => 300.0, 'wind_offshore' => 0.0, 'load' => 7000.0][$type] ?? 0.0;
+
+                return Http::response(['unix_seconds' => $fts, 'forecast_values' => array_fill(0, 72, $v)]);
+            }
             if (str_contains($url, '/price')) {
                 return Http::response(['unix_seconds' => $ts, 'price' => $price]);
             }
@@ -105,7 +116,7 @@ class EnergyRadarTest extends TestCase
         $this->actingAs(User::factory()->member()->create(['radars' => ['energy'], 'markets' => ['AT', 'DE']]));
 
         $this->get('/app')->assertRedirect(route('energy.today'));
-        $this->get('/app/energie')->assertOk()->assertSee('Heute')->assertSee('Lage je Energieträger')->assertSee('Methodik 1.0.0')->assertSee('Rohöl Brent')->assertSee('DACH im Vergleich')
+        $this->get('/app/energie')->assertOk()->assertSee('Heute')->assertSee('Lage je Energieträger')->assertSee('Methodik 1.1.0')->assertSee('Rohöl Brent')->assertSee('DACH im Vergleich')
             ->assertSee('Gasspeicher EU')->assertSee('Datenlücke')->assertDontSee('Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).</footer>');
         $this->get('/app/energie/energietraeger')->assertOk()->assertSee('Wasserkraft')->assertSee('CO₂');
         $this->get('/app/energie/erklaerung')->assertOk()->assertSee('Unklar statt Entwarnung');
@@ -178,7 +189,7 @@ class EnergyRadarTest extends TestCase
 
         $this->assertSame(9, $runner->run());   // 3 Märkte × 3 Energieträger
         $row = \App\Modules\EnergyRadar\Models\EnergyScore::where(['market' => 'AT', 'carrier' => 'strom'])->first();
-        $this->assertSame('1.0.0', $row->methodology);
+        $this->assertSame('1.1.0', $row->methodology);
         $this->assertArrayHasKey('week_pct', $row->input);
         $this->assertArrayNotHasKey('input', $row->result);
         $this->assertNotEmpty($row->result['dimensions']);
@@ -251,5 +262,79 @@ class EnergyRadarTest extends TestCase
         $this->actingAs(User::factory()->member()->create(['radars' => ['fresh']]));
         $this->get('/app/energie/export/csv')->assertRedirect(route('app.home'));
         $this->get('/app/energie/export/pdf')->assertRedirect(route('app.home'));
+    }
+
+    public function test_forecast_collector_compares_the_outlook_with_the_last_seven_days(): void
+    {
+        $this->fakeApis();
+        $this->assertSame('ok', app(CollectorRunner::class)->run('energy_forecast')->status);
+
+        foreach (['AT', 'DE', 'CH'] as $m) {
+            $o = Observation::where(['source_key' => 'energy_forecast', 'market' => $m, 'metric' => 'renewable_outlook'])->first();
+            $this->assertSame('ok', $o->status, $m);
+            $this->assertEqualsWithDelta(5.7, $o->value, 0.1);               // (300 + 100) ÷ 7000
+            $this->assertEqualsWithDelta(20.0, $o->payload['ref_pct'], 0.1);   // (400 + 1000) ÷ 7000 aus den letzten 7 Tagen
+            $this->assertGreaterThanOrEqual(24, $o->payload['hours']);
+        }
+    }
+
+    public function test_forecast_gap_when_a_series_is_missing_and_nothing_is_filled_in(): void
+    {
+        $from = intdiv(now()->getTimestamp(), 3600) * 3600 - 3600;
+        $ts = array_map(fn ($i) => $from + $i * 3600, range(0, 71));
+        Http::fake(function ($request) use ($ts) {
+            if (str_contains($request->url(), 'public_power_forecast')) {
+                if ($request['country'] === 'ch' && $request['production_type'] === 'solar') {
+                    return Http::response('', 404);   // für die Schweiz fehlt die Sonnenprognose
+                }
+
+                return Http::response(['unix_seconds' => $ts, 'forecast_values' => array_fill(0, 72, $request['production_type'] === 'load' ? 7000.0 : 200.0)]);
+            }
+
+            return Http::response('', 500);   // kein Vergleichswert der letzten 7 Tage
+        });
+        $this->assertSame('ok', app(CollectorRunner::class)->run('energy_forecast')->status);
+
+        $ch = Observation::where(['source_key' => 'energy_forecast', 'market' => 'CH'])->first();
+        $this->assertSame('gap', $ch->status);
+        $this->assertNull($ch->value);
+        $at = Observation::where(['source_key' => 'energy_forecast', 'market' => 'AT'])->first();
+        $this->assertSame('ok', $at->status);
+        $this->assertNull($at->payload['ref_pct']);   // fehlender Vergleich bleibt null, nie 0
+    }
+
+    public function test_potential_dimension_scores_a_dark_lull_and_names_gaps(): void
+    {
+        $engine = new \App\Modules\EnergyRadar\Risk\EnergyEngine(config('energyradar_methodik'));
+        $base = ['week_pct' => 0.0, 'peak_ratio' => 1.0, 'import_share_pct' => 0.0];
+
+        $r = $engine->assess('strom', $base + ['outlook' => ['coverage_pct' => 6.0, 'ref_pct' => 20.0, 'lowest_pct' => 4.0, 'hours' => 24]], 'AT');
+        $d = collect($r['dimensions'])->firstWhere('key', 'potential');
+        $this->assertSame(4, $d['score']);   // Rückgang 70 % = 3, dazu Dunkelflaute +1
+        $this->assertStringContainsString('Dunkelflaute', $d['text']);
+
+        $normal = collect($engine->assess('strom', $base + ['outlook' => ['coverage_pct' => 19.0, 'ref_pct' => 20.0, 'lowest_pct' => 15.0, 'hours' => 24]], 'AT')['dimensions'])->firstWhere('key', 'potential');
+        $this->assertSame(0, $normal['score']);
+
+        // Nachts ist die Abdeckung üblicherweise ohnehin tief: kein Alarm, aber mit Zeitraum genannt.
+        $night = collect($engine->assess('strom', $base + ['outlook' => ['coverage_pct' => 0.4, 'ref_pct' => 0.5, 'lowest_pct' => 0.1, 'hours' => 9]], 'CH')['dimensions'])->firstWhere('key', 'potential');
+        $this->assertSame(0, $night['score']);
+        $this->assertStringContainsString('9 Stunden', $night['text']);
+
+        foreach ([['hours' => 3, 'coverage_pct' => 5.0, 'ref_pct' => 20.0, 'lowest_pct' => 5.0], ['hours' => 24, 'coverage_pct' => 5.0, 'ref_pct' => null, 'lowest_pct' => 5.0], null] as $o) {
+            $gap = collect($engine->assess('strom', $base + ['outlook' => $o], 'AT')['dimensions'])->firstWhere('key', 'potential');
+            $this->assertNull($gap['score']);
+            $this->assertStringContainsString('Datenlücke', $gap['text']);
+        }
+    }
+
+    public function test_heute_shows_the_outlook_with_horizon_and_the_gap_otherwise(): void
+    {
+        $this->actingAs(User::factory()->member()->create(['radars' => ['energy']]));
+        $this->get('/app/energie')->assertOk()->assertSee('Ausblick Wind und Sonne')->assertSee('keine vollständige Wind- und Sonnenprognose');
+
+        $this->fakeApis();
+        app(CollectorRunner::class)->run('energy_forecast');
+        $this->get('/app/energie')->assertOk()->assertSee('decken Wind und Sonne voraussichtlich')->assertSee('zur gleichen Tageszeit');
     }
 }

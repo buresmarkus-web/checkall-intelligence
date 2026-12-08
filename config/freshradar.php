@@ -324,6 +324,18 @@ return [
             'license' => 'CC BY 4.0 – Quelle „Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de“ nennen; kommerzielle Nutzung erlaubt.',
             'collector' => \App\Modules\EnergyRadar\Collectors\EnergyChartsPowerCollector::class,
         ],
+        'energy_forecast' => [
+            'radar' => 'energy',
+            'name' => 'Energy-Charts – Ausblick Wind und Sonne (AT, DE, CH)',
+            'provider' => 'Fraunhofer ISE (Daten u. a. ENTSO-E, Bundesnetzagentur | SMARD.de)',
+            'role' => 'reference',
+            'cadence_minutes' => 180,
+            'max_age_minutes' => 720,
+            'website' => 'https://www.energy-charts.info',
+            'url' => 'https://api.energy-charts.info',
+            'license' => 'CC BY 4.0 – Quelle „Energy-Charts, Fraunhofer ISE“ nennen; kommerzielle Nutzung erlaubt.',
+            'collector' => \App\Modules\EnergyRadar\Collectors\EnergyChartsForecastCollector::class,
+        ],
         'fred_energy' => [
             'radar' => 'energy',
             'name' => 'Weltmarktpreise Energie (Brent, Erdgas EU, Kohle, Uran)',

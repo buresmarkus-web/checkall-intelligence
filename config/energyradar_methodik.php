@@ -6,8 +6,8 @@
  * Einkaufschancen und senken die Lage nicht.
  */
 return [
-    'version' => '1.0.0',
-    'since' => '2026-12-08',
+    'version' => '1.1.0',
+    'since' => '2026-12-10',
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten. Stufen ab diesem Anteil.
     'levels' => ['watch' => 0.20, 'elevated' => 0.40, 'critical' => 0.60],
@@ -41,6 +41,11 @@ return [
 
     // Versorgung: Netto-Import in % der Last (nur Strom). Gas: Speicherfüllstand folgt, bis dahin Datenlücke.
     'supply' => ['import_share' => [45 => 3, 30 => 2, 15 => 1]],
+
+    // Erzeugungspotenzial (nur Strom): Wie viel vom erwarteten Verbrauch decken Wind und Sonne in den nächsten Stunden (Day-Ahead-Prognose)
+    // im Vergleich zu den letzten 7 Tagen zur gleichen Tageszeit? Rückgang in % ab Schwelle ⇒ Punkte. Dazu +1, wenn in einem 6-Stunden-Fenster
+    // weniger als 'below_pct' % des Verbrauchs gedeckt sind (Dunkelflaute). Zu kurzer Prognosezeitraum oder fehlender Vergleich = Datenlücke.
+    'potential' => ['min_hours' => 6, 'drop_vs_week' => [50 => 3, 30 => 2, 15 => 1], 'dark' => ['below_pct' => 10, 'points' => 1]],
 
     // Ereignisse: markierte Seewege (IMF PortWatch) je angekreuztem Weg ein Punkt, höchstens 2.
     'events' => ['chokepoints' => ['Straße von Hormus', 'Bab-el-Mandeb (Rotes Meer)', 'Suezkanal'], 'cap' => 2],

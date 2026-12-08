@@ -73,6 +73,19 @@
     @endif
 </div>
 
+<h2 class="sec">Ausblick Wind und Sonne</h2>
+<div class="panel">
+    @if ($outlook && $outlook['hours'] >= config('energyradar_methodik.potential.min_hours'))
+        <p style="margin-top:0">In den nächsten <strong>{{ $outlook['hours'] }} Stunden</strong> ({{ $outlook['from']->timezone('Europe/Vienna')->format('d.m. H:i') }} bis {{ $outlook['until']->timezone('Europe/Vienna')->format('d.m. H:i') }}) decken Wind und Sonne voraussichtlich <strong>{{ $fmt($outlook['coverage_pct'], 0) }} %</strong> des Stromverbrauchs.
+        @if ($outlook['ref_pct'] !== null)In den letzten 7 Tagen waren es zur gleichen Tageszeit <strong>{{ $fmt($outlook['ref_pct'], 0) }} %</strong>.@else<span class="note"> Vergleichswert der letzten 7 Tage: Datenlücke.</span>@endif</p>
+        @if ($outlook['lowest_pct'] !== null)<p class="note" style="margin-bottom:0">Schwächstes 6-Stunden-Fenster: {{ $fmt($outlook['lowest_pct'], 0) }} % Deckung. Prognose, keine Messung; Stand {{ $stand($outlook['fetched']) }}.</p>@endif
+    @elseif ($outlook)
+        <p style="margin:0"><strong>Datenlücke</strong> – die Prognose reicht für {{ $profile['name'] }} gerade nur {{ $outlook['hours'] }} Stunden voraus (nötig sind {{ config('energyradar_methodik.potential.min_hours') }}). Sie wird mehrmals täglich erneuert.</p>
+    @else
+        <p style="margin:0"><strong>Datenlücke</strong> – für {{ $profile['name'] }} liegt gerade keine vollständige Wind- und Sonnenprognose vor.</p>
+    @endif
+</div>
+
 <h2 class="sec">Woher der Strom gerade kommt</h2>
 <div class="panel">
     @if ($mix)

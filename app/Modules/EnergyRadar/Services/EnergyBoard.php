@@ -70,6 +70,22 @@ class EnergyBoard
         ];
     }
 
+    /** Ausblick Wind und Sonne: Abdeckung des Verbrauchs in den nächsten Stunden und Vergleich mit den letzten 7 Tagen; null = Datenlücke. */
+    public function outlook(string $market): ?array
+    {
+        $o = $this->latest('energy_forecast', 'renewable_outlook', $market, $market);
+        if (! $o || $o->value === null) {
+            return null;
+        }
+        $p = $o->payload;
+
+        return [
+            'coverage_pct' => (float) $o->value, 'ref_pct' => $p['ref_pct'] ?? null, 'lowest_pct' => $p['lowest_pct'] ?? null, 'hours' => (int) ($p['hours'] ?? 0),
+            'from' => isset($p['from']) ? Carbon::createFromTimestamp($p['from']) : null, 'until' => isset($p['until']) ? Carbon::createFromTimestamp($p['until']) : null,
+            'fetched' => $o->fetched_at,
+        ];
+    }
+
     /** Weltmarktpreis: brent | gas_eu | coal | uranium. */
     public function commodity(string $key): ?array
     {
