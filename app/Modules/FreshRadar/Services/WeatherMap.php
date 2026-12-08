@@ -15,12 +15,12 @@ class WeatherMap
     public const MAPS = ['europa' => ['europe', 'Europa'], 'welt' => ['world', 'Welt']];
 
     /** Obergrenzen der Stufen (mm bzw. °C) und Farben von schwach nach stark. */
-    private const SCALE = [
+    public const SCALE = [
         'regen' => ['aktuell' => [0.5, 2, 5, 10, 20], '7' => [2, 10, 25, 50, 90], '14' => [5, 20, 50, 90, 150]],
         'temp' => ['aktuell' => [0, 8, 16, 24, 32], '7' => [5, 15, 25, 32, 38], '14' => [5, 15, 25, 32, 38]],
     ];
 
-    private const COLORS = [
+    public const COLORS = [
         'regen' => ['#EAF1FB', '#BFD8F7', '#86B6F0', '#4A8BE3', '#2A5FC2', '#16357E'],
         'temp' => ['#3A6FD8', '#8DB6EA', '#C5DDB0', '#F5D76E', '#F0974A', '#D6453B'],
     ];
@@ -113,7 +113,7 @@ class WeatherMap
         return round($value === 'regen' ? array_sum($series) : max($series), 1);
     }
 
-    private function bin(float $v, array $bins): int
+    public function bin(float $v, array $bins): int
     {
         foreach ($bins as $i => $limit) {
             if ($v < $limit) {
@@ -125,7 +125,7 @@ class WeatherMap
     }
 
     /** @return list<array{color:string,label:string}> */
-    private function legend(string $value, array $bins): array
+    public function legend(string $value, array $bins): array
     {
         $u = $value === 'regen' ? ' mm' : ' °C';
         $out = [['color' => self::COLORS[$value][0], 'label' => '< '.$bins[0].$u]];

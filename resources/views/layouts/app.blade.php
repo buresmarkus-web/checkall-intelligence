@@ -52,6 +52,7 @@
     <nav aria-label="Konto">
         @if (auth()->user()?->isAdmin())<a href="/admin">Admin</a>@endif
         <a href="{{ route('lang', app()->getLocale() === 'en' ? 'de' : 'en') }}" lang="{{ app()->getLocale() === 'en' ? 'de' : 'en' }}">{{ app()->getLocale() === 'en' ? 'DE' : 'EN' }}</a>
+        <a href="{{ route('app.weather.europe') }}">{{ __('Wetter Europa') }}</a>
         <a href="{{ route('app.alerts') }}">{{ __('Alarme') }}</a>
         <a href="{{ route('app.account') }}">{{ __('Konto') }}</a>
         <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">{{ __('Abmelden') }}</button></form>

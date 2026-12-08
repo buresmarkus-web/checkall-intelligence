@@ -453,10 +453,25 @@ return [
             'website' => 'https://open-meteo.com/en/pricing',
             'url' => 'https://api.open-meteo.com/v1/forecast',
             'url_commercial' => 'https://customer-api.open-meteo.com/v1/forecast',
-            'license' => 'Daten CC BY 4.0 („Wetterdaten von Open-Meteo.com“). Ohne Key nur für nicht-kommerzielle Nutzung – für den Betrieb einen kommerziellen Plan wählen und den Key hier eintragen (Entscheidung offen).',
+            'license' => 'Daten CC BY 4.0 („Wetterdaten von Open-Meteo.com“). Ohne Key nur für nicht-kommerzielle Nutzung – kommerzieller Plan gewählt (Entscheidung des Auftraggebers): Key hier eintragen.',
             'credential' => 'open_meteo',
             'credential_optional' => true,
             'collector' => \App\Modules\FreshRadar\Collectors\OpenMeteoCollector::class,
+        ],
+        'open_meteo_europe' => [
+            'radars' => ['fresh', 'energy', 'commodity'],   // Wetterkarte Europa für alle Bereiche
+            'name' => 'Open-Meteo – Wetterkarte Europa (Temperatur, Niederschlag)',
+            'provider' => 'Open-Meteo',
+            'role' => 'reference',
+            'cadence_minutes' => 180,
+            'max_age_minutes' => 720,
+            'website' => 'https://open-meteo.com/en/pricing',
+            'url' => 'https://api.open-meteo.com/v1/forecast',
+            'url_commercial' => 'https://customer-api.open-meteo.com/v1/forecast',
+            'license' => 'Daten CC BY 4.0 („Wetterdaten von Open-Meteo.com“). Kommerzieller Plan gewählt (Entscheidung des Auftraggebers): den Key unter Datenquellen → Zugang eintragen; ohne Key läuft nur der freie, nicht-kommerzielle Zugang.',
+            'credential' => 'open_meteo',
+            'credential_optional' => true,
+            'collector' => \App\Modules\FreshRadar\Collectors\EuropeWeatherCollector::class,
         ],
         'anthropic' => [
             'radars' => ['fresh', 'energy', 'commodity'],   // die KI dient allen Bereichen

@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Wetter Europa (Karte mit Meldungs-Pins) – 2026-12-09
+- Neue Seite „Wetter Europa“ (Kopfmenü, für alle Konten mit Radar): Temperatur und Niederschlag je Ort (38 Orte, Open-Meteo, heute/7/14 Tage, Farbskalen wie die bestehende Wetterkarte), dazu Pins für wichtige Meldungen in **gelb = Hinweis, orange = wichtig, rot = kritisch** und darunter die Liste mit Quelle und Stand. Ein-/ausblendbar.
+- Pins nur aus belegten Quellen: MeteoAlarm (Stufe gelb/orange/rot; Länder ohne Feed = „nicht abgedeckt“), GDACS (laufende Orange/Rot-Ereignisse), RASFF (ab 3 Schnellwarnungen in 30 Tagen), PortWatch (auffälliger Schiffsverkehr). Nachrichten mit Quellenbeleg (KI-Läufe, nur Bereiche des Kontos und nur bei eingeschalteter KI) stehen ohne Pin darunter. Fehlende Wetterdaten = Datenlücke.
+- Neue Quelle `open_meteo_europe` (ein Abruf für alle Orte, alle 3 Stunden), Zugang wie bisher unter Datenquellen → Zugang eintragen (**kommerzieller Plan gewählt, Entscheidung des Auftraggebers vom 09.12.2026**). Ohne Key zeigt die Seite den Hinweis „nur nicht-kommerziell“. Orte und Ankerpunkte: `config/wetter_europa.php`.
+
 ## Wochenbriefing je Bereich wählbar – 2026-12-09
 - Kunden wählen das Wochenbriefing **je Bereich** (Obst & Gemüse, Energie, Rohstoffe) an oder ab (Seite „Alarme“); der Administrator stellt es je Benutzer im Benutzerformular ein. Es zählen nur freigeschaltete Radare; ohne Haken kein Briefing. Spalte `users.briefing` ersetzt durch `users.briefing_radars`. Versand weiterhin AUS bis zur Freigabe.
 - Muster **Wetter Europa** (Temperatur, Niederschlag, Pins für wichtige Meldungen) als Beispieldarstellung in `docs/mockups/wetter-europa-karte.html` – noch nicht gebaut, wartet auf Freigabe.

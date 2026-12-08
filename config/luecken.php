@@ -20,7 +20,7 @@ return [
         ['radar' => 'platform', 'status' => 'auftraggeber', 'title' => 'Impressum und Datenschutz', 'why' => 'Rechtlich nötig für Österreich, Deutschland und die Schweiz.', 'next' => 'Texte liefern (Kontakt office@checkall.at); wir binden sie ein.'],
 
         // ---- Obst & Gemüse
-        ['radar' => 'fresh', 'status' => 'auftraggeber', 'title' => 'Open-Meteo: kommerzielle Lizenz klären', 'why' => 'Die Wetterkarte nutzt Open-Meteo; der freie Zugang ist nicht kommerziell.', 'next' => 'Lizenz klären, bevor der Livebetrieb mit Kunden beginnt.', 'source' => 'open_meteo'],
+        ['radar' => 'fresh', 'status' => 'auftraggeber', 'title' => 'Open-Meteo: kommerziellen Key eintragen', 'why' => 'Kommerzieller Plan ist gewählt; die Wetterkarten (Herkunftsregionen und Europa) brauchen den Key für den Betrieb mit Kunden.', 'next' => 'Key bei open-meteo.com beziehen und unter Datenquellen → Zugang eintragen.', 'source' => 'open_meteo'],
         ['radar' => 'fresh', 'status' => 'auftraggeber', 'title' => 'Entwurf der Anbaugebiete (DE/CH) und Saison (CH) prüfen', 'why' => 'Für Deutschland und die Schweiz sind Anbauregionen und Saison als Entwurf hinterlegt.', 'next' => 'Fachlich prüfen und korrigieren lassen.'],
         ['radar' => 'fresh', 'status' => 'nicht_machbar', 'title' => 'Großhandelspreise Spanien und Frankreich', 'why' => 'Keine freie, stabile Quelle gefunden.', 'next' => 'Bei Bedarf kostenpflichtige Quelle prüfen.'],
         ['radar' => 'fresh', 'status' => 'nicht_machbar', 'title' => 'Dieselpreis Schweiz (auch für Energie)', 'why' => 'Es gibt keine saubere offene Preisreihe.', 'next' => 'Optional beim Verband ASTAG anfragen.'],
