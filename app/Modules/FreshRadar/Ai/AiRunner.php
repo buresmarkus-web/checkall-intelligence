@@ -87,7 +87,8 @@ class AiRunner
             $messages = [['role' => 'user', 'content' => Prompts::user($function, $data, $fn['max_items'], $shown, $radar)]];
 
             $found = [];
-            $input = $this->converse($messages, $tools, $toolName, $fn, $usage, $found, $radar);
+            $trace = [];
+            $input = $this->converse($messages, $tools, $toolName, $fn, $usage, $found, $radar, $trace);
 
             $items = is_array($input['items'] ?? null) ? $input['items'] : [];
             [$ok, $dropped] = $function === 'nachrichten'
@@ -96,7 +97,7 @@ class AiRunner
 
             $run->update([
                 'status' => 'ok', 'items' => $ok, 'dropped' => $dropped,
-                'meta' => array_filter(['summary' => $input['summary'] ?? null, 'uncertainty' => $input['uncertainty'] ?? null, 'facts' => count($data['facts']), 'based_on' => $data['asof'], 'searched_urls' => count($found)], fn ($v) => $v !== null),
+                'meta' => array_filter(['summary' => $input['summary'] ?? null, 'uncertainty' => $input['uncertainty'] ?? null, 'facts' => count($data['facts']), 'based_on' => $data['asof'], 'searched_urls' => count($found), 'trace' => $trace], fn ($v) => $v !== null),
                 'message' => count($ok).' belegt, '.count($dropped).' verworfen',
             ]);
         } catch (Throwable $e) {
@@ -172,7 +173,7 @@ class AiRunner
      * @param  array<string,array{raw:string,age:?string,title:?string}>  $found
      * @return array<string,mixed> Eingabe des Ergebnis-Werkzeugs
      */
-    private function converse(array $messages, array $tools, string $toolName, array $fn, array &$usage, array &$found, string $radar = 'fresh'): array
+    private function converse(array $messages, array $tools, string $toolName, array $fn, array &$usage, array &$found, string $radar = 'fresh', array &$trace = []): array
     {
         $retriedForTool = false;
         for ($i = 0; $i <= config('freshradar_ki.max_continuations') + 1; $i++) {
@@ -181,6 +182,7 @@ class AiRunner
             $usage['out'] += $m->usage->outputTokens;
             $usage['search'] += $m->usage->serverToolUse?->webSearchRequests ?? 0;
             $this->collectUrls($m, $found);
+            $trace[] = ($m->stopReason ?? '?').': '.implode(',', array_map(fn ($b) => $b->type, $m->content));   // zur Kontrolle im Protokoll (z. B. ob gesucht wurde)
 
             switch ($m->stopReason) {
                 case 'refusal':

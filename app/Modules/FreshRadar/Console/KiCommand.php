@@ -49,7 +49,7 @@ class KiCommand extends Command
                 $this->line("$g/$f: {$r['status']} – {$r['message']} ($cost)");
                 // Liefert die KI nichts Belegtes, steht hier warum (ihre eigene Zusammenfassung/Unsicherheit und die Zahl der Suchtreffer) – zur Kontrolle im Protokoll.
                 if ($r['run'] && $r['status'] === 'ok' && empty($r['run']->items)) {
-                    foreach (['summary' => 'Zusammenfassung der KI', 'uncertainty' => 'Unsicherheit', 'searched_urls' => 'Suchtreffer'] as $k => $label) {
+                    foreach (['summary' => 'Zusammenfassung der KI', 'uncertainty' => 'Unsicherheit', 'searched_urls' => 'Suchtreffer', 'trace' => 'Ablauf'] as $k => $label) {
                         if (isset($r['run']->meta[$k])) {
                             $this->line("    $label: ".(is_scalar($r['run']->meta[$k]) ? $r['run']->meta[$k] : json_encode($r['run']->meta[$k], JSON_UNESCAPED_UNICODE)));
                         }
