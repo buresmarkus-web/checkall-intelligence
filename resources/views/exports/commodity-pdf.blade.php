@@ -64,7 +64,7 @@ table.t { width: 100%; border-collapse: collapse; margin-top: 3px; }
     </tr>
 @endforeach
 </tbody></table>
-<p class="meta" style="margin-top:4px">Bei allen Rohstoffen noch nicht angebunden (Datenlücke): Ereignisse &amp; Wetter. Unter „Lücken“ stehen nur zusätzliche Lücken.</p>
+<p class="meta" style="margin-top:4px">Unter „Lücken“ stehen Dimensionen ohne Daten (z. B. Ereignisse &amp; Wetter bei Edelmetallen).</p>
 
 <div class="foot">
     <b style="color:#1D1D1F">Keine erfundenen Zahlen.</b> {{ $honesty }}<br>

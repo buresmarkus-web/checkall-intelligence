@@ -24,10 +24,11 @@ class CommodityAssessment
         $engine = $this->engine();
         $currency = config("markets.markets.$market.currency", 'EUR');
         $fxLoss = $this->fxLoss($currency);
+        $climate = app(\App\Modules\FreshRadar\Services\ReferenceData::class)->climate();
         $items = [];
         $opps = [];
         foreach (config('commodities.items') as $key => $def) {
-            $in = $this->input($this->board->rawUsd($key), $fxLoss);
+            $in = $this->input($this->board->rawUsd($key), $fxLoss) + ['events' => $this->events($key, $def['group'], $climate)];
             $r = $engine->assess($in, 'mid', $this->board->origin($market, $key));
             $items[$key] = $r + ['key' => $key, 'name' => $def['name'], 'group' => $def['group'], 'input' => $in];
             if ($r['opportunity']) {
@@ -74,6 +75,34 @@ class CommodityAssessment
     }
 
     /** @param array<string,float> $usd Monat => Preis */
+    /**
+     * Ereignisse & Wetter eines Rohstoffs: auffällige Seewege der Gruppe und – bei klimaempfindlichen Rohstoffen – die aktuelle El-Niño-/La-Niña-Phase.
+     * Ohne relevante, abrufbare Quelle: Datenlücke (nie „alles ruhig“).
+     *
+     * @param  array{enso:?array,chokepoints:list<array>}  $climate
+     */
+    public function events(string $key, string $group, array $climate): array
+    {
+        $cfg = config('commodityradar_methodik.events');
+        $relevant = $cfg['chokepoints'][$group] ?? [];
+        $enso = $climate['enso'] ?? null;
+        $phase = $enso['phase'] ?? 'neutral';
+        $sensitive = $phase !== 'neutral' && in_array($key, $cfg['enso_sensitive'][$phase] ?? [], true);
+        $anySensitive = collect($cfg['enso_sensitive'])->flatten()->contains($key);
+        $haveCp = $climate['chokepoints'] !== [];
+        if ($relevant === [] && ! $anySensitive) {
+            return ['gap' => 'Für diesen Rohstoff sind keine relevanten Seewege oder Klimafaktoren hinterlegt'];
+        }
+        $usableCp = $relevant !== [] && $haveCp;
+        $usableEnso = $anySensitive && $enso !== null;
+        if (! $usableCp && ! $usableEnso) {
+            return ['gap' => 'Seewege- und Klimadaten nicht abrufbar'];
+        }
+        $flagged = $usableCp ? collect($climate['chokepoints'])->filter(fn ($c) => $c['flag'] && in_array($c['label'], $relevant, true))->pluck('label')->values()->all() : [];
+
+        return ['chokepoints' => $flagged, 'enso' => $usableEnso && $phase !== 'neutral' ? ['phase' => $phase, 'level' => $enso['level'], 'sensitive' => $sensitive] : null];
+    }
+
     public function input(array $usd, ?float $fxLoss): array
     {
         if (count($usd) < 2) {

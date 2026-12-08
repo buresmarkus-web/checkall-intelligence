@@ -42,6 +42,25 @@
         </table>
     </x-filament::section>
 
+    @if ($s['check'])
+        <x-filament::section heading="Gegenprüfung Weltbank ↔ IWF" description="Gleicher Monat, gleiche Einheit (USD je Tonne). Abweichung über 3 % wird markiert. Die Prüfung fließt nicht in die Lage ein.">
+            <table style="width:100%; font-size:.9rem; border-collapse:collapse;">
+                <thead><tr style="text-align:left; color:#6E6E73;"><th>Rohstoff</th><th>Monat</th><th>Weltbank</th><th>IWF</th><th>Abweichung</th><th>Ergebnis</th></tr></thead>
+                <tbody>
+                @foreach ($s['check'] as $c)
+                    <tr style="border-top:1px solid #E8E8ED;">
+                        <td>{{ $c['name'] }}</td><td>{{ $c['period'] ?? '–' }}</td>
+                        <td>{{ $c['wb'] !== null ? number_format($c['wb'], 2, ',', '.') : 'Datenlücke' }}</td>
+                        <td>{{ $c['imf'] !== null ? number_format($c['imf'], 2, ',', '.') : 'Datenlücke' }}</td>
+                        <td>{{ $c['diff_pct'] !== null ? number_format($c['diff_pct'], 1, ',', '.').' %' : '–' }}</td>
+                        <td><x-filament::badge :color="['ok' => 'success', 'abweichung' => 'danger', 'luecke' => 'gray'][$c['status']]">{{ ['ok' => 'stimmt überein', 'abweichung' => 'Abweichung', 'luecke' => 'Datenlücke'][$c['status']] }}</x-filament::badge></td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </x-filament::section>
+    @endif
+
     @if ($s['ki'])
         <x-filament::section heading="KI">
             <p style="margin:0;"><x-filament::badge :color="$s['ki']['on'] ? 'success' : 'danger'">{{ $s['ki']['on'] ? 'KI an' : 'KI aus' }}</x-filament::badge>

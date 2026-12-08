@@ -75,7 +75,7 @@ class CommodityFactsBuilder
         } else {
             $add(null, 'Wechselkurs Euro/US-Dollar: Datenlücke');
         }
-        $add(null, 'Ereignisse und Wetter, Stahl-, Zellstoff- und Schrottpreise, Tages- und Terminpreise sowie die Herkunft für die Schweiz: Datenlücke (nicht angebunden)');
+        $add(null, 'Stahl-, Zellstoff- und Schrottpreise, Tages- und Terminpreise sowie die Herkunft für die Schweiz: Datenlücke (nicht angebunden)');
 
         $has = collect($items)->contains(fn ($i) => ! $i['gap']);
         $asof = CommodityScore::where('market', 'AT')->max('calculated_at');

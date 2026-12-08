@@ -41,8 +41,6 @@ return [
         ['radar' => 'commodity', 'status' => 'lizenz', 'title' => 'Tages- und Börsenpreise (LME, COMEX, CBOT, ICE) und Terminpreise', 'why' => 'Die freien Daten sind Monatswerte mit etwa einem Monat Verzug.', 'next' => 'Entscheiden, ob ein lizenzierter Feed gebraucht wird (Kosten klären).'],
         ['radar' => 'commodity', 'status' => 'nicht_machbar', 'title' => 'Stahl-, Zellstoff- und Schrottpreise', 'why' => 'Keine freie Quelle.', 'next' => 'Nur bei Lizenz.'],
         ['radar' => 'commodity', 'status' => 'wir', 'title' => 'Herkunft der Importe für die Schweiz', 'why' => 'Die Schweizer Zollstatistik ist für diese Warengruppen noch nicht angebunden.', 'next' => 'BAZG-Daten (Kapitel 25 bis 80) anbinden – aufwendiger als Obst und Gemüse.'],
-        ['radar' => 'commodity', 'status' => 'wir', 'title' => 'Ereignisse und Wetter für Rohstoffe', 'why' => 'Vierte Dimension der Lage ist noch Datenlücke.', 'next' => 'Seewege, Ernte-Wetter und El Niño anbinden (Quellen sind teils schon da).'],
-        ['radar' => 'commodity', 'status' => 'wir', 'title' => 'Gegenprüfung der Weltbank-Preise mit den IWF-Reihen', 'why' => 'Zweite Quelle für mehr Sicherheit vor dem Livebetrieb.', 'next' => 'Abgleich der Monatswerte (FRED) und Abweichungen melden.'],
         ['radar' => 'commodity', 'status' => 'nicht_machbar', 'title' => 'Ursprungsland statt Versandland', 'why' => 'Die EU-Zollstatistik nennt bei EU-Käufen nur das Versandland.', 'next' => 'Wird in der Anzeige erklärt; „nicht aussagekräftig“ statt Entwarnung.'],
     ],
 ];

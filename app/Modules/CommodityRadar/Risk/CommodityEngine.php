@@ -26,7 +26,7 @@ class CommodityEngine
             'price' => $this->price($in),
             'volatility' => $this->volatility($in),
             'currency' => $this->currency($in),
-            'events' => $this->gap('Ereignisse und Wetter sind noch nicht angebunden'),
+            'events' => $this->events($in['events'] ?? null),
         ];
         foreach ($dims as $k => &$d) {
             $d += ['key' => $k, 'label' => $this->cfg['dimensions'][$k]['label'], 'max' => $this->cfg['dimensions'][$k]['max']];
@@ -132,6 +132,34 @@ class CommodityEngine
         $ratio = $in['sigma_recent'] / $in['sigma_all'];
 
         return $this->ok($this->step($ratio, $c['ratio']), 'Schwankung der letzten '.$c['window_months'].' Monate: '.$this->num($ratio).'-fache der üblichen');
+    }
+
+    /**
+     * Eingabe: ['gap' => Grund] | ['chokepoints' => [auffällige relevante Engstellen], 'enso' => ['phase','level','sensitive'=>bool,'label'] | null, 'sources' => ['chokepoints'=>bool,'enso'=>bool]]
+     */
+    private function events(?array $e): array
+    {
+        if ($e === null) {
+            return $this->gap('Ereignisse und Wetter nicht abgerufen');
+        }
+        if (isset($e['gap'])) {
+            return $this->gap($e['gap']);
+        }
+        $c = $this->cfg['events'];
+        $pts = 0;
+        $texts = [];
+        $flagged = $e['chokepoints'] ?? [];
+        if ($flagged) {
+            $pts += $this->step(count($flagged), $c['chokepoint_points']);
+            $texts[] = 'Auffälliger Schiffsverkehr: '.implode(', ', $flagged);
+        }
+        $enso = $e['enso'] ?? null;
+        if ($enso && ($enso['sensitive'] ?? false)) {
+            $pts += $c['enso_points'][$enso['level']] ?? 0;
+            $texts[] = ucfirst($enso['level']).'er '.$enso['phase'].' – dieser Rohstoff gilt als klimaempfindlich (allgemeine Einschätzung, keine Prognose)';
+        }
+
+        return $this->ok(min($pts, $this->cfg['dimensions']['events']['max']), $texts ? implode('; ', $texts) : 'Keine Auffälligkeit bei Seewegen und Klima');
     }
 
     private function currency(array $in): array

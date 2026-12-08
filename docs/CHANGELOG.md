@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## CommodityRadar Methodik 1.2.0: Ereignisse & Wetter, Gegenprüfung IWF – 2026-12-09
+- **Vierte Dimension „Ereignisse & Wetter“** (max. 2 Punkte): auffällige Seewege-Engstellen, die für die Rohstoffgruppe eine Rolle spielen (PortWatch; 1 Engstelle = 1 Punkt, 2+ = 2), und El Niño/La Niña bei klimaempfindlichen Rohstoffen (moderat = 1, stark = 2; allgemeine Einschätzung, keine Ernteprognose). Summe höchstens 2. Ohne relevante oder abrufbare Quelle (z. B. Edelmetalle) bleibt es eine **Datenlücke**, nie „ruhig“. Zuordnung in `config/commodityradar_methodik.php` (`events`).
+- **Gegenprüfung Weltbank ↔ IWF** (neue Quelle `imf_crosscheck`, Rolle Beleg): acht Reihen mit gleicher Einheit (USD/t). Gleicher Monat, Abweichung über 3 % wird im Admin (Rohstoffe → Übersicht) markiert. Fließt nicht in die Lage ein.
+- Datenquellen: PortWatch jetzt auch für Rohstoffe, NOAA ENSO für Obst & Gemüse und Rohstoffe verlinkt; zwei Punkte aus „Was fehlt noch“ erledigt.
+
 ## Admin neu gegliedert: jeder Bereich getrennt steuerbar – 2026-12-09
 - **Seitenleiste:** Plattform (Steuerzentrale, Datenquellen aller Bereiche, KI & Kosten gesamt) · je Bereich eine eigene Gruppe (Obst & Gemüse, Energie, Rohstoffe) mit Übersicht, Datenquellen, KI, Methodik · Verwaltung (Zugangsanfragen, Benutzer).
 - **Steuerzentrale (Dashboard):** alle Radare nebeneinander mit Status, Datenquellen (aktuell/Problem), KI an/aus mit Verbrauch, Kunden mit Zugang und offenen Punkten.

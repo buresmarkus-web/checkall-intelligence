@@ -21,7 +21,7 @@ class CommodityExport
 
         return [
             'Lage: Anteil der erreichten Punkte an den möglichen Punkten der Dimensionen, für die Daten vorliegen (Preis gemessen an der üblichen Schwankung des Rohstoffs, Schwankung, Währung). Beobachten ab '.$lv('watch').' %, Erhöht ab '.$lv('elevated').' %, Kritisch ab '.$lv('critical').' %.',
-            'Haben weniger als '.$m['min_dimensions'].' Dimensionen Daten, steht „Unklar“ – das ist keine Entwarnung. Ereignisse/Wetter sind noch nicht angebunden (Datenlücke). Die Abhängigkeit von Lieferländern (Herkunft der Importe) wird getrennt von der Lage gezeigt.',
+            'Haben weniger als '.$m['min_dimensions'].' Dimensionen Daten, steht „Unklar“ – das ist keine Entwarnung. Ereignisse & Wetter (Seewege, El Niño/La Niña) zählen nur bei Rohstoffen mit Bezug dazu; sonst steht dort eine Datenlücke. Die Abhängigkeit von Lieferländern (Herkunft der Importe) wird getrennt von der Lage gezeigt.',
             'Die Preise sind Monatsdurchschnitte mit etwa einem Monat Verzug, kein Tageshandel. Einkaufschancen (ungewöhnlich starke Preisrückgänge) senken die Lage nicht.',
             'Wirkung auf Ihre Materialkosten = Ihr Kostenanteil × Preisänderung zum Vormonat; eine einfache Rechnung mit Ihren Angaben, keine Prognose.',
         ];
@@ -66,7 +66,7 @@ class CommodityExport
                 $out .= $this->row(['Zusammen', '', '', '', $this->num($d['mine']['share_sum']), $this->num($d['mine']['effect_sum'])]);
             }
         }
-        $out .= $this->row([]).$this->row(['Bei allen Rohstoffen noch nicht angebunden (Datenlücke): Ereignisse und Wetter. Die Spalte „Lücken“ nennt nur zusätzliche Lücken. Abhängigkeit = Konzentration der Lieferländer laut Zoll (getrennt von der Lage).']).$this->row(['Rohstoff', 'Gruppe', 'Preis', 'Einheit', 'Monat %', '3 Monate %', 'Jahr %', 'Monatswert', 'Lage', 'Abhängigkeit', 'Lücken']);
+        $out .= $this->row([]).$this->row(['Die Spalte „Lücken“ nennt Dimensionen ohne Daten (z. B. Ereignisse & Wetter bei Edelmetallen). Abhängigkeit = Konzentration der Lieferländer laut Zoll (getrennt von der Lage).']).$this->row(['Rohstoff', 'Gruppe', 'Preis', 'Einheit', 'Monat %', '3 Monate %', 'Jahr %', 'Monatswert', 'Lage', 'Abhängigkeit', 'Lücken']);
         foreach ($d['items'] as $key => $i) {
             $l = $d['lage']['items'][$key];
             $gaps = collect($l['dimensions'])->filter(fn ($x) => $x['score'] === null && ! in_array($x['key'], ['events'], true))->map(fn ($x) => $x['label'].' – '.preg_replace('/^Datenlücke: /', '', $x['text']))->implode(' | ');

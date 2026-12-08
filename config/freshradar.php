@@ -123,6 +123,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\RasffCollector::class,
         ],
         'enso' => [
+            'radars' => ['fresh', 'commodity'],
             'name' => 'NOAA ENSO – El Niño / La Niña',
             'provider' => 'NOAA CPC',
             'role' => 'reference',
@@ -139,7 +140,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\EnsoCollector::class,
         ],
         'portwatch' => [
-            'radars' => ['fresh', 'energy'],   // genutzt in diesen Radaren (Admin: Datenquellen)
+            'radars' => ['fresh', 'energy', 'commodity'],   // genutzt in diesen Radaren (Admin: Datenquellen)
             'name' => 'IMF PortWatch – Seewege-Engstellen',
             'provider' => 'IMF',
             'role' => 'reference',
@@ -374,6 +375,18 @@ return [
             'fx_url' => 'https://data-api.ecb.europa.eu/service/data/EXR',
             'license' => 'Weltbank-Daten (CC BY 4.0, Quellenangabe nötig) – Lizenz vor dem Livebetrieb bestätigen; EZB-Referenzkurse.',
             'collector' => \App\Modules\CommodityRadar\Collectors\PinkSheetCollector::class,
+        ],
+        'imf_crosscheck' => [
+            'radars' => ['commodity'],
+            'name' => 'Gegenprüfung Rohstoffpreise (IWF)',
+            'provider' => 'IWF, bereitgestellt über FRED (St. Louis Fed)',
+            'role' => 'reference',
+            'cadence_minutes' => 1440,
+            'max_age_minutes' => 64800,
+            'website' => 'https://fred.stlouisfed.org',
+            'url' => 'https://fred.stlouisfed.org/graph/fredgraph.csv',
+            'license' => 'IWF-Daten über FRED (Quellenangabe nötig); nur zur Gegenprüfung, nicht in der Lage.',
+            'collector' => \App\Modules\CommodityRadar\Collectors\ImfCrossCheckCollector::class,
         ],
         'oil_bulletin' => [
             'radars' => ['fresh', 'energy'],   // genutzt in diesen Radaren (Admin: Datenquellen)

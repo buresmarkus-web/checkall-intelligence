@@ -6,7 +6,7 @@
  * fallende Preise sind Einkaufschancen und senken die Lage nicht.
  */
 return [
-    'version' => '1.1.0',
+    'version' => '1.2.0',
     'since' => '2026-12-09',
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten. Stufen ab diesem Anteil.
@@ -20,6 +20,25 @@ return [
         'volatility' => ['label' => 'Schwankung', 'max' => 2],
         'currency' => ['label' => 'Währung', 'max' => 2],
         'events' => ['label' => 'Ereignisse & Wetter', 'max' => 2],
+    ],
+
+    // Ereignisse & Wetter (ab 1.2.0): (1) Seewege-Engstellen, die für die Gruppe eine Rolle spielen und gerade auffällig sind (PortWatch-Kennzeichnung);
+    // (2) Klimaphänomen El Niño / La Niña, wenn der Rohstoff dafür bekannt empfindlich ist. Allgemeine klimatologische Einschätzung, keine Ernteprognose.
+    // Punkte: auffällige Engstelle 1 (zwei oder mehr: 2); Klima moderat 1, stark/sehr stark 2; Summe höchstens 2. Keine relevante Quelle abrufbar = Datenlücke.
+    'events' => [
+        'chokepoints' => [
+            'metalle' => ['Suezkanal', 'Bab-el-Mandeb (Rotes Meer)', 'Panamakanal'],
+            'landwirtschaft' => ['Suezkanal', 'Bab-el-Mandeb (Rotes Meer)', 'Panamakanal', 'Bosporus'],
+            'duenger' => ['Suezkanal', 'Bab-el-Mandeb (Rotes Meer)', 'Bosporus'],
+            'holz' => ['Suezkanal', 'Panamakanal'],
+            'edelmetalle' => [],
+        ],
+        'chokepoint_points' => [[2, 2], [1, 1]],   // [Anzahl auffälliger Engstellen ab, Punkte]
+        'enso_points' => ['sehr stark' => 2, 'stark' => 2, 'moderat' => 1],
+        'enso_sensitive' => [
+            'El Niño' => ['palmoel', 'reis', 'zucker', 'kaffee_robusta', 'kakao', 'weizen', 'weizen_hart'],
+            'La Niña' => ['sojabohnen', 'sojaoel', 'sojaschrot', 'mais', 'weizen_hart', 'weizen'],
+        ],
     ],
 
     // Preis: Wie ungewöhnlich ist der Anstieg gemessen an der üblichen Schwankung dieses Rohstoffs?

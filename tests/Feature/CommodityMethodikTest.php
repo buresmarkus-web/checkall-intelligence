@@ -33,7 +33,7 @@ class CommodityMethodikTest extends TestCase
         $r = $this->engine()->assess($this->in());
 
         $this->assertSame('stable', $r['level']);
-        $this->assertSame(1, $r['missing']);   // Ereignisse & Wetter sind noch nicht angebunden
+        $this->assertSame(1, $r['missing']);   // ohne Eingabe zu Ereignissen: Datenlücke
         foreach (['events'] as $k) {
             $d = collect($r['dimensions'])->firstWhere('key', $k);
             $this->assertNull($d['score']);
@@ -210,7 +210,7 @@ class CommodityMethodikTest extends TestCase
         $this->assertSame([], $a->mine($other->id, $lage, [])['rows']);                  // jeder sieht nur die eigene Liste
 
         $this->get('/app/rohstoffe')->assertOk()->assertSee('Meine Rohstoffe')->assertSee('Kupfer')->assertSee('12,5 %')->assertSee('-1,25');
-        $this->get('/app/rohstoffe/kupfer')->assertOk()->assertSee('Anteil an Ihren Materialkosten: 12,50 %')->assertSee('Entfernen')->assertSee('Lage (Methodik 1.1.0)');
+        $this->get('/app/rohstoffe/kupfer')->assertOk()->assertSee('Anteil an Ihren Materialkosten: 12,50 %')->assertSee('Entfernen')->assertSee('Lage (Methodik 1.2.0)');
 
         $this->post('/app/rohstoffe/kupfer/anteil', ['cost_share' => ''])->assertRedirect();   // leer = Angabe löschen
         $this->assertNull(CommodityWatch::where('user_id', $u->id)->first()->cost_share);
@@ -223,7 +223,7 @@ class CommodityMethodikTest extends TestCase
     public function test_explanation_page_lists_the_thresholds_live_and_other_users_cannot_use_the_actions(): void
     {
         $this->actingAs(User::factory()->member()->create(['radars' => ['commodity']]));
-        $this->get('/app/rohstoffe/erklaerung')->assertOk()->assertSee('Methodik 1.1.0')->assertSee('Unklar statt Entwarnung')->assertSee('üblichen Schwankung')->assertSee('ab 1,5 = 2 Pkt.');
+        $this->get('/app/rohstoffe/erklaerung')->assertOk()->assertSee('Methodik 1.2.0')->assertSee('Unklar statt Entwarnung')->assertSee('üblichen Schwankung')->assertSee('ab 1,5 = 2 Pkt.');
 
         $this->actingAs(User::factory()->member()->create(['radars' => ['fresh']]));
         $this->post('/app/rohstoffe/kupfer/merkliste')->assertRedirect(route('app.home'));
@@ -306,5 +306,38 @@ class CommodityMethodikTest extends TestCase
         $this->get('/app/rohstoffe/kupfer?markt=CH')->assertOk()->assertSee('Datenlücke')->assertSee('noch nicht angebunden');
         $this->get('/app/rohstoffe/liste?gruppe=metalle')->assertOk()->assertSee('Abhängigkeit');
         $this->get('/app/rohstoffe/erklaerung')->assertOk()->assertSee('Anfälligkeit (Herkunft)')->assertSee('Versandland');
+    }
+
+    public function test_events_dimension_scores_flagged_chokepoints_and_sensitive_climate(): void
+    {
+        $e = fn (array $ev) => collect($this->engine()->assess($this->in() + ['events' => $ev])['dimensions'])->firstWhere('key', 'events');
+
+        $this->assertSame(0, $e(['chokepoints' => [], 'enso' => null])['score']);
+        $this->assertSame(1, $e(['chokepoints' => ['Suezkanal'], 'enso' => null])['score']);
+        $this->assertSame(2, $e(['chokepoints' => ['Suezkanal', 'Panamakanal'], 'enso' => null])['score']);
+        $this->assertSame(1, $e(['chokepoints' => [], 'enso' => ['phase' => 'El Niño', 'level' => 'moderat', 'sensitive' => true]])['score']);
+        $this->assertSame(2, $e(['chokepoints' => ['Suezkanal'], 'enso' => ['phase' => 'El Niño', 'level' => 'stark', 'sensitive' => true]])['score']);   // Summe höchstens 2
+        $this->assertSame(0, $e(['chokepoints' => [], 'enso' => ['phase' => 'El Niño', 'level' => 'stark', 'sensitive' => false]])['score']);   // nicht klimaempfindlich
+        $gap = $e(['gap' => 'Seewege- und Klimadaten nicht abrufbar']);
+        $this->assertNull($gap['score']);
+        $this->assertStringContainsString('Datenlücke', $gap['text']);
+    }
+
+    public function test_assessment_events_are_a_gap_without_sources_and_never_calm_by_default(): void
+    {
+        $a = app(\App\Modules\CommodityRadar\Services\CommodityAssessment::class);
+        $none = ['enso' => null, 'chokepoints' => []];
+        $this->assertArrayHasKey('gap', $a->events('kupfer', 'metalle', $none));
+        $this->assertArrayHasKey('gap', $a->events('gold', 'edelmetalle', ['enso' => ['phase' => 'El Niño', 'level' => 'stark'], 'chokepoints' => []]));   // keine Relevanz hinterlegt
+
+        $cp = [['label' => 'Suezkanal', 'flag' => true], ['label' => 'Bosporus', 'flag' => true], ['label' => 'Panamakanal', 'flag' => false]];
+        $r = $a->events('kupfer', 'metalle', ['enso' => null, 'chokepoints' => $cp]);
+        $this->assertSame(['Suezkanal'], $r['chokepoints']);   // Bosporus zählt für Metalle nicht
+        $this->assertNull($r['enso']);
+
+        $r = $a->events('palmoel', 'landwirtschaft', ['enso' => ['phase' => 'El Niño', 'level' => 'stark'], 'chokepoints' => []]);
+        $this->assertTrue($r['enso']['sensitive']);
+        $r = $a->events('palmoel', 'landwirtschaft', ['enso' => ['phase' => 'La Niña', 'level' => 'stark'], 'chokepoints' => []]);
+        $this->assertFalse($r['enso']['sensitive']);
     }
 }
