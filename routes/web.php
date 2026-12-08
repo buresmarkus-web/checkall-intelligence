@@ -57,6 +57,13 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::get('/erklaerung', [\App\Http\Controllers\Portal\EnergyController::class, 'explain'])->name('energy.explain');
     });
 
+    Route::prefix('rohstoffe')->middleware(\App\Http\Middleware\RadarAccess::class.':commodity')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Portal\CommodityController::class, 'today'])->name('commodity.today');
+        Route::get('/liste', [\App\Http\Controllers\Portal\CommodityController::class, 'list'])->name('commodity.list');
+        Route::get('/erklaerung', [\App\Http\Controllers\Portal\CommodityController::class, 'explain'])->name('commodity.explain');
+        Route::get('/{key}', [\App\Http\Controllers\Portal\CommodityController::class, 'show'])->where('key', '[a-z0-9_]+')->name('commodity.show');
+    });
+
     Route::redirect('/entscheidungen', '/app/obst-gemuese/entscheidungen');
     Route::redirect('/regionen', '/app/obst-gemuese/regionen');
     Route::redirect('/ki', '/app/obst-gemuese/ki');

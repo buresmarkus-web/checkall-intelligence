@@ -162,3 +162,6 @@ details.panel summary::-webkit-details-marker{display:none}
 .en-scroll{overflow-x:auto}.en-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .en-card{background:var(--surface);border-radius:28px;padding:22px 26px}.en-card h3{margin:0 0 4px;font-size:21px;font-weight:600}.en-card .tag{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .en-card .big{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px}.en-card p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.en-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 18px}
+.en-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.en-two{grid-template-columns:1fr}}
+.en-mv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #E3E3E8;color:inherit;font-size:15px}.en-mv:last-child{border:0}

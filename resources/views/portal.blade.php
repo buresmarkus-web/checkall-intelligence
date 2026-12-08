@@ -6,6 +6,7 @@
 <title>CHECKALL Intelligence – Global Market &amp; Risk Intelligence Platform</title>
 <meta name="description" content="CHECKALL Intelligence: Plattform für Markt- und Risikoanalysen mit Radaren für Frischware, Rohstoffe, Energie, Logistik und mehr.">
 <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
+@include('partials.favicon')
 </head>
 <body>
 @php($radars = collect(config('radars')))
@@ -54,6 +55,11 @@
                     <x-radar-icon :icon="$r['icon']" :from="$r['from']" :to="$r['to']" :size="72" />
                     <div><span class="state">Verfügbar</span><h3>{{ $r['name'] }}</h3><p style="font-size:19px">{{ $r['subtitle'] }}</p><a class="btn" href="/anmelden">Radar öffnen</a></div>
                 </div>
+            </article>
+            @elseif($r['status'] === 'beta')
+            <article class="tile">
+                <x-radar-icon :icon="$r['icon']" :from="$r['from']" :to="$r['to']" :size="64" />
+                <div><span class="state">Beta</span><h3>{{ $r['name'] }}</h3><p>{{ $r['subtitle'] }}</p><a class="btn" href="/anmelden">Radar öffnen</a></div>
             </article>
             @else
             <article class="tile">

@@ -195,6 +195,13 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 - Daten: Collector GDACS, MeteoAlarm, Wechselkurse, Strompreis, Comext-Importe, HICP-Preisindex, Erntemenge (Eurostat). Stammdaten: 60 Sorten, Regionen, Länder.
 - Abruf per GitHub Actions (stündlich, nur fällige Quellen), Berechnung danach.
 
+## Unveröffentlicht – CommodityRadar Schritt 1 (Beta), Startseite, Tab-Symbol
+- **CommodityRadar (Rohstoffe)** als Beta: neues Modul `app/Modules/CommodityRadar`, Abruf `wb_pinksheet` (Weltbank „Pink Sheet“, Excel, Monatswerte in US-Dollar, bis zum Vormonat) mit **42 Rohstoffen** in 5 Gruppen (Metalle, **Edelmetalle**, Landwirtschaft & Lebensmittel, Dünger, Holz & Naturfasern) und 5 Weltbank-Indizes; Wechselkurse EUR/USD und EUR/CHF (EZB, Monatsmittel). Energie bleibt im EnergyRadar. Reihen ohne aktuellen Wert (z. B. Gerste) oder mit zu altem Wert (über 4 Monate) sind Datenlücken, nie 0; fehlt der Kurs, wird ehrlich in US-Dollar gezeigt.
+- Seiten `/app/rohstoffe`: Heute (Index-Kacheln, größte Bewegungen, Gruppen, Preisübersicht), Rohstoffe (Liste mit Gruppenfilter und Suche), Blatt je Rohstoff (Verlauf 1/3/5/10 Jahre, Veränderung zu Vormonat/3 Monaten/Vorjahr), So wird bewertet. Preise in € bzw. CHF je Markt oder in US-Dollar. Noch **keine Lagebewertung** (Methodik 1.0.0 folgt).
+- `XlsxRows` kann jetzt ein benanntes Tabellenblatt lesen.
+- **Startseite:** EnergyRadar und CommodityRadar stehen als **Beta** mit „Radar öffnen“; die Zahlen der Datenquellen zählen jetzt **alle** Radare zusammen (angebunden / in der Berechnung / Kontext und Belege). Die Energie-Quellen zählen als „fließen in die Berechnung“. Die Leiste im FreshRadar zählt weiter nur dessen eigene Quellen.
+- **Tab-Symbol (Favicon):** neues CHECKALL-Zeichen (blaues Quadrat mit weißem Haken) als SVG, ICO und Apple-Touch-Icon für Portal, Kundenbereich, Anmeldung und Admin; das alte leere `favicon.ico` ist ersetzt.
+
 ## Unveröffentlicht – EnergyRadar: KI-Einschätzung, Budget je Bereich, Ein-/Aus-Schalter
 - **KI im EnergyRadar** (gleiche Regeln wie FreshRadar: nur mit Beleg, Belegprüfung im Code, nie in der Lage, keine Kauf-/Verkaufsempfehlung): je Markt **Achtung** (alle 20 Std.) und **Ausblick** (alle 48 Std.), dazu einmal **Nachrichten** für DACH/Europa (Websuche, alle 20 Std.). Die Fakten sind die Messwerte, Lage und Datenlücken des Marktes, ohne Quellennamen. Neue Kundenseite „KI“ im EnergyRadar.
 - **Budget je Bereich:** Obst & Gemüse 2 €, Energie 2 € pro Tag, zusammen höchstens 4 € (`config/freshradar_ki.php`). Ist ein Bereich erreicht, pausiert nur dieser; das Gesamtbudget stoppt alles.

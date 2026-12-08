@@ -28,6 +28,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
+            ->favicon(asset('favicon.svg'))
             ->path('admin')
             ->login()
             ->passwordReset()

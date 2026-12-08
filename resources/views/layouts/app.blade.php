@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>{{ $title ?? 'Obst & Gemüse' }} – CHECKALL Intelligence</title>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+@include('partials.favicon')
 </head>
 <body>
 @php
@@ -22,6 +23,11 @@
             'app.regions' => ['Regionen', ['app.regions', 'app.weather', 'app.scenario']],
             'app.actions' => ['Maßnahmen', ['app.actions']],
             'app.ai' => ['KI', ['app.ai']],
+        ],
+        'commodity' => [
+            'commodity.today' => ['Heute', ['commodity.today']],
+            'commodity.list' => ['Rohstoffe', ['commodity.list', 'commodity.show']],
+            'commodity.explain' => ['So wird bewertet', ['commodity.explain']],
         ],
         'energy' => [
             'energy.today' => ['Heute', ['energy.today']],
@@ -70,7 +76,7 @@
         <div class="seg switcher" role="tablist" aria-label="Ansicht">@foreach ($switch as $route => $label)<a href="{{ route($route) }}" @class(['on' => request()->routeIs($route)])>{{ $label }}</a>@endforeach</div>
     @endif
     @yield('content')
-    <footer><a href="{{ route(($radarKey ?? 'fresh') === 'energy' ? 'energy.explain' : 'app.explain') }}" style="color:var(--accent)">So wird bewertet</a> · CHECKALL Intelligence · Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.@if (($radarKey ?? 'fresh') === 'energy')<br>Strommarktdaten: Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).@endif</footer>
+    <footer><a href="{{ route(['energy' => 'energy.explain', 'commodity' => 'commodity.explain'][$radarKey ?? 'fresh'] ?? 'app.explain') }}" style="color:var(--accent)">So wird bewertet</a> · CHECKALL Intelligence · Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.@if (($radarKey ?? 'fresh') === 'energy')<br>Strommarktdaten: Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).@endif @if (($radarKey ?? 'fresh') === 'commodity')<br>Rohstoffpreise: Weltbank, Commodity Price Data (The Pink Sheet); Wechselkurse: EZB.@endif</footer>
 </main>
 </body>
 </html>

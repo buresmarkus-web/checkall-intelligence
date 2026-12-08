@@ -10,10 +10,10 @@ use App\Modules\FreshRadar\Models\SourceStatus;
  */
 class DataBasis
 {
-    /** Anzahl der Quellen nur aus der Konfiguration (ohne Datenbank, für die öffentliche Startseite). @return array{connected:int,score:int,reference:int} */
+    /** Anzahl ALLER angebundenen Quellen über alle Radare (Obst & Gemüse, Energie, Rohstoffe) nur aus der Konfiguration (ohne Datenbank, für die öffentliche Startseite). Die Leiste im FreshRadar (summary) zählt nur dessen eigene Quellen. @return array{connected:int,score:int,reference:int} */
     public function counts(): array
     {
-        $c = collect(config('freshradar.sources'))->filter(fn ($cfg, $key) => empty($cfg['managed_by']) && ($cfg['radar'] ?? 'fresh') === 'fresh' && SourceStatus::isConnectable($key));
+        $c = collect(config('freshradar.sources'))->filter(fn ($cfg, $key) => empty($cfg['managed_by']) && SourceStatus::isConnectable($key));
         $score = $c->filter(fn ($cfg) => ($cfg['role'] ?? 'reference') === 'score')->count();
 
         return ['connected' => $c->count(), 'score' => $score, 'reference' => $c->count() - $score];

@@ -102,3 +102,7 @@ footer .links{display:flex;gap:24px}
 .r-blip.is-amber::after{content:"";position:absolute;left:12px;top:-12px;width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 22.5 20.5h-21z' fill='%23FFD60A' stroke='%23FFD60A' stroke-width='1.5' stroke-linejoin='round'/%3E%3Crect x='11' y='9' width='2' height='6' rx='1' fill='%23332A00'/%3E%3Ccircle cx='12' cy='17.6' r='1.25' fill='%23332A00'/%3E%3C/svg%3E") no-repeat center/contain;opacity:.9}
 @keyframes r-ripple{0%{opacity:0;transform:scale(1)}2%{opacity:.95}24%{opacity:0;transform:scale(4.2)}100%{opacity:0;transform:scale(4.2)}}
 @media (prefers-reduced-motion:reduce){.r-blip.is-red::before{animation:none;opacity:0}}
+/* Radar im Beta-Status: gleiche Kachel wie „In Planung“, aber mit Hinweis und Link */
+.tile:not(.hero-tile) .state{display:inline-block;margin-bottom:6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.tile:not(.hero-tile) .btn{display:inline-block;color:var(--accent);font-weight:500;font-size:15px}
+.tile:not(.hero-tile) .btn::after{content:" ›"}

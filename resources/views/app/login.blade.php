@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="de">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Anmelden – CHECKALL Intelligence</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
+<title>Anmelden – CHECKALL Intelligence</title><link rel="stylesheet" href="{{ asset('css/app.css') }}">@include('partials.favicon')
+</head>
 <body>
 <main class="login">
     <h1>Anmelden</h1>
