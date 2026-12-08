@@ -194,3 +194,6 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 - Admin: „FreshRadar Übersicht“ (alle 60 Sorten, Detailfenster mit Quelle und Stand), „Datenquellen“ (Status, Internetseite, Zugang, manueller Abruf).
 - Daten: Collector GDACS, MeteoAlarm, Wechselkurse, Strompreis, Comext-Importe, HICP-Preisindex, Erntemenge (Eurostat). Stammdaten: 60 Sorten, Regionen, Länder.
 - Abruf per GitHub Actions (stündlich, nur fällige Quellen), Berechnung danach.
+
+## Unveröffentlicht – EnergyRadar-Mockup
+- `docs/mockups/energie-radar.html`: Beispieldarstellung des EnergyRadar (3 Ebenen, Platzhalterwerte, Börsendaten-Übersicht). Noch kein Code.
