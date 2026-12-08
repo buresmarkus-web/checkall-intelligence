@@ -66,10 +66,10 @@
 <div class="subnav"><div class="wrap">
     @if ($available->count() > 1)
         <div class="radars" aria-label="{{ __('Warengruppe') }}">
-            @foreach ($available as $r)<a href="{{ route($r['home']) }}" @class(['on' => ($r['key'] === ($current['key'] ?? null))])>{{ __($r['subtitle']) }}</a>@endforeach
+            @foreach ($available as $r)<a href="{{ route($r['home']) }}" @class(['on' => ($r['key'] === ($current['key'] ?? null))])>{{ __($r['subtitle']) }}@if ($r['status'] === 'beta')<span class="beta">{{ __('Beta') }}</span>@endif</a>@endforeach
         </div>
     @else
-        <strong class="radarname">{{ __($current['subtitle'] ?? 'Obst & Gemüse') }}</strong>
+        <strong class="radarname">{{ __($current['subtitle'] ?? 'Obst & Gemüse') }}</strong>@if (($current['status'] ?? '') === 'beta')<span class="beta">{{ __('Beta') }}</span>@endif
     @endif
     @php($marketKeys = auth()->user()?->marketKeys() ?? [])
     @if (count($marketKeys) > 1)

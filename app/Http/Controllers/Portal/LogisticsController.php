@@ -16,15 +16,26 @@ class LogisticsController extends Controller
 {
     private const STATUS_COLOR = ['ok' => '#34A853', 'watch' => '#F2B400', 'high' => '#F07F1A', 'crit' => '#D63A2F', 'gap' => '#B0B0B8'];
 
-    public function today(Request $request, LogisticsAssessment $assessment, LogisticsBoard $board, LogisticsTrend $trend, ReferenceData $reference)
+    public function today(Request $request, LogisticsAssessment $assessment, LogisticsBoard $board, LogisticsTrend $trend, ReferenceData $reference, EnergyBoard $energy)
     {
         $market = Market::current();
         $names = collect(config('logisticsradar_methodik.modes'))->map(fn ($m) => $m['name'])->all();
 
         return view('logistics.today', [
             'market' => $market, 'lage' => $assessment->forMarket($market), 'trend' => $trend->changes($market, $names), 'nodes' => $this->nodes($board, $reference),
-            'proj' => MapProjection::load('europe'), 'asof' => $board->fetchedAt(), 'colors' => self::STATUS_COLOR, 'radarKey' => 'logistics',
+            'fuel' => $this->fuel($request, $energy), 'proj' => MapProjection::load('europe'), 'asof' => $board->fetchedAt(), 'colors' => self::STATUS_COLOR, 'radarKey' => 'logistics',
         ]);
+    }
+
+    /** Treibstoff (Querschnitt): Diesel je Markt des Kontos und Rohöl Brent. Fehlt ein Wert, bleibt er eine Datenlücke. @return array{diesel:list<array<string,mixed>>,brent:?array} */
+    private function fuel(Request $request, EnergyBoard $energy): array
+    {
+        $diesel = [];
+        foreach ($request->user()->marketKeys() as $m) {
+            $diesel[] = ['market' => $m, 'name' => config("markets.markets.$m.name"), 'flag' => config("markets.markets.$m.flag"), 'd' => $energy->diesel($m)];
+        }
+
+        return ['diesel' => $diesel, 'brent' => $energy->commodity('brent')];
     }
 
     public function modes(LogisticsBoard $board, EnergyBoard $energy, ReferenceData $reference)

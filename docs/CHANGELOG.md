@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Logistik: Treibstoff, Beta-Zeichen, Startseite mit Beobachtungsobjekten – 2026-12-09
+- **Treibstoff gehört zur Logistik:** Methodik 1.1.0 – Diesel zählt bei Straße **und Binnenschiff**, Rohöl Brent (Schiffstreibstoff folgt dem Rohöl) bei See. Eigener Abschnitt „Treibstoff“ auf der Seite „Heute“ (Diesel je Markt des Kontos, Brent).
+- **„Beta“-Zeichen** an den Radar-Reitern und an der Überschrift der Logistik (gilt für alle Beta-Radare).
+- **Startseite:** zusätzlich zu den Datenquellen eine Anzeige **„Beobachtungsobjekte zur Auswahl“** (Sorten + Rohstoffe + Energieträger + Verkehrsträger) und **„Messorte liefern die Werte“** (Herkunftsregionen, Wetterorte, Häfen, Pegel, Autobahnen, Engstellen) – alle Zahlen live aus Stammdaten und Konfiguration, mit Aufschlüsselung. Sammelbegriff: *Beobachtungsobjekte*.
+- Recherche zu fehlenden Daten und Wettbewerbern: `docs/LOGISTIK_DATENLUECKEN.md`.
+
 ## LogisticsRadar Schritt 1 (Beta) – 2026-12-09
 - **Neues Radar „Logistik“ (Beta)**, sichtbar für alle mit Haken (Admins immer): Seiten „Heute“ (Lage je Verkehrsträger, Karte der Knoten, „seit gestern“, ehrliche Liste „Was fehlt noch“), „Verkehrsträger“ (alle Messwerte mit Quelle und Stand), „So wird bewertet“. Konzept und Mockup: `docs/LOGISTICSRADAR_KONZEPT.md`, `docs/mockups/logistik-radar.html`.
 - **Neue Quellen (alle frei, ohne Anmeldung):** IMF PortWatch Häfen (10 Häfen, tägliche Schiffsanläufe, Abweichung zu den 28 Tagen davor), PEGELONLINE (Rhein-Pegel gegen gleichwertigen Wasserstand, Donau-Pegel nach Einstufung; österreichische Donau-Pegel nur Anzeige), Autobahn GmbH (12 Fernstraßen: Sperrungen, Verkehrsmeldungen, Baustellen). Dazu die vorhandenen: PortWatch-Engstellen, EU Oil Bulletin (Diesel), MeteoAlarm.

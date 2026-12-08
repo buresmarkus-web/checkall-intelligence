@@ -6,7 +6,7 @@
  * Die Schwellen sind Startwerte (Schritt 1) und werden mit dem Verlauf der Messwerte überprüft.
  */
 return [
-    'version' => '1.0.0',
+    'version' => '1.1.0',
     'since' => '2026-12-09',
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten. Stufen ab diesem Anteil.
@@ -16,7 +16,8 @@ return [
     'dimensions' => [
         'sperren' => ['label' => 'Streckensperrungen', 'max' => 3],
         'stau' => ['label' => 'Verkehrsmeldungen (Stau, Unfall)', 'max' => 2],
-        'kosten' => ['label' => 'Treibstoffkosten', 'max' => 2],
+        'kosten' => ['label' => 'Treibstoffkosten (Diesel)', 'max' => 2],
+        'bunker' => ['label' => 'Treibstoffkosten (Rohöl Brent)', 'max' => 2],
         'wetter' => ['label' => 'Wetterwarnungen', 'max' => 2],
         'haefen' => ['label' => 'Häfen (Schiffsanläufe)', 'max' => 4],
         'engstellen' => ['label' => 'Seewege-Engstellen', 'max' => 3],
@@ -28,8 +29,8 @@ return [
     'modes' => [
         'strasse' => ['name' => 'Straße (Lkw)', 'dimensions' => ['sperren', 'stau', 'kosten', 'wetter']],
         'schiene' => ['name' => 'Schiene', 'dimensions' => [], 'gap' => 'keine offene Schnittstelle für Störungen und Streckensperren (DB, ÖBB, SBB) – folgt, sobald es belastbare Daten gibt'],
-        'see' => ['name' => 'See', 'dimensions' => ['haefen', 'engstellen']],
-        'binnen' => ['name' => 'Binnenschiff', 'dimensions' => ['rhein', 'donau']],
+        'see' => ['name' => 'See', 'dimensions' => ['haefen', 'engstellen', 'bunker']],
+        'binnen' => ['name' => 'Binnenschiff', 'dimensions' => ['rhein', 'donau', 'kosten']],
         'luft' => ['name' => 'Luft', 'dimensions' => [], 'gap' => 'nur monatliche Eurostat-Zahlen mit rund 3 Monaten Verzug, Live-Flugdaten sind nur nicht-kommerziell frei – kein Lagesignal'],
     ],
 
@@ -43,6 +44,7 @@ return [
     'see' => [
         'ports_flagged' => [[3, 4], [2, 3], [1, 1]],  // Häfen mit auffälligem Rückgang der Anläufe (Abweichung zu den 28 Tagen davor)
         'chokepoints_flagged' => [[2, 3], [1, 2]],    // markierte Seewege-Engstellen
+        'brent_30d_pct' => [[20, 2], [10, 1]],        // Rohöl Brent gegenüber vor 30 Tagen (Schiffstreibstoff folgt dem Rohöl)
     ],
     'binnen' => [
         // Rhein: Wasserstand ÷ gleichwertiger Wasserstand (GlW) des Pegels; kleiner als Schwelle ⇒ Punkte. Hochwasser (Schifffahrtssperre) = 4.
@@ -50,6 +52,7 @@ return [
         // Donau: Anteil der bewerteten Pegel mit Einstufung „niedrig“ (unter mittlerem Niedrigwasser); Hochwasser an einem Pegel = 4.
         'donau_low_share' => [[0.75, 3], [0.40, 2], [0.20, 1]],
         'high_points' => 4,
+        'diesel_week_pct' => [[8, 2], [4, 1]],        // Diesel (Binnenschiffe fahren mit Gasöl) gegenüber der Vorwoche
     ],
 
     // Wichtigkeit (Startwert: mittel; mit „Meine Routen“ wird sie je Strecke aus der Angabe des Kunden abgeleitet).

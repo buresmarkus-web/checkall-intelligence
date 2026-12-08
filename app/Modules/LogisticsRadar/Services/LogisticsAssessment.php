@@ -35,7 +35,7 @@ class LogisticsAssessment
         return match ($mode) {
             'strasse' => $this->strasse($market),
             'see' => $this->see(),
-            'binnen' => $this->binnen(),
+            'binnen' => $this->binnen($market),
             default => [],
         };
     }
@@ -57,17 +57,19 @@ class LogisticsAssessment
 
     private function see(): array
     {
+        $brent = $this->energy->commodity('brent');
         $ports = $this->board->ports();
         $flagged = array_values(array_filter($ports, fn ($p) => ! empty($p['flag'])));
         $points = $this->reference->climate()['chokepoints'];
 
         return [
+            'brent_30d_pct' => $brent['m30'] ?? null,
             'ports_total' => count($ports), 'ports_flagged' => $ports ? count($flagged) : null, 'ports_names' => array_column($flagged, 'name'),
             'chokepoints_flagged' => $points === [] ? null : array_values(array_map(fn ($p) => $p['label'], array_filter($points, fn ($p) => ! empty($p['flag'])))),
         ];
     }
 
-    private function binnen(): array
+    private function binnen(string $market): array
     {
         $g = $this->board->gauges();
         $rhein = array_filter($g, fn ($x) => $x['water'] === 'RHEIN' && $x['scored'] && ! empty($x['glw']));
@@ -81,6 +83,7 @@ class LogisticsAssessment
         }
 
         return [
+            'diesel_week_pct' => $this->energy->diesel($market)['prev'] ?? null,
             'rhein' => $worst ? $worst + ['high' => (bool) array_filter($rhein, fn ($x) => ($x['state_hw'] ?? '') === 'high'), 'count' => count($rhein)] : null,
             'donau' => $donau ? ['total' => count($donau), 'low' => count(array_filter($donau, fn ($x) => $x['state'] === 'low')), 'high' => (bool) array_filter($donau, fn ($x) => ($x['state_hw'] ?? '') === 'high')] : null,
         ];

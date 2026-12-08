@@ -7,8 +7,8 @@ namespace App\Modules\LogisticsRadar\Risk;
  *
  * Eingabe je Verkehrsträger (fehlende Werte = null = Datenlücke):
  *  strasse: closures, warnings (Anzahl jetzt, beobachtete Autobahnen), diesel_week_pct, alarm_severity (höchste amtliche Warnstufe 0–3 im Markt | null)
- *  see:     ports_flagged, ports_total (Häfen mit Daten), chokepoints_flagged (Namen | null)
- *  binnen:  rhein ['ratio','station','high','count'] | null, donau ['low','total','high'] | null
+ *  see:     ports_flagged, ports_total (Häfen mit Daten), chokepoints_flagged (Namen | null), brent_30d_pct
+ *  binnen:  rhein ['ratio','station','high','count'] | null, donau ['low','total','high'] | null, diesel_week_pct
  *  schiene, luft: keine Eingabe (Datenlücke, Grund steht in der Konfiguration)
  */
 class LogisticsEngine
@@ -20,7 +20,7 @@ class LogisticsEngine
         $def = $this->cfg['modes'][$mode];
         $dims = [];
         foreach ($def['dimensions'] as $d) {
-            $dims[$d] = $this->{'dim'.ucfirst($d)}($in) + ['key' => $d, 'label' => $this->cfg['dimensions'][$d]['label'], 'max' => $this->cfg['dimensions'][$d]['max']];
+            $dims[$d] = $this->{'dim'.ucfirst($d)}($in + ['_mode' => $mode]) + ['key' => $d, 'label' => $this->cfg['dimensions'][$d]['label'], 'max' => $this->cfg['dimensions'][$d]['max']];
         }
         $have = array_filter($dims, fn ($x) => $x['score'] !== null);
         $max = array_sum(array_column($have, 'max'));
@@ -69,12 +69,23 @@ class LogisticsEngine
 
     private function dimKosten(array $in): array
     {
+        $steps = $this->cfg[($in['_mode'] ?? 'strasse') === 'binnen' ? 'binnen' : 'strasse']['diesel_week_pct'];
         if (($in['diesel_week_pct'] ?? null) === null) {
             return $this->gap('Dieselpreis für diesen Markt nicht verfügbar');
         }
         $v = (float) $in['diesel_week_pct'];
 
-        return $this->ok($this->step($v, $this->cfg['strasse']['diesel_week_pct']), 'Diesel '.$this->pct($v).' zur Vorwoche');
+        return $this->ok($this->step($v, $steps), 'Diesel '.$this->pct($v).' zur Vorwoche');
+    }
+
+    private function dimBunker(array $in): array
+    {
+        if (($in['brent_30d_pct'] ?? null) === null) {
+            return $this->gap('Rohölpreis (Brent) nicht verfügbar');
+        }
+        $v = (float) $in['brent_30d_pct'];
+
+        return $this->ok($this->step($v, $this->cfg['see']['brent_30d_pct']), 'Rohöl Brent '.$this->pct($v).' gegenüber vor 30 Tagen (Schiffstreibstoff folgt dem Rohöl)');
     }
 
     private function dimWetter(array $in): array

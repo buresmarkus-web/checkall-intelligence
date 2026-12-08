@@ -167,3 +167,5 @@ details.panel summary::-webkit-details-marker{display:none}
 .en-mv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #E3E3E8;color:inherit;font-size:15px}.en-mv:last-child{border:0}
 /* Handy: Umschalter dürfen umbrechen statt die Seite zu verbreitern */
 @media (max-width:600px){.seg{display:flex;flex-wrap:wrap;border-radius:18px;max-width:100%}.seg a{padding:6px 12px;white-space:nowrap}.tools input[type=search]{min-width:0;width:100%}}
+
+.beta{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#0071E31a;color:#0071E3;font-size:11px;font-weight:600;letter-spacing:.02em;vertical-align:middle}.page .beta{font-size:13px;margin-left:10px;vertical-align:.35em}.subnav .radars a.on .beta{background:#ffffff33;color:#fff}

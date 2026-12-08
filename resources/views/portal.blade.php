@@ -12,6 +12,7 @@
 @php($radars = collect(config('radars')))
 @php($hero = $radars->firstWhere('status', 'available'))
 @php($basis = app(\App\Modules\FreshRadar\Services\DataBasis::class)->counts())
+@php($obj = app(\App\Modules\FreshRadar\Services\DataBasis::class)->objects())
 <header class="nav"><div class="wrap">
     <a class="brand" href="#top"><i><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i><span>CHECKALL Intelligence</span></a>
     <nav aria-label="{{ __('Hauptnavigation') }}"><a href="#radare">{{ __('Radare') }}</a><a href="#daten">{{ __('Daten') }}</a><a href="#engine">{{ __('AI Engine') }}</a><a href="#zugang">{{ __('Zugang') }}</a><a class="lang" href="{{ route('lang', app()->getLocale() === 'en' ? 'de' : 'en') }}" lang="{{ app()->getLocale() === 'en' ? 'de' : 'en' }}">{{ app()->getLocale() === 'en' ? 'DE' : 'EN' }}</a><a class="pill" href="/anmelden">{{ __('Anmelden') }}</a></nav>
@@ -85,6 +86,15 @@
             <i style="width:{{ $basis['connected'] ? round($basis['score'] / $basis['connected'] * 100, 2) : 0 }}%;background:var(--accent)"></i><i style="flex:1;background:#8FC2F5"></i>
         </div>
         <div class="datalegend"><span><i style="background:var(--accent)"></i>{{ __('In der Berechnung') }}</span><span><i style="background:#8FC2F5"></i>{{ __('Referenz & Beleg') }}</span></div>
+    </div>
+    <div class="databox objbox">
+        <div class="datanums">
+            <div><b>{{ $obj['selectable'] }}</b><span>{{ __('Beobachtungsobjekte zur Auswahl') }}</span></div>
+            <div><b style="color:var(--accent)">{{ $obj['places'] }}</b><span>{{ __('Messorte liefern die Werte') }}</span></div>
+        </div>
+        <div class="objchips" aria-label="{{ __('Beobachtungsobjekte') }}">@foreach ($obj['items'] as [$label, $n])<span><b>{{ $n }}</b> {{ __($label) }}</span>@endforeach</div>
+        <div class="objchips muted">@foreach ($obj['places_items'] as [$label, $n])<span><b>{{ $n }}</b> {{ __($label) }}</span>@endforeach</div>
+        <p class="objnote">{{ __('Sorten, Rohstoffe, Energieträger und Verkehrsträger wählen Sie selbst aus – in Ihrer Merkliste, bei „Meine Rohstoffe“ und für Ihre Alarme.') }}</p>
     </div>
     <div class="steps">
         <div><small>1</small><h3>{{ __('Lage') }}</h3><p>{{ __('Aktuelle Signale aus Wetterwarnungen, globalen Ereignissen sowie Preisen und Kosten – als Wert von 0 bis 100.') }}</p></div>

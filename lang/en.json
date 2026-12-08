@@ -224,5 +224,16 @@
  "Rohstoffpreise sind Monatswerte": "Commodity prices are monthly values",
  "Einkaufschance:": "Buying opportunity:",
  "(dauerhaft, nicht in der Lage)": "(permanent, not part of the situation score)",
- "Wetter Europa": "Weather Europe"
+ "Wetter Europa": "Weather Europe",
+ "Beobachtungsobjekte zur Auswahl": "observation objects to choose from",
+ "Messorte liefern die Werte": "measurement points deliver the values",
+ "Beobachtungsobjekte": "Observation objects",
+ "Verkehrsträger": "Transport modes",
+ "Herkunftsregionen": "Origin regions",
+ "Wetterorte Europa": "Weather locations in Europe",
+ "Häfen": "Ports",
+ "Pegel": "Water gauges",
+ "Autobahnen": "Motorways",
+ "Seewege-Engstellen": "Sea chokepoints",
+ "Sorten, Rohstoffe, Energieträger und Verkehrsträger wählen Sie selbst aus – in Ihrer Merkliste, bei „Meine Rohstoffe“ und für Ihre Alarme.": "You choose products, commodities, energy carriers and transport modes yourself – in your watch list, under “My commodities” and for your alerts."
 }

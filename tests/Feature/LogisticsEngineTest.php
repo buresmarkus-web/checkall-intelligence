@@ -60,7 +60,8 @@ class LogisticsEngineTest extends TestCase
     public function test_sea_ports_and_chokepoints(): void
     {
         $r = $this->e()->assess('see', ['ports_total' => 10, 'ports_flagged' => 2, 'ports_names' => ['Genua', 'Triest'], 'chokepoints_flagged' => ['Suezkanal']]);
-        $this->assertSame(3 + 2, $r['score']);   // 2 Häfen = 3, 1 Engstelle = 2
+        $this->assertSame(3 + 2, $r['score']);   // 2 Häfen = 3, 1 Engstelle = 2; Treibstoff ohne Daten = Lücke
+        $this->assertNull($this->dim($r, 'bunker')['score']);
         $this->assertSame('critical', $r['level']);
         $this->assertStringContainsString('Genua, Triest', $this->dim($r, 'haefen')['text']);
         $none = $this->e()->assess('see', ['ports_total' => 0, 'ports_flagged' => null, 'chokepoints_flagged' => null]);
@@ -73,6 +74,18 @@ class LogisticsEngineTest extends TestCase
         $this->assertSame(2, $this->dim($r, 'rhein')['score']);   // unter dem gleichwertigen Wasserstand
         $this->assertSame(3, $this->dim($r, 'donau')['score']);   // 75 % der Pegel niedrig
         $this->assertSame('critical', $r['level']);               // 5 von 8 Punkten = 62,5 % ≥ 60 %
+    }
+
+    public function test_fuel_costs_count_for_road_inland_waterways_and_sea(): void
+    {
+        $road = $this->e()->assess('strasse', ['closures' => 0, 'warnings' => 0, 'diesel_week_pct' => 9.0, 'alarm_severity' => 0]);
+        $this->assertSame(2, $this->dim($road, 'kosten')['score']);
+        $inland = $this->e()->assess('binnen', ['rhein' => ['ratio' => 3.0, 'station' => 'Köln', 'high' => false, 'count' => 5], 'donau' => ['total' => 4, 'low' => 0, 'high' => false], 'diesel_week_pct' => 5.0]);
+        $this->assertSame(1, $this->dim($inland, 'kosten')['score']);
+        $this->assertSame(1, $inland['score']);
+        $sea = $this->e()->assess('see', ['ports_total' => 3, 'ports_flagged' => 0, 'chokepoints_flagged' => [], 'brent_30d_pct' => 22.0]);
+        $this->assertSame(2, $this->dim($sea, 'bunker')['score']);
+        $this->assertStringContainsString('Schiffstreibstoff', $this->dim($sea, 'bunker')['text']);
     }
 
     public function test_high_water_counts_full_points_and_normal_levels_score_zero(): void

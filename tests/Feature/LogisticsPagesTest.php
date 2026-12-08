@@ -28,7 +28,7 @@ class LogisticsPagesTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'user', 'radars' => ['logistics']]));
 
         $this->get('/app/logistik')->assertOk()->assertSee('Heute · Logistik')->assertSee('Straße (Lkw)')->assertSee('Binnenschiff')->assertSee('Schiene')->assertSee('Datenlücke')->assertSee('Karte der Knoten')
-            ->assertSee('Methodik 1.0.0')->assertSee('IMF PortWatch / UN Global Platform')->assertSee('Frachtraten');
+            ->assertSee('Methodik 1.1.0')->assertSee('Treibstoff')->assertSee('Beta')->assertSee('IMF PortWatch / UN Global Platform')->assertSee('Frachtraten');
         $this->get('/app/logistik/verkehrstraeger')->assertOk()->assertSee('Hamburg')->assertSee('auffällig')->assertSee('Kaub')->assertSee('nur Anzeige')->assertSee('A3')->assertSee('PEGELONLINE');
         $this->get('/app/logistik/erklaerung')->assertOk()->assertSee('So kommt die Lage zustande')->assertSee('Unklar statt Entwarnung')->assertSee('gleichwertigen Wasserstand');
     }
@@ -57,6 +57,18 @@ class LogisticsPagesTest extends TestCase
         $this->get('/admin/datenquellen?radar=logistics')->assertOk()->assertSee('PEGELONLINE')->assertSee('Autobahn GmbH')->assertSee('PortWatch');
         $this->get('/admin/methodik?radar=logistics')->assertOk()->assertSee('LogisticsRadar');
         $this->get('/admin')->assertOk()->assertSee('Logistik');
+    }
+
+    public function test_landing_page_shows_observation_objects_from_live_data(): void
+    {
+        \App\Modules\FreshRadar\Models\Product::create(['key' => 'apfel', 'name_de' => 'Apfel', 'active' => true]);
+        $html = $this->get('/')->assertOk()->assertSee('Beobachtungsobjekte zur Auswahl')->assertSee('Messorte liefern die Werte')->assertSee('Verkehrsträger')->assertSee('Rohstoffe')->getContent();
+        $o = app(\App\Modules\FreshRadar\Services\DataBasis::class)->objects();
+        $this->assertSame(1 + 42 + 3 + 5, $o['selectable']);
+        $this->assertStringContainsString('<b>'.$o['selectable'].'</b><span>Beobachtungsobjekte zur Auswahl', $html);
+        $this->assertGreaterThan(60, $o['places']);
+        $this->get('/sprache/en');
+        $this->get('/')->assertSee('observation objects to choose from')->assertSee('Transport modes');
     }
 
     public function test_english_pages_are_translated_without_a_key_for_known_texts(): void

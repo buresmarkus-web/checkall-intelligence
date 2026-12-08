@@ -4,13 +4,33 @@
     $kind = ['worse' => ['Schlechter', '#C0261E'], 'urgency' => ['Handlung geändert', '#C93400'], 'data' => ['Datenlage geändert', '#6E6E73'], 'better' => ['Besser', '#248A3D']];
 @endphp
 @section('content')
-<h1 class="page">Heute · Logistik</h1>
+<h1 class="page">Heute · Logistik <span class="beta">Beta</span></h1>
 <p class="sub">Wie angespannt sind Straße, Schiene, See, Binnenschiff und Luft? Jede Zahl mit Quelle und Stand; wo es keine Daten gibt, steht „Datenlücke“. Lage nach Methodik {{ $lage['version'] }} · <a href="{{ route('logistics.explain') }}" style="color:var(--accent)">So wird bewertet</a></p>
 <p class="note">Beta: Schritt 1 deckt See (Häfen, Engstellen), Binnenschiff (Rhein, Donau) und Straße in Deutschland ab. Schiene und Luft folgen, sobald es belastbare Daten gibt.</p>
 
 <h2 class="sec">Lage je Verkehrsträger</h2>
 <div class="en-cards">@foreach ($lage['modes'] as $r)@include('energy.partials.lage-card', ['r' => $r, 'noVuln' => true])@endforeach</div>
 <p class="note" style="margin-top:10px">Alle Messwerte mit Quelle und Stand: <a href="{{ route('logistics.modes') }}" style="color:var(--accent)">Verkehrsträger ›</a></p>
+
+<h2 class="sec">Treibstoff</h2>
+<div class="panel">
+    <p style="margin:0 0 10px">Lkw und Binnenschiffe fahren überwiegend mit Diesel, Seeschiffe mit Schweröl und Gasöl, das dem Rohölpreis folgt. Der Treibstoffpreis zählt deshalb in der Lage von Straße, Binnenschiff und See mit.</p>
+    <div class="en-tiles">
+        @foreach ($fuel['diesel'] as $x)
+            @if ($x['d'])
+                <div class="en-tile"><span class="k">{{ $x['flag'] }} Diesel {{ $x['name'] }}</span><span class="v">{{ number_format($x['d']['value'], 0, ',', '.') }} €/1.000 l</span><span class="d">@include('energy.partials.chg', ['pct' => $x['d']['prev'], 'label' => 'zur Vorwoche'])</span></div>
+            @else
+                <div class="en-tile gap"><span class="k">{{ $x['flag'] }} Diesel {{ $x['name'] }}</span><span class="v">Datenlücke</span><span class="d note">kein aktueller Preis</span></div>
+            @endif
+        @endforeach
+        @if ($fuel['brent'])
+            <div class="en-tile"><span class="k">Rohöl Brent</span><span class="v">{{ number_format($fuel['brent']['value'], 1, ',', '.') }} $/Fass</span><span class="d">@include('energy.partials.chg', ['pct' => $fuel['brent']['m30'], 'label' => 'zu 30 Tagen'])</span></div>
+        @else
+            <div class="en-tile gap"><span class="k">Rohöl Brent</span><span class="v">Datenlücke</span></div>
+        @endif
+    </div>
+    <p class="note" style="margin:10px 0 0">Quellen: EU Oil Bulletin (Diesel, wöchentlich), FRED/EIA (Brent, täglich). Die Schweiz hat keine freie Dieselpreisreihe (Datenlücke). Ausführlich im EnergyRadar.</p>
+</div>
 
 <h2 class="sec">Karte der Knoten</h2>
 <div class="panel">

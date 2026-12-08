@@ -19,6 +19,40 @@ class DataBasis
         return ['connected' => $c->count(), 'score' => $score, 'reference' => $c->count() - $score];
     }
 
+    /**
+     * Beobachtungsobjekte: alles, was der Kunde auswählen und beobachten kann (Sorten, Rohstoffe, Energieträger, Verkehrsträger) und die Messorte, die dahinter Daten liefern.
+     * Alle Zahlen kommen live aus Stammdaten und Konfiguration – nie als fester Text.
+     *
+     * @return array{selectable:int,items:list<array{0:string,1:int}>,places:int,places_items:list<array{0:string,1:int}>}
+     */
+    public function objects(): array
+    {
+        // Die Startseite ist öffentlich: fällt die Datenbank aus, bleibt die Zahl 0 statt eines Fehlers.
+        $safe = function (\Closure $f): int {
+            try {
+                return (int) $f();
+            } catch (\Throwable) {
+                return 0;
+            }
+        };
+        $items = [
+            ['Sorten', $safe(fn () => \App\Modules\FreshRadar\Models\Product::where('active', true)->count())],
+            ['Rohstoffe', count(config('commodities.items'))],
+            ['Energieträger', count(config('energyradar_methodik.carriers'))],
+            ['Verkehrsträger', count(config('logistics.modes'))],
+        ];
+        $places = [
+            ['Herkunftsregionen', $safe(fn () => \App\Modules\FreshRadar\Models\Region::distinct()->count('label'))],
+            ['Wetterorte Europa', count(config('wetter_europa.places'))],
+            ['Häfen', count(config('logistics.ports'))],
+            ['Pegel', collect(config('logistics.gauges'))->sum(fn ($g) => count($g))],
+            ['Autobahnen', count(config('logistics.roads'))],
+            ['Seewege-Engstellen', count(config('freshradar.sources.portwatch.chokepoints'))],
+        ];
+
+        return ['selectable' => array_sum(array_column($items, 1)), 'items' => $items, 'places' => array_sum(array_column($places, 1)), 'places_items' => $places];
+    }
+
     /** @return array{sources:list<array<string,mixed>>,connected:int,score:int,score_ok:int,reference:int,reference_ok:int,planned:int,problem:int} */
     public function summary(): array
     {

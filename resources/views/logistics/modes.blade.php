@@ -42,9 +42,9 @@
     @empty<tr><td colspan="4" class="note">Datenlücke – keine Verkehrsdaten abgerufen.</td></tr>@endforelse</tbody></table></div>
     <p class="note" style="margin:8px 0 0">Quelle: Die Autobahn GmbH des Bundes (offene Daten). Baustellen sind dauerhaft viele und zählen nicht in die Lage; bewertet werden Streckensperrungen und Verkehrsmeldungen.@if ($roads) Stand {{ $at(collect($roads)->max('fetched')) }}.@endif</p></div>
 
-<h2 class="sec">Straße – Kosten und Wetter</h2>
+<h2 class="sec">Treibstoff, Kosten und Wetter</h2>
 <div class="panel"><ul style="margin:0;padding-left:20px;line-height:1.7">
-    <li><strong>Diesel ({{ config("markets.markets.$market.name") }}):</strong> @if ($diesel){{ $fmt($diesel['value'], 0) }} €/1.000 l, {{ $pct($diesel['prev']) }} zur Vorwoche <span class="note">(EU Oil Bulletin, wöchentlich)</span>@else<span class="note">Datenlücke – für diesen Markt liegt kein aktueller Dieselpreis vor.</span>@endif</li>
+    <li><strong>Diesel ({{ config("markets.markets.$market.name") }}):</strong> @if ($diesel){{ $fmt($diesel['value'], 0) }} €/1.000 l, {{ $pct($diesel['prev']) }} zur Vorwoche <span class="note">(EU Oil Bulletin, wöchentlich; zählt bei Straße und Binnenschiff)</span>@else<span class="note">Datenlücke – für diesen Markt liegt kein aktueller Dieselpreis vor.</span>@endif</li>
     <li><strong>Amtliche Wetterwarnung im Markt:</strong> @if ($alarm === null)<span class="note">Datenlücke – keine Warndaten für diesen Markt.</span>@else{{ [0 => 'keine Warnung', 1 => 'gelb', 2 => 'orange (schwer)', 3 => 'rot (extrem)'][$alarm] }} <span class="note">(MeteoAlarm)</span>@endif</li></ul></div>
 
 <h2 class="sec">Schiene und Luft</h2>
