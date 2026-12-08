@@ -23,12 +23,13 @@ class WeeklyBriefing
     private const LEVEL = ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4];
 
     /** @return array{user:string,market:string,marketName:string,week:int,year:int,sections:list<array<string,mixed>>,sample:bool} */
-    public function forUser(User $u): array
+    public function forUser(User $u, ?array $radars = null): array
     {
+        $radars = $radars === null ? null : array_values(array_filter($radars, fn ($r) => $u->canSeeRadar($r)));
         $market = $u->marketKeys()[0] ?? config('markets.default', 'AT');
         Market::set($market);
         $sections = [];
-        foreach ($u->briefingRadars() as $radar) {   // nur die Bereiche, die der Kunde gewählt hat (und sehen darf)
+        foreach ($radars ?? $u->briefingRadars() as $radar) {   // nur die Bereiche, die der Kunde gewählt hat (und sehen darf)
             $sections[] = $this->section($radar, $market, $u);
         }
 

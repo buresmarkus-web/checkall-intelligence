@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Validator;
  */
 class BriefingCommand extends Command
 {
-    protected $signature = 'freshradar:briefing {--vorschau= : E-Mail-Adresse eines Benutzers: Briefing als HTML ausgeben} {--beispiel : Muster mit Platzhalterwerten als HTML ausgeben} {--beispiel-an= : Muster (Platzhalterwerte, als Beispieldarstellung gekennzeichnet) an diese Adresse senden}';
+    protected $signature = 'freshradar:briefing {--vorschau= : E-Mail-Adresse eines Benutzers: Briefing als HTML ausgeben} {--beispiel : Muster mit Platzhalterwerten als HTML ausgeben} {--jetzt= : E-Mail-Adresse eines Kontos: das echte Briefing mit aktuellen Daten sofort an dieses Konto senden (alle seine Radare, wenn keine gewählt sind)} {--beispiel-an= : Muster (Platzhalterwerte, als Beispieldarstellung gekennzeichnet) an diese Adresse senden}';
 
     protected $description = 'Sendet das Wochenbriefing an alle, die es wünschen (nur nach Freigabe)';
 
@@ -48,6 +48,30 @@ class BriefingCommand extends Command
 
             return self::SUCCESS;
         }
+        if ($mail = $this->option('jetzt')) {
+            $u = User::where('email', $mail)->where('active', true)->first();
+            if (! $u) {
+                $this->error('Kein aktives Konto mit dieser Adresse.');
+
+                return self::FAILURE;
+            }
+            $data = $b->forUser($u, $u->briefingRadars() ?: array_values(array_filter(['fresh', 'energy', 'commodity'], fn ($r) => $u->canSeeRadar($r))));   // nur für diesen einen Versand: ohne Auswahl alle freigeschalteten Radare
+            if ($data['sections'] === []) {
+                $this->error('Das Konto hat kein freigeschaltetes Radar.');
+
+                return self::FAILURE;
+            }
+            try {
+                Mail::to($u->email)->send(new BriefingMail($data));
+            } catch (\Throwable $e) {
+                $this->error('Versand fehlgeschlagen: '.class_basename($e));
+
+                return self::FAILURE;
+            }
+            $this->info('Briefing gesendet an '.$u->email.' (Bereiche: '.implode(', ', array_column($data['sections'], 'label')).')');
+
+            return self::SUCCESS;
+        }
         if ($mail = $this->option('vorschau')) {
             $u = User::where('email', $mail)->first();
             if (! $u) {
@@ -59,7 +83,7 @@ class BriefingCommand extends Command
 
             return self::SUCCESS;
         }
-        if (! config('freshradar.briefing.enabled')) {
+        if (! \App\Models\PlatformSetting::briefingEnabled()) {
             $this->warn('Wochenbriefing ist nicht freigegeben (FRESHRADAR_BRIEFING) – es wird nichts gesendet.');
 
             return self::SUCCESS;

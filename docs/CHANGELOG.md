@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Wochenbriefing: Versand eingeschaltet – 2026-12-09
+- **Freigabe des Auftraggebers (09.12.2026):** Versand an. Kunden bekommen das Briefing **nur, wenn sie es selbst aktivieren** (Seite „Alarme“, je Bereich); der Administrator kann es je Benutzer einstellen (Verwaltung → Benutzer).
+- **Admin → Plattform → Wochenbriefing:** Schalter Versand an/aus (Tabelle `platform_settings`, hat Vorrang vor der Vorgabe), Übersicht wer es bekommt, „Briefing an mich senden“.
+- **Wöchentlicher Versand:** Workflow `freshradar-briefing.yml` jeden Montag früh (06:23/07:23 Uhr AT) per SSH; manuell mit Adresse startbar, dann geht das echte Briefing mit aktuellen Daten nur an dieses Konto (`freshradar:briefing --jetzt=…`).
+
 ## Wetter Europa (Karte mit Meldungs-Pins) – 2026-12-09
 - Neue Seite „Wetter Europa“ (Kopfmenü, für alle Konten mit Radar): Temperatur und Niederschlag je Ort (38 Orte, Open-Meteo, heute/7/14 Tage, Farbskalen wie die bestehende Wetterkarte), dazu Pins für wichtige Meldungen in **gelb = Hinweis, orange = wichtig, rot = kritisch** und darunter die Liste mit Quelle und Stand. Ein-/ausblendbar.
 - Pins nur aus belegten Quellen: MeteoAlarm (Stufe gelb/orange/rot; Länder ohne Feed = „nicht abgedeckt“), GDACS (laufende Orange/Rot-Ereignisse), RASFF (ab 3 Schnellwarnungen in 30 Tagen), PortWatch (auffälliger Schiffsverkehr). Nachrichten mit Quellenbeleg (KI-Läufe, nur Bereiche des Kontos und nur bei eingeschalteter KI) stehen ohne Pin darunter. Fehlende Wetterdaten = Datenlücke.

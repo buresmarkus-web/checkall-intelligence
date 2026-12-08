@@ -1,0 +1,36 @@
+name: FreshRadar Wochenbriefing
+# Kein Cron beim Hoster: GitHub Actions ruft per SSH "php artisan freshradar:briefing" auf (jeden Montag früh).
+# Gesendet wird nur, wenn der Versand im Admin eingeschaltet ist und der Kunde das Briefing selbst aktiviert hat.
+on:
+  schedule:
+    - cron: '23 5 * * 1'   # Montag 05:23 UTC = 06:23 bzw. 07:23 Uhr in Österreich
+  workflow_dispatch:
+    inputs:
+      to:
+        description: 'Optional: E-Mail-Adresse eines Kontos – nur an dieses Konto das echte Briefing jetzt senden (leer = reguläres Briefing an alle, die es aktiviert haben)'
+        required: false
+        default: ''
+concurrency: freshradar-briefing
+env:
+  PHP: /usr/bin/php85
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - name: SSH vorbereiten
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Briefing senden
+        env:
+          TO: ${{ github.event.inputs.to }}
+        run: |
+          ARGS=""
+          if [ -n "$TO" ]; then
+            [[ "$TO" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "Ungültige Adresse"; exit 1; }
+            ARGS="--jetzt='$TO'"
+          fi
+          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:briefing $ARGS"

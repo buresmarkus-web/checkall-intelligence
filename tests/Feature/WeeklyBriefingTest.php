@@ -87,4 +87,38 @@ class WeeklyBriefingTest extends TestCase
         Mail::assertSent(BriefingMail::class, fn ($m) => $m->hasTo('muster@example.org') && $m->data['sample'] === true && str_starts_with($m->envelope()->subject, '[Muster]'));
         $this->artisan('freshradar:briefing', ['--beispiel-an' => 'kaputt'])->assertFailed();
     }
+
+    public function test_admin_switch_overrides_the_default_and_page_works(): void
+    {
+        config(['freshradar.briefing.enabled' => true]);
+        $this->assertTrue(\App\Models\PlatformSetting::briefingEnabled());
+        $this->actingAs(User::factory()->create());
+        $this->get('/admin/wochenbriefing')->assertOk()->assertSee('Versand eingeschaltet')->assertSee('Wer bekommt es?');
+        \Livewire\Livewire::test(\App\Filament\Pages\Wochenbriefing::class)->call('toggle');
+        $this->assertFalse(\App\Models\PlatformSetting::briefingEnabled());
+        Mail::fake();
+        User::factory()->create(['role' => 'user', 'radars' => ['energy'], 'briefing_radars' => ['energy']]);
+        $this->artisan('freshradar:briefing')->assertSuccessful();
+        Mail::assertNothingSent();
+    }
+
+    public function test_default_is_on_but_nobody_gets_it_without_their_own_choice(): void
+    {
+        Mail::fake();
+        config(['freshradar.briefing.enabled' => true]);
+        User::factory()->create(['role' => 'user', 'radars' => ['energy', 'commodity']]);   // nichts aktiviert
+        $this->artisan('freshradar:briefing')->assertSuccessful();
+        Mail::assertNothingSent();
+    }
+
+    public function test_send_now_goes_only_to_that_account_with_real_data_and_all_its_radars(): void
+    {
+        Mail::fake();
+        $u = User::factory()->create(['email' => 'mb@example.org', 'role' => 'user', 'radars' => ['energy', 'commodity']]);
+        EnergyScore::create(['market' => 'AT', 'carrier' => 'gas', 'calculated_at' => now(), 'methodology' => '1.2.0', 'level' => 'elevated', 'urgency' => 'high', 'result' => [], 'input' => []]);
+        $this->artisan('freshradar:briefing', ['--jetzt' => 'mb@example.org'])->assertSuccessful();
+        Mail::assertSent(BriefingMail::class, fn ($m) => $m->hasTo('mb@example.org') && $m->data['sample'] === false && array_column($m->data['sections'], 'radar') === ['energy', 'commodity']);
+        Mail::assertSent(BriefingMail::class, 1);
+        $this->artisan('freshradar:briefing', ['--jetzt' => 'gibt-es-nicht@example.org'])->assertFailed();
+    }
 }

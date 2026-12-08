@@ -20,8 +20,8 @@ return [
         // Antworten auf Mails der Plattform gehen an diese Adresse. Ohne Angabe gilt das Anfrage-Postfach.
         'contact' => env('FRESHRADAR_CONTACT_MAIL'),
     ],
-    // Wochenbriefing: der Versand bleibt AUS, bis der Auftraggeber das Muster freigegeben hat (FRESHRADAR_BRIEFING=true in der .env des Servers).
-    'briefing' => ['enabled' => (bool) env('FRESHRADAR_BRIEFING', false)],
+    // Wochenbriefing: Vorgabe AN (Freigabe des Auftraggebers vom 09.12.2026); der Schalter im Admin (Wochenbriefing) hat Vorrang. Kunden müssen es selbst aktivieren.
+    'briefing' => ['enabled' => (bool) env('FRESHRADAR_BRIEFING', true)],
     'cron' => ['token' => env('FRESHRADAR_CRON_TOKEN'), 'budget_seconds' => 20],
 
     // API-Zugänge Dritter. Eintragen im Admin (Datenquellen → Zugang eintragen); 'config' = Rückfall aus der .env.
