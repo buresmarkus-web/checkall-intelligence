@@ -5,6 +5,8 @@ namespace App\Filament\Resources\AccessRequests\Pages;
 use App\Filament\Resources\AccessRequests\AccessRequestResource;
 use App\Mail\SimpleMail;
 use Filament\Actions\Action;
+use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Database\Eloquent\Builder;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Support\Facades\Mail;
@@ -12,6 +14,22 @@ use Illuminate\Support\Facades\Mail;
 class ListAccessRequests extends ListRecords
 {
     protected static string $resource = AccessRequestResource::class;
+
+    /** Offen (neue Anfragen) ist Standard; freigeschaltete Personen findet man unter „Benutzer“, abgelehnte unter „Bearbeitet“. */
+    public function getTabs(): array
+    {
+        return [
+            'offen' => Tab::make('Offen')->modifyQueryUsing(fn (Builder $query) => $query->where('status', 'new'))
+                ->badge(\App\Models\AccessRequest::where('status', 'new')->count() ?: null),
+            'bearbeitet' => Tab::make('Bearbeitet')->modifyQueryUsing(fn (Builder $query) => $query->where('status', '!=', 'new')),
+            'alle' => Tab::make('Alle'),
+        ];
+    }
+
+    public function getDefaultActiveTab(): string|int|null
+    {
+        return 'offen';
+    }
 
     protected function getHeaderActions(): array
     {

@@ -93,7 +93,7 @@ class MailSetupTest extends TestCase
         Livewire::test(ListAccessRequests::class)->callTableAction('approve', $r, ['role' => 'user', 'radars' => ['fresh'], 'markets' => ['AT']]);
         Mail::assertSent(SimpleMail::class, 1);
 
-        Livewire::test(ListAccessRequests::class)->callTableAction('resend', $r->fresh())->assertHasNoTableActionErrors();
+        Livewire::test(ListAccessRequests::class)->set('activeTab', 'bearbeitet')->callTableAction('resend', $r->fresh())->assertHasNoTableActionErrors();
         Mail::assertSent(SimpleMail::class, 2);
         Mail::assertSent(SimpleMail::class, fn ($m) => $m->hasTo('eva@example.org') && str_contains($m->mailSubject, 'neuer Link') && str_contains((string) $m->actionUrl, 'einladung=1'));
     }
@@ -142,5 +142,29 @@ class MailSetupTest extends TestCase
 
         config(['mail.default' => 'log']);
         $this->artisan('freshradar:testmail', ['to' => 'mb@example.org'])->assertFailed();
+    }
+
+    public function test_approved_requests_leave_the_open_tab_and_deleting_the_user_removes_everything_about_them(): void
+    {
+        Mail::fake();
+        $this->actingAs(User::factory()->create());
+        $r = AccessRequest::create(['name' => 'Eva Muster', 'email' => 'eva@example.org', 'company' => 'Muster GmbH', 'consent_at' => now(), 'status' => 'new']);
+        $other = AccessRequest::create(['name' => 'Offen Person', 'email' => 'offen@example.org', 'consent_at' => now(), 'status' => 'new']);
+
+        Livewire::test(ListAccessRequests::class)->callTableAction('approve', $r, ['role' => 'user', 'radars' => ['fresh'], 'markets' => ['AT']]);
+        $user = User::where('email', 'eva@example.org')->first();
+
+        Livewire::test(ListAccessRequests::class)->assertSet('activeTab', 'offen')->assertCanSeeTableRecords([$other])->assertCanNotSeeTableRecords([$r->fresh()]);
+        Livewire::test(ListAccessRequests::class)->set('activeTab', 'bearbeitet')->assertCanSeeTableRecords([$r->fresh()]);
+
+        \App\Modules\FreshRadar\Models\Action::create(['user_id' => $user->id, 'product_key' => 'apfel', 'title' => 'Geheim', 'status' => 'open', 'shared' => true]);
+        $this->assertSame(1, \Illuminate\Support\Facades\DB::table('password_reset_tokens')->where('email', 'eva@example.org')->count());   // Einladungs-Link aus der Freischaltung
+
+        $user->delete();
+
+        $this->assertSame(0, AccessRequest::where('email', 'eva@example.org')->count());      // auch die Anfrage mit Name, Firma, Interesse
+        $this->assertSame(0, \Illuminate\Support\Facades\DB::table('password_reset_tokens')->where('email', 'eva@example.org')->count());
+        $this->assertSame(0, \App\Modules\FreshRadar\Models\Action::where('user_id', $user->id)->count());
+        $this->assertSame(1, AccessRequest::where('email', 'offen@example.org')->count());   // andere Anfragen bleiben
     }
 }

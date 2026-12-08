@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Zugangsanfragen: Reiter, vollständiges Löschen von Benutzern – 2026-12-09
+- Admin → Zugangsanfragen hat die Reiter **Offen** (Standard, nur neue Anfragen), **Bearbeitet** (freigeschaltet/abgelehnt) und **Alle**. Wer freigeschaltet ist, verschwindet aus „Offen“ und steht unter „Benutzer“.
+- **Benutzer löschen = alles weg:** Konto, Maßnahmen, Merkliste, die zugehörige Zugangsanfrage (Name, Firma, E-Mail, Interesse), offene Passwort-/Einladungs-Links und Sitzungen. Das Bestätigungsfenster nennt das. Vorher blieb die Anfrage mit den persönlichen Angaben zurück.
+- Neu: Testmail-Befehl und Workflow „FreshRadar Testmail“ (manuell, Empfänger frei wählbar); der Deploy zeigt je Mail-Secret nur „gesetzt“ oder „leer“ (nie den Wert).
+
 ## Mailversand einrichten – 2026-12-09
 - **Mail-Zugang über GitHub-Secrets:** Der Deploy übernimmt `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `FRESHRADAR_REQUEST_MAIL` (optional `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_FROM_NAME`) in die `.env` des Servers – über die Standardeingabe, nur erlaubte Namen, keine Ausgabe der Werte (`freshradar:env-set`). Ohne Secrets bleibt alles wie bisher.
 - **Admin → Zugangsanfragen:** „Testmail senden“ (zeigt sofort, ob der Versand klappt, ohne Zugangsdaten in Fehlermeldungen) und „Einladung erneut senden“ (neuer Link, ältere Links werden ungültig).

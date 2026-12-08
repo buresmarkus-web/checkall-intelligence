@@ -28,6 +28,21 @@ class User extends Authenticatable implements FilamentUser
         return $this->isAdmin();
     }
 
+    /**
+     * Beim Löschen bleibt nichts zurück: Zugangsanfragen dieser Person (Name, Firma, E-Mail, Interesse), offene Passwort- und Einladungs-Links
+     * und laufende Sitzungen werden mitgelöscht. Maßnahmen und Merkliste entfernt die Datenbank über die Verknüpfung.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (self $user) {
+            \App\Models\AccessRequest::where('user_id', $user->id)->orWhere('email', mb_strtolower($user->email))->delete();
+            \Illuminate\Support\Facades\DB::table(config('auth.passwords.users.table', 'password_reset_tokens'))->where('email', $user->email)->delete();
+            \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
+            \App\Modules\FreshRadar\Models\Action::where('user_id', $user->id)->delete();
+            \App\Modules\FreshRadar\Models\Watch::where('user_id', $user->id)->delete();
+        });
+    }
+
     /** Passwort-Zurücksetzen-Mail (deutsch, einfacher Text) statt der Standard-Benachrichtigung. */
     public function sendPasswordResetNotification($token): void
     {

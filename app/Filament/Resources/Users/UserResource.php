@@ -104,6 +104,8 @@ class UserResource extends Resource
                         Notification::make()->success()->title("$n Maßnahme(n) gelöscht")->send();
                     }),
                 DeleteAction::make()->hidden(fn (User $record) => $record->id === auth()->id())
+                    ->modalHeading(fn (User $record) => $record->name.' endgültig löschen?')
+                    ->modalDescription('Das Konto wird vollständig entfernt: Maßnahmen, Merkliste, die zugehörige Zugangsanfrage (Name, Firma, E-Mail, Interesse), offene Links und Sitzungen. Das lässt sich nicht rückgängig machen.')
                     ->before(function (DeleteAction $action, User $record) {
                         // Der letzte aktive Administrator darf nie verloren gehen.
                         if ($record->isAdmin() && User::where('role', 'admin')->where('active', true)->count() <= 1) {
