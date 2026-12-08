@@ -2,6 +2,9 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Abgelehnte Zugangsanfragen werden automatisch gelöscht – 2026-12-09
+- Abgelehnte Anfragen (Name, Firma, E-Mail, Interesse) werden **90 Tage nach der Bearbeitung** automatisch gelöscht (`Housekeeping`, läuft bei jeder Berechnung; ohne Bearbeitungsdatum zählt der Eingang). Freigeschaltete und offene Anfragen bleiben unberührt; im Protokoll steht nur die Anzahl. Das Ablehnen-Fenster im Admin nennt die Frist.
+
 ## Qualitätsprüfung der Kundenseiten für AT/DE/CH – 2026-12-09
 - Alle Kundenseiten wurden je Markt mit echten Daten aufgerufen und nach Resten der österreichischen Sicht durchsucht. Behoben: (1) **Sortennamen** erschienen in Maßnahmen-Auswahl und KI-Seite in österreichischer Form (Fehler: `pluck()` lädt die Marktnamen nicht) → `Product::displayNames()`. (2) **Seite Markt**: sprach von „Österreichs Einfuhren“, „AT-Ernte“ und „RollAMA“ → je Markt (Deutschland/Schweiz, Eurostat bzw. Zollverwaltung). (3) **Saison** zeigte in DE/CH österreichische Monate auch für Sorten ohne heimischen Anbau → nur noch wo Anbau hinterlegt ist, Hinweis „vorerst wie in Österreich angenommen“. (4) **Wetterkarte** listete in DE/CH österreichische Regionen → nur Regionen, die für den Markt eine Rolle spielen (heimischer Anbau, Importherkunft, Ausweichregionen).
 - **Neu: Kundenseite „So wird bewertet“** (Fußzeile und Datengrundlage): Lage 0–100 mit Stufen, Anfälligkeit, Wichtigkeit, Handlung (Matrix), welche Signale zählen (mit Höchstpunkten), Regeln (Datenlücke statt Ersatzwert, fallende Preise = Einkaufschance, KI rechnet nicht mit, Nachvollziehbarkeit), Märkte. Werte kommen live aus der Methodik-Konfiguration; keine Quellennamen.

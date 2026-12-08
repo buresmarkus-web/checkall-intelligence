@@ -3,6 +3,7 @@
 namespace App\Modules\FreshRadar\Console;
 
 use App\Modules\FreshRadar\Risk\ScoreRunner;
+use App\Modules\FreshRadar\Services\Housekeeping;
 use Illuminate\Console\Command;
 
 class ScoreCommand extends Command
@@ -11,9 +12,10 @@ class ScoreCommand extends Command
 
     protected $description = 'FreshRadar: Lage und Wichtigkeit aller Sorten aus den aktuellen Beobachtungen berechnen (Methodik aus config/freshradar_methodik.php)';
 
-    public function handle(ScoreRunner $runner): int
+    public function handle(ScoreRunner $runner, Housekeeping $housekeeping): int
     {
         $n = $runner->run();
+        $housekeeping->run();   // z. B. abgelehnte Zugangsanfragen nach 90 Tagen löschen
         $this->info("$n Sorten berechnet (Methodik ".config('freshradar_methodik.version').')');
 
         return $n > 0 ? self::SUCCESS : self::FAILURE;

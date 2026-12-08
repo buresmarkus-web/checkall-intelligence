@@ -85,6 +85,12 @@ Grundstruktur wie FreshRadar, damit Anwender nichts Neues lernen und der Code wi
 
 **Dinge, die ich bewusst nicht in den Score nehme (am Anfang):** CO₂ (keine freie Tagesquelle), Kohle/Atom/Uran (nur Kontext, monatliche Daten), alles mit nur monatlichen Werten – zuerst beobachten, dann mit neuer Methodik-Version aufnehmen (gleiches Vorgehen wie beim Diesel).
 
+## 5a. Ländersicht oder Europa? (Entscheidung 09.12.2026: beides, Ländersicht als Hauptsicht)
+Energie ist **national bepreist, aber europaweit verbunden**. Deshalb zwei Ebenen:
+- **Ländersicht (Hauptsicht, wie bei Obst & Gemüse):** eigene Preiszone und eigener Erzeugungsmix je Markt. Gemessen am 07./08.12.2026 (Energy-Charts): Strompreis Wochenschnitt AT 363, DE-LU 331, CH 300 €/MWh (Zonen AT, DE-LU, CH). Mix: **AT** Wasserkraft, Gas, Biomasse, Wind/Solar; **DE** Braun- und Steinkohle, Gas, Wind (21,5 GW onshore) – Last 77 GW; **CH** **Atom (3,0 GW)** und Wasserkraft – Atom ist hier eine heimische Quelle, kein bloßer Kontext. Wichtigkeit der Energieträger und Anfälligkeit sind je Markt unterschiedlich und stehen im Marktprofil.
+- **Europaebene (gemeinsamer Kontext):** Gasspeicher EU, Brent, Kohle/Gas/Uran-Weltmarktpreise, EU-CO₂-Preis, Stromflüsse zwischen den Ländern (Importabhängigkeit), Seewege für Öl/LNG, Ereignisse. Diese Daten werden einmal geholt und in allen Märkten gezeigt.
+- Technisch: gleiche Bausteine wie FreshRadar (Marktprofil mit `power.zone`, Markt je Beobachtung, Berechnung je Markt, Umschalter AT | DE | CH).
+
 ## 6. Bauplan in Schritten
 
 1. **Schritt 1 (ohne Anmeldung):** Energy-Charts-Abruf (Preis, Erzeugung, Last, Import), FRED (Brent täglich; Gas/Kohle/Uran monatlich als Kontext), Eurostat-Importherkunft. Eigenes Modul `app/Modules/EnergyRadar`, Eintrag in der Radar-Registry auf „Beta“, Freischaltung nur über die neue Radar-Auswahl je Benutzer (zuerst nur Sie).

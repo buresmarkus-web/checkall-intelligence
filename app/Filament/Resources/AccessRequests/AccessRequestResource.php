@@ -89,7 +89,7 @@ class AccessRequestResource extends Resource
                     ->action(fn (AccessRequest $record) => static::sendInvitation(User::findOrFail($record->user_id))),
                 Action::make('reject')->label('Ablehnen')->icon('heroicon-o-x-circle')->color('danger')
                     ->visible(fn (AccessRequest $r) => $r->status === 'new')
-                    ->modalHeading('Anfrage ablehnen')->modalDescription('Es wird keine E-Mail gesendet. Der Grund bleibt nur intern.')
+                    ->modalHeading('Anfrage ablehnen')->modalDescription('Es wird keine E-Mail gesendet. Der Grund bleibt nur intern. Abgelehnte Anfragen werden nach '.\App\Modules\FreshRadar\Services\Housekeeping::REJECTED_DAYS.' Tagen automatisch gelöscht.')
                     ->schema([Textarea::make('note')->label('Interne Notiz (optional)')->maxLength(500)])
                     ->action(function (AccessRequest $record, array $data) {
                         $record->update(['status' => 'rejected', 'note' => $data['note'] ?? null, 'handled_by' => auth()->id(), 'handled_at' => now()]);

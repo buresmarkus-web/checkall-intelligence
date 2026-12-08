@@ -167,4 +167,33 @@ class MailSetupTest extends TestCase
         $this->assertSame(0, \App\Modules\FreshRadar\Models\Action::where('user_id', $user->id)->count());
         $this->assertSame(1, AccessRequest::where('email', 'offen@example.org')->count());   // andere Anfragen bleiben
     }
+
+    public function test_rejected_requests_are_deleted_after_90_days_but_nothing_else(): void
+    {
+        $mk = fn (string $mail, string $status, $handled, $created = null) => AccessRequest::create(['name' => $mail, 'email' => $mail, 'consent_at' => now(), 'status' => $status, 'handled_at' => $handled, 'created_at' => $created ?? now()->subDays(200)]);
+        $old = $mk('alt@example.org', 'rejected', now()->subDays(91));
+        $fresh = $mk('neu@example.org', 'rejected', now()->subDays(89));
+        $noDate = $mk('ohne-datum@example.org', 'rejected', null, now()->subDays(95));
+        $approved = $mk('ok@example.org', 'approved', now()->subDays(300));
+        $open = $mk('offen@example.org', 'new', null, now()->subDays(300));
+
+        $r = app(\App\Modules\FreshRadar\Services\Housekeeping::class)->run();
+
+        $this->assertSame(2, $r['rejected_requests']);
+        $this->assertNull(AccessRequest::find($old->id));
+        $this->assertNull(AccessRequest::find($noDate->id));              // ohne Bearbeitungsdatum zählt der Eingang
+        $this->assertNotNull(AccessRequest::find($fresh->id));
+        $this->assertNotNull(AccessRequest::find($approved->id));         // freigeschaltete und offene bleiben
+        $this->assertNotNull(AccessRequest::find($open->id));
+    }
+
+    public function test_housekeeping_runs_with_every_calculation(): void
+    {
+        app(\App\Modules\FreshRadar\Services\StammdatenImporter::class)->import();
+        AccessRequest::create(['name' => 'x', 'email' => 'x@example.org', 'consent_at' => now(), 'status' => 'rejected', 'handled_at' => now()->subDays(120)]);
+
+        $this->artisan('freshradar:berechnen')->assertSuccessful();
+
+        $this->assertSame(0, AccessRequest::where('email', 'x@example.org')->count());
+    }
 }
