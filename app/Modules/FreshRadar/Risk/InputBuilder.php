@@ -44,8 +44,8 @@ class InputBuilder
         $power = $this->latest($ps['source'], 'power_ahead_avg', $ps['subject'], true);
         $power7 = $this->latest($ps['source'], 'power_7d_avg', $ps['subject'], true);
         $diesel = $this->dieselInput();
-        $imports = Observation::where('source_key', 'comext_imports')->where('market', $this->market)->where('metric', 'import_value_eur')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
-        $importGaps = Observation::where('source_key', 'comext_imports')->where('market', $this->market)->where('metric', 'import_value_eur')->where('status', 'gap')->get()->keyBy('subject_key');
+        $imports = Observation::where('source_key', $this->profile['imports_source'])->where('market', $this->market)->where('metric', 'import_value_eur')->where('status', 'ok')->orderByDesc('period')->get()->groupBy('subject_key');
+        $importGaps = Observation::where('source_key', $this->profile['imports_source'])->where('market', $this->market)->where('metric', 'import_value_eur')->where('status', 'gap')->get()->keyBy('subject_key');
         $crops = Observation::where('source_key', 'apro_crops')->where('market', $this->market)->get()->groupBy('subject_key');
         $met = Observation::where('source_key', 'met_norway')->get()->keyBy('subject_key');
         $rasff = Observation::where('source_key', 'rasff')->where('status', 'ok')->get()->keyBy('subject_key');
@@ -217,7 +217,7 @@ class InputBuilder
         }
         $months = $imports[$hs] ?? null;
         if ($months === null || $months->isEmpty()) {
-            return ['gap' => $gaps[$hs]->gap_reason ?? ($this->profile['comext_reporter'] === null ? ($this->profile['unavailable']['imports'] ?? 'keine Importstatistik für diesen Markt') : 'keine Importdaten abgerufen')];
+            return ['gap' => $gaps[$hs]->gap_reason ?? ($this->profile['imports_source'] === null ? 'keine Importstatistik für diesen Markt' : 'keine Importdaten abgerufen')];
         }
         $c = $this->cfg['import'];
         $counts = $months->take(12)->map(fn ($o) => (int) ($o->payload['partner_count'] ?? 0))->sort()->values();

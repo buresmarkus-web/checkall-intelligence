@@ -100,7 +100,7 @@ class MarketTest extends TestCase
         $this->assertStringNotContainsString('Brenner', $km('CH'));
     }
 
-    public function test_swiss_market_says_why_import_and_diesel_data_are_missing(): void
+    public function test_swiss_market_says_why_diesel_is_missing_and_imports_are_a_gap_until_retrieved(): void
     {
         $this->scores();
         Market::set('CH');
@@ -108,7 +108,7 @@ class MarketTest extends TestCase
         $import = collect($r['dimensions'])->firstWhere('key', 'import');
 
         $this->assertNull($import['score']);
-        $this->assertStringContainsString('Schweizer Zollstatistik', $import['text']);
+        $this->assertStringContainsString('keine Importdaten abgerufen', $import['text']);   // Schweizer Zollstatistik ist angebunden, hier noch nicht abgerufen
         $this->assertStringContainsString('Dieselpreis für die Schweiz', json_encode($r['dimensions'], JSON_UNESCAPED_UNICODE));
     }
 

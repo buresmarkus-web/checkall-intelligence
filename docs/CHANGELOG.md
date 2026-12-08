@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Schweiz: Importstatistik angebunden – 2026-12-09
+- Neue Quelle **Schweizer Zollverwaltung (BAZG), Importe nach Tarifnummer und Herkunftsland** (offene Daten, opendata.swiss, keine Anmeldung): Die ca. 600 MB große Datei wird als Datenstrom gelesen und nach Kapitel 08 abgebrochen (Obst und Gemüse liegen in den ersten ca. 28 MB, Abruf ca. 5 Sekunden, kleiner Speicherbedarf). Werte in EUR, Herkunftsländer als Partner, Monate der letzten 26 Monate – gleiche Ablage wie bei Eurostat Comext, daher gleiche Rechenwege (Herkunftskonzentration, Marktgewicht). Unveränderte Datei (gleiche ETag) wird nicht erneut geladen.
+- Sicherheitsprüfungen: Fehlt eine Pflichtspalte, ist es keine ZIP-Datei oder endet die Datei vor Kapitel 09, meldet der Abruf einen Fehler statt zu raten. Nichts gemeldet = Datenlücke, nie 0.
+- Wirkung: Im Markt Schweiz entfällt die Datenlücke bei „Importabhängigkeit“; Sorten sind dadurch nicht mehr nur wegen fehlender Importdaten „Unklar“. Weiter offen für die Schweiz: Erntemengen und Diesel.
+
 ## Zugangsanfragen: Reiter, vollständiges Löschen von Benutzern – 2026-12-09
 - Admin → Zugangsanfragen hat die Reiter **Offen** (Standard, nur neue Anfragen), **Bearbeitet** (freigeschaltet/abgelehnt) und **Alle**. Wer freigeschaltet ist, verschwindet aus „Offen“ und steht unter „Benutzer“.
 - **Benutzer löschen = alles weg:** Konto, Maßnahmen, Merkliste, die zugehörige Zugangsanfrage (Name, Firma, E-Mail, Interesse), offene Passwort-/Einladungs-Links und Sitzungen. Das Bestätigungsfenster nennt das. Vorher blieb die Anfrage mit den persönlichen Angaben zurück.

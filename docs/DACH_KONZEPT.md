@@ -42,3 +42,6 @@ Ziel: Jedes Radar ist für Österreich, Deutschland und die Schweiz nutzbar. Heu
 2. EnergyRadar von Anfang an marktfähig bauen (Energy-Charts hat einen Länderparameter).
 3. FreshRadar für Deutschland.
 4. Schweiz.
+
+## Stand 09.12.2026
+- Schweiz: Importstatistik über die Zollverwaltung (BAZG) angebunden (`SwissImportsCollector`). Offen: Erntemengen, Diesel, Großhandel, heimischer Anbau (DE/CH).

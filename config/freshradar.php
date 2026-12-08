@@ -290,6 +290,17 @@ return [
             'license' => 'IMF-Daten über FRED (Quellenangabe nötig); Nutzungsbedingungen vor dem kommerziellen Betrieb prüfen.',
             'collector' => \App\Modules\FreshRadar\Collectors\BananaPriceCollector::class,
         ],
+        'ch_imports' => [
+            'name' => 'Schweizer Zollverwaltung (BAZG) – Importe',
+            'provider' => 'Bundesamt für Zoll und Grenzsicherheit (BAZG), Schweiz',
+            'role' => 'score',
+            'cadence_minutes' => 1440,
+            'max_age_minutes' => 64800,   // Monatsdaten, Veröffentlichung mit Verzug: bis 45 Tage
+            'website' => 'https://www.bazg.admin.ch/de/schweizerische-aussenhandelsstatistik-datenbank-opendata',
+            'url' => 'https://ocean.nivel.bazg.admin.ch/open-data-reports/TN8_IMP_de/TN8_IMP_de.zip',
+            'license' => 'Offene Behördendaten (opendata.swiss); Nutzungsbedingungen der Schweizer Behördendaten (Quellenangabe) vor dem kommerziellen Betrieb prüfen.',
+            'collector' => \App\Modules\FreshRadar\Collectors\SwissImportsCollector::class,
+        ],
         'energy_charts' => [
             'name' => 'Energy-Charts – Strompreis Day-Ahead (DE, CH)',
             'provider' => 'Fraunhofer ISE (Daten: Bundesnetzagentur | SMARD.de)',
