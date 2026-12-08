@@ -72,7 +72,8 @@ class CommodityImportsCollector implements Collector
                         $rows[] = $base + ['period' => 'none', 'value' => null, 'status' => 'gap', 'gap_reason' => 'keine Importe für diesen Warencode gemeldet'];
                     } else {
                         arsort($partners);
-                        $rows[] = $base + ['period' => array_key_last($byMonth), 'value' => round($total, 0),
+                        // Gesamtwert in Mio. Euro: Das Feld „value“ fasst nur Zahlen bis knapp 10 Milliarden (Deutschland importiert allein Gold für über 10 Mrd. €/Jahr). Die Anteile je Land stehen in Euro im payload.
+                        $rows[] = $base + ['period' => array_key_last($byMonth), 'value' => round($total / 1e6, 3),
                             'payload' => ['partners' => array_map(fn ($v) => round($v, 0), $partners), 'months' => count($byMonth), 'from' => array_key_first($byMonth)]];
                     }
                     $ok++;

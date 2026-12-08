@@ -229,6 +229,8 @@ class CommodityRadarTest extends TestCase
         $cu = Observation::where(['source_key' => 'comext_commodities', 'market' => 'AT', 'subject_key' => '7403'])->first();
         $this->assertSame('ok', $cu->status);
         $this->assertSame(12, $cu->payload['months']);                    // nur die letzten 12 Monate
+        $this->assertEqualsWithDelta(0.0012, $cu->value, 0.0006);          // Gesamtwert in Mio. € (12 × 100 € = 1.200 €, Sammelcode zählt nicht)
+        $this->assertLessThan(1000000, $cu->value);                        // passt sicher in die Spalte
         $this->assertEqualsWithDelta(120.0, $cu->payload['partners']['PL'] ?? 0, 0.1);   // 12 Monate × 10
         $this->assertArrayNotHasKey('QV', $cu->payload['partners']);     // Sammelcode zählt nicht
         $this->assertSame('DE', array_key_first($cu->payload['partners']));
