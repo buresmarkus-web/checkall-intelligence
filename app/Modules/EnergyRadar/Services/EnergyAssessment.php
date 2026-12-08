@@ -32,7 +32,7 @@ class EnergyAssessment
         $carriers = [];
         $opps = [];
         foreach ($inputs as $key => $in) {
-            $carriers[$key] = $engine->assess($key, $in, $market);
+            $carriers[$key] = $engine->assess($key, $in, $market) + ['input' => $in];
             foreach ($carriers[$key]['opportunities'] as $t) {
                 $opps[] = ['carrier' => $carriers[$key]['name'], 'text' => $t];
             }

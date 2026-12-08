@@ -168,4 +168,54 @@ class EnergyRadarTest extends TestCase
         $this->actingAs(User::factory()->member()->create(['radars' => ['fresh', 'energy']]));
         $this->get('/app')->assertOk()->assertSee('Energie')->assertSee(route('energy.today'), false);
     }
+
+    public function test_scores_are_stored_per_market_with_their_inputs_and_compared_with_yesterday(): void
+    {
+        $this->fakeApis();
+        app(CollectorRunner::class)->run('energy_power');
+        app(CollectorRunner::class)->run('fred_energy');
+        $runner = app(\App\Modules\EnergyRadar\Services\EnergyScoreRunner::class);
+
+        $this->assertSame(9, $runner->run());   // 3 Märkte × 3 Energieträger
+        $row = \App\Modules\EnergyRadar\Models\EnergyScore::where(['market' => 'AT', 'carrier' => 'strom'])->first();
+        $this->assertSame('1.0.0', $row->methodology);
+        $this->assertArrayHasKey('week_pct', $row->input);
+        $this->assertArrayNotHasKey('input', $row->result);
+        $this->assertNotEmpty($row->result['dimensions']);
+
+        // Vergleichsstand: gestern war Strom AT „Kritisch“, jetzt nicht → „Besser“.
+        \App\Modules\EnergyRadar\Models\EnergyScore::query()->update(['calculated_at' => now()->subHours(26)]);
+        \App\Modules\EnergyRadar\Models\EnergyScore::where(['market' => 'AT', 'carrier' => 'strom'])->update(['level' => 'critical', 'urgency' => 'now']);
+        $runner->run();
+        $t = app(\App\Modules\EnergyRadar\Services\EnergyTrend::class)->changes('AT', ['strom' => 'Strom', 'gas' => 'Erdgas', 'oel' => 'Öl & Treibstoffe']);
+        $this->assertNotNull($t['ref']);
+        $this->assertSame('better', collect($t['changes'])->firstWhere('carrier', 'strom')['kind']);
+
+        $this->actingAs(User::factory()->member()->create(['radars' => ['energy']]));
+        $this->get('/app/energie')->assertOk()->assertSee('Was ist neu seit gestern')->assertSee('Besser');
+    }
+
+    public function test_trend_without_reference_says_so_and_invents_no_change(): void
+    {
+        $this->fakeApis();
+        app(CollectorRunner::class)->run('energy_power');
+        app(\App\Modules\EnergyRadar\Services\EnergyScoreRunner::class)->run();
+        $this->actingAs(User::factory()->member()->create(['radars' => ['energy']]));
+        $this->get('/app/energie')->assertOk()->assertSee('Noch kein Vergleichsstand');
+    }
+
+    public function test_old_runs_are_thinned_to_one_per_day(): void
+    {
+        $this->fakeApis();
+        app(CollectorRunner::class)->run('energy_power');
+        $runner = app(\App\Modules\EnergyRadar\Services\EnergyScoreRunner::class);
+        $runner->run();
+        $first = \App\Modules\EnergyRadar\Models\EnergyScore::first();
+        foreach ([20, 20] as $i => $days) {   // zwei Läufe am selben alten Tag
+            \App\Modules\EnergyRadar\Models\EnergyScore::create(['market' => 'AT', 'carrier' => 'strom', 'calculated_at' => now()->subDays($days)->setTime(8 + $i, 0), 'methodology' => '1.0.0', 'level' => 'stable', 'urgency' => 'normal', 'result' => [], 'input' => []]);
+        }
+        $runner->run();
+
+        $this->assertSame(1, \App\Modules\EnergyRadar\Models\EnergyScore::where('calculated_at', '<', now()->subDays(15))->count());
+    }
 }

@@ -12,6 +12,21 @@
 <div class="en-cards">@foreach ($lage['carriers'] as $r)@include('energy.partials.lage-card', ['r' => $r])@endforeach</div>
 <p class="note" style="margin-top:8px">Methodik {{ $lage['version'] }} · <a href="{{ route('energy.explain') }}" style="color:var(--accent)">So wird bewertet</a> · Wasserkraft, Wind, Photovoltaik, Biomasse, Kohle, Atom und CO₂ werden noch nicht bewertet, sondern nur gemessen.</p>
 
+<h2 class="sec">Was ist neu seit gestern?</h2>
+@php
+    $kind = ['worse' => ['Schlechter', '#C0261E'], 'urgency' => ['Handlung geändert', '#C93400'], 'data' => ['Datenlage geändert', '#6E6E73'], 'better' => ['Besser', '#248A3D']];
+@endphp
+<div class="panel">
+    @if (! $trend['ref'])
+        <span class="note">Noch kein Vergleichsstand. Die Änderungen erscheinen, sobald es eine Berechnung gibt, die mindestens 20 Stunden zurückliegt.</span>
+    @elseif ($trend['changes'] === [])
+        Kein Energieträger hat Stufe oder Handlung gewechselt <span class="note">(verglichen mit {{ $trend['ref']->timezone('Europe/Vienna')->format('d.m.Y H:i') }})</span>.
+    @else
+        <ul style="margin:0;padding-left:20px">@foreach ($trend['changes'] as $c)<li><strong>{{ $c['name'] }}:</strong> <span class="chip" style="background:{{ $kind[$c['kind']][1] }}18;color:{{ $kind[$c['kind']][1] }}">{{ $kind[$c['kind']][0] }}</span> {{ $c['text'] }}</li>@endforeach</ul>
+        <p class="note" style="margin-bottom:0">Verglichen mit {{ $trend['ref']->timezone('Europe/Vienna')->format('d.m.Y H:i') }}.</p>
+    @endif
+</div>
+
 @if ($lage['opportunities'])
 <h2 class="sec">Einkaufschancen</h2>
 <div class="panel"><ul style="margin:0;padding-left:20px">@foreach ($lage['opportunities'] as $o)<li><strong>{{ $o['carrier'] }}:</strong> {{ $o['text'] }}</li>@endforeach</ul>

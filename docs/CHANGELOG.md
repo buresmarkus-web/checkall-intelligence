@@ -195,7 +195,11 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 - Daten: Collector GDACS, MeteoAlarm, Wechselkurse, Strompreis, Comext-Importe, HICP-Preisindex, Erntemenge (Eurostat). Stammdaten: 60 Sorten, Regionen, Länder.
 - Abruf per GitHub Actions (stündlich, nur fällige Quellen), Berechnung danach.
 
-## Unveröffentlicht – EnergyRadar Schritt 2: Methodik 1.0.0 (Lagebewertung)
+## Unveröffentlicht – EnergyRadar: Lage speichern und „was ist neu seit gestern“
+- Neue Tabelle `energy_scores`: Lage, Handlung und Eingabewerte je Markt und Energieträger, komprimiert gespeichert; wird mit jedem `freshradar:berechnen` (stündlich nach dem Abruf) geschrieben. Aufbewahrung: 14 Tage alle Läufe, danach der letzte Lauf je Tag bis 400 Tage. Ein Fehler im EnergyRadar stoppt die FreshRadar-Berechnung nicht.
+- „Heute“: Abschnitt „Was ist neu seit gestern?“ (Stufe/Handlung/Datenlage geändert) – Vergleich mit der Berechnung, die mindestens 20 Stunden zurückliegt; ohne Vergleichsstand steht das so da.
+
+## EnergyRadar Schritt 2: Methodik 1.0.0 (Lagebewertung)
 - Neue versionierte Konfiguration `config/energyradar_methodik.php` (1.0.0) und reine Engine `app/Modules/EnergyRadar/Risk/EnergyEngine.php`; Eingaben baut `EnergyAssessment` aus den Messwerten.
 - Bewertet werden **Strom** (Preis gegen 7-Tage-Schnitt + Preisspitze, Netto-Import), **Erdgas** (Preis gegen Vormonat/Vorjahr, Seewege) und **Öl & Treibstoffe** (Brent gegen 30 Tage, Diesel gegen Vorwoche, Seewege). Stufen wie FreshRadar (20/40/60 %); weniger als 2 Dimensionen mit Daten = „Unklar“, nie Entwarnung.
 - Fallende Preise = Einkaufschancen, außerhalb des Scores. Handlung = Lage × Wichtigkeit (Startwerte je Markt, kuratiert).

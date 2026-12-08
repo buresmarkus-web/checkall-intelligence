@@ -12,9 +12,15 @@ class ScoreCommand extends Command
 
     protected $description = 'FreshRadar: Lage und Wichtigkeit aller Sorten aus den aktuellen Beobachtungen berechnen (Methodik aus config/freshradar_methodik.php)';
 
-    public function handle(ScoreRunner $runner, Housekeeping $housekeeping): int
+    public function handle(ScoreRunner $runner, Housekeeping $housekeeping, \App\Modules\EnergyRadar\Services\EnergyScoreRunner $energy): int
     {
         $n = $runner->run();
+        try {
+            $e = $energy->run();   // EnergyRadar: Lage je Markt und Energieträger; ein Fehler hier darf die FreshRadar-Berechnung nicht stoppen
+            $this->info("$e Energie-Bewertungen gespeichert (Methodik ".config('energyradar_methodik.version').')');
+        } catch (\Throwable $ex) {
+            $this->error('EnergyRadar: '.$ex->getMessage());
+        }
         $housekeeping->run();   // z. B. abgelehnte Zugangsanfragen nach 90 Tagen löschen
         $this->info("$n Sorten berechnet (Methodik ".config('freshradar_methodik.version').')');
 

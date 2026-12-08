@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 /** EnergyRadar, Schritt 1: Kennzahlen je Markt (AT/DE/CH) und Weltmarkt. Lagebewertung folgt mit Methodik 1.0.0. */
 class EnergyController extends Controller
 {
-    public function today(Request $request, EnergyBoard $board, EnergyAssessment $assessment)
+    public function today(Request $request, EnergyBoard $board, EnergyAssessment $assessment, \App\Modules\EnergyRadar\Services\EnergyTrend $trend)
     {
         $market = Market::current();
         $keys = $request->user()->marketKeys();
@@ -25,7 +25,7 @@ class EnergyController extends Controller
             'power' => $board->power($market), 'mix' => $board->mix($market),
             'brent' => $board->commodity('brent'), 'diesel' => $board->diesel($market),
             'gas' => $board->commodity('gas_eu'), 'coal' => $board->commodity('coal'), 'uranium' => $board->commodity('uranium'),
-            'compare' => $compare, 'lage' => $assessment->forMarket($market), 'isAdmin' => $request->user()->isAdmin(), 'radarKey' => 'energy',
+            'compare' => $compare, 'lage' => $assessment->forMarket($market), 'trend' => $trend->changes($market, array_map(fn ($c) => $c['name'], config('energyradar_methodik.carriers'))), 'isAdmin' => $request->user()->isAdmin(), 'radarKey' => 'energy',
         ]);
     }
 
