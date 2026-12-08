@@ -5,7 +5,7 @@ namespace App\Modules\FreshRadar\Services;
 /** Setzt ausschließlich erlaubte Mail-Einstellungen in einer .env-Datei (vorhandene Zeile ersetzen, sonst anhängen). Gibt nie Werte aus. */
 class EnvWriter
 {
-    public const ALLOWED = ['MAIL_MAILER', 'MAIL_HOST', 'MAIL_PORT', 'MAIL_SCHEME', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_FROM_ADDRESS', 'MAIL_FROM_NAME', 'FRESHRADAR_REQUEST_MAIL'];
+    public const ALLOWED = ['MAIL_MAILER', 'MAIL_HOST', 'MAIL_PORT', 'MAIL_SCHEME', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_FROM_ADDRESS', 'MAIL_FROM_NAME', 'FRESHRADAR_REQUEST_MAIL', 'FRESHRADAR_CONTACT_MAIL'];
 
     /**
      * @param  array<string,mixed>  $input

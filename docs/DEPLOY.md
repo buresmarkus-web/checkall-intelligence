@@ -44,8 +44,9 @@ Die Zugangsdaten des Postfachs stehen **nie im Code und nie im Chat**, sondern a
 | `MAIL_HOST` | ja | SMTP-Server laut Postfach-Einstellungen beim Hoster |
 | `MAIL_USERNAME` | ja | Benutzername des Postfachs (meist die volle Adresse) |
 | `MAIL_PASSWORD` | ja | Passwort des Postfachs |
-| `MAIL_FROM_ADDRESS` | ja | Absenderadresse auf checkall.at (z. B. die Büro-Adresse) |
-| `FRESHRADAR_REQUEST_MAIL` | ja | Postfach, das neue Anfragen erhält (wird dem Kunden nicht gezeigt) |
+| `MAIL_FROM_ADDRESS` | ja | Absender aller Mails: `noreply@checkall.at` (ebenso `MAIL_USERNAME`/`MAIL_PASSWORD` dieses Postfachs) |
+| `FRESHRADAR_REQUEST_MAIL` | ja | Postfach, das neue Anfragen erhält: `office@checkall.at` (wird dem Kunden nicht gezeigt) |
+| `FRESHRADAR_CONTACT_MAIL` | empfohlen | Kontaktadresse für Rückfragen: `office@checkall.at`. Antworten auf jede Mail der Plattform gehen dorthin (Reply-To), im Mailfuß steht „Fragen? … office@…“. Gleiche Adresse wie im Impressum. Ohne Angabe gilt das Anfrage-Postfach |
 | `MAIL_PORT` | nein | Standard 587 |
 | `MAIL_SCHEME` | nein | leer = STARTTLS (Port 587); `smtps` für Port 465 |
 | `MAIL_FROM_NAME` | nein | Standard „CHECKALL Intelligence“ |

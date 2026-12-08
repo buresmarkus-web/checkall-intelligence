@@ -53,9 +53,10 @@ jobs:
           M_FROM: ${{ secrets.MAIL_FROM_ADDRESS }}
           M_FROM_NAME: ${{ secrets.MAIL_FROM_NAME }}
           M_REQ: ${{ secrets.FRESHRADAR_REQUEST_MAIL }}
+          M_CONTACT: ${{ secrets.FRESHRADAR_CONTACT_MAIL }}
         run: |
           SSH="ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
-          jq -n '{MAIL_MAILER: (if env.M_HOST != "" then "smtp" else "" end), MAIL_HOST: env.M_HOST, MAIL_PORT: env.M_PORT, MAIL_SCHEME: env.M_SCHEME, MAIL_USERNAME: env.M_USER, MAIL_PASSWORD: env.M_PASS, MAIL_FROM_ADDRESS: env.M_FROM, MAIL_FROM_NAME: env.M_FROM_NAME, FRESHRADAR_REQUEST_MAIL: env.M_REQ}' \
+          jq -n '{MAIL_MAILER: (if env.M_HOST != "" then "smtp" else "" end), MAIL_HOST: env.M_HOST, MAIL_PORT: env.M_PORT, MAIL_SCHEME: env.M_SCHEME, MAIL_USERNAME: env.M_USER, MAIL_PASSWORD: env.M_PASS, MAIL_FROM_ADDRESS: env.M_FROM, MAIL_FROM_NAME: env.M_FROM_NAME, FRESHRADAR_REQUEST_MAIL: env.M_REQ, FRESHRADAR_CONTACT_MAIL: env.M_CONTACT}' \
             | $SSH "cd '${{ secrets.DEPLOY_PATH }}' && if [ -f .env ]; then $PHP artisan freshradar:env-set; else echo 'keine .env auf dem Server'; fi"
       - name: Migration und Zwischenspeicher
         run: |

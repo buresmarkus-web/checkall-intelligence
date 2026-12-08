@@ -26,6 +26,7 @@
 
         @if ($note)<p style="font-size:13px;line-height:1.5;color:#6E6E73;margin:22px 0 0;padding-top:16px;border-top:1px solid #E8E8ED">{{ $note }}</p>@endif
     </div>
-    <p style="text-align:center;font-size:12px;color:#6E6E73;margin:18px 0 0">CHECKALL Intelligence · checkall.at</p>
+    @php($contact = config('freshradar.access.contact'))   {{-- nur die ausdrücklich eingestellte Kontaktadresse; das interne Anfrage-Postfach erscheint nie im Text --}}
+    <p style="text-align:center;font-size:12px;line-height:1.5;color:#6E6E73;margin:18px 0 0">@if ($contact)Fragen? Antworten Sie einfach auf diese E-Mail oder schreiben Sie an {{ $contact }}.<br>@endif CHECKALL Intelligence · checkall.at</p>
 </div>
 </body></html>

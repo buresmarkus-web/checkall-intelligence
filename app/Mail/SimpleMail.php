@@ -24,9 +24,17 @@ class SimpleMail extends Mailable
     ) {
     }
 
+    /** Kontaktadresse für Rückfragen (FRESHRADAR_CONTACT_MAIL, sonst das Anfrage-Postfach); null, wenn keine eingerichtet ist. */
+    public static function contactAddress(): ?string
+    {
+        return config('freshradar.access.contact') ?: (config('freshradar.access.notify_to') ?: null);
+    }
+
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->mailSubject, replyTo: $this->replyAddress ? [$this->replyAddress] : []);
+        $reply = $this->replyAddress ?: static::contactAddress();   // Absender ist „noreply“ – Antworten gehen an die Kontaktadresse
+
+        return new Envelope(subject: $this->mailSubject, replyTo: $reply ? [$reply] : []);
     }
 
     public function content(): Content

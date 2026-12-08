@@ -14,7 +14,12 @@ return [
         'background' => env('FRESHRADAR_CRON_BACKGROUND', true), 'php_cli' => env('FRESHRADAR_PHP_CLI', '/usr/bin/php85'),
     ],
     // Zugangsanfragen: Empfängerpostfach nur in der .env des Servers (nicht im Code, nicht auf der Seite sichtbar).
-    'access' => ['notify_to' => env('FRESHRADAR_REQUEST_MAIL')],
+    'access' => [
+        'notify_to' => env('FRESHRADAR_REQUEST_MAIL'),      // Postfach, das neue Anfragen erhält (intern)
+        // Kontaktadresse für Rückfragen der Kunden (steht auch im Impressum). Absender aller Mails ist die „noreply“-Adresse (MAIL_FROM_ADDRESS);
+        // Antworten auf Mails der Plattform gehen an diese Adresse. Ohne Angabe gilt das Anfrage-Postfach.
+        'contact' => env('FRESHRADAR_CONTACT_MAIL'),
+    ],
     'cron' => ['token' => env('FRESHRADAR_CRON_TOKEN'), 'budget_seconds' => 20],
 
     // API-Zugänge Dritter. Eintragen im Admin (Datenquellen → Zugang eintragen); 'config' = Rückfall aus der .env.

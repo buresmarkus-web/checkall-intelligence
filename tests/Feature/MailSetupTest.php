@@ -108,4 +108,27 @@ class MailSetupTest extends TestCase
         $this->assertSame('not_configured', AccessRequest::first()->mail_status);
         Mail::assertNothingSent();
     }
+
+    public function test_replies_to_platform_mails_go_to_the_contact_address_while_the_sender_stays_noreply(): void
+    {
+        config(['freshradar.access.contact' => 'office@example.org', 'freshradar.access.notify_to' => 'intern@example.org', 'mail.from.address' => 'noreply@example.org']);
+        $mail = new SimpleMail('Betreff', 'Titel', ['Text']);
+
+        $this->assertSame('office@example.org', $mail->envelope()->replyTo[0]->address);
+        $this->assertStringContainsString('office@example.org', $mail->render());           // Mailfuß nennt die Kontaktadresse
+
+        config(['freshradar.access.contact' => null]);
+        $this->assertSame('intern@example.org', (new SimpleMail('B', 'T', ['x']))->envelope()->replyTo[0]->address);   // Rückfall: Anfrage-Postfach (nur im Kopf)
+        $this->assertStringNotContainsString('intern@example.org', (new SimpleMail('B', 'T', ['x']))->render());        // …aber nie im sichtbaren Text
+
+        $this->assertSame('x@kunde.example', (new SimpleMail('B', 'T', ['x'], replyAddress: 'x@kunde.example'))->envelope()->replyTo[0]->address);   // Büro-Benachrichtigung: Antwort an den Anfragenden
+    }
+
+    public function test_contact_mail_is_an_allowed_setting(): void
+    {
+        $r = (new EnvWriter)->apply(['FRESHRADAR_CONTACT_MAIL' => 'office@example.org'], $this->env);
+
+        $this->assertSame(['FRESHRADAR_CONTACT_MAIL'], $r['set']);
+        $this->assertStringContainsString('FRESHRADAR_CONTACT_MAIL=office@example.org', file_get_contents($this->env));
+    }
 }
