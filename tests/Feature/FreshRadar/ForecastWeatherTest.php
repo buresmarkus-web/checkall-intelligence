@@ -110,7 +110,7 @@ class ForecastWeatherTest extends TestCase
 
         $dim = (new RiskEngine(config('freshradar_methodik')))->evaluate($in['paradeiser'])['dimensions']['weather'];
         $this->assertSame('partial', $dim['status']);                                  // nie „voll belegt“
-        $this->assertStringContainsString('nicht aktuell', $dim['missing'][0]);
+        $this->assertStringContainsString('veraltet', $dim['missing'][0]);
 
         // frische amtliche Warnung hat Vorrang vor der Vorhersage
         Observation::where('source_key', 'meteoalarm')->update(['fetched_at' => now()]);

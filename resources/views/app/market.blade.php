@@ -49,10 +49,10 @@
 
 <div class="panel" style="margin-top:28px"><strong>So lesen Sie diese Seite</strong>
     <ul style="line-height:1.7;margin:8px 0 0;padding-left:1.2rem">
-        <li><strong>Importwert und -menge:</strong> Österreichs Einfuhren der letzten 12 vollständig gemeldeten Monate (Eurostat Comext). Der jüngste Monat ist oft erst teilweise gemeldet und zählt dann nicht mit.</li>
-        <li><strong>Inlandsanteil am Angebot</strong> = AT-Ernte ÷ (AT-Ernte + Importmenge). Eine <em>Näherung</em>: Exporte und Lagerbestände sind nicht abgezogen, Ernte- und Importzeitraum können abweichen.</li>
+        <li><strong>Importwert und -menge:</strong> Einfuhren {{ \App\Support\Market::profile()['name'] === 'Österreich' ? 'Österreichs' : (\App\Support\Market::current() === 'DE' ? 'Deutschlands' : 'der Schweiz') }} der letzten 12 vollständig gemeldeten Monate ({{ \App\Support\Market::current() === 'CH' ? 'Schweizer Zollverwaltung' : 'Eurostat Comext' }}). Der jüngste Monat ist oft erst teilweise gemeldet und zählt dann nicht mit.</li>
+        <li><strong>Inlandsanteil am Angebot</strong> = Inlandsernte ({{ \App\Support\Market::current() }}) ÷ (Inlandsernte + Importmenge). Eine <em>Näherung</em>: Exporte und Lagerbestände sind nicht abgezogen, Ernte- und Importzeitraum können abweichen.</li>
         <li><strong>Konzentration:</strong> Je weniger Herkunftsländer den Import tragen, desto höher (HHI). Niedrig unter {{ config('freshradar_methodik.market.hhi_mid') }}, hoch ab {{ config('freshradar_methodik.market.hhi_high') }}.</li>
-        <li>RollAMA- und Kassendaten (POS) liegen nicht vor – die Marktgröße ist eine Näherung, keine Umsatzmessung.</li>
-        <li>Quellen: Eurostat Comext (Importe), Eurostat Erntestatistik. Wo etwas fehlt, steht „Datenlücke“ mit Grund.</li>
+        <li>Verbraucherpanel- und Kassendaten (POS) liegen nicht vor – die Marktgröße ist eine Näherung, keine Umsatzmessung.</li>
+        <li>Importe und Ernte stammen aus amtlichen Statistiken. Wo etwas fehlt, steht „Datenlücke“ mit Grund.</li>
     </ul></div>
 @endsection

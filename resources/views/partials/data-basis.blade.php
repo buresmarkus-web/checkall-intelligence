@@ -21,5 +21,5 @@
     <div class="basis-legend">
         @foreach ($segs as [$label, $n, $color])<span><i style="background:{{ $color }}"></i>{{ $label }} <b>{{ $n }}</b></span>@endforeach
     </div>
-    <p class="note" style="margin:12px 0 0">Veraltete Quellen werden nicht stillschweigend ersetzt: Die betroffene Aussage zeigt „Datenlücke“. Referenzquellen sind sichtbar und liefern Belege, ändern den Score aber nicht.</p>
+    <p class="note" style="margin:12px 0 0">Veraltete Quellen werden nicht stillschweigend ersetzt: Die betroffene Aussage zeigt „Datenlücke“. Referenzquellen sind sichtbar und liefern Belege, ändern den Score aber nicht. <a href="{{ route('app.explain') }}" style="color:var(--accent)">So wird bewertet ›</a></p>
 </section>

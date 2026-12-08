@@ -24,6 +24,24 @@ class Product extends Model
         return $names[\App\Support\Market::current()] ?? $value;
     }
 
+    /** Anzeigenamen aller aktiven Sorten im aktuellen Markt (Schlüssel => Name). pluck() allein würde die Marktnamen nicht sehen. */
+    public static function displayNames(bool $onlyActive = false): \Illuminate\Support\Collection
+    {
+        return static::query()->when($onlyActive, fn ($q) => $q->where('active', true))->get(['key', 'name_de', 'names'])
+            ->sortBy(fn ($p) => mb_strtolower($p->name_de))->mapWithKeys(fn ($p) => [$p->key => $p->name_de]);
+    }
+
+    /** Heimische Saison-Monate im Markt: Österreich laut Stammdaten; DE/CH nur für Sorten mit hinterlegtem Anbau (Saison vorerst wie Österreich). */
+    public function seasonMonths(?string $market = null): array
+    {
+        $market ??= \App\Support\Market::current();
+        if ($market === config('markets.default', 'AT')) {
+            return $this->season_months ?? [];
+        }
+
+        return ! empty(($this->domestic ?? [])[$market]) ? ($this->season_months ?? []) : [];
+    }
+
     /** Alle bekannten Namen der Sorte (für die Suche: „Tomate“ findet auch „Paradeiser“). */
     public function allNames(): array
     {

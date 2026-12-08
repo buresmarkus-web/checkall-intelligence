@@ -137,7 +137,8 @@ class InputBuilder
         // Amtliche Warnungen nicht verfügbar: aktuelle Vorhersage als gekennzeichneter, gedeckelter Ersatz – sonst Lücke.
         $fc = $this->forecastInput($regionLabel, $met);
         if (isset($fc['forecast'])) {
-            $fc['forecast']['fallback_reason'] = "Amtliche Warnungen nicht aktuell ($gap)";
+            // Ein Satz statt Verschachtelung: „Warnungen veraltet (letzter Abruf …)“ → „Amtliche Warnungen veraltet (letzter Abruf …)“
+            $fc['forecast']['fallback_reason'] = str_starts_with($gap, 'Warnungen veraltet') ? 'Amtliche Warnungen veraltet'.substr($gap, strlen('Warnungen veraltet')) : "Amtliche Warnungen nicht verfügbar ($gap)";
 
             return $fc;
         }

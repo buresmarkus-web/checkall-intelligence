@@ -64,7 +64,7 @@
         <div class="seg switcher" role="tablist" aria-label="Ansicht">@foreach ($switch as $route => $label)<a href="{{ route($route) }}" @class(['on' => request()->routeIs($route)])>{{ $label }}</a>@endforeach</div>
     @endif
     @yield('content')
-    <footer>CHECKALL Intelligence · Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.</footer>
+    <footer><a href="{{ route('app.explain') }}" style="color:var(--accent)">So wird bewertet</a> · CHECKALL Intelligence · Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.</footer>
 </main>
 </body>
 </html>

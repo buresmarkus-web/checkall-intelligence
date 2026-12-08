@@ -48,8 +48,9 @@ class WeatherMap
         $bins = self::SCALE[$value][$when];
         $points = [];
         $seen = [];
+        $relevant = $this->relevantRegionIds();
         foreach (Region::orderBy('label')->get() as $r) {
-            if (isset($seen[$r->label])) {
+            if (! isset($relevant[$r->id]) || isset($seen[$r->label])) {
                 continue;
             }
             $seen[$r->label] = true;
@@ -76,6 +77,25 @@ class WeatherMap
             'asof' => $last ? \Illuminate\Support\Carbon::parse($last)->timezone('Europe/Vienna') : null, 'plan' => $plan,
             'withData' => collect($points)->whereNotNull('value')->count(),
         ];
+    }
+
+    /** Regionen, die für den aktuellen Markt eine Rolle spielen: heimischer Anbau, Importherkunft und Ausweichregionen seiner Sorten. @return array<int,true> */
+    private function relevantRegionIds(): array
+    {
+        $market = \App\Support\Market::current();
+        $ids = [];
+        foreach (\App\Modules\FreshRadar\Models\Product::with('alternatives')->where('active', true)->get() as $p) {
+            foreach ([$market === config('markets.default', 'AT') ? $p->region_at_id : ($p->domestic[$market] ?? null), $p->region_import_id] as $id) {
+                if ($id) {
+                    $ids[$id] = true;
+                }
+            }
+            foreach ($p->alternatives as $a) {
+                $ids[$a->id] = true;
+            }
+        }
+
+        return $ids;
     }
 
     /** Heute: Tageswert (Regen) bzw. aktuelle Temperatur; 7/14 Tage: Regensumme bzw. höchste Tagestemperatur. */

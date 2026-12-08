@@ -45,6 +45,7 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::delete('/massnahmen/{action}', [AppController::class, 'actionDelete'])->name('app.actions.delete');
         Route::post('/merkliste/{key}', [AppController::class, 'toggleWatch'])->where('key', '[a-z0-9_-]+')->name('app.watch');
         Route::get('/ki', [AppController::class, 'ai'])->name('app.ai');
+        Route::get('/erklaerung', fn () => view('app.explain'))->name('app.explain');
         Route::get('/sorte/{key}', [AppController::class, 'product'])->where('key', '[a-z0-9_-]+')->name('app.product');
     });
     // alte Adressen

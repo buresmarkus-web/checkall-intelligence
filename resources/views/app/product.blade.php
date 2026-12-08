@@ -6,7 +6,7 @@
     $groups = ['acute' => 'Aktuelle Signale', 'structural' => 'Anfälligkeit – dauerhafte Eigenschaften'];
     $tabs = ['ueberblick' => 'Überblick', 'einkauf' => 'Einkauf', 'dispo' => 'Disposition', 'qs' => 'Qualität'];
     $months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-    $season = $product->season_months ?? [];
+    $season = $product->seasonMonths();
     $thisMonth = (int) now('Europe/Vienna')->format('n');
 @endphp
 @section('content')
@@ -116,12 +116,12 @@
         @endif
         </div>
 
-        <h2 class="sec">Saison in Österreich</h2>
+        <h2 class="sec">Saison in {{ \App\Support\Market::profile()['name'] }}</h2>
         <div class="panel">
         @if (empty($season))<span class="note">Reine Importware – keine heimische Saison.</span>
         @else
             <div class="months">@foreach ($months as $i => $ml)<span @class(['on' => in_array($i + 1, $season), 'now' => $i + 1 === $thisMonth])>{{ $ml }}</span>@endforeach</div>
-            <p class="note" style="margin:8px 0 0">Blau = heimische Saison (Stammdaten){{ $product->storable ? ', Lagerware' : '' }}. Rahmen = aktueller Monat.</p>
+            <p class="note" style="margin:8px 0 0">Blau = heimische Saison (Stammdaten){{ $product->storable ? ', Lagerware' : '' }}. Rahmen = aktueller Monat.@if (\App\Support\Market::current() !== 'AT') Für {{ \App\Support\Market::profile()['name'] }} vorerst wie in Österreich angenommen (Startwert).@endif</p>
         @endif
         </div>
 

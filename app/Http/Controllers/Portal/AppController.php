@@ -53,7 +53,7 @@ class AppController extends Controller
                 $ai[] = $it + ['_at' => $run->started_at];
             }
         }
-        $names = Product::pluck('name_de', 'key');
+        $names = Product::displayNames();
         $prio = ['hoch' => 0, 'mittel' => 1, 'niedrig' => 2];
         usort($ai, fn ($a, $b) => ($prio[$a['priority'] ?? 'niedrig'] ?? 2) <=> ($prio[$b['priority'] ?? 'niedrig'] ?? 2));
 
@@ -292,7 +292,7 @@ class AppController extends Controller
         $list = Action::visibleTo($me)->with('user')->when($status, fn ($q) => $q->where('status', $status), fn ($q) => $q->where('status', '!=', 'done'))
             ->orderByRaw('due_date is null')->orderBy('due_date')->get();
 
-        return view('app.actions', ['list' => $list, 'status' => $status, 'products' => Product::where('active', true)->orderBy('name_de')->pluck('name_de', 'key'), 'preselect' => $request->query('produkt'), 'me' => $me]);
+        return view('app.actions', ['list' => $list, 'status' => $status, 'products' => Product::displayNames(true), 'preselect' => $request->query('produkt'), 'me' => $me]);
     }
 
     public function actionStore(Request $request)
@@ -340,6 +340,6 @@ class AppController extends Controller
             $groups[] = ['key' => $key, 'name' => $g['name'], 'functions' => $fns];
         }
 
-        return view('app.ai', ['groups' => $groups, 'names' => Product::pluck('name_de', 'key')]);
+        return view('app.ai', ['groups' => $groups, 'names' => Product::displayNames()]);
     }
 }

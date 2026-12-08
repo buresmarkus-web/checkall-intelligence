@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Qualitätsprüfung der Kundenseiten für AT/DE/CH – 2026-12-09
+- Alle Kundenseiten wurden je Markt mit echten Daten aufgerufen und nach Resten der österreichischen Sicht durchsucht. Behoben: (1) **Sortennamen** erschienen in Maßnahmen-Auswahl und KI-Seite in österreichischer Form (Fehler: `pluck()` lädt die Marktnamen nicht) → `Product::displayNames()`. (2) **Seite Markt**: sprach von „Österreichs Einfuhren“, „AT-Ernte“ und „RollAMA“ → je Markt (Deutschland/Schweiz, Eurostat bzw. Zollverwaltung). (3) **Saison** zeigte in DE/CH österreichische Monate auch für Sorten ohne heimischen Anbau → nur noch wo Anbau hinterlegt ist, Hinweis „vorerst wie in Österreich angenommen“. (4) **Wetterkarte** listete in DE/CH österreichische Regionen → nur Regionen, die für den Markt eine Rolle spielen (heimischer Anbau, Importherkunft, Ausweichregionen).
+- **Neu: Kundenseite „So wird bewertet“** (Fußzeile und Datengrundlage): Lage 0–100 mit Stufen, Anfälligkeit, Wichtigkeit, Handlung (Matrix), welche Signale zählen (mit Höchstpunkten), Regeln (Datenlücke statt Ersatzwert, fallende Preise = Einkaufschance, KI rechnet nicht mit, Nachvollziehbarkeit), Märkte. Werte kommen live aus der Methodik-Konfiguration; keine Quellennamen.
+- Lesbarkeit: Der Satz bei Wetter-Ersatz („Amtliche Warnungen veraltet (letzter Abruf …)“) ist ein Satz statt verschachtelter Klammern.
+
 ## Heimischer Anbau für Deutschland und die Schweiz, Schweizer Erntemengen – 2026-12-09
 - **Heimischer Anbau je Markt** (`anbau_markt.json`, **Entwurf zur fachlichen Prüfung**): 31 Sorten für Deutschland, 35 für die Schweiz mit der wichtigsten Anbauregion (z. B. Apfel: Altes Land bzw. Thurgau; Kartoffel: Niedersachsen bzw. Berner Seeland). In der Saison gilt die Sorte dann als heimische Ware: Wetter- und Ereignisbewertung der Anbauregion, kein Importweg. Saison vorerst wie Österreich (Startwert). Sorten ohne Eintrag bleiben Importware und zeigen einen Hinweis. Die Regionen werden wie alle anderen auch für die Wettervorhersage abgerufen.
 - **Schweizer Erntemengen** über Eurostat (Meldeland CH) angebunden; für Warengruppen, die nicht gemeldet werden, bleibt eine Datenlücke.
