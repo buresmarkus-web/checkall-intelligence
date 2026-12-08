@@ -9,6 +9,7 @@
 <p class="sub">Strompreis, Erzeugung und Weltmarkt auf einen Blick. Jede Zahl mit Stand; wo es keine Daten gibt, steht „Datenlücke“.</p>
 
 <h2 class="sec" style="margin-top:8px">Lage je Energieträger</h2>
+<p class="note" style="margin-top:-6px">Export für {{ $profile['name'] }}: <a href="{{ route('energy.export', 'pdf') }}" style="color:var(--accent)">PDF</a> · <a href="{{ route('energy.export', 'csv') }}" style="color:var(--accent)">CSV (Excel)</a></p>
 <div class="en-cards">@foreach ($lage['carriers'] as $r)@include('energy.partials.lage-card', ['r' => $r])@endforeach</div>
 <p class="note" style="margin-top:8px">Methodik {{ $lage['version'] }} · <a href="{{ route('energy.explain') }}" style="color:var(--accent)">So wird bewertet</a> · Wasserkraft, Wind, Photovoltaik, Biomasse, Kohle, Atom und CO₂ werden noch nicht bewertet, sondern nur gemessen.</p>
 

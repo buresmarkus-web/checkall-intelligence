@@ -195,6 +195,9 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 - Daten: Collector GDACS, MeteoAlarm, Wechselkurse, Strompreis, Comext-Importe, HICP-Preisindex, Erntemenge (Eurostat). Stammdaten: 60 Sorten, Regionen, Länder.
 - Abruf per GitHub Actions (stündlich, nur fällige Quellen), Berechnung danach.
 
+## Unveröffentlicht – EnergyRadar: Export
+- Export der Lage je Markt als **PDF (A4)** und **CSV (Excel)**: Lage und Handlung je Energieträger mit Begründung und Datenlücken, Einkaufschancen, Kennzahlen mit Vorperiode/Vorjahr und Bezug. Mit CHECKALL-Logo, Satz „Keine erfundenen Zahlen“ und Methodik; keine Quellennamen (nur die lizenzbedingte Namensnennung der Strommarktdaten, CC BY 4.0). Links unter „Lage je Energieträger“ auf „Heute“; nur mit freigeschaltetem Radar.
+
 ## Unveröffentlicht – EnergyRadar: Lage speichern und „was ist neu seit gestern“
 - Neue Tabelle `energy_scores`: Lage, Handlung und Eingabewerte je Markt und Energieträger, komprimiert gespeichert; wird mit jedem `freshradar:berechnen` (stündlich nach dem Abruf) geschrieben. Aufbewahrung: 14 Tage alle Läufe, danach der letzte Lauf je Tag bis 400 Tage. Ein Fehler im EnergyRadar stoppt die FreshRadar-Berechnung nicht.
 - „Heute“: Abschnitt „Was ist neu seit gestern?“ (Stufe/Handlung/Datenlage geändert) – Vergleich mit der Berechnung, die mindestens 20 Stunden zurückliegt; ohne Vergleichsstand steht das so da.

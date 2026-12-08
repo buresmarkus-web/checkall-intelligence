@@ -42,6 +42,17 @@ class EnergyController extends Controller
         ]);
     }
 
+    public function export(Request $request, string $format, \App\Modules\EnergyRadar\Services\EnergyExport $export)
+    {
+        $market = Market::current();
+        $name = 'energie-lage-'.strtolower($market).'-'.now('Europe/Vienna')->format('Y-m-d').'.'.$format;
+        $headers = ['Content-Disposition' => 'attachment; filename="'.$name.'"', 'Cache-Control' => 'private, no-store'];
+
+        return $format === 'csv'
+            ? response($export->csv($market), 200, $headers + ['Content-Type' => 'text/csv; charset=UTF-8'])
+            : response($export->pdf($market, $request->user()->name ?: $request->user()->email), 200, $headers + ['Content-Type' => 'application/pdf']);
+    }
+
     public function explain()
     {
         return view('energy.explain', ['radarKey' => 'energy']);

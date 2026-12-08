@@ -218,4 +218,38 @@ class EnergyRadarTest extends TestCase
 
         $this->assertSame(1, \App\Modules\EnergyRadar\Models\EnergyScore::where('calculated_at', '<', now()->subDays(15))->count());
     }
+
+    public function test_export_csv_and_pdf_carry_logo_honesty_method_and_no_source_names(): void
+    {
+        $this->fakeApis();
+        app(CollectorRunner::class)->run('energy_power');
+        app(CollectorRunner::class)->run('fred_energy');
+        app(\App\Modules\EnergyRadar\Services\EnergyScoreRunner::class)->run();
+        $this->actingAs(User::factory()->member()->create(['radars' => ['energy']]));
+
+        $csv = $this->get('/app/energie/export/csv')->assertOk()->assertHeader('Content-Type', 'text/csv; charset=UTF-8')->getContent();
+        $this->assertStringContainsString('✓ CHECKALL Intelligence', $csv);
+        $this->assertStringContainsString('Es werden keine Zahlen erfunden', $csv);
+        $this->assertStringContainsString('Methodik: Lage:', $csv);
+        $this->assertStringContainsString('Datenlücke', $csv);      // CO₂ und Dimensionen ohne Daten
+        $this->assertStringContainsString('Strom Day-Ahead AT', $csv);
+        // Eine Dimension mit 0 Punkten ist keine Datenlücke (Strom: Preis hat Daten, Erzeugungspotenzial nicht).
+        $strom = collect(explode("\r\n", $csv))->first(fn ($l) => str_starts_with($l, '"Strom";'));
+        $this->assertStringNotContainsString('Preis & Volatilität – ', $strom);
+        $this->assertStringContainsString('Erzeugungspotenzial (Wetter) – ', $strom);
+        $this->assertStringContainsString('CC BY 4.0', $csv);   // Namensnennung der Strommarktdaten (Lizenz)
+        foreach (['FRED', 'EIA', 'IMF', 'Oil Bulletin', 'aWATTar'] as $src) {
+            $this->assertStringNotContainsString($src, $csv);
+        }
+
+        $pdf = $this->get('/app/energie/export/pdf')->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
+        $this->assertStringStartsWith('%PDF', $pdf);
+    }
+
+    public function test_export_needs_the_radar(): void
+    {
+        $this->actingAs(User::factory()->member()->create(['radars' => ['fresh']]));
+        $this->get('/app/energie/export/csv')->assertRedirect(route('app.home'));
+        $this->get('/app/energie/export/pdf')->assertRedirect(route('app.home'));
+    }
 }
