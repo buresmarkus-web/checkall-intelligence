@@ -23,7 +23,7 @@ Stand: 07.12.2026. Diese Datei ist das Gedächtnis des Projekts: Entscheidungen,
 - Frische-Kontrolle: `https://checkall.at/status` (200 frisch / 503 Verzug) – externen Uptime-Monitor mit E-Mail einrichten.
 - Zusätzlicher Anstoß (drei Jobs bei cron-job.org, siehe `docs/DEPLOY.md`: `/cron/run` alle 10 Min, `/cron/ki` morgens, `/cron/backup` täglich) **ohne Token** (cron-job.org verbietet Zugangsdaten in Adresse/Header; der Aufruf ist deshalb harmlos gebaut, siehe `docs/DEPLOY.md`), von cron-job.org alle 10 Min, kostenlos – noch einzurichten.
 - Hauptursache früherer „Unklar“: MeteoAlarm-Speicherabbruch (behoben, Streaming + Prozess je Quelle) und unzuverlässige GitHub-Zeitpläne.
-- Mailversand: SMTP-Daten des Postfachs fehlen noch auf dem Server (siehe `docs/DEPLOY.md`). Vorschlag: GitHub-Secrets für die Mail (`MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`; für Cron kein Secret nötig) und ein Deploy-Schritt, der sie in die `.env` schreibt – wartet auf das „Ja“ des Auftraggebers.
+- Mailversand **eingerichtet und abgenommen (09.12.2026)**: Absender `noreply@`, Rückfragen und Impressum `office@`; Zugang über GitHub-Secrets im Environment `production` (siehe `docs/DEPLOY.md`). Ablauf Anfrage → Bestätigung → Büro-Benachrichtigung → Freischalten → Passwort festlegen → Anmeldung vom Auftraggeber geprüft.
 
 ## Offene Aufgaben für den Auftraggeber
 1. SMTP-Daten des Postfachs bereitstellen (siehe oben), Test-Anfrage mit zweiter Adresse durchspielen.
@@ -34,7 +34,7 @@ Stand: 07.12.2026. Diese Datei ist das Gedächtnis des Projekts: Entscheidungen,
 6. Stammdaten ergänzen: Ausweichregionen fehlen bei vielen Sorten (z. B. 9 von 15 Spanien-Sorten).
 
 ## Spätere Liste (bewusst zurückgestellt)
-- Mailversand einrichten (SMTP/GitHub-Secrets) und darauf aufbauend das **Tagesbriefing per Mail**.
+- Darauf aufbauend: das **Tagesbriefing per Mail** (Mailversand steht).
 - **Export** (PDF/CSV) der Entscheidungen – Mockup liegt in `docs/mockups/export-entscheidungen.html`, wartet auf Freigabe.
 - Eigene Lieferanten/Spediteure je Sorte (SCRM-Kern, braucht Daten des Einkaufs).
 - Seewege als Zusatz im Score, Wetter nach Anbauphase, RASFF je Sorte auch im Score (nach Validierung).
