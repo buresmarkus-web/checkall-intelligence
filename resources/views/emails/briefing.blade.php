@@ -13,6 +13,24 @@
         <p style="font-size:13px;color:#6E6E73;margin:0 0 6px">Kalenderwoche {{ $d['week'] }} · {{ $d['marketName'] }}</p>
         <h1 style="font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 20px">Ihr Wochenbriefing</h1>
 
+        @if (isset($d['weather']))
+            @php($w = $d['weather'])
+            <div style="border-top:1px solid #E8E8ED;padding:18px 0 4px">
+                <h2 style="font-size:19px;margin:0 0 8px">Wetter und Meldungen der Woche</h2>
+                <p style="font-size:15px;margin:0 0 10px;color:#3A3A3C">{{ $w['summary'] ?? $w['gap'] }}</p>
+                @if ($w['pins'])
+                    <p style="font-size:13px;font-weight:600;margin:12px 0 4px">Markierte Meldungen</p>
+                    @foreach ($w['pins'] as $p)
+                        @php($pc = ['gelb' => '#F2B400', 'orange' => '#F07F1A', 'rot' => '#D63A2F'][$p['level']])
+                        <p style="font-size:14px;line-height:1.45;margin:0 0 8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ $pc }};margin-right:8px"></span><strong>{{ ['gelb' => 'Hinweis', 'orange' => 'Wichtig', 'rot' => 'Kritisch'][$p['level']] }}:</strong> {{ $p['text'] }} <span style="font-size:12px;color:#6E6E73">· {{ $p['source'] }}</span></p>
+                    @endforeach
+                @else
+                    <p style="font-size:14px;margin:0 0 8px">Keine markierte Meldung (Warnstufe gelb oder höher, Ereignis, auffälliger Seeweg).</p>
+                @endif
+                <p style="margin:12px 0 14px"><a href="{{ $d['sample'] ? 'https://checkall.at/app/wetter-europa' : route('app.weather.europe') }}" style="color:#0071E3;text-decoration:none;font-size:14px;font-weight:600">Wetterkarte Europa öffnen ›</a>@if ($w['asof']) <span style="font-size:12px;color:#6E6E73">· Stand {{ $w['asof']->timezone('Europe/Vienna')->format('d.m.Y H:i') }}</span>@endif</p>
+            </div>
+        @endif
+
         @foreach ($d['sections'] as $s)
             <div style="border-top:1px solid #E8E8ED;padding:18px 0 4px">
                 <h2 style="font-size:19px;margin:0 0 8px">{{ $s['label'] }}</h2>

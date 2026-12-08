@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Wochenbriefing: Wetter und Meldungen, Admin-Nachbesserung – 2026-12-09
+- **Neu im Briefing:** Block „Wetter und Meldungen der Woche“ – Zusammenfassung der nächsten 7 Tage im Markt des Kunden (Temperatur, Niederschlag; sonst ausdrücklich „Datenlücke“) und die auf der Karte markierten Meldungen (bis 5, gelb/orange/rot, mit Quelle) mit Link zur Wetterkarte.
+- **Nachbesserung Admin-Aktivierung:** Administratoren mit leerer Auswahl (auch „leere Liste“ nach dem Speichern des Benutzerformulars) bekommen das Briefing für alle Bereiche (Migration); eine bewusst getroffene Auswahl bleibt.
+
 ## Wochenbriefing: Versand eingeschaltet – 2026-12-09
 - **Freigabe des Auftraggebers (09.12.2026):** Versand an. Kunden bekommen das Briefing **nur, wenn sie es selbst aktivieren** (Seite „Alarme“, je Bereich); der Administrator kann es je Benutzer einstellen (Verwaltung → Benutzer).
 - **Administratoren:** Das Briefing ist für alle bestehenden Administratoren sofort aktiv (alle Bereiche; Migration). Jeder kann es unter „Alarme“ abwählen.

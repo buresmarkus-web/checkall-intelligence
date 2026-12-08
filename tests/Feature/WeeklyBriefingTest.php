@@ -132,4 +132,37 @@ class WeeklyBriefingTest extends TestCase
         $this->assertSame(['energy'], $chosen->fresh()->briefingRadars(), 'eigene Auswahl bleibt');
         $this->assertSame([], $customer->fresh()->briefingRadars(), 'Kunden aktivieren selbst');
     }
+
+    public function test_briefing_contains_weather_summary_and_marked_events_and_names_gaps(): void
+    {
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['energy'], 'briefing_radars' => ['energy']]);
+        $b = new WeeklyBriefing;
+        $html = view('emails.briefing', ['data' => $b->forUser($u)])->render();
+        $this->assertStringContainsString('Wetter und Meldungen der Woche', $html);
+        $this->assertStringContainsString('Datenlücke: Wetterdaten für', $html);   // keine Daten: ehrlich benannt, nie ein Ersatzwert
+
+        \App\Modules\FreshRadar\Models\Observation::create(['market' => 'EU', 'source_key' => 'open_meteo_europe', 'subject_type' => 'place', 'subject_key' => 'wien', 'metric' => 'forecast14d', 'period' => 'next14d', 'value' => 1, 'status' => 'ok',
+            'payload' => ['precip' => array_fill(0, 14, 2.0), 'tmax' => array_fill(0, 14, 9.0), 'tmin' => array_fill(0, 14, 1.0), 'current' => ['temp' => 5.0]], 'fetched_at' => now()]);
+        \App\Modules\FreshRadar\Models\Observation::create(['market' => 'EU', 'source_key' => 'meteoalarm', 'subject_type' => 'country', 'subject_key' => 'ES', 'metric' => 'warning_max_severity', 'period' => 'current', 'value' => 3, 'status' => 'ok',
+            'payload' => ['types' => ['Hitze'], 'active_count' => 1], 'fetched_at' => now()]);
+        $html = view('emails.briefing', ['data' => $b->forUser($u)])->render();
+        $this->assertStringContainsString('1 bis 9 °C', $html);
+        $this->assertStringContainsString('Niederschlag etwa 14 mm', $html);
+        $this->assertStringContainsString('Kritisch:', $html);
+        $this->assertStringContainsString('MeteoAlarm', $html);
+    }
+
+    public function test_admin_with_empty_selection_gets_all_radars_by_migration(): void
+    {
+        $a = User::factory()->create(['role' => 'admin', 'briefing_radars' => []]);
+        (require base_path('database/migrations/2026_12_19_120000_activate_briefing_for_admins_empty.php'))->up();
+        $this->assertSame(['fresh', 'energy', 'commodity'], $a->fresh()->briefingRadars());
+    }
+
+    public function test_admin_sees_ticked_boxes_on_the_alerts_page(): void
+    {
+        $a = User::factory()->create(['role' => 'admin', 'briefing_radars' => ['fresh', 'energy', 'commodity']]);
+        $html = $this->actingAs($a)->get('/app/alarme')->assertOk()->getContent();
+        $this->assertSame(3, preg_match_all('/name="radars\[\]" value="[a-z]+" checked/', $html));
+    }
 }

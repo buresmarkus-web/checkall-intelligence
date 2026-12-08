@@ -33,8 +33,34 @@ class WeeklyBriefing
             $sections[] = $this->section($radar, $market, $u);
         }
 
-        return ['user' => $u->name, 'market' => $market, 'marketName' => config("markets.markets.$market.name", $market), 'week' => (int) now()->isoWeek, 'year' => (int) now()->isoWeekYear,
+        return ['user' => $u->name, 'weather' => $this->weather($market), 'market' => $market, 'marketName' => config("markets.markets.$market.name", $market), 'week' => (int) now()->isoWeek, 'year' => (int) now()->isoWeekYear,
             'sections' => $sections, 'sample' => false];
+    }
+
+    /**
+     * Wetter der Woche: Zusammenfassung für den Markt (Open-Meteo, nächste 7 Tage; Datenlücke, wenn nicht vorhanden) und die markierten Meldungen der Karte (höchstens 5).
+     *
+     * @return array{summary:?string,gap:?string,pins:list<array<string,mixed>>,asof:?\Illuminate\Support\Carbon}
+     */
+    public function weather(string $market): array
+    {
+        $places = collect(config('wetter_europa.places'))->filter(fn ($p) => $p[1] === $market)->keys();
+        $obs = \App\Modules\FreshRadar\Models\Observation::where('source_key', 'open_meteo_europe')->where('metric', 'forecast14d')->where('status', 'ok')->whereIn('subject_key', $places->all())->get();
+        $summary = null;
+        $gap = null;
+        $asof = null;
+        if ($obs->isEmpty()) {
+            $gap = 'Datenlücke: Wetterdaten für '.config("markets.markets.$market.name", $market).' liegen gerade nicht vor.';
+        } else {
+            $tmax = $obs->map(fn ($o) => max(array_slice($o->payload['tmax'], 0, 7)))->max();
+            $tmin = $obs->map(fn ($o) => min(array_slice($o->payload['tmin'], 0, 7)))->min();
+            $rain = round($obs->avg(fn ($o) => array_sum(array_slice($o->payload['precip'], 0, 7))), 0);
+            $summary = 'Nächste 7 Tage in '.config("markets.markets.$market.name", $market).': '.number_format($tmin, 0, ',', '.').' bis '.number_format($tmax, 0, ',', '.').' °C, Niederschlag etwa '.number_format($rain, 0, ',', '.').' mm (Vorhersage).';
+            $asof = $obs->max('fetched_at');
+        }
+        $pins = array_slice(app(\App\Modules\FreshRadar\Services\EuropeWeatherMap::class)->pins(\App\Modules\FreshRadar\Services\MapProjection::load('europe')), 0, 5);
+
+        return ['summary' => $summary, 'gap' => $gap, 'pins' => $pins, 'asof' => $asof];
     }
 
     private function section(string $radar, string $market, User $u): array
@@ -132,7 +158,8 @@ class WeeklyBriefing
     {
         $now = now();
 
-        return ['user' => 'Beispiel Kunde', 'market' => 'AT', 'marketName' => 'Österreich', 'week' => (int) $now->isoWeek, 'year' => (int) $now->isoWeekYear, 'sample' => true, 'sections' => [
+        return ['user' => 'Beispiel Kunde', 'weather' => ['summary' => 'Nächste 7 Tage in Österreich: 2 bis 11 °C, Niederschlag etwa 14 mm (Vorhersage) – Beispielwerte.', 'gap' => null, 'asof' => $now,
+            'pins' => [['n' => 1, 'level' => 'orange', 'kind' => 'Wetterwarnung', 'text' => 'Beispiel: Amtliche Starkregen-Warnung in Frankreich', 'source' => 'MeteoAlarm', 'asof' => $now, 'url' => null]]], 'market' => 'AT', 'marketName' => 'Österreich', 'week' => (int) $now->isoWeek, 'year' => (int) $now->isoWeekYear, 'sample' => true, 'sections' => [
             ['radar' => 'fresh', 'label' => 'Obst & Gemüse', 'asof' => $now, 'total' => 24, 'counts' => ['stable' => 18, 'watch' => 4, 'elevated' => 2], 'more' => 0, 'gaps' => 0, 'home' => 'app.today', 'chances' => [],
                 'top' => [['name' => 'Beispiel-Sorte A', 'level' => 'elevated', 'urgency' => 'high', 'text' => 'Beispieltext: Wetterwarnung im Hauptanbaugebiet'], ['name' => 'Beispiel-Sorte B', 'level' => 'elevated', 'urgency' => 'high', 'text' => 'Beispieltext: Preisanstieg und Importabhängigkeit']],
                 'changes' => [['name' => 'Beispiel-Sorte B', 'from' => 'watch', 'to' => 'elevated']]],
