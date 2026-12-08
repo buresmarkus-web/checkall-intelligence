@@ -21,7 +21,7 @@ class DataBasisTest extends TestCase
         SourceStatus::create(['key' => 'enso', 'status' => 'ok', 'last_ok_at' => now()]);                  // Referenz, aktuell
 
         $b = app(DataBasis::class)->summary();
-        $connected = collect(config('freshradar.sources'))->filter(fn ($c, $k) => empty($c['managed_by']) && ($c['radar'] ?? 'fresh') === 'fresh' && SourceStatus::isConnectable($k));
+        $connected = collect(config('freshradar.sources'))->filter(fn ($c, $k) => empty($c['managed_by']) && in_array('fresh', \App\Support\Radars::ofSource($k), true) && SourceStatus::isConnectable($k));
 
         $this->assertSame($connected->count(), $b['connected']);
         $this->assertSame($connected->where('role', 'score')->count(), $b['score']);

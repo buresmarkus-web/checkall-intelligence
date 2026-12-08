@@ -5,6 +5,13 @@
         die vorliegenden Daten bzw. die echten Suchtreffer geprüft; ohne Beleg wird sie verworfen. Modell: {{ $b['model'] }}.
     </p>
 
+    <div style="display:flex; flex-wrap:wrap; gap:.5rem; align-items:center;">
+        <x-filament::button size="sm" :color="$this->radar === '' ? 'primary' : 'gray'" wire:click="$set('radar', '')">Alle Bereiche</x-filament::button>
+        @foreach ($this->filterOptions() as $k => $label)
+            <x-filament::button size="sm" :color="$this->radar === $k ? 'primary' : 'gray'" wire:click="$set('radar', '{{ $k }}')">{{ $label }}</x-filament::button>
+        @endforeach
+    </div>
+
     @unless ($this->hasKey())
         <x-filament::section>
             <strong>Kein Anthropic-Zugang hinterlegt.</strong> Unter „Datenquellen“ → „Anthropic – KI-Funktionen“ → „Zugang eintragen“ den Key speichern.

@@ -10,25 +10,44 @@ use App\Modules\FreshRadar\Services\Credentials;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Livewire\Attributes\Url;
 
 /** KI-Einschätzung je Warengruppe: Achtung, Ausblick, Nachrichten – nur mit Beleg, nie im Score. */
 class KiEinschaetzung extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';
 
-    protected static ?string $navigationLabel = 'KI-Einschätzung';
+    protected static ?string $navigationLabel = 'KI & Kosten (alle)';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Obst & Gemüse';
+    protected static string|\UnitEnum|null $navigationGroup = 'Plattform';
 
     protected static ?string $slug = 'ki-einschaetzung';
 
     protected string $view = 'filament.pages.ki-einschaetzung';
 
+    /** Bereich-Filter ('' = alle Bereiche). */
+    #[Url(as: 'radar')]
+    public string $radar = '';
+
     public function getTitle(): string
     {
-        return 'KI-Einschätzung';
+        return 'KI-Einschätzung'.($this->radar !== '' ? ' – '.\App\Support\Radars::label($this->radar) : '');
+    }
+
+    public function updatedRadar(): void
+    {
+        if ($this->radar !== '' && ! isset(config('freshradar_ki.radars')[$this->radar])) {
+            $this->radar = '';
+        }
+        $this->queue = [];
+    }
+
+    /** @return array<string,string> Bereiche für die Filter-Knöpfe */
+    public function filterOptions(): array
+    {
+        return collect(config('freshradar_ki.radars'))->map(fn ($r, $k) => \App\Support\Radars::label($k))->all();
     }
 
     public function hasKey(): bool
@@ -47,7 +66,7 @@ class KiEinschaetzung extends Page
     {
         $runner = app(AiRunner::class);
 
-        return collect(config('freshradar_ki.radars'))->map(fn ($r, $key) => [
+        return collect(config('freshradar_ki.radars'))->when($this->radar !== '', fn ($c) => $c->only([$this->radar]))->map(fn ($r, $key) => [
             'radar' => $key, 'name' => $r['name'], 'on' => AiSwitch::enabled($key), 'spent' => $runner->spentToday($key), 'budget' => (float) $r['budget_eur'],
             'groups' => count(AiGroups::ofRadar($key)),
         ])->values()->all();
@@ -69,6 +88,9 @@ class KiEinschaetzung extends Page
     {
         $out = [];
         foreach (AiGroups::all() as $key => $g) {
+            if ($this->radar !== '' && $g['radar'] !== $this->radar) {
+                continue;
+            }
             $fns = [];
             foreach (AiGroups::functions($key) as $fn) {
                 // letzter erfolgreicher Lauf zählt für die Anzeige; Fehler zeigt der Hinweis darunter
@@ -110,6 +132,9 @@ class KiEinschaetzung extends Page
         foreach (array_keys(AiGroups::all()) as $g) {
             if ($group !== null && $g !== $group) {
                 continue;
+            }
+            if ($this->radar !== '' && AiGroups::radar($g) !== $this->radar) {
+                continue;   // Filter: nur dieser Bereich
             }
             if ($group === null && ! AiSwitch::enabled(AiGroups::radar($g))) {
                 continue;   // ausgeschaltete Bereiche nicht in die Warteschlange

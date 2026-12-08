@@ -23,7 +23,7 @@ class ProductResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Sortenwerte';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 20;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Obst & Gemüse';
 

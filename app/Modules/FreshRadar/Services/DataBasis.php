@@ -29,8 +29,8 @@ class DataBasis
             if (! empty($cfg['managed_by'])) {
                 continue;   // KI-Zugang ist keine Datenquelle
             }
-            if (($cfg['radar'] ?? 'fresh') !== 'fresh') {
-                continue;   // Quellen anderer Radare zählen nicht in die Datenbasis des FreshRadar
+            if (! in_array('fresh', \App\Support\Radars::ofSource($key), true)) {
+                continue;   // Quellen, die nur anderen Radaren dienen, zählen nicht in die Datenbasis des FreshRadar
             }
             if (! SourceStatus::isConnectable($key)) {
                 $planned++;

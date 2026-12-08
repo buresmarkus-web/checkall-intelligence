@@ -4,6 +4,7 @@
     $pct = fn ($v) => number_format($v * 100, 0, ',', '.').' %';
 @endphp
 <x-filament-panels::page>
+    @if ($this->radar === 'fresh')
     <p style="color: var(--gray-500); max-width: 62rem;">
         Interne Dokumentation – nur für Administratoren, nicht für Benutzer sichtbar. Alle Zahlen stammen live aus <code>config/freshradar_methodik.php</code>;
         jede Änderung dort erhöht die Version und wird im CHANGELOG festgehalten. Version <strong>{{ $c['version'] }}</strong> (seit {{ $c['since'] }}).
@@ -95,10 +96,21 @@
         @endforeach
         </tbody></table>
     </x-filament::section>
-    <x-filament::section heading="EnergyRadar – Methodik {{ config('energyradar_methodik.version') }}" description="Seit {{ config('energyradar_methodik.since') }}; Werte in config/energyradar_methodik.php">
-        <p style="font-size:14px">Bewertet: @foreach (config('energyradar_methodik.carriers') as $c){{ $c['name'] }}{{ ! $loop->last ? ', ' : '' }}@endforeach. Stufen ab {{ config('energyradar_methodik.levels.watch') * 100 }} / {{ config('energyradar_methodik.levels.elevated') * 100 }} / {{ config('energyradar_methodik.levels.critical') * 100 }} % der möglichen Punkte; weniger als {{ config('energyradar_methodik.min_dimensions') }} Dimensionen mit Daten = Unklar. Die vollständige Erklärung (alle Schwellen) sehen Kunden und Admins unter <a href="{{ route('energy.explain') }}" style="color:#0071E3">EnergyRadar → So wird bewertet</a>.</p>
+    @endif
+    @if ($this->radar === 'energy')
+    <x-filament::section heading="EnergyRadar – Methodik {{ config('energyradar_methodik.version') }}" description="Seit {{ config('energyradar_methodik.since') }}; alle Werte stehen in config/energyradar_methodik.php und ändern sich nur mit neuer Version (docs/CHANGELOG.md)">
+        <p style="font-size:14px">Bewertet: @foreach (config('energyradar_methodik.carriers') as $c){{ $c['name'] }}{{ ! $loop->last ? ', ' : '' }}@endforeach. Stufen ab {{ config('energyradar_methodik.levels.watch') * 100 }} / {{ config('energyradar_methodik.levels.elevated') * 100 }} / {{ config('energyradar_methodik.levels.critical') * 100 }} % der möglichen Punkte; weniger als {{ config('energyradar_methodik.min_dimensions') }} Dimensionen mit Daten = Unklar. Die Erklärung für Kunden: <a href="{{ route('energy.explain') }}" style="color:#d97706">EnergyRadar → So wird bewertet</a>.</p>
     </x-filament::section>
-    <x-filament::section heading="CommodityRadar – Methodik {{ config('commodityradar_methodik.version') }}" description="Seit {{ config('commodityradar_methodik.since') }}; Werte in config/commodityradar_methodik.php">
-        <p style="font-size:14px">Dimensionen: Preis (gemessen an der üblichen Schwankung des Rohstoffs), Schwankung, Währung; Ereignisse sind noch Datenlücke. Die Herkunft der Importe (Konzentration der Lieferländer) wird als Anfälligkeit getrennt von der Lage gezeigt. Stufen ab {{ config('commodityradar_methodik.levels.watch') * 100 }} / {{ config('commodityradar_methodik.levels.elevated') * 100 }} / {{ config('commodityradar_methodik.levels.critical') * 100 }} % der möglichen Punkte; weniger als {{ config('commodityradar_methodik.min_dimensions') }} Dimensionen mit Daten = Unklar. Wichtigkeit ohne Angabe „mittel“, mit „Meine Rohstoffe“ aus dem Kostenanteil. Die vollständige Erklärung (alle Schwellen) steht unter <a href="{{ route('commodity.explain') }}" style="color:#0071E3">Rohstoffe → So wird bewertet</a>.</p>
+    <x-filament::section heading="Alle Werte der Konfiguration" collapsible>
+        @include('filament.pages.partials.config-table', ['rows' => $this->flat('energyradar_methodik')])
     </x-filament::section>
+    @endif
+    @if ($this->radar === 'commodity')
+    <x-filament::section heading="CommodityRadar – Methodik {{ config('commodityradar_methodik.version') }}" description="Seit {{ config('commodityradar_methodik.since') }}; alle Werte stehen in config/commodityradar_methodik.php und ändern sich nur mit neuer Version (docs/CHANGELOG.md)">
+        <p style="font-size:14px">Dimensionen: Preis (gemessen an der üblichen Schwankung des Rohstoffs), Schwankung, Währung; Ereignisse sind noch Datenlücke. Die Herkunft der Importe (Konzentration der Lieferländer) wird als Anfälligkeit getrennt von der Lage gezeigt. Stufen ab {{ config('commodityradar_methodik.levels.watch') * 100 }} / {{ config('commodityradar_methodik.levels.elevated') * 100 }} / {{ config('commodityradar_methodik.levels.critical') * 100 }} % der möglichen Punkte; weniger als {{ config('commodityradar_methodik.min_dimensions') }} Dimensionen mit Daten = Unklar. Wichtigkeit ohne Angabe „mittel“, mit „Meine Rohstoffe“ aus dem Kostenanteil. Die Erklärung für Kunden: <a href="{{ route('commodity.explain') }}" style="color:#d97706">Rohstoffe → So wird bewertet</a>.</p>
+    </x-filament::section>
+    <x-filament::section heading="Alle Werte der Konfiguration" collapsible>
+        @include('filament.pages.partials.config-table', ['rows' => $this->flat('commodityradar_methodik')])
+    </x-filament::section>
+    @endif
 </x-filament-panels::page>

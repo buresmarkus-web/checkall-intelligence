@@ -139,6 +139,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\EnsoCollector::class,
         ],
         'portwatch' => [
+            'radars' => ['fresh', 'energy'],   // genutzt in diesen Radaren (Admin: Datenquellen)
             'name' => 'IMF PortWatch – Seewege-Engstellen',
             'provider' => 'IMF',
             'role' => 'reference',
@@ -313,7 +314,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\EnergyChartsPriceCollector::class,
         ],
         'energy_power' => [
-            'radar' => 'energy',
+            'radars' => ['energy'],
             'name' => 'Energy-Charts – Strompreis und Erzeugung (AT, DE, CH)',
             'provider' => 'Fraunhofer ISE (Daten u. a. Bundesnetzagentur | SMARD.de)',
             'role' => 'score',
@@ -325,7 +326,7 @@ return [
             'collector' => \App\Modules\EnergyRadar\Collectors\EnergyChartsPowerCollector::class,
         ],
         'energy_forecast' => [
-            'radar' => 'energy',
+            'radars' => ['energy'],
             'name' => 'Energy-Charts – Ausblick Wind und Sonne (AT, DE, CH)',
             'provider' => 'Fraunhofer ISE (Daten u. a. ENTSO-E, Bundesnetzagentur | SMARD.de)',
             'role' => 'score',
@@ -337,7 +338,7 @@ return [
             'collector' => \App\Modules\EnergyRadar\Collectors\EnergyChartsForecastCollector::class,
         ],
         'fred_energy' => [
-            'radar' => 'energy',
+            'radars' => ['energy'],
             'name' => 'Weltmarktpreise Energie (Brent, Erdgas EU, Kohle, Uran)',
             'provider' => 'EIA/IMF, bereitgestellt über FRED (St. Louis Fed)',
             'role' => 'score',
@@ -349,7 +350,7 @@ return [
             'collector' => \App\Modules\EnergyRadar\Collectors\FredEnergyCollector::class,
         ],
         'comext_commodities' => [
-            'radar' => 'commodity',
+            'radars' => ['commodity'],
             'name' => 'Eurostat Comext – Rohstoff-Importe nach Herkunftsland',
             'provider' => 'Eurostat',
             'role' => 'score',
@@ -361,7 +362,7 @@ return [
             'collector' => \App\Modules\CommodityRadar\Collectors\CommodityImportsCollector::class,
         ],
         'wb_pinksheet' => [
-            'radar' => 'commodity',
+            'radars' => ['commodity'],
             'name' => 'Rohstoffpreise (Weltbank „Pink Sheet“) und Wechselkurse (EZB)',
             'provider' => 'Weltbank (Daten u. a. IWF, LME, USDA); EZB',
             'role' => 'score',
@@ -375,6 +376,7 @@ return [
             'collector' => \App\Modules\CommodityRadar\Collectors\PinkSheetCollector::class,
         ],
         'oil_bulletin' => [
+            'radars' => ['fresh', 'energy'],   // genutzt in diesen Radaren (Admin: Datenquellen)
             'name' => 'EU Oil Bulletin – Dieselpreis Österreich',
             'provider' => 'EU-Kommission (GD Energie)',
             'role' => 'reference',
@@ -430,6 +432,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\OpenMeteoCollector::class,
         ],
         'anthropic' => [
+            'radars' => ['fresh', 'energy', 'commodity'],   // die KI dient allen Bereichen
             'name' => 'Anthropic – KI-Funktionen',
             'provider' => 'Anthropic',
             'role' => 'reference',

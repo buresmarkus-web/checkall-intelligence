@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Admin neu gegliedert: jeder Bereich getrennt steuerbar – 2026-12-09
+- **Seitenleiste:** Plattform (Steuerzentrale, Datenquellen aller Bereiche, KI & Kosten gesamt) · je Bereich eine eigene Gruppe (Obst & Gemüse, Energie, Rohstoffe) mit Übersicht, Datenquellen, KI, Methodik · Verwaltung (Zugangsanfragen, Benutzer).
+- **Steuerzentrale (Dashboard):** alle Radare nebeneinander mit Status, Datenquellen (aktuell/Problem), KI an/aus mit Verbrauch, Kunden mit Zugang und offenen Punkten.
+- **Datenquellen:** jede Quelle trägt ihre Bereiche (`radars` in `config/freshradar.php`); die Liste zeigt „Genutzt in“ mit Links, eine Matrix Quelle × Bereich und den Reiter „Was fehlt noch“ (`config/luecken.php`: wir / Auftraggeber / nicht machbar). Filter je Bereich über `?radar=`.
+- **Übersichten** für Energie und Rohstoffe (Lage, Quellen mit Status, KI, Methodik, offene Punkte); Methodik und KI je Bereich filterbar. Keine Änderung an Berechnungen oder Kundenansicht.
+
 ## Abgelehnte Zugangsanfragen werden automatisch gelöscht – 2026-12-09
 - Abgelehnte Anfragen (Name, Firma, E-Mail, Interesse) werden **90 Tage nach der Bearbeitung** automatisch gelöscht (`Housekeeping`, läuft bei jeder Berechnung; ohne Bearbeitungsdatum zählt der Eingang). Freigeschaltete und offene Anfragen bleiben unberührt; im Protokoll steht nur die Anzahl. Das Ablehnen-Fenster im Admin nennt die Frist.
 

@@ -7,6 +7,7 @@ use App\Modules\FreshRadar\Models\SourceStatus;
 use BackedEnum;
 use App\Modules\FreshRadar\Models\Observation;
 use App\Modules\FreshRadar\Services\Credentials;
+use App\Support\Radars;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -15,9 +16,12 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Livewire\Attributes\Url;
 
 /**
- * Admin-Übersicht aller FreshRadar-Datenquellen: Stand, Fehler, manuelles Anstoßen (einzeln oder alle).
+ * Admin-Übersicht aller Datenquellen der Plattform: Stand, Fehler, manuelles Anstoßen (einzeln oder alle).
+ * Mit ?radar=fresh|energy|commodity nur die Quellen eines Radars. Jede Quelle zeigt, in welchen Radaren sie genutzt wird (mit Link);
+ * Tab „Was fehlt noch“ listet bekannte Lücken je Bereich (config/luecken.php).
  */
 class Datenquellen extends Page implements HasTable
 {
@@ -25,19 +29,84 @@ class Datenquellen extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-circle-stack';
 
-    protected static ?string $navigationLabel = 'Datenquellen';
+    protected static ?string $navigationLabel = 'Datenquellen (alle)';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Obst & Gemüse';
+    protected static string|\UnitEnum|null $navigationGroup = 'Plattform';
 
     protected static ?string $slug = 'datenquellen';
 
     protected string $view = 'filament.pages.datenquellen';
 
+    /** Radar-Filter ('' = alle Radare). */
+    #[Url(as: 'radar')]
+    public string $radar = '';
+
+    /** quellen | luecken („Was fehlt noch“) */
+    #[Url(as: 'ansicht')]
+    public string $tab = 'quellen';
+
     public function getTitle(): string
     {
-        return 'Datenquellen FreshRadar';
+        return 'Datenquellen'.($this->radar !== '' ? ' – '.Radars::label($this->radar) : '');
+    }
+
+    public function updatedRadar(): void
+    {
+        if ($this->radar !== '' && ! isset(Radars::admin()[$this->radar])) {
+            $this->radar = '';
+        }
+        $this->resetTable();
+    }
+
+    /** @return list<string> Schlüssel der Quellen im aktuellen Filter */
+    public function visibleKeys(): array
+    {
+        return $this->radar === '' ? array_keys(config('freshradar.sources')) : Radars::sourcesOf($this->radar);
+    }
+
+    /** @return array<string,array{key:string,name:string,subtitle:string,status:string,home:?string}> */
+    public function radars(): array
+    {
+        return Radars::admin();
+    }
+
+    /** Matrix „wo wird welche Quelle genutzt“: Quelle → Radare. @return list<array{key:string,name:string,radars:list<string>}> */
+    public function matrix(): array
+    {
+        $rows = [];
+        foreach (config('freshradar.sources') as $key => $cfg) {
+            $rows[] = ['key' => $key, 'name' => $cfg['name'] ?? $key, 'radars' => Radars::ofSource($key), 'connected' => SourceStatus::isConnectable($key) || ! empty($cfg['managed_by'])];
+        }
+        usort($rows, fn ($a, $b) => [count($b['radars']) > 1 ? 0 : 1, $a['name']] <=> [count($a['radars']) > 1 ? 0 : 1, $b['name']]);   // geteilte Quellen zuerst
+
+        return $rows;
+    }
+
+    /** @return array<string,int> Radar → Anzahl Quellen */
+    public function counts(): array
+    {
+        $out = [];
+        foreach (Radars::admin() as $k => $r) {
+            $out[$k] = count(Radars::sourcesOf($k));
+        }
+
+        return $out;
+    }
+
+    /** Bekannte Lücken für den aktuellen Filter, nach Bereich gruppiert. @return array<string,list<array<string,mixed>>> */
+    public function gaps(): array
+    {
+        $items = collect(config('luecken.items'))->when($this->radar !== '', fn ($c) => $c->whereIn('radar', [$this->radar]));
+        $order = array_merge(array_keys(Radars::admin()), ['platform']);
+
+        return $items->groupBy('radar')->sortBy(fn ($v, $k) => array_search($k, $order, true))->map(fn ($v) => $v->values()->all())->all();
+    }
+
+    public function gapRadarLabel(string $radar): string
+    {
+        return $radar === 'platform' ? 'Plattform (alle Bereiche)' : Radars::label($radar);
     }
 
     public function mount(): void
@@ -48,11 +117,13 @@ class Datenquellen extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(SourceStatus::query())
+            ->query(fn () => SourceStatus::query()->whereIn('key', $this->visibleKeys()))
             ->columns([
                 TextColumn::make('key')->label('Quelle')
                     ->formatStateUsing(fn (string $state) => config("freshradar.sources.$state.name", $state))
                     ->description(fn (SourceStatus $r) => config("freshradar.sources.{$r->key}.provider")),
+                TextColumn::make('radars')->label('Genutzt in')->html()
+                    ->state(fn (SourceStatus $r) => collect(Radars::ofSource($r->key))->map(fn ($k) => '<a href="'.e(static::getUrl(['radar' => $k])).'" style="color:#d97706;white-space:nowrap">'.e(Radars::label($k)).'</a>')->implode('<br>')),
                 TextColumn::make('website')->label('Internetseite')
                     ->state(fn (SourceStatus $r) => parse_url((string) config("freshradar.sources.{$r->key}.website"), PHP_URL_HOST))
                     ->url(fn (SourceStatus $r) => config("freshradar.sources.{$r->key}.website"), shouldOpenInNewTab: true)
@@ -143,9 +214,9 @@ class Datenquellen extends Page implements HasTable
                     ->action(fn (SourceStatus $record) => $this->runSources([$record->key])),
             ])
             ->headerActions([
-                Action::make('runAll')->label('Alle jetzt abrufen')->icon('heroicon-o-arrow-path')
+                Action::make('runAll')->label('Alle angezeigten jetzt abrufen')->icon('heroicon-o-arrow-path')
                     ->requiresConfirmation()
-                    ->action(fn () => $this->runSources(array_keys(array_filter(config('freshradar.sources'), fn ($c) => ! empty($c['collector']))))),
+                    ->action(fn () => $this->runSources(array_keys(array_filter(array_intersect_key(config('freshradar.sources'), array_flip($this->visibleKeys())), fn ($c) => ! empty($c['collector']))))),
             ])
             ->paginated(false)
             ->poll('30s');
