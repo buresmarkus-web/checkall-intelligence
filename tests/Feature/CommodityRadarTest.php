@@ -154,7 +154,7 @@ class CommodityRadarTest extends TestCase
         $this->get('/app/rohstoffe/kupfer?w=usd')->assertOk()->assertSee('$');
         $this->get('/app/rohstoffe/gerste')->assertOk()->assertSee('Datenlücke');
         $this->get('/app/rohstoffe/gibtsnicht')->assertNotFound();
-        $this->get('/app/rohstoffe/erklaerung')->assertOk()->assertSee('Noch keine Lagebewertung');
+        $this->get('/app/rohstoffe/erklaerung')->assertOk()->assertSee('Unklar statt Entwarnung');
         $this->get('/app/rohstoffe?markt=CH')->assertOk()->assertSee('CHF');
     }
 

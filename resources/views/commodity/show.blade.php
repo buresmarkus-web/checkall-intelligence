@@ -8,6 +8,20 @@
 <p class="note" style="margin:8px 0 14px"><a href="{{ route('commodity.list', ['gruppe' => $item['group']]) }}" style="color:var(--accent)">‹ {{ $groups[$item['group']] }}</a></p>
 <h1 class="page">{{ $item['name'] }}</h1>
 @include('commodity.partials.toolbar')
+@if (session('ok'))<div class="panel" style="color:#1C6B30">{{ session('ok') }}</div>@endif
+@if ($errors->any())<div class="panel" style="color:var(--red)">{{ $errors->first() }}</div>@endif
+
+<div class="panel" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+    <div><strong>Meine Rohstoffe</strong><br><span class="note">{{ $watch ? 'Auf Ihrer Liste'.($watch->cost_share !== null ? ' · Anteil an Ihren Materialkosten: '.number_format($watch->cost_share, 2, ',', '.').' %' : ' · ohne Kostenanteil') : 'Nicht auf Ihrer Liste.' }}</span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        @if ($watch)
+        <form method="post" action="{{ route('commodity.share', $item['key']) }}" style="display:flex;gap:6px;align-items:center">@csrf
+            <input type="text" name="cost_share" inputmode="decimal" value="{{ $watch->cost_share !== null ? number_format($watch->cost_share, 2, ',', '') : '' }}" placeholder="Anteil in %" aria-label="Anteil an den Materialkosten in Prozent" style="width:120px;border:1px solid #D2D2D7;border-radius:999px;padding:7px 14px;font:inherit">
+            <button class="linkbtn" type="submit">Speichern</button></form>
+        @endif
+        <form method="post" action="{{ route('commodity.watch', $item['key']) }}">@csrf<button type="submit" class="linkbtn" style="font-weight:600">{{ $watch ? 'Entfernen' : 'Zu Meine Rohstoffe' }}</button></form>
+    </div>
+</div>
 
 @if ($item['gap'])
     <div class="panel"><strong>Datenlücke</strong> – {{ $item['reason'] }}. Wir zeigen keinen geschätzten Wert.</div>
@@ -21,7 +35,11 @@
     </div>
     <div class="seg" style="margin:6px 0 10px">@foreach ([1, 3, 5, 10] as $j)<a href="{{ request()->fullUrlWithQuery(['j' => $j]) }}" @class(['on' => $years === $j])>{{ $j }} {{ $j === 1 ? 'Jahr' : 'Jahre' }}</a>@endforeach</div>
     @include('commodity.partials.line-chart', ['series' => $series, 'currency' => $item['currency'], 'per' => $item['per']])
-    <p class="note" style="margin:8px 0 0">Monatsdurchschnitte{{ $item['currency'] !== $item['asked'] ? ' – der Wechselkurs für den letzten Monat liegt nicht vor, deshalb in US-Dollar' : '' }}. Eine Lagebewertung mit Handlungsempfehlung folgt in der nächsten Ausbaustufe.@if ($isAdmin) · Quelle: Weltbank Pink Sheet; abgerufen {{ $fetched?->timezone('Europe/Vienna')->format('d.m.Y H:i') }}@endif</p>
+    <p class="note" style="margin:8px 0 0">Monatsdurchschnitte{{ $item['currency'] !== $item['asked'] ? ' – der Wechselkurs für den letzten Monat liegt nicht vor, deshalb in US-Dollar' : '' }}. @if ($isAdmin) · Quelle: Weltbank Pink Sheet; abgerufen {{ $fetched?->timezone('Europe/Vienna')->format('d.m.Y H:i') }}@endif</p>
 </div>
 @endif
+
+<h2 class="sec">Lage (Methodik {{ $lage['methodology'] }})</h2>
+<div class="en-cards">@include('energy.partials.lage-card', ['r' => $lage + ['name' => $item['name']]])</div>
+@if ($lage['opportunity'])<div class="panel" style="margin-top:12px"><strong>Einkaufschance:</strong> {{ $lage['opportunity'] }}. <span class="note">Fallende Preise senken die Lage nicht.</span></div>@endif
 @endsection

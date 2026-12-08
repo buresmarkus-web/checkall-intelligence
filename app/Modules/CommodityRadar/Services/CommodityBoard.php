@@ -37,6 +37,23 @@ class CommodityBoard
         return $this->fx;
     }
 
+    /** @return array<string,float> Monat => Preis in US-Dollar (leer bei Datenlücke) */
+    public function rawUsd(string $key): array
+    {
+        $o = $this->current('commodity')->get($key);
+        if (! $o || $o->status !== 'ok') {
+            return [];
+        }
+
+        return collect($o->payload['points'] ?? [])->mapWithKeys(fn ($p) => [$p[0] => (float) $p[1]])->all();
+    }
+
+    /** @return array<string,array<string,float>> Währung => (Monat => Einheiten je Euro) */
+    public function fxPerEur(): array
+    {
+        return $this->fx();
+    }
+
     /** Preis eines Monats in der Zielwährung; null, wenn der Wechselkurs des Monats fehlt. */
     private function convert(float $usd, string $ym, string $currency): ?float
     {

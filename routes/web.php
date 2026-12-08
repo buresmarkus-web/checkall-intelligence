@@ -61,6 +61,8 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::get('/', [\App\Http\Controllers\Portal\CommodityController::class, 'today'])->name('commodity.today');
         Route::get('/liste', [\App\Http\Controllers\Portal\CommodityController::class, 'list'])->name('commodity.list');
         Route::get('/erklaerung', [\App\Http\Controllers\Portal\CommodityController::class, 'explain'])->name('commodity.explain');
+        Route::post('/{key}/merkliste', [\App\Http\Controllers\Portal\CommodityController::class, 'toggleWatch'])->where('key', '[a-z0-9_]+')->name('commodity.watch');
+        Route::post('/{key}/anteil', [\App\Http\Controllers\Portal\CommodityController::class, 'setShare'])->where('key', '[a-z0-9_]+')->name('commodity.share');
         Route::get('/{key}', [\App\Http\Controllers\Portal\CommodityController::class, 'show'])->where('key', '[a-z0-9_]+')->name('commodity.show');
     });
 

@@ -11,5 +11,5 @@
     </form>
 </div>
 @php($shown = $q === '' ? collect($items) : collect($items)->filter(fn ($i) => mb_stripos($i['name'], $q) !== false))
-@include('commodity.partials.table', ['items' => $shown->all()])
+@include('commodity.partials.table', ['items' => $shown->all(), 'lage' => $lage])
 @endsection

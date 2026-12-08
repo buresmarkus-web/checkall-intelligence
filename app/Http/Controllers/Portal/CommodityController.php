@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Modules\CommodityRadar\Models\CommodityWatch;
+use App\Modules\CommodityRadar\Services\CommodityAssessment;
 use App\Modules\CommodityRadar\Services\CommodityBoard;
+use App\Modules\CommodityRadar\Services\CommodityTrend;
 use App\Support\Market;
 use Illuminate\Http\Request;
 
@@ -19,31 +22,63 @@ class CommodityController extends Controller
             'isAdmin' => $request->user()->isAdmin(), 'radarKey' => 'commodity'];
     }
 
-    public function today(Request $request, CommodityBoard $board)
+    public function today(Request $request, CommodityBoard $board, CommodityAssessment $assessment, CommodityTrend $trend)
     {
         $c = $this->ctx($request);
         $items = $board->items($c['cur']);
+        $lage = $assessment->forMarket($c['market']);
 
-        return view('commodity.today', $c + ['items' => $items, 'indices' => $board->indices(), 'movers' => $board->movers($items), 'groups' => config('commodities.groups')]);
+        return view('commodity.today', $c + [
+            'items' => $items, 'indices' => $board->indices(), 'movers' => $board->movers($items), 'groups' => config('commodities.groups'),
+            'lage' => $lage, 'trend' => $trend->changes($c['market'], collect($lage['items'])->pluck('name', 'key')->all()),
+            'mine' => $assessment->mine($request->user()->id, $lage['items'], $items),
+        ]);
     }
 
-    public function list(Request $request, CommodityBoard $board)
+    public function list(Request $request, CommodityBoard $board, CommodityAssessment $assessment)
     {
         $c = $this->ctx($request);
         $group = array_key_exists($request->query('gruppe'), config('commodities.groups')) ? $request->query('gruppe') : null;
         $items = collect($board->items($c['cur']))->when($group, fn ($x) => $x->where('group', $group));
 
-        return view('commodity.list', $c + ['items' => $items->all(), 'group' => $group, 'groups' => config('commodities.groups'), 'q' => trim((string) $request->query('q'))]);
+        return view('commodity.list', $c + ['lage' => $assessment->forMarket($c['market']), 'items' => $items->all(), 'group' => $group, 'groups' => config('commodities.groups'), 'q' => trim((string) $request->query('q'))]);
     }
 
-    public function show(Request $request, CommodityBoard $board, string $key)
+    public function show(Request $request, CommodityBoard $board, CommodityAssessment $assessment, string $key)
     {
         $c = $this->ctx($request);
         $item = $board->one($key, $c['cur']);
         abort_if($item === null, 404);
         $years = in_array((int) $request->query('j'), [1, 3, 5, 10], true) ? (int) $request->query('j') : 5;
 
-        return view('commodity.show', $c + ['item' => $item, 'years' => $years, 'groups' => config('commodities.groups'), 'fetched' => $board->fetchedAt()]);
+        $lage = $assessment->forMarket($c['market'])['items'][$key];
+        $watch = CommodityWatch::where(['user_id' => $request->user()->id, 'commodity' => $key])->first();
+        $engine = $assessment->engine();
+        $impact = $engine->impactFromShare($watch?->cost_share);
+
+        return view('commodity.show', $c + ['lage' => $lage + ['urgency' => $engine->urgency($lage['level'], $impact), 'impact' => $impact], 'watch' => $watch, 'item' => $item, 'years' => $years, 'groups' => config('commodities.groups'), 'fetched' => $board->fetchedAt()]);
+    }
+
+    /** Rohstoff in „Meine Rohstoffe“ aufnehmen oder entfernen. */
+    public function toggleWatch(Request $request, string $key)
+    {
+        abort_unless(config("commodities.items.$key"), 404);
+        $w = CommodityWatch::where(['user_id' => $request->user()->id, 'commodity' => $key]);
+        $w->exists() ? $w->delete() : CommodityWatch::create(['user_id' => $request->user()->id, 'commodity' => $key]);
+
+        return back();
+    }
+
+    /** Kostenanteil (in % der Materialkosten) eintragen; leer = Angabe löschen. */
+    public function setShare(Request $request, string $key)
+    {
+        abort_unless(config("commodities.items.$key"), 404);
+        $raw = str_replace(',', '.', trim((string) $request->input('cost_share')));
+        $share = $raw === '' ? null : (float) $raw;
+        validator(['s' => $raw === '' ? null : $raw], ['s' => ['nullable', 'numeric', 'min:0.1', 'max:100']], ['s.*' => 'Bitte einen Anteil zwischen 0,1 und 100 Prozent eingeben.'])->validate();
+        CommodityWatch::updateOrCreate(['user_id' => $request->user()->id, 'commodity' => $key], ['cost_share' => $share]);
+
+        return back()->with('ok', $share === null ? 'Kostenanteil gelöscht.' : 'Kostenanteil gespeichert.');
     }
 
     public function explain()

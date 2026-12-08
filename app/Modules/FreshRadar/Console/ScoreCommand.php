@@ -22,6 +22,12 @@ class ScoreCommand extends Command
             $this->error('EnergyRadar: '.$ex->getMessage());
         }
         $housekeeping->run();   // z. B. abgelehnte Zugangsanfragen nach 90 Tagen löschen
+        try {
+            $c = app(\App\Modules\CommodityRadar\Services\CommodityScoreRunner::class)->run();   // Rohstoffe: nur geänderte Bewertungen werden gespeichert
+            $this->info("$c Rohstoff-Bewertungen gespeichert (Methodik ".config('commodityradar_methodik.version').')');
+        } catch (\Throwable $ex) {
+            $this->error('CommodityRadar: '.$ex->getMessage());
+        }
         $this->info("$n Sorten berechnet (Methodik ".config('freshradar_methodik.version').')');
 
         return $n > 0 ? self::SUCCESS : self::FAILURE;

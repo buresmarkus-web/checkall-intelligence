@@ -352,7 +352,7 @@ return [
             'radar' => 'commodity',
             'name' => 'Rohstoffpreise (Weltbank „Pink Sheet“) und Wechselkurse (EZB)',
             'provider' => 'Weltbank (Daten u. a. IWF, LME, USDA); EZB',
-            'role' => 'reference',
+            'role' => 'score',
             'cadence_minutes' => 720,
             'max_age_minutes' => 64800,   // Monatswerte, Veröffentlichung Anfang des Folgemonats: bis 45 Tage
             'website' => 'https://www.worldbank.org/en/research/commodity-markets',
