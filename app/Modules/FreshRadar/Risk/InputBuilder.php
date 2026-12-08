@@ -33,6 +33,7 @@ class InputBuilder
     public function build(): array
     {
         $products = Product::with(['regionAt', 'regionImport', 'alternatives'])->where('active', true)->orderBy('id')->get();
+        $domesticRegions = \App\Modules\FreshRadar\Models\Region::whereIn('type', ['anbau_de', 'anbau_ch'])->get()->keyBy('id');
         $countries = Country::all()->keyBy('iso2');
 
         $meteo = $this->bySubject('meteoalarm', 'warning_max_severity');
@@ -56,22 +57,24 @@ class InputBuilder
 
         foreach ($products as $p) {
             // Heimische Saison/Ernte gibt es nur für Märkte mit hinterlegtem Anbau (heute Österreich); sonst gilt die Sorte als Importware.
-            $domestic = (bool) $this->profile['domestic'];
+            // Heimische Anbauregion des Marktes: Österreich = region_at, Deutschland/Schweiz = Stammdaten „anbau_markt“ (Entwurf; Saison vorerst wie Österreich).
+            $home = $this->market === config('markets.default', 'AT') ? $p->regionAt : ($domesticRegions[($p->domestic ?? [])[$this->market] ?? 0] ?? null);
+            $domestic = $home !== null;
             $status = $domestic ? $this->seasonStatus($p->season_months ?? [], $p->storable) : 'import';
             $inSeason = in_array($status, ['ernte', 'lager', 'saison'], true);
             [$harvest, $harvestAsof] = $this->harvest($p->culture_code, $crops);
 
-            $useAt = $domestic && $inSeason && $p->regionAt && ($harvest === null || $harvest > 0);
+            $useAt = $domestic && $inSeason && ($harvest === null || $harvest > 0);
             $regionNote = null;
             if (! $domestic && $p->regionAt) {
-                $regionNote = $this->profile['unavailable']['domestic'] ?? null;
+                $regionNote = 'Heimischer Anbau für '.$this->profile['name'].' ist für diese Sorte nicht hinterlegt – bewertet nach Importherkunft';
             }
-            if ($inSeason && $p->regionAt && $harvest !== null && $harvest <= 0) {
-                $regionNote = 'Eurostat meldet 0 t Ernte in Österreich – bewertet nach Importherkunft';
+            if ($inSeason && $domestic && $harvest !== null && $harvest <= 0) {
+                $regionNote = 'Eurostat meldet 0 t Ernte in '.$this->profile['name'].' – bewertet nach Importherkunft';
             } elseif ($useAt && $harvest === null) {
-                $regionNote = 'Österreichischer Anbau nicht amtlich bestätigt (keine Erntemenge abrufbar)';
+                $regionNote = 'Heimischer Anbau ('.$this->profile['name'].') nicht amtlich bestätigt (keine Erntemenge abrufbar)';
             }
-            $region = $useAt ? $p->regionAt : $p->regionImport;
+            $region = $useAt ? $home : $p->regionImport;
 
             $in = [
                 'market' => $this->market, 'origin' => $this->profile['origin'], 'brenner' => (bool) $this->profile['brenner'],

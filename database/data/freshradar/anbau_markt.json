@@ -1,0 +1,403 @@
+{
+ "_hinweis": "ENTWURF zur fachlichen Prüfung: wichtigste Anbauregion je Sorte für den heimischen Markt Deutschland bzw. Schweiz (Stammdaten wie region_at für Österreich). Wirkt auf Wetter-/Ereignisbewertung der Herkunft und Entfernung 0, solange die Sorte in der Saison ist. Saison: vorerst wie Österreich (at_saison). Sorten ohne Eintrag gelten als Importware.",
+ "DE": {
+  "apfel": {
+   "label": "Altes Land (Niedersachsen/Hamburg)",
+   "lat": 53.53,
+   "lon": 9.68,
+   "land": "Deutschland"
+  },
+  "birne": {
+   "label": "Altes Land (Niedersachsen/Hamburg)",
+   "lat": 53.53,
+   "lon": 9.68,
+   "land": "Deutschland"
+  },
+  "kirsche": {
+   "label": "Pfalz/Baden (Süddeutschland)",
+   "lat": 49.0,
+   "lon": 8.2,
+   "land": "Deutschland"
+  },
+  "zwetschke": {
+   "label": "Ortenau (Baden-Württemberg)",
+   "lat": 48.45,
+   "lon": 7.95,
+   "land": "Deutschland"
+  },
+  "erdbeere": {
+   "label": "Rheinland (Nordrhein-Westfalen)",
+   "lat": 50.85,
+   "lon": 6.8,
+   "land": "Deutschland"
+  },
+  "himbeere": {
+   "label": "Rheinland (Nordrhein-Westfalen)",
+   "lat": 50.85,
+   "lon": 6.8,
+   "land": "Deutschland"
+  },
+  "heidelbeere": {
+   "label": "Lüneburger Heide (Niedersachsen)",
+   "lat": 53.0,
+   "lon": 10.2,
+   "land": "Deutschland"
+  },
+  "erdapfel": {
+   "label": "Niedersachsen (Heide/Nordwest)",
+   "lat": 52.8,
+   "lon": 9.5,
+   "land": "Deutschland"
+  },
+  "zwiebel": {
+   "label": "Niedersachsen (Heide/Nordwest)",
+   "lat": 52.8,
+   "lon": 9.5,
+   "land": "Deutschland"
+  },
+  "karotte": {
+   "label": "Niedersachsen (Heide/Nordwest)",
+   "lat": 52.8,
+   "lon": 9.5,
+   "land": "Deutschland"
+  },
+  "gurke": {
+   "label": "Reichenau/Bodensee (Baden-Württemberg)",
+   "lat": 47.7,
+   "lon": 9.06,
+   "land": "Deutschland"
+  },
+  "kraut": {
+   "label": "Dithmarschen (Schleswig-Holstein)",
+   "lat": 54.13,
+   "lon": 9.0,
+   "land": "Deutschland"
+  },
+  "rotkraut": {
+   "label": "Dithmarschen (Schleswig-Holstein)",
+   "lat": 54.13,
+   "lon": 9.0,
+   "land": "Deutschland"
+  },
+  "karfiol": {
+   "label": "Vorderpfalz (Rheinland-Pfalz)",
+   "lat": 49.4,
+   "lon": 8.25,
+   "land": "Deutschland"
+  },
+  "kohlrabi": {
+   "label": "Vorderpfalz (Rheinland-Pfalz)",
+   "lat": 49.4,
+   "lon": 8.25,
+   "land": "Deutschland"
+  },
+  "kopfsalat": {
+   "label": "Vorderpfalz (Rheinland-Pfalz)",
+   "lat": 49.4,
+   "lon": 8.25,
+   "land": "Deutschland"
+  },
+  "spinat": {
+   "label": "Niedersachsen (Heide/Nordwest)",
+   "lat": 52.8,
+   "lon": 9.5,
+   "land": "Deutschland"
+  },
+  "brokkoli": {
+   "label": "Niedersachsen (Heide/Nordwest)",
+   "lat": 52.8,
+   "lon": 9.5,
+   "land": "Deutschland"
+  },
+  "spargel": {
+   "label": "Beelitz (Brandenburg)",
+   "lat": 52.24,
+   "lon": 13.02,
+   "land": "Deutschland"
+  },
+  "rote_ruebe": {
+   "label": "Rheinland (Nordrhein-Westfalen)",
+   "lat": 50.85,
+   "lon": 6.8,
+   "land": "Deutschland"
+  },
+  "sellerie": {
+   "label": "Vorderpfalz (Rheinland-Pfalz)",
+   "lat": 49.4,
+   "lon": 8.25,
+   "land": "Deutschland"
+  },
+  "lauch": {
+   "label": "Niederrhein (Nordrhein-Westfalen)",
+   "lat": 51.4,
+   "lon": 6.4,
+   "land": "Deutschland"
+  },
+  "radieschen": {
+   "label": "Vorderpfalz (Rheinland-Pfalz)",
+   "lat": 49.4,
+   "lon": 8.25,
+   "land": "Deutschland"
+  },
+  "rhabarber": {
+   "label": "Rheinland (Nordrhein-Westfalen)",
+   "lat": 50.85,
+   "lon": 6.8,
+   "land": "Deutschland"
+  },
+  "zucchini": {
+   "label": "Vorderpfalz (Rheinland-Pfalz)",
+   "lat": 49.4,
+   "lon": 8.25,
+   "land": "Deutschland"
+  },
+  "kuerbis": {
+   "label": "Baden-Württemberg/Niedersachsen",
+   "lat": 48.8,
+   "lon": 9.2,
+   "land": "Deutschland"
+  },
+  "chinakohl": {
+   "label": "Vorderpfalz (Rheinland-Pfalz)",
+   "lat": 49.4,
+   "lon": 8.25,
+   "land": "Deutschland"
+  },
+  "rucola": {
+   "label": "Vorderpfalz (Rheinland-Pfalz)",
+   "lat": 49.4,
+   "lon": 8.25,
+   "land": "Deutschland"
+  },
+  "fenchel": {
+   "label": "Vorderpfalz (Rheinland-Pfalz)",
+   "lat": 49.4,
+   "lon": 8.25,
+   "land": "Deutschland"
+  },
+  "paradeiser": {
+   "label": "Reichenau/Bodensee (Baden-Württemberg)",
+   "lat": 47.7,
+   "lon": 9.06,
+   "land": "Deutschland"
+  },
+  "ribisel": {
+   "label": "Rheinland (Nordrhein-Westfalen)",
+   "lat": 50.85,
+   "lon": 6.8,
+   "land": "Deutschland"
+  }
+ },
+ "CH": {
+  "apfel": {
+   "label": "Thurgau (Bodensee)",
+   "lat": 47.58,
+   "lon": 9.05,
+   "land": "Schweiz"
+  },
+  "birne": {
+   "label": "Thurgau (Bodensee)",
+   "lat": 47.58,
+   "lon": 9.05,
+   "land": "Schweiz"
+  },
+  "marille": {
+   "label": "Wallis (Rhonetal)",
+   "lat": 46.15,
+   "lon": 7.35,
+   "land": "Schweiz"
+  },
+  "kirsche": {
+   "label": "Baselbiet (Basel-Landschaft)",
+   "lat": 47.45,
+   "lon": 7.75,
+   "land": "Schweiz"
+  },
+  "zwetschke": {
+   "label": "Baselbiet (Basel-Landschaft)",
+   "lat": 47.45,
+   "lon": 7.75,
+   "land": "Schweiz"
+  },
+  "erdbeere": {
+   "label": "Thurgau (Bodensee)",
+   "lat": 47.58,
+   "lon": 9.05,
+   "land": "Schweiz"
+  },
+  "himbeere": {
+   "label": "Wallis (Rhonetal)",
+   "lat": 46.15,
+   "lon": 7.35,
+   "land": "Schweiz"
+  },
+  "erdapfel": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "zwiebel": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "karotte": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "paradeiser": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "gurke": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "paprika": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "kraut": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "rotkraut": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "kohlrabi": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "kopfsalat": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "spinat": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "brokkoli": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "karfiol": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "spargel": {
+   "label": "Aargau (Mittelland)",
+   "lat": 47.38,
+   "lon": 8.05,
+   "land": "Schweiz"
+  },
+  "fisole": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "erbse": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "rote_ruebe": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "sellerie": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "lauch": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "radieschen": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "rhabarber": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "zucchini": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "kuerbis": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "fenchel": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "chicoree": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "rucola": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "chinakohl": {
+   "label": "Berner Seeland (Bern/Freiburg)",
+   "lat": 47.0,
+   "lon": 7.15,
+   "land": "Schweiz"
+  },
+  "pfirsich": {
+   "label": "Wallis (Rhonetal)",
+   "lat": 46.15,
+   "lon": 7.35,
+   "land": "Schweiz"
+  }
+ }
+}

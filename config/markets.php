@@ -23,28 +23,24 @@ return [
         'DE' => [
             'name' => 'Deutschland', 'short' => 'DE', 'flag' => '🇩🇪', 'currency' => 'EUR',
             'origin' => ['label' => 'Frankfurt am Main', 'lat' => 50.1109, 'lon' => 8.6821],
-            'domestic' => false,
+            'domestic' => true,                 // Anbauregionen je Sorte in anbau_markt.json (Entwurf)
             'brenner' => true,                  // Italien-Importe nach Deutschland fahren ebenfalls über den Brenner
             'eurostat_geo' => 'DE', 'comext_reporter' => 'DE', 'imports_source' => 'comext_imports', 'crops_geo' => 'DE',
             'power' => ['source' => 'energy_charts', 'subject' => 'DE', 'zone' => 'DE-LU'],
             'diesel_column' => 'DE',
             'wholesale_source' => 'ble',
-            'unavailable' => [
-                'domestic' => 'Heimischer Anbau für Deutschland ist in den Stammdaten noch nicht hinterlegt – bewertet nach Importherkunft',
-            ],
+            'unavailable' => [],
         ],
         'CH' => [
             'name' => 'Schweiz', 'short' => 'CH', 'flag' => '🇨🇭', 'currency' => 'CHF',
             'origin' => ['label' => 'Zürich', 'lat' => 47.3769, 'lon' => 8.5417],
-            'domestic' => false,
+            'domestic' => true,                 // Anbauregionen je Sorte in anbau_markt.json (Entwurf)
             'brenner' => false,                 // Schweiz: Gotthard, keine Brenner-Regel
-            'eurostat_geo' => 'CH', 'comext_reporter' => null, 'imports_source' => 'ch_imports', 'crops_geo' => null,
+            'eurostat_geo' => 'CH', 'comext_reporter' => null, 'imports_source' => 'ch_imports', 'crops_geo' => 'CH',
             'power' => ['source' => 'energy_charts', 'subject' => 'CH', 'zone' => 'CH'],
             'diesel_column' => null,
             'wholesale_source' => null,
             'unavailable' => [
-                'domestic' => 'Heimischer Anbau für die Schweiz ist in den Stammdaten noch nicht hinterlegt – bewertet nach Importherkunft',
-                'crops' => 'Schweizer Erntestatistik noch nicht angebunden',
                 'diesel' => 'Dieselpreis für die Schweiz noch nicht angebunden (nicht im EU-Bulletin)',
             ],
         ],

@@ -256,4 +256,37 @@ class MarketTest extends TestCase
 
         $this->assertNotContains('critical', $levels);
     }
+
+    public function test_domestic_growing_regions_exist_per_market_and_apply_only_in_season(): void
+    {
+        app(StammdatenImporter::class)->import();
+        $apfel = Product::where('key', 'apfel')->first();
+        $this->assertNotEmpty($apfel->domestic['DE']);
+        $this->assertNotEmpty($apfel->domestic['CH']);
+        $this->assertNull(Product::where('key', 'banane')->first()->domestic);                      // nicht heimisch: Importware
+
+        $at = (new InputBuilder(config('freshradar_methodik'), now()->setDate(2026, 10, 15), 'AT'))->build()['apfel'];
+        $de = (new InputBuilder(config('freshradar_methodik'), now()->setDate(2026, 10, 15), 'DE'))->build()['apfel'];
+        $ch = (new InputBuilder(config('freshradar_methodik'), now()->setDate(2026, 10, 15), 'CH'))->build()['apfel'];
+
+        $this->assertSame('Steirisches Vulkanland', $at['active']['label']);
+        $this->assertSame('Altes Land (Niedersachsen/Hamburg)', $de['active']['label']);
+        $this->assertSame('DE', $de['active']['country']);
+        $this->assertSame('at', $de['active']['type']);                                             // heimische Ware: kein Importweg
+        $this->assertSame('Thurgau (Bodensee)', $ch['active']['label']);
+        $this->assertSame('CH', $ch['active']['country']);
+
+        $off = (new InputBuilder(config('freshradar_methodik'), now()->setDate(2026, 7, 1), 'DE'))->build()['apfel'];   // außerhalb der Saison
+        $this->assertSame('import', $off['active']['type']);
+    }
+
+    public function test_product_without_domestic_region_in_a_market_says_so_instead_of_pretending(): void
+    {
+        app(StammdatenImporter::class)->import();
+        // Weintraube (Tafeltraube) hat in Österreich eine Anbauregion, in DE/CH keine hinterlegt
+        $in = (new InputBuilder(config('freshradar_methodik'), now()->setDate(2026, 9, 15), 'DE'))->build()['weintraube'];
+
+        $this->assertSame('import', $in['active']['type']);
+        $this->assertStringContainsString('Heimischer Anbau für Deutschland ist für diese Sorte nicht hinterlegt', $in['region_note']);
+    }
 }

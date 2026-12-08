@@ -12,7 +12,7 @@ class Product extends Model
 
     protected $casts = [
         'is_group_position' => 'boolean', 'active' => 'boolean', 'storable' => 'boolean',
-        'season_months' => 'array', 'editorial' => 'array', 'names' => 'array',
+        'season_months' => 'array', 'editorial' => 'array', 'names' => 'array', 'domestic' => 'array',
     ];
 
     /** Anzeigename im aktuellen Markt (z. B. „Tomate (Paradeiser)“ in Deutschland); ohne eigenen Namen gilt der österreichische. */

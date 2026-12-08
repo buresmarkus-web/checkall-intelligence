@@ -61,7 +61,7 @@
                     <td>{{ $m['origin']['label'] }}</td>
                     <td>{{ $m['currency'] }}</td>
                     <td>{{ $m['brenner'] ? 'ja (Italien-Importe)' : 'nein' }}</td>
-                    <td>{{ $m['domestic'] ? 'hinterlegt' : 'nicht hinterlegt (Importware)' }}</td>
+                    <td>{{ $m['domestic'] ? ($k === 'AT' ? 'hinterlegt' : 'Entwurf, je Sorte (Datei anbau_markt.json)') : 'nicht hinterlegt (Importware)' }}</td>
                     <td>{{ $m['power']['source'] === 'awattar' ? 'aWATTar' : 'Energy-Charts ('.$m['power']['zone'].')' }}</td>
                     <td>{{ $m['unavailable'] ? collect($m['unavailable'])->except('domestic')->implode(' · ') : '–' }}</td>
                 </tr>

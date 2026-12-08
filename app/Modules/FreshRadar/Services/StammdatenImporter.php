@@ -52,6 +52,17 @@ class StammdatenImporter
                 }
             }
 
+            // Heimischer Anbau je Markt außerhalb Österreichs (Entwurf der Stammdaten, siehe anbau_markt.json)
+            $domesticRegions = [];
+            foreach ($this->load('anbau_markt') as $market => $map) {
+                if (! is_array($map)) {
+                    continue;
+                }
+                foreach ($map as $id => $r) {
+                    $domesticRegions[$id][$market] = $this->region($r, 'anbau_'.strtolower($market), $nameToIso, true)->id;
+                }
+            }
+
             foreach ($this->load('produkte') as $p) {
                 $key = $p['id'];
                 $at = $p['region_at'] ? $this->region($p['region_at'] + ['land' => 'Österreich'], 'anbau_at', $nameToIso, true) : null;
@@ -61,6 +72,7 @@ class StammdatenImporter
                 $product = Product::updateOrCreate(['key' => $key], [
                     'name_de' => $p['name'],
                     'names' => $marketNames[$key] ?? null,
+                    'domestic' => $domesticRegions[$key] ?? null,
                     'hs_code' => $h['code'] ?? null,
                     'is_group_position' => (bool) ($h['sammelposition'] ?? false),
                     'hs_note' => $h['hinweis'] ?? null,

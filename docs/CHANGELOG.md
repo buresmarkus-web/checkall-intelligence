@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Heimischer Anbau für Deutschland und die Schweiz, Schweizer Erntemengen – 2026-12-09
+- **Heimischer Anbau je Markt** (`anbau_markt.json`, **Entwurf zur fachlichen Prüfung**): 31 Sorten für Deutschland, 35 für die Schweiz mit der wichtigsten Anbauregion (z. B. Apfel: Altes Land bzw. Thurgau; Kartoffel: Niedersachsen bzw. Berner Seeland). In der Saison gilt die Sorte dann als heimische Ware: Wetter- und Ereignisbewertung der Anbauregion, kein Importweg. Saison vorerst wie Österreich (Startwert). Sorten ohne Eintrag bleiben Importware und zeigen einen Hinweis. Die Regionen werden wie alle anderen auch für die Wettervorhersage abgerufen.
+- **Schweizer Erntemengen** über Eurostat (Meldeland CH) angebunden; für Warengruppen, die nicht gemeldet werden, bleibt eine Datenlücke.
+- **Schweizer Dieselpreis:** weiterhin Datenlücke. Gefunden wurden nur der Verbraucherpreis-Index (Energiedashboard, Datei nicht auffindbar) und wöchentliche PDF-Tabellen des Verbands ASTAG (Quelle IRU, nicht als offene Daten gekennzeichnet) – beides nicht als saubere Quelle geeignet. Mögliche spätere Wege: Lizenz bei ASTAG/IRU klären oder die Datei des Energiedashboards (BFE) finden.
+- Notiz für später (EnergyRadar): Das BFE veröffentlicht offene Energiedaten (`bfe-ogd.ch`, u. a. Gasspeicher-Füllstände EU, Strompreis Day-Ahead, Stromflüsse) – der Gasspeicher-Füllstand käme damit ohne Anmeldung bei GIE.
+
 ## Schweiz: Importstatistik angebunden – 2026-12-09
 - Neue Quelle **Schweizer Zollverwaltung (BAZG), Importe nach Tarifnummer und Herkunftsland** (offene Daten, opendata.swiss, keine Anmeldung): Die ca. 600 MB große Datei wird als Datenstrom gelesen und nach Kapitel 08 abgebrochen (Obst und Gemüse liegen in den ersten ca. 28 MB, Abruf ca. 5 Sekunden, kleiner Speicherbedarf). Werte in EUR, Herkunftsländer als Partner, Monate der letzten 26 Monate – gleiche Ablage wie bei Eurostat Comext, daher gleiche Rechenwege (Herkunftskonzentration, Marktgewicht). Unveränderte Datei (gleiche ETag) wird nicht erneut geladen.
 - Sicherheitsprüfungen: Fehlt eine Pflichtspalte, ist es keine ZIP-Datei oder endet die Datei vor Kapitel 09, meldet der Abruf einen Fehler statt zu raten. Nichts gemeldet = Datenlücke, nie 0.
