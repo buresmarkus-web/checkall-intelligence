@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\WeeklyBriefing;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Wochenbriefing. Ohne Freigabe (FRESHRADAR_BRIEFING) wird nichts gesendet. --vorschau zeigt das Briefing eines Benutzers (E-Mail-Adresse) als HTML,
@@ -14,12 +15,34 @@ use Illuminate\Support\Facades\Mail;
  */
 class BriefingCommand extends Command
 {
-    protected $signature = 'freshradar:briefing {--vorschau= : E-Mail-Adresse eines Benutzers: Briefing als HTML ausgeben} {--beispiel : Muster mit Platzhalterwerten als HTML ausgeben}';
+    protected $signature = 'freshradar:briefing {--vorschau= : E-Mail-Adresse eines Benutzers: Briefing als HTML ausgeben} {--beispiel : Muster mit Platzhalterwerten als HTML ausgeben} {--beispiel-an= : Muster (Platzhalterwerte, als Beispieldarstellung gekennzeichnet) an diese Adresse senden}';
 
     protected $description = 'Sendet das Wochenbriefing an alle, die es wünschen (nur nach Freigabe)';
 
     public function handle(WeeklyBriefing $b): int
     {
+        if ($to = $this->option('beispiel-an')) {
+            if (Validator::make(['to' => $to], ['to' => ['required', 'email:rfc', 'max:190']])->fails()) {
+                $this->error('Ungültige Empfängeradresse.');
+
+                return self::FAILURE;
+            }
+            if (config('mail.default') === 'log') {
+                $this->error('Mailversand ist nicht eingerichtet (Versandart „log“).');
+
+                return self::FAILURE;
+            }
+            try {
+                Mail::to($to)->send(new BriefingMail(WeeklyBriefing::sample()));
+            } catch (\Throwable $e) {
+                $this->error('Versand fehlgeschlagen: '.class_basename($e));
+
+                return self::FAILURE;
+            }
+            $this->info('Muster gesendet an '.$to);
+
+            return self::SUCCESS;
+        }
         if ($this->option('beispiel')) {
             $this->line(view('emails.briefing', ['data' => WeeklyBriefing::sample()])->render());
 

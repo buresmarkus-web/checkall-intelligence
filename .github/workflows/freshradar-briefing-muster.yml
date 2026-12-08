@@ -1,0 +1,28 @@
+name: FreshRadar Briefing-Muster
+# Sendet das Muster des Wochenbriefings (Platzhalterwerte) an eine Adresse. Nur manuell startbar.
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: 'Empfängeradresse'
+        required: true
+concurrency: freshradar-briefing-muster
+env:
+  PHP: /usr/bin/php85
+jobs:
+  muster:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - name: SSH vorbereiten
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Muster senden
+        env:
+          TO: ${{ github.event.inputs.to }}
+        run: |
+          [[ "$TO" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "Ungültige Adresse"; exit 1; }
+          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:briefing --beispiel-an='$TO'"

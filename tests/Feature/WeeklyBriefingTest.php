@@ -78,4 +78,13 @@ class WeeklyBriefingTest extends TestCase
             ->fillForm(['briefing_radars' => ['energy']])->call('save')->assertHasNoFormErrors();
         $this->assertSame(['energy'], $u->fresh()->briefingRadars());
     }
+
+    public function test_sample_can_be_sent_to_an_address_even_without_release_and_is_marked(): void
+    {
+        Mail::fake();
+        config(['mail.default' => 'smtp', 'freshradar.briefing.enabled' => false]);
+        $this->artisan('freshradar:briefing', ['--beispiel-an' => 'muster@example.org'])->assertSuccessful();
+        Mail::assertSent(BriefingMail::class, fn ($m) => $m->hasTo('muster@example.org') && $m->data['sample'] === true && str_starts_with($m->envelope()->subject, '[Muster]'));
+        $this->artisan('freshradar:briefing', ['--beispiel-an' => 'kaputt'])->assertFailed();
+    }
 }
