@@ -105,10 +105,10 @@ class EnergyRadarTest extends TestCase
         $this->actingAs(User::factory()->member()->create(['radars' => ['energy'], 'markets' => ['AT', 'DE']]));
 
         $this->get('/app')->assertRedirect(route('energy.today'));
-        $this->get('/app/energie')->assertOk()->assertSee('Heute')->assertSee('Rohöl Brent')->assertSee('DACH im Vergleich')
+        $this->get('/app/energie')->assertOk()->assertSee('Heute')->assertSee('Lage je Energieträger')->assertSee('Methodik 1.0.0')->assertSee('Rohöl Brent')->assertSee('DACH im Vergleich')
             ->assertSee('Gasspeicher EU')->assertSee('Datenlücke')->assertDontSee('Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).</footer>');
         $this->get('/app/energie/energietraeger')->assertOk()->assertSee('Wasserkraft')->assertSee('CO₂');
-        $this->get('/app/energie/erklaerung')->assertOk()->assertSee('Noch keine Lagebewertung');
+        $this->get('/app/energie/erklaerung')->assertOk()->assertSee('Unklar statt Entwarnung');
     }
 
     public function test_customers_do_not_see_source_names_in_the_table_but_admins_do(): void

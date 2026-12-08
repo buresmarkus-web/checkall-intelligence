@@ -195,7 +195,15 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 - Daten: Collector GDACS, MeteoAlarm, Wechselkurse, Strompreis, Comext-Importe, HICP-Preisindex, Erntemenge (Eurostat). Stammdaten: 60 Sorten, Regionen, Länder.
 - Abruf per GitHub Actions (stündlich, nur fällige Quellen), Berechnung danach.
 
-## Unveröffentlicht – EnergyRadar Schritt 1 (Beta)
+## Unveröffentlicht – EnergyRadar Schritt 2: Methodik 1.0.0 (Lagebewertung)
+- Neue versionierte Konfiguration `config/energyradar_methodik.php` (1.0.0) und reine Engine `app/Modules/EnergyRadar/Risk/EnergyEngine.php`; Eingaben baut `EnergyAssessment` aus den Messwerten.
+- Bewertet werden **Strom** (Preis gegen 7-Tage-Schnitt + Preisspitze, Netto-Import), **Erdgas** (Preis gegen Vormonat/Vorjahr, Seewege) und **Öl & Treibstoffe** (Brent gegen 30 Tage, Diesel gegen Vorwoche, Seewege). Stufen wie FreshRadar (20/40/60 %); weniger als 2 Dimensionen mit Daten = „Unklar“, nie Entwarnung.
+- Fallende Preise = Einkaufschancen, außerhalb des Scores. Handlung = Lage × Wichtigkeit (Startwerte je Markt, kuratiert).
+- Noch Datenlücken: Gasspeicher, Wind-/Sonnenprognose (Erzeugungspotenzial), Anfälligkeit (Importabhängigkeit). Wasserkraft, Wind, PV, Biomasse, Kohle, Atom, CO₂ werden gemessen, aber noch nicht bewertet.
+- Darstellung: Lage-Karten auf „Heute“ und „Energieträger“, Einkaufschancen, vollständige Erklärung aller Schwellen unter „So wird bewertet“ (live aus der Konfiguration) und Hinweis im Admin unter Methodik.
+- Noch nicht enthalten: Verlauf der Lage („seit gestern“), Export, KI-Einschätzung, Maßnahmen.
+
+## EnergyRadar Schritt 1 (Beta)
 - Neues Modul `app/Modules/EnergyRadar`: Abrufe `energy_power` (Energy-Charts: Strompreis Day-Ahead je Stunde heute/morgen mit Vergleichswerten, aktueller Erzeugungsmix, Erneuerbaren-Anteil, Austausch; für AT, DE, CH) und `fred_energy` (Brent täglich, Erdgas EU, Kohle, Uran monatlich). Ausfall einer Reihe = Datenlücke, nie 0; veraltete Werte werden als Datenlücke gezeigt.
 - Seiten unter `/app/energie`: Heute (Kacheln, Preisverlauf, Erzeugungsmix, Preistabelle mit Vorperiode/Vorjahr/Verlauf, DACH-Vergleich), Energieträger, So wird bewertet. Quellennamen nur für Admins sichtbar; die nach CC BY nötige Namensnennung steht in der Fußzeile.
 - Radar-Registry: EnergyRadar von „Planung“ auf „Beta“. Sichtbar für alle Benutzer, bei denen das Radar angehakt ist (Admins immer).

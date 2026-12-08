@@ -132,7 +132,7 @@ class EnergyBoard
             'value' => $value, 'unit' => $unit, 'period' => $date, 'fetched' => $fetched, 'cadence' => $cadence,
             'stand' => $cadence === 'monatlich' ? 'Monat '.$date->format('m/Y') : 'Wert vom '.$date->format('d.m.Y'),
             'prev_label' => $prevLabel, 'prev' => $pct($at($prevDays, $prevDays <= 1 ? 4 : max(3, intdiv($prevDays, 5)))),
-            'year' => $pct($at(365, 10)), 'series' => array_map(fn ($p) => (float) $p[1], array_slice($points, -40)),
+            'm30' => $pct($at(30, 5)), 'year' => $pct($at(365, 10)), 'series' => array_map(fn ($p) => (float) $p[1], array_slice($points, -40)),
         ];
     }
 

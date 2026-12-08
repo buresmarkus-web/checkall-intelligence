@@ -2,9 +2,10 @@
 @section('content')
 <h1 class="page">So wird bewertet</h1>
 <p class="sub">Im EnergyRadar gelten dieselben Grundsätze wie im Obst-&-Gemüse-Radar.</p>
-<div class="panel"><h2 style="margin-top:0">Was Sie heute sehen</h2>
+@include('energy.partials.method')
+<div class="panel"><h2 style="margin-top:0">Was Sie sehen</h2>
     <p>Kennzahlen aus Messwerten: Strompreis (Day-Ahead je Stunde), aktueller Erzeugungsmix, Weltmarktpreise für Rohöl, Erdgas, Kohle und Uran sowie der Dieselpreis. Veränderungen werden immer gegen eine genannte Vergleichsperiode gerechnet (Vortag, Vorwoche, Vormonat, Vorjahr).</p>
-    <p><strong>Noch keine Lagebewertung:</strong> Eine Gesamtbewertung je Energieträger mit Handlungsempfehlung folgt in der nächsten Ausbaustufe, mit einer eigenen, versionierten Methodik, die hier erklärt wird. Bis dahin ist nichts eingestuft oder geschätzt.</p></div>
+    <p><strong>Bewertet</strong> werden Strom, Erdgas sowie Öl & Treibstoffe. Wasserkraft, Wind, Photovoltaik, Biomasse, Kohle, Atom und CO₂ werden gemessen, aber noch nicht eingestuft. Gasspeicher, Wind-/Sonnenprognose und die Anfälligkeit (z. B. Importabhängigkeit) folgen und sind bis dahin Datenlücken – dann ist die Bewertung entsprechend vorsichtig zu lesen.</p></div>
 <div class="panel"><h2 style="margin-top:0">Ehrlichkeit der Zahlen</h2>
     <ul>
         <li>Jede Zahl hat einen Stand. Zu alte Werte werden nicht weitergezeigt, sondern als <strong>Datenlücke</strong> markiert.</li>

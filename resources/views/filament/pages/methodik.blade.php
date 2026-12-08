@@ -95,4 +95,7 @@
         @endforeach
         </tbody></table>
     </x-filament::section>
+    <x-filament::section heading="EnergyRadar – Methodik {{ config('energyradar_methodik.version') }}" description="Seit {{ config('energyradar_methodik.since') }}; Werte in config/energyradar_methodik.php">
+        <p style="font-size:14px">Bewertet: @foreach (config('energyradar_methodik.carriers') as $c){{ $c['name'] }}{{ ! $loop->last ? ', ' : '' }}@endforeach. Stufen ab {{ config('energyradar_methodik.levels.watch') * 100 }} / {{ config('energyradar_methodik.levels.elevated') * 100 }} / {{ config('energyradar_methodik.levels.critical') * 100 }} % der möglichen Punkte; weniger als {{ config('energyradar_methodik.min_dimensions') }} Dimensionen mit Daten = Unklar. Die vollständige Erklärung (alle Schwellen) sehen Kunden und Admins unter <a href="{{ route('energy.explain') }}" style="color:#0071E3">EnergyRadar → So wird bewertet</a>.</p>
+    </x-filament::section>
 </x-filament-panels::page>

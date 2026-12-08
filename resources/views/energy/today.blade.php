@@ -7,7 +7,18 @@
 @section('content')
 <h1 class="page">Heute · {{ $profile['name'] }}</h1>
 <p class="sub">Strompreis, Erzeugung und Weltmarkt auf einen Blick. Jede Zahl mit Stand; wo es keine Daten gibt, steht „Datenlücke“.</p>
-<p class="note">Kennzahlen aus Messwerten. Eine Lagebewertung mit Handlungsempfehlung (wie im Obst-&-Gemüse-Radar) folgt mit der nächsten Ausbaustufe – bis dahin zeigt dieses Radar nur, was gemessen wird.</p>
+
+<h2 class="sec" style="margin-top:8px">Lage je Energieträger</h2>
+<div class="en-cards">@foreach ($lage['carriers'] as $r)@include('energy.partials.lage-card', ['r' => $r])@endforeach</div>
+<p class="note" style="margin-top:8px">Methodik {{ $lage['version'] }} · <a href="{{ route('energy.explain') }}" style="color:var(--accent)">So wird bewertet</a> · Wasserkraft, Wind, Photovoltaik, Biomasse, Kohle, Atom und CO₂ werden noch nicht bewertet, sondern nur gemessen.</p>
+
+@if ($lage['opportunities'])
+<h2 class="sec">Einkaufschancen</h2>
+<div class="panel"><ul style="margin:0;padding-left:20px">@foreach ($lage['opportunities'] as $o)<li><strong>{{ $o['carrier'] }}:</strong> {{ $o['text'] }}</li>@endforeach</ul>
+    <p class="note" style="margin-bottom:0">Fallende Preise senken die Lage nicht, sie sind eine Gelegenheit zum Einkauf.</p></div>
+@endif
+
+<h2 class="sec">Kennzahlen</h2>
 
 <div class="en-tiles">
     @if ($power)

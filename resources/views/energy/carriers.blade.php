@@ -8,6 +8,10 @@
 <h1 class="page">Energieträger · {{ $profile['name'] }}</h1>
 <p class="sub">Ein Blatt je Energieträger: was gerade gemessen wird und welche Rolle er spielt. Werte mit Datenlücke bleiben leer – es wird nichts geschätzt.</p>
 
+<h2 class="sec" style="margin-top:8px">Bewertet (Methodik {{ $lage['version'] }})</h2>
+<div class="en-cards">@foreach ($lage['carriers'] as $r)@include('energy.partials.lage-card', ['r' => $r])@endforeach</div>
+
+<h2 class="sec">Messwerte je Energieträger</h2>
 <div class="en-cards">
     <div class="en-card"><span class="tag">Preis</span><h3>Strom</h3>
         @if ($power)<div class="big">{{ $fmt($power['value'], 0) }} <small class="note">€/MWh</small></div>
