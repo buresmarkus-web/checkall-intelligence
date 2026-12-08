@@ -11,7 +11,7 @@
 @php
     $radars = collect(config('radars'));
     // Umschalter nur mit den Radaren, die für dieses Konto freigeschaltet sind.
-    $available = $radars->where('status', 'available')->filter(fn ($r) => auth()->user()?->canSeeRadar($r['key']));
+    $available = $radars->whereIn('status', ['available', 'beta'])->filter(fn ($r) => auth()->user()?->canSeeRadar($r['key']));
     // Aktuelle Warengruppe aus der Radar-Registry (heute nur Obst & Gemüse).
     $current = $radars->firstWhere('key', $radarKey ?? 'fresh');
     // Hauptmenü: wenige Punkte. Zusammengehöriges liegt hinter einem Umschalter (Sorten, Regionen).
@@ -22,6 +22,11 @@
             'app.regions' => ['Regionen', ['app.regions', 'app.weather', 'app.scenario']],
             'app.actions' => ['Maßnahmen', ['app.actions']],
             'app.ai' => ['KI', ['app.ai']],
+        ],
+        'energy' => [
+            'energy.today' => ['Heute', ['energy.today']],
+            'energy.carriers' => ['Energieträger', ['energy.carriers']],
+            'energy.explain' => ['So wird bewertet', ['energy.explain']],
         ],
     ][$current['key'] ?? 'fresh'] ?? [];
     $switchers = [
@@ -64,7 +69,7 @@
         <div class="seg switcher" role="tablist" aria-label="Ansicht">@foreach ($switch as $route => $label)<a href="{{ route($route) }}" @class(['on' => request()->routeIs($route)])>{{ $label }}</a>@endforeach</div>
     @endif
     @yield('content')
-    <footer><a href="{{ route('app.explain') }}" style="color:var(--accent)">So wird bewertet</a> · CHECKALL Intelligence · Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.</footer>
+    <footer><a href="{{ route(($radarKey ?? 'fresh') === 'energy' ? 'energy.explain' : 'app.explain') }}" style="color:var(--accent)">So wird bewertet</a> · CHECKALL Intelligence · Jede Zahl mit Quelle und Stand. Fehlt eine Quelle, steht „Datenlücke“ – nie ein Ersatzwert.@if (($radarKey ?? 'fresh') === 'energy')<br>Strommarktdaten: Energy-Charts, Fraunhofer ISE; Bundesnetzagentur | SMARD.de (CC BY 4.0).@endif</footer>
 </main>
 </body>
 </html>

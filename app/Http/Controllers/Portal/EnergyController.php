@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers\Portal;
+
+use App\Http\Controllers\Controller;
+use App\Modules\EnergyRadar\Services\EnergyBoard;
+use App\Support\Market;
+use Illuminate\Http\Request;
+
+/** EnergyRadar, Schritt 1: Kennzahlen je Markt (AT/DE/CH) und Weltmarkt. Lagebewertung folgt mit Methodik 1.0.0. */
+class EnergyController extends Controller
+{
+    public function today(Request $request, EnergyBoard $board)
+    {
+        $market = Market::current();
+        $keys = $request->user()->marketKeys();
+        $compare = [];
+        foreach ($keys as $k) {
+            $compare[$k] = ['power' => $board->power($k), 'mix' => $board->mix($k)];
+        }
+
+        return view('energy.today', [
+            'market' => $market, 'profile' => config("markets.markets.$market"),
+            'power' => $board->power($market), 'mix' => $board->mix($market),
+            'brent' => $board->commodity('brent'), 'diesel' => $board->diesel($market),
+            'gas' => $board->commodity('gas_eu'), 'coal' => $board->commodity('coal'), 'uranium' => $board->commodity('uranium'),
+            'compare' => $compare, 'isAdmin' => $request->user()->isAdmin(), 'radarKey' => 'energy',
+        ]);
+    }
+
+    public function carriers(Request $request, EnergyBoard $board)
+    {
+        $market = Market::current();
+
+        return view('energy.carriers', [
+            'market' => $market, 'profile' => config("markets.markets.$market"),
+            'power' => $board->power($market), 'mix' => $board->mix($market),
+            'brent' => $board->commodity('brent'), 'diesel' => $board->diesel($market),
+            'gas' => $board->commodity('gas_eu'), 'coal' => $board->commodity('coal'), 'uranium' => $board->commodity('uranium'),
+            'radarKey' => 'energy',
+        ]);
+    }
+
+    public function explain()
+    {
+        return view('energy.explain', ['radarKey' => 'energy']);
+    }
+}

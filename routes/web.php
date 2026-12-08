@@ -49,6 +49,12 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::get('/sorte/{key}', [AppController::class, 'product'])->where('key', '[a-z0-9_-]+')->name('app.product');
     });
     // alte Adressen
+    Route::prefix('energie')->middleware(\App\Http\Middleware\RadarAccess::class.':energy')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Portal\EnergyController::class, 'today'])->name('energy.today');
+        Route::get('/energietraeger', [\App\Http\Controllers\Portal\EnergyController::class, 'carriers'])->name('energy.carriers');
+        Route::get('/erklaerung', [\App\Http\Controllers\Portal\EnergyController::class, 'explain'])->name('energy.explain');
+    });
+
     Route::redirect('/entscheidungen', '/app/obst-gemuese/entscheidungen');
     Route::redirect('/regionen', '/app/obst-gemuese/regionen');
     Route::redirect('/ki', '/app/obst-gemuese/ki');

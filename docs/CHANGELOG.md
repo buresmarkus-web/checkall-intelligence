@@ -195,5 +195,10 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 - Daten: Collector GDACS, MeteoAlarm, Wechselkurse, Strompreis, Comext-Importe, HICP-Preisindex, Erntemenge (Eurostat). Stammdaten: 60 Sorten, Regionen, Länder.
 - Abruf per GitHub Actions (stündlich, nur fällige Quellen), Berechnung danach.
 
-## Unveröffentlicht – EnergyRadar-Mockup
-- `docs/mockups/energie-radar.html`: Beispieldarstellung des EnergyRadar (3 Ebenen, Platzhalterwerte, Börsendaten-Übersicht). Noch kein Code.
+## Unveröffentlicht – EnergyRadar Schritt 1 (Beta)
+- Neues Modul `app/Modules/EnergyRadar`: Abrufe `energy_power` (Energy-Charts: Strompreis Day-Ahead je Stunde heute/morgen mit Vergleichswerten, aktueller Erzeugungsmix, Erneuerbaren-Anteil, Austausch; für AT, DE, CH) und `fred_energy` (Brent täglich, Erdgas EU, Kohle, Uran monatlich). Ausfall einer Reihe = Datenlücke, nie 0; veraltete Werte werden als Datenlücke gezeigt.
+- Seiten unter `/app/energie`: Heute (Kacheln, Preisverlauf, Erzeugungsmix, Preistabelle mit Vorperiode/Vorjahr/Verlauf, DACH-Vergleich), Energieträger, So wird bewertet. Quellennamen nur für Admins sichtbar; die nach CC BY nötige Namensnennung steht in der Fußzeile.
+- Radar-Registry: EnergyRadar von „Planung“ auf „Beta“. Sichtbar für alle Benutzer, bei denen das Radar angehakt ist (Admins immer).
+- Quellen mit `radar => energy` zählen nicht in die Datenbasis-Leiste des FreshRadar.
+- Noch **keine Lagebewertung** (Methodik 1.0.0 folgt), Gasspeicher/CO₂/Terminpreise = Datenlücke.
+- `docs/mockups/energie-radar.html`: Beispieldarstellung (Platzhalterwerte).

@@ -13,7 +13,7 @@ class DataBasis
     /** Anzahl der Quellen nur aus der Konfiguration (ohne Datenbank, für die öffentliche Startseite). @return array{connected:int,score:int,reference:int} */
     public function counts(): array
     {
-        $c = collect(config('freshradar.sources'))->filter(fn ($cfg, $key) => empty($cfg['managed_by']) && SourceStatus::isConnectable($key));
+        $c = collect(config('freshradar.sources'))->filter(fn ($cfg, $key) => empty($cfg['managed_by']) && ($cfg['radar'] ?? 'fresh') === 'fresh' && SourceStatus::isConnectable($key));
         $score = $c->filter(fn ($cfg) => ($cfg['role'] ?? 'reference') === 'score')->count();
 
         return ['connected' => $c->count(), 'score' => $score, 'reference' => $c->count() - $score];
@@ -28,6 +28,9 @@ class DataBasis
         foreach (config('freshradar.sources') as $key => $cfg) {
             if (! empty($cfg['managed_by'])) {
                 continue;   // KI-Zugang ist keine Datenquelle
+            }
+            if (($cfg['radar'] ?? 'fresh') !== 'fresh') {
+                continue;   // Quellen anderer Radare zählen nicht in die Datenbasis des FreshRadar
             }
             if (! SourceStatus::isConnectable($key)) {
                 $planned++;

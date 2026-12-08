@@ -8,7 +8,7 @@
 return [
     ['key' => 'fresh',     'slug' => 'obst-gemuese', 'home' => 'app.today', 'name' => 'FreshRadar',     'subtitle' => 'Obst & Gemüse',          'status' => 'available', 'icon' => 'fresh',     'from' => '#6BE06F', 'to' => '#26B24A'],
     ['key' => 'commodity', 'name' => 'CommodityRadar', 'subtitle' => 'Rohstoffe',              'status' => 'planned',   'icon' => 'commodity', 'from' => '#E3B26E', 'to' => '#B07A32'],
-    ['key' => 'energy',    'name' => 'EnergyRadar',    'subtitle' => 'Energie',                'status' => 'planned',   'icon' => 'energy',    'from' => '#FFB347', 'to' => '#FF7A14'],
+    ['key' => 'energy',    'slug' => 'energie', 'home' => 'energy.today', 'name' => 'EnergyRadar',    'subtitle' => 'Energie',                'status' => 'beta',   'icon' => 'energy',    'from' => '#FFB347', 'to' => '#FF7A14'],
     ['key' => 'logistics', 'name' => 'LogisticsRadar', 'subtitle' => 'Logistik',               'status' => 'planned',   'icon' => 'logistics', 'from' => '#5AC8FA', 'to' => '#0A84FF'],
     ['key' => 'material',  'name' => 'MaterialRadar',  'subtitle' => 'Industriematerialien',   'status' => 'planned',   'icon' => 'material',  'from' => '#A6ACB8', 'to' => '#5F6675'],
     ['key' => 'global',    'name' => 'GlobalRadar',    'subtitle' => 'Geopolitische Risiken',  'status' => 'planned',   'icon' => 'global',    'from' => '#58DCCF', 'to' => '#0C9E9B'],

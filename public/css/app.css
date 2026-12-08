@@ -150,3 +150,15 @@ details.panel summary::-webkit-details-marker{display:none}
 /* Marktumschalter (AT | DE | CH) */
 .subnav .markets{display:flex;gap:4px;margin-left:auto;order:3}.subnav .markets a{padding:3px 11px;border-radius:999px;background:var(--surface);color:var(--text);font-weight:500}.subnav .markets a.on{background:var(--text);color:#fff}
 @media (max-width:640px){.subnav .markets{margin-left:0;order:0}}
+/* EnergyRadar */
+.en-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:8px}
+.en-tile{background:var(--surface);border-radius:28px;padding:20px 22px;display:flex;flex-direction:column;gap:2px}
+.en-tile .k{font-size:13px;color:var(--muted)}.en-tile .v{font-size:32px;font-weight:600;letter-spacing:-.03em;line-height:1.15}.en-tile .v small{font-size:14px;font-weight:400;color:var(--muted);letter-spacing:0}
+.en-tile .d{font-size:13px}.en-tile.gap .v{font-size:22px;color:var(--muted)}
+.en-mix{display:flex;height:22px;border-radius:11px;overflow:hidden;margin:12px 0 10px;background:#E3E3E8}.en-mix i{display:block;height:100%}
+.en-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.en-legend span i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.en-table{min-width:0;width:100%}.en-table th{text-align:left;font-size:12px;letter-spacing:.04em;color:var(--muted);font-weight:500;padding:8px 10px;text-transform:uppercase}
+.en-table td{padding:12px 10px;border-top:1px solid #E3E3E8;vertical-align:middle}.en-table td.num{text-align:right;white-space:nowrap}.en-table th.num{text-align:right}
+.en-scroll{overflow-x:auto}.en-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.en-card{background:var(--surface);border-radius:28px;padding:22px 26px}.en-card h3{margin:0 0 4px;font-size:21px;font-weight:600}.en-card .tag{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.en-card .big{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px}.en-card p{margin:6px 0 0;color:var(--muted);font-size:14px}
