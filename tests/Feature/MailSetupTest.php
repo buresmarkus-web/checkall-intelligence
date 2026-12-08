@@ -131,4 +131,16 @@ class MailSetupTest extends TestCase
         $this->assertSame(['FRESHRADAR_CONTACT_MAIL'], $r['set']);
         $this->assertStringContainsString('FRESHRADAR_CONTACT_MAIL=office@example.org', file_get_contents($this->env));
     }
+
+    public function test_testmail_command_sends_the_text_and_refuses_bad_addresses_or_an_unconfigured_mailer(): void
+    {
+        Mail::fake();
+        $this->artisan('freshradar:testmail', ['to' => 'mb@example.org', '--text' => 'test'])->assertSuccessful();
+        Mail::assertSent(SimpleMail::class, fn ($m) => $m->hasTo('mb@example.org') && in_array('test', $m->lines, true));
+
+        $this->artisan('freshradar:testmail', ['to' => 'kein-mail'])->assertFailed();
+
+        config(['mail.default' => 'log']);
+        $this->artisan('freshradar:testmail', ['to' => 'mb@example.org'])->assertFailed();
+    }
 }
