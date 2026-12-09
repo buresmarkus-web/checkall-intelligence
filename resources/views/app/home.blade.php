@@ -11,7 +11,7 @@
     <div style="padding:12px 0;{{ ! $loop->first ? 'border-top:1px solid #E8E8ED' : '' }}">
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><strong><a href="{{ route($s['home']) }}" style="color:inherit">{{ $s['label'] }}</a></strong>
             @forelse (['critical', 'elevated', 'watch', 'stable', 'unclear'] as $lv)@if (! empty($s['counts'][$lv]))<span class="note">{{ $s['counts'][$lv] }}× {{ \App\Modules\FreshRadar\Risk\Labels::LEVEL[$lv] }}</span>@endif @empty<span class="note">{{ __('Datenlücke') }}: noch keine Berechnung</span>@endforelse
-            @if ($s['asof'])<span class="note">· Stand {{ $s['asof']->timezone('Europe/Vienna')->format('d.m.Y H:i') }}</span>@endif</div>
+            @if ($s['asof'])<span class="note">· Stand {{ \Illuminate\Support\Carbon::parse($s['asof'])->timezone('Europe/Vienna')->format('d.m.Y H:i') }}</span>@endif</div>
         @forelse ($s['top'] as $t)
             <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">@include('partials.level-chip', ['level' => $t['level']]) <strong>{{ $t['name'] }}</strong> <span class="note">{{ $t['text'] }}</span></div>
         @empty

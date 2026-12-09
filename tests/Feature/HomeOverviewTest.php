@@ -19,6 +19,16 @@ class HomeOverviewTest extends TestCase
         $r->assertSee('Datenlücke');
     }
 
+    public function test_overview_survives_a_real_cache_store_twice(): void
+    {
+        config(['cache.default' => 'file']);   // der Cache holt Objekte (z. B. Carbon) nicht zurück – nur einfache Werte dürfen gespeichert sein
+        \Illuminate\Support\Facades\Cache::flush();
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['energy', 'logistics']]);
+        $this->actingAs($u)->get('/app')->assertOk();
+        $this->get('/app')->assertOk()->assertSee('Gesamtlage');
+        \Illuminate\Support\Facades\Cache::flush();
+    }
+
     public function test_home_without_released_radar_has_no_overview(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'user', 'radars' => []]))->get('/app')->assertOk()->assertDontSee('Gesamtlage');

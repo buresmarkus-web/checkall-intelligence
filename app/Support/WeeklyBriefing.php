@@ -50,7 +50,13 @@ class WeeklyBriefing
         return \Illuminate\Support\Facades\Cache::remember('overview:'.$u->id.':'.$market.':'.implode(',', $radars), 600, function () use ($u, $radars, $market) {
             Market::set($market);
 
-            return array_map(fn ($r) => $this->section($r, $market, $u), $radars);
+            // nur einfache Werte zwischenspeichern (Objekte wie Carbon lässt der Cache nicht zurückholen)
+            return array_map(function ($r) use ($market, $u) {
+                $s = $this->section($r, $market, $u);
+                $s['asof'] = $s['asof']?->toIso8601String();
+
+                return $s;
+            }, $radars);
         });
     }
 
