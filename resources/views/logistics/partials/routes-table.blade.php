@@ -8,7 +8,7 @@
     @foreach ($routes as $r)
         <tr>
             <td><strong>{{ $r['name'] }}</strong></td>
-            <td>{{ $r['mode_name'] }}</td>
+            <td style="white-space:nowrap">@include('logistics.partials.mode-icon', ['mode' => $r['mode'], 'size' => 18]){{ $r['mode_name'] }}</td>
             <td>@include('partials.level-chip', ['level' => $r['level']])</td>
             <td>{{ Labels::URGENCY[$r['urgency']] }}</td>
             <td class="note">

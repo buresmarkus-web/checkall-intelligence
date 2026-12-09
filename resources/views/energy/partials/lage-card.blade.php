@@ -1,6 +1,6 @@
 @php($c = \App\Modules\FreshRadar\Risk\Labels::LEVEL_COLOR[$r['level']] ?? '#6E6E73')
 <div class="en-card" style="border-left:6px solid {{ $c }}">
-    <span class="tag">{{ __('Lage') }}</span><h3>{{ $r['name'] }}</h3>
+    <span class="tag">{{ __('Lage') }}</span><h3 style="display:flex;align-items:center">@if (! empty($r['mode']))@include('logistics.partials.mode-icon', ['mode' => $r['mode'], 'size' => 24])@endif{{ $r['name'] }}</h3>
     <div>@include('partials.level-chip', ['level' => $r['level']]) <span class="note">{{ \App\Modules\FreshRadar\Risk\Labels::URGENCY[$r['urgency']] }}</span></div>
     <p style="color:var(--text)">{{ $r['headline'] }}</p>
     @foreach ($r['dimensions'] as $d)

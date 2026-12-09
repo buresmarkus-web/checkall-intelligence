@@ -5,7 +5,7 @@
     <tbody>
     @foreach ($rows as $r)
         <tr>
-            <td><strong>@if (isset($link))<a href="{{ $link($r) }}" style="color:inherit">{{ $r['name'] }}</a>@else{{ $r['name'] }}@endif</strong></td>
+            <td><strong>@if (! empty($modeIcons))@include('logistics.partials.mode-icon', ['mode' => $r['key']])@endif @if (isset($link))<a href="{{ $link($r) }}" style="color:inherit">{{ $r['name'] }}</a>@else{{ $r['name'] }}@endif</strong></td>
             @foreach ($markets as $m)
                 @php($c = $r['cells'][$m] ?? null)
                 <td>@if ($c)@include('partials.level-chip', ['level' => $c['level']])

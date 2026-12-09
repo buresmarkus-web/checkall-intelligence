@@ -1,11 +1,11 @@
 @extends('layouts.app', ['title' => 'Logistik – Heute'])
 @php
-    $stCol = ['hafen' => '■ Häfen', 'pegel' => '◆ Pegel (Rhein, Donau)', 'enge' => '● Seewege-Engstellen'];
     $kind = ['worse' => ['Schlechter', '#C0261E'], 'urgency' => ['Handlung geändert', '#C93400'], 'data' => ['Datenlage geändert', '#6E6E73'], 'better' => ['Besser', '#248A3D']];
 @endphp
 @section('content')
 <h1 class="page">Heute · Logistik <span class="beta">Beta</span></h1>
 <p class="sub">Wie angespannt sind Straße, Schiene, See, Binnenschiff und Luft? Jede Zahl mit Quelle und Stand; wo es keine Daten gibt, steht „Datenlücke“. Lage nach Methodik {{ $lage['version'] }} · <a href="{{ route('logistics.explain') }}" style="color:var(--accent)">So wird bewertet</a></p>
+<div style="display:flex;flex-wrap:wrap;gap:8px 22px;margin:4px 0 14px;font-size:15px;font-weight:600">@foreach ($lage['modes'] as $k => $m)<span style="display:inline-flex;align-items:center;color:var(--text)">@include('logistics.partials.mode-icon', ['mode' => $k, 'size' => 22]){{ $m['name'] }}</span>@endforeach</div>
 <p class="note">Beta: Aktuell sind See (Häfen, Engstellen), Binnenschiff (Rhein, Donau), Straße in Deutschland und – über das Wetter an den Frachtdrehkreuzen – die Luft abgedeckt. Die Schiene folgt, sobald es belastbare Daten gibt.</p>
 
 <h2 class="sec">Meine Routen</h2>
@@ -55,12 +55,17 @@
             @foreach ($nodes as $n)
                 <g transform="translate({{ $n['x'] }} {{ $n['y'] }})"><title>{{ $n['name'] }}: {{ $n['text'] }}</title>
                 @if ($n['type'] === 'hafen')<rect x="-9" y="-9" width="18" height="18" rx="4" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="2"/>
-                @elseif ($n['type'] === 'luft')<path d="M0 -11 L10 8 L0 4 L-10 8Z" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="2"/>
+                @elseif ($n['type'] === 'luft')<path transform="translate(-12.5 -12.5) scale(1.04)" d="M12 2.8c.9 0 1.4.9 1.4 2v4.3l8 4.6v2l-8-2.2v3.9l2.1 1.6V21l-3.5-1-3.5 1v-1.2l2.1-1.6v-3.9l-8 2.2v-2l8-4.6V4.8c0-1.1.5-2 1.4-2z" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
                 @elseif ($n['type'] === 'pegel')<path d="M0 -12 L11 0 L0 12 L-11 0Z" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="2"/>
                 @else<circle r="9" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="2"/>@endif</g>
             @endforeach
         </svg>
-        <div class="legend"><span>■ Häfen</span><span>◆ Pegel (Rhein, Donau)</span><span>✈ Frachtdrehkreuze (Flughafenwetter)</span><span>● Seewege-Engstellen</span></div>
+        <div class="legend">
+            @php($lg = 'width="16" height="16" viewBox="-12 -12 24 24" style="vertical-align:-3px;margin-right:5px" fill="#86868B"')
+            <span><svg {!! $lg !!}><rect x="-9" y="-9" width="18" height="18" rx="4"/></svg>Häfen</span>
+            <span><svg {!! $lg !!}><path d="M0 -12 L11 0 L0 12 L-11 0Z"/></svg>Pegel (Rhein, Donau)</span>
+            <span><svg {!! $lg !!}><path transform="translate(-12.5 -12.5) scale(1.04)" d="M12 2.8c.9 0 1.4.9 1.4 2v4.3l8 4.6v2l-8-2.2v3.9l2.1 1.6V21l-3.5-1-3.5 1v-1.2l2.1-1.6v-3.9l-8 2.2v-2l8-4.6V4.8c0-1.1.5-2 1.4-2z"/></svg>Flughäfen (Frachtdrehkreuze)</span>
+            <span><svg {!! $lg !!}><circle r="9"/></svg>Engstellen auf Seewegen</span></div>
         <div class="legend"><span><i style="background:{{ $colors['ok'] }}"></i>wie üblich</span><span><i style="background:{{ $colors['watch'] }}"></i>beobachten</span><span><i style="background:{{ $colors['high'] }}"></i>erhöht</span><span><i style="background:{{ $colors['crit'] }}"></i>kritisch</span><span><i style="background:{{ $colors['gap'] }}"></i>Datenlücke / nur Anzeige</span></div>
         <p class="note">Häfen und Engstellen: IMF PortWatch (Satelliten-AIS, geschätzt, etwa 1 Woche Verzug). Pegel: WSV (PEGELONLINE) und via donau. Flughäfen: aktuelle Wettermeldungen (METAR) der NOAA. Die Karte zeigt Europa; weiter entfernte Engstellen (z. B. Suezkanal, Hormus) stehen in der Lage der See und unter „Verkehrsträger“.@if ($asof) Stand {{ $asof->timezone('Europe/Vienna')->format('d.m.Y H:i') }}.@endif</p>
     @endif

@@ -28,7 +28,7 @@
     <div style="grid-column:1/-1"><strong>Knoten auf der Strecke</strong> <span class="note">(optional – wählen Sie, was Ihre Strecke berührt; ohne Auswahl zählt nur der Verkehrsträger)</span></div>
     @foreach ($catalog as $mode => $items)
         <fieldset class="nodeset" data-mode="{{ $mode }}" style="grid-column:1/-1;border:1px solid #E8E8ED;border-radius:16px;padding:10px 14px;margin:0">
-            <legend class="note" style="padding:0 6px">{{ $modes[$mode]['name'] }}: {{ $typeLabel[$mode] }}</legend>
+            <legend class="note" style="padding:0 6px">@include('logistics.partials.mode-icon', ['mode' => $mode, 'size' => 16]){{ $modes[$mode]['name'] }}: {{ $typeLabel[$mode] }}</legend>
             @forelse ($items as $key => $label)
                 <label style="display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;font-size:14px"><input type="checkbox" name="nodes[]" value="{{ $key }}" style="width:auto"> {{ $label }}</label>
             @empty

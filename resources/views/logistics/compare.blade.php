@@ -5,6 +5,6 @@
 @if (count($markets) < 2)
     <div class="panel">Ihr Konto hat nur einen Markt. Weitere Märkte schaltet der Administrator frei.</div>
 @endif
-<div class="panel">@include('partials.compare-table', ['rows' => $rows, 'markets' => $markets, 'first' => 'Verkehrsträger'])</div>
+<div class="panel">@include('partials.compare-table', ['rows' => $rows, 'markets' => $markets, 'first' => 'Verkehrsträger', 'modeIcons' => true])</div>
 <p class="note">Seewege, Häfen und Wasserstände gelten europaweit und sind deshalb in allen Märkten gleich; Unterschiede kommen vor allem vom Treibstoffpreis. Straße und Schiene außerhalb Deutschlands: Datenlücke, bis die Quellen angebunden sind.</p>
 @endsection

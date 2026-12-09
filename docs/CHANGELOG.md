@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Logistik: Karten-Symbole und Verkehrsträger-Symbole – 2026-12-09
+- **Karte der Knoten:** Flughäfen werden jetzt als Flugzeug gezeichnet (vorher Dreieck, obwohl die Legende ein Flugzeug zeigte). Die Legende zeigt dieselben Formen wie die Karte: Quadrat = Häfen, Raute = Pegel, Flugzeug = Flughäfen, Kreis = Engstellen auf Seewegen.
+- **Symbole je Verkehrsträger** (Lkw, Zug, Schiff, Binnenschiff, Flugzeug als Linien-Symbole im Stil von SF Symbols): auf „Heute“ (Zeile unter der Überschrift und an den Lage-Karten), in „Meine Routen“ und im Märkte-Vergleich.
+
 ## LogisticsRadar Schritt 2 (Beta): Meine Routen, Maßnahmen, Alarme, Vergleich, Export, KI – 2026-12-09
 - **Meine Routen** (Methodik 1.3.0): Kunden legen Strecken an (Name, Verkehrsträger, Wichtigkeit, Knoten wie Autobahnen, Häfen, Engstellen, Pegel, Flughäfen) – ohne Schnittstelle zum eigenen System. Lage der Strecke = schlechteste Stufe aus Verkehrsträger und Knoten; Knoten ohne Daten sind als Datenlücke genannt und zählen nie als „in Ordnung“; Handlung aus Lage × Wichtigkeit. Neue Schwellen `route_nodes.road` (Autobahn-Knoten: Sperrungen ab 1 / hoch ab 3, Verkehrsmeldungen ab 10 / hoch ab 25) – Startwerte, werden mit dem Verlauf geprüft. Tabelle `logistics_routes`; Seite „Meine Routen“ und Block auf „Heute“.
 - **Maßnahmen** für Logistik (Vorschläge je Verkehrsträger nach Handlung, auch aus eigenen Strecken; `config/massnahmen.php`), **Lage-Alarm** für Verkehrsträger und eigene Strecken (`route:ID`, nur der Besitzer), **Wochenbriefing** mit Logistik-Abschnitt inkl. eigener Strecken, **Märkte im Vergleich**, **Export** (PDF/CSV, mit Pflicht-Namensnennung der Quellen).
