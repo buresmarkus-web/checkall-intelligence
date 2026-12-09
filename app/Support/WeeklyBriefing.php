@@ -38,6 +38,23 @@ class WeeklyBriefing
     }
 
     /**
+     * Gesamtlage für die Startseite: je freigeschaltetem Radar der Abschnitt des Briefings (ohne Wetterkarte), 10 Minuten zwischengespeichert.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function overview(User $u): array
+    {
+        $radars = Radars::of($u);
+        $market = $u->marketKeys()[0] ?? config('markets.default', 'AT');
+
+        return \Illuminate\Support\Facades\Cache::remember('overview:'.$u->id.':'.$market.':'.implode(',', $radars), 600, function () use ($u, $radars, $market) {
+            Market::set($market);
+
+            return array_map(fn ($r) => $this->section($r, $market, $u), $radars);
+        });
+    }
+
+    /**
      * Wetter der Woche: Zusammenfassung für den Markt (Open-Meteo, nächste 7 Tage; Datenlücke, wenn nicht vorhanden) und die markierten Meldungen der Karte (höchstens 5).
      *
      * @return array{summary:?string,gap:?string,pins:list<array<string,mixed>>,asof:?\Illuminate\Support\Carbon}

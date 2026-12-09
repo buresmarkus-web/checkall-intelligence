@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Alarm an der Strecke und Gesamtlage auf der Startseite – 2026-12-09
+- **Meine Routen:** je Strecke eine Auswahl „Alarm ab“ (Aus / Beobachten / Erhöht / Kritisch). Sie nutzt den vorhandenen Lage-Alarm (kein Dauerfeuer, „Unklar“ löst nichts aus).
+- **Startseite:** neuer Block „Gesamtlage“ – je freigeschaltetem Radar eine Zeile mit Anzahl je Stufe, den wichtigsten Auffälligkeiten (höchstens 3) und Stand; ohne Messwerte steht „Datenlücke“, nie Ruhe. 10 Minuten zwischengespeichert. Wer nur ein Radar hat, kommt weiter direkt dorthin.
+- Zurückgestellt: GSCPI (NY Fed) als Dimension der Seefracht – keine verlässlich abrufbare Datei gefunden (FRED führt die Reihe nicht); wird gebaut, sobald eine geprüfte Quelle feststeht.
+
 ## Logistik: Karten-Symbole und Verkehrsträger-Symbole – 2026-12-09
 - **Karte der Knoten:** Flughäfen werden jetzt als Flugzeug gezeichnet (vorher Dreieck, obwohl die Legende ein Flugzeug zeigte). Die Legende zeigt dieselben Formen wie die Karte: Quadrat = Häfen, Raute = Pegel, Flugzeug = Flughäfen, Kreis = Engstellen auf Seewegen.
 - **Symbole je Verkehrsträger** (Lkw, Zug, Schiff, Binnenschiff, Flugzeug als Linien-Symbole im Stil von SF Symbols): auf „Heute“ (Zeile unter der Überschrift und an den Lage-Karten), in „Meine Routen“ und im Märkte-Vergleich.

@@ -61,6 +61,18 @@ class LogisticsActionsAlertsTest extends TestCase
         $this->post('/app/alarme', ['radar' => 'logistics', 'subject' => 'route:9999', 'min_level' => 'watch'])->assertStatus(422);
     }
 
+    public function test_alert_can_be_set_and_switched_off_on_the_route_list(): void
+    {
+        $u = $this->user();
+        $r = LogisticsRoute::create(['user_id' => $u->id, 'name' => 'Nord-Süd', 'mode' => 'strasse', 'nodes' => [], 'importance' => 'mid']);
+        $this->actingAs($u)->get('/app/logistik/routen')->assertOk()->assertSee('Alarm ab');
+        $this->post('/app/alarme', ['radar' => 'logistics', 'subject' => 'route:'.$r->id, 'min_level' => 'elevated'])->assertRedirect();
+        $this->assertSame('elevated', LevelAlert::first()->min_level);
+        $this->get('/app/logistik/routen')->assertSee('value="elevated" selected', false);
+        $this->post('/app/alarme', ['radar' => 'logistics', 'subject' => 'route:'.$r->id, 'min_level' => 'off'])->assertRedirect();
+        $this->assertSame(0, LevelAlert::count());
+    }
+
     public function test_actions_page_suggests_by_urgency_and_stores_actions(): void
     {
         $u = $this->user();

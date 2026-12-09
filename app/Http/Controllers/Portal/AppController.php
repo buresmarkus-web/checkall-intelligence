@@ -33,7 +33,7 @@ class AppController extends Controller
             return redirect()->route($open->first()['home']);
         }
 
-        return view('app.home', ['radars' => $allowed, 'noneOpen' => $open->isEmpty(), 'denied' => session('radar_denied')]);
+        return view('app.home', ['overview' => $open->isEmpty() ? [] : app(\App\Support\WeeklyBriefing::class)->overview($user), 'radars' => $allowed, 'noneOpen' => $open->isEmpty(), 'denied' => session('radar_denied')]);
     }
 
     public function today(Request $request, DecisionBoard $board, TrendService $trend, WeatherBoard $weather)

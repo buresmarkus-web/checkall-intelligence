@@ -13,7 +13,7 @@
     <p style="margin:0">Noch keine Strecke. Legen Sie unten Ihre erste an, zum Beispiel „Hamburg → Wien“ per Lkw über die Autobahnen A7 und A9. <a href="#neu" style="color:var(--accent)">Strecke anlegen ›</a></p>
 @else
     @include('logistics.partials.routes-table', ['routes' => $routes, 'manage' => true])
-    <p class="note" style="margin:10px 0 0">Die Lage einer Strecke ist die schlechteste Stufe aus der Lage des Verkehrsträgers und dem Status der gewählten Knoten. Knoten ohne aktuelle Daten werden als Datenlücke genannt – nie als „in Ordnung“. Die Handlung ergibt sich aus Lage × Wichtigkeit.</p>
+    <p class="note" style="margin:10px 0 0">Die Lage einer Strecke ist die schlechteste Stufe aus der Lage des Verkehrsträgers und dem Status der gewählten Knoten. Knoten ohne aktuelle Daten werden als Datenlücke genannt – nie als „in Ordnung“. Die Handlung ergibt sich aus Lage × Wichtigkeit. „Alarm ab“: Sie bekommen eine E-Mail, sobald die Lage der Strecke diese Stufe erreicht.</p>
 @endif
 </div>
 

@@ -32,10 +32,15 @@ class AlertController extends Controller
         $d = $request->validate([
             'radar' => ['required', Rule::in(array_keys($subjects))],
             'subject' => ['required', 'string'],
-            'min_level' => ['required', Rule::in(array_keys(LevelAlert::LEVELS))],
+            'min_level' => ['required', Rule::in([...array_keys(LevelAlert::LEVELS), 'off'])],   // „off“ = Alarm entfernen (Auswahl an der Strecke)
         ], ['*' => 'Bitte Bereich, Eintrag und Stufe wählen.']);
         abort_unless($u->canSeeRadar($d['radar']), 403);
         abort_unless(isset($subjects[$d['radar']][$d['subject']]), 422);
+        if ($d['min_level'] === 'off') {
+            LevelAlert::where(['user_id' => $u->id, 'radar' => $d['radar'], 'subject' => $d['subject']])->delete();
+
+            return back()->with('ok', 'Alarm ausgeschaltet.');
+        }
         LevelAlert::updateOrCreate(['user_id' => $u->id, 'radar' => $d['radar'], 'subject' => $d['subject']], ['min_level' => $d['min_level'], 'armed' => true]);
 
         return back()->with('ok', 'Alarm gespeichert. Sie bekommen eine E-Mail, sobald die Lage diese Stufe erreicht.');
