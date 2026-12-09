@@ -19,6 +19,12 @@ return [
         'port1318' => 'Triest', 'port387' => 'Genua', 'port260' => 'Constanța', 'port908' => 'Piräus', 'port1348' => 'Valencia',
     ],
 
+    // Flughafenwetter (METAR) an den wichtigsten Frachtdrehkreuzen der Region: ICAO => [Name, Breite, Länge]
+    'airports' => [
+        'EDDF' => ['Frankfurt', 50.03, 8.57], 'EHAM' => ['Amsterdam', 52.31, 4.76], 'LFPG' => ['Paris CDG', 49.01, 2.55], 'EBLG' => ['Lüttich', 50.64, 5.44], 'ELLX' => ['Luxemburg', 49.63, 6.20],
+        'EDDK' => ['Köln/Bonn', 50.87, 7.14], 'EDDM' => ['München', 48.35, 11.79], 'LOWW' => ['Wien', 48.11, 16.57], 'LSZH' => ['Zürich', 47.46, 8.55], 'LIMC' => ['Mailand Malpensa', 45.63, 8.72],
+    ],
+
     // Lage der Häfen auf der Karte [Breite, Länge] (Angaben der PortWatch-Hafenliste)
     'port_coords' => [
         'port1114' => [51.92, 4.22], 'port57' => [51.28, 4.32], 'port446' => [53.52, 9.96], 'port168' => [53.55, 8.56], 'port592' => [45.56, 13.75],

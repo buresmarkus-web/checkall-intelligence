@@ -36,6 +36,7 @@ class LogisticsAssessment
             'strasse' => $this->strasse($market),
             'see' => $this->see(),
             'binnen' => $this->binnen($market),
+            'luft' => $this->luft(),
             default => [],
         };
     }
@@ -67,6 +68,14 @@ class LogisticsAssessment
             'ports_total' => count($ports), 'ports_flagged' => $ports ? count($flagged) : null, 'ports_names' => array_column($flagged, 'name'),
             'chokepoints_flagged' => $points === [] ? null : array_values(array_map(fn ($p) => $p['label'], array_filter($points, fn ($p) => ! empty($p['flag'])))),
         ];
+    }
+
+    private function luft(): array
+    {
+        $a = $this->board->airports();
+        $restricted = array_values(array_filter($a, fn ($x) => ! empty($x['restricted'])));
+
+        return ['airports_total' => count($a), 'airports_restricted' => count($restricted), 'airports_names' => array_column($restricted, 'name')];
     }
 
     private function binnen(string $market): array

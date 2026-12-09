@@ -6,7 +6,7 @@
 @section('content')
 <h1 class="page">Heute · Logistik <span class="beta">Beta</span></h1>
 <p class="sub">Wie angespannt sind Straße, Schiene, See, Binnenschiff und Luft? Jede Zahl mit Quelle und Stand; wo es keine Daten gibt, steht „Datenlücke“. Lage nach Methodik {{ $lage['version'] }} · <a href="{{ route('logistics.explain') }}" style="color:var(--accent)">So wird bewertet</a></p>
-<p class="note">Beta: Schritt 1 deckt See (Häfen, Engstellen), Binnenschiff (Rhein, Donau) und Straße in Deutschland ab. Schiene und Luft folgen, sobald es belastbare Daten gibt.</p>
+<p class="note">Beta: Aktuell sind See (Häfen, Engstellen), Binnenschiff (Rhein, Donau), Straße in Deutschland und – über das Wetter an den Frachtdrehkreuzen – die Luft abgedeckt. Die Schiene folgt, sobald es belastbare Daten gibt.</p>
 
 <h2 class="sec">Lage je Verkehrsträger</h2>
 <div class="en-cards">@foreach ($lage['modes'] as $r)@include('energy.partials.lage-card', ['r' => $r, 'noVuln' => true])@endforeach</div>
@@ -43,13 +43,14 @@
             @foreach ($nodes as $n)
                 <g transform="translate({{ $n['x'] }} {{ $n['y'] }})"><title>{{ $n['name'] }}: {{ $n['text'] }}</title>
                 @if ($n['type'] === 'hafen')<rect x="-9" y="-9" width="18" height="18" rx="4" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="2"/>
+                @elseif ($n['type'] === 'luft')<path d="M0 -11 L10 8 L0 4 L-10 8Z" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="2"/>
                 @elseif ($n['type'] === 'pegel')<path d="M0 -12 L11 0 L0 12 L-11 0Z" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="2"/>
                 @else<circle r="9" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="2"/>@endif</g>
             @endforeach
         </svg>
-        <div class="legend"><span>■ Häfen</span><span>◆ Pegel (Rhein, Donau)</span><span>● Seewege-Engstellen</span></div>
+        <div class="legend"><span>■ Häfen</span><span>◆ Pegel (Rhein, Donau)</span><span>✈ Frachtdrehkreuze (Flughafenwetter)</span><span>● Seewege-Engstellen</span></div>
         <div class="legend"><span><i style="background:{{ $colors['ok'] }}"></i>wie üblich</span><span><i style="background:{{ $colors['watch'] }}"></i>beobachten</span><span><i style="background:{{ $colors['high'] }}"></i>erhöht</span><span><i style="background:{{ $colors['crit'] }}"></i>kritisch</span><span><i style="background:{{ $colors['gap'] }}"></i>Datenlücke / nur Anzeige</span></div>
-        <p class="note">Häfen und Engstellen: IMF PortWatch (Satelliten-AIS, geschätzt, etwa 1 Woche Verzug). Pegel: WSV (PEGELONLINE) und via donau. Die Karte zeigt Europa; weiter entfernte Engstellen (z. B. Suezkanal, Hormus) stehen in der Lage der See und unter „Verkehrsträger“.@if ($asof) Stand {{ $asof->timezone('Europe/Vienna')->format('d.m.Y H:i') }}.@endif</p>
+        <p class="note">Häfen und Engstellen: IMF PortWatch (Satelliten-AIS, geschätzt, etwa 1 Woche Verzug). Pegel: WSV (PEGELONLINE) und via donau. Flughäfen: aktuelle Wettermeldungen (METAR) der NOAA. Die Karte zeigt Europa; weiter entfernte Engstellen (z. B. Suezkanal, Hormus) stehen in der Lage der See und unter „Verkehrsträger“.@if ($asof) Stand {{ $asof->timezone('Europe/Vienna')->format('d.m.Y H:i') }}.@endif</p>
     @endif
 </div>
 
@@ -68,7 +69,7 @@
 <h2 class="sec">Was fehlt noch (ehrlich)</h2>
 <div class="panel"><ul style="margin:0;padding-left:20px;line-height:1.6">
     <li><strong>Schiene:</strong> keine offene Schnittstelle für Störungen und Streckensperren (DB, ÖBB, SBB) – bleibt Datenlücke.</li>
-    <li><strong>Luft:</strong> nur monatliche Eurostat-Zahlen mit rund 3 Monaten Verzug; Live-Flugdaten sind nur nicht-kommerziell frei.</li>
+    <li><strong>Luft:</strong> die Lage beruht allein auf dem Flughafenwetter; Flugverkehr und Kapazität fehlen (Eurostat nur monatlich mit rund 3 Monaten Verzug, Live-Flugdaten nur nicht-kommerziell frei).</li>
     <li><strong>Frachtraten</strong> (Straße, Container, Luft): nicht frei verfügbar – nur mit Lizenz.</li>
     <li><strong>Österreich und Schweiz (Straße), Alpenübergänge:</strong> folgen in den nächsten Schritten (ASFINAG, opentransportdata.swiss, Blockabfertigung Brenner).</li>
     <li><strong>Grenzwartezeiten, Fahrverbote:</strong> keine freie Quelle gefunden.</li></ul></div>

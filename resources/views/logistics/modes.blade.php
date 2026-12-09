@@ -47,6 +47,15 @@
     <li><strong>Diesel ({{ config("markets.markets.$market.name") }}):</strong> @if ($diesel){{ $fmt($diesel['value'], 0) }} €/1.000 l, {{ $pct($diesel['prev']) }} zur Vorwoche <span class="note">(EU Oil Bulletin, wöchentlich; zählt bei Straße und Binnenschiff)</span>@else<span class="note">Datenlücke – für diesen Markt liegt kein aktueller Dieselpreis vor.</span>@endif</li>
     <li><strong>Amtliche Wetterwarnung im Markt:</strong> @if ($alarm === null)<span class="note">Datenlücke – keine Warndaten für diesen Markt.</span>@else{{ [0 => 'keine Warnung', 1 => 'gelb', 2 => 'orange (schwer)', 3 => 'rot (extrem)'][$alarm] }} <span class="note">(MeteoAlarm)</span>@endif</li></ul></div>
 
-<h2 class="sec">Schiene und Luft</h2>
-<div class="panel"><p style="margin:0"><strong>Datenlücke.</strong> {{ config('logisticsradar_methodik.modes.schiene.gap') }}. Luft: {{ config('logisticsradar_methodik.modes.luft.gap') }}.</p></div>
+<h2 class="sec">Luft – Flughafenwetter an Frachtdrehkreuzen</h2>
+<div class="panel"><div class="en-scroll"><table class="en-table">
+    <thead><tr><th>Flughafen</th><th>Flugkategorie</th><th class="num">Sicht (Meilen)</th><th class="num">Wind / Böen (kt)</th><th>Wetter</th><th>Meldung</th></tr></thead>
+    <tbody>@forelse ($airports as $a)
+        <tr><td><strong>{{ $a['name'] }}</strong> <span class="note">{{ $a['icao'] }}</span>@if (! empty($a['restricted'])) <span class="chip" style="background:#C9340018;color:#C93400">beschränkt</span>@endif</td><td>{{ $a['category'] }}</td><td class="num">{{ $a['visibility_mi'] ?? '–' }}</td><td class="num">{{ $a['wind_kt'] ?? '–' }}{{ $a['gust_kt'] ? ' / '.$a['gust_kt'] : '' }}</td><td>{{ $a['wx'] ?: '–' }}</td><td>{{ $at($a['observed'] ?? null) }}</td></tr>
+    @empty<tr><td colspan="6" class="note">Datenlücke – keine Flughafenwetter-Meldungen abgerufen.</td></tr>@endforelse</tbody></table></div>
+    <p class="note" style="margin:8px 0 0">Quelle: NOAA Aviation Weather Center (aktuelle Meldungen der Flughäfen, keine Vorhersage). VFR = gute Sicht, MVFR = eingeschränkt, IFR/LIFR = Instrumentenflugwetter (schlechte Sicht oder niedrige Wolken). <strong>Beschränkt</strong> = IFR/LIFR, Gewitter, Eisregen oder Böen ab {{ config('freshradar.sources.aviationweather.restricted.gust_kt') }} kt.</p></div>
+
+<h2 class="sec">Schiene und weitere Lücken</h2>
+<div class="panel"><p style="margin:0"><strong>Schiene – Datenlücke.</strong> {{ config('logisticsradar_methodik.modes.schiene.gap') }}.</p>
+    <p style="margin:8px 0 0"><strong>Luft – weitere Datenlücke.</strong> {{ ucfirst(config('logisticsradar_methodik.modes.luft.gap')) }}; Frachtraten nur mit Lizenz.</p></div>
 @endsection

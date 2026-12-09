@@ -9,7 +9,8 @@ namespace App\Modules\LogisticsRadar\Risk;
  *  strasse: closures, warnings (Anzahl jetzt, beobachtete Autobahnen), diesel_week_pct, alarm_severity (höchste amtliche Warnstufe 0–3 im Markt | null)
  *  see:     ports_flagged, ports_total (Häfen mit Daten), chokepoints_flagged (Namen | null), brent_30d_pct
  *  binnen:  rhein ['ratio','station','high','count'] | null, donau ['low','total','high'] | null, diesel_week_pct
- *  schiene, luft: keine Eingabe (Datenlücke, Grund steht in der Konfiguration)
+ *  luft:    airports_total (Flughäfen mit aktueller Meldung), airports_restricted (Anzahl mit beschränktem Betrieb), airports_names
+ *  schiene: keine Eingabe (Datenlücke, Grund steht in der Konfiguration)
  */
 class LogisticsEngine
 {
@@ -27,7 +28,7 @@ class LogisticsEngine
         $score = array_sum(array_column($have, 'score'));
         $ratio = $max > 0 ? $score / $max : null;
         $level = 'unclear';
-        if (count($have) >= $this->cfg['min_dimensions'] && $ratio !== null) {
+        if (count($have) >= ($def['min_dimensions'] ?? $this->cfg['min_dimensions']) && $ratio !== null) {
             $level = 'stable';
             foreach (['watch', 'elevated', 'critical'] as $l) {
                 if ($ratio >= $this->cfg['levels'][$l]) {
@@ -119,6 +120,17 @@ class LogisticsEngine
         $names = (array) $in['chokepoints_flagged'];
 
         return $this->ok($this->step(count($names), $this->cfg['see']['chokepoints_flagged']), $names === [] ? 'Verkehr an den beobachteten Engstellen wie üblich' : 'Auffälliger Schiffsverkehr: '.implode(', ', $names));
+    }
+
+    private function dimHubs(array $in): array
+    {
+        if (($in['airports_total'] ?? 0) < $this->cfg['luft']['min_airports']) {
+            return $this->gap('zu wenige Flughäfen mit aktueller Wettermeldung (NOAA) – nötig sind '.$this->cfg['luft']['min_airports']);
+        }
+        $n = (int) $in['airports_restricted'];
+
+        return $this->ok($this->step($n, $this->cfg['luft']['hubs_restricted']), $n === 0 ? 'Normaler Flugbetrieb an allen '.$in['airports_total'].' beobachteten Frachtdrehkreuzen'
+            : $n.' von '.$in['airports_total'].' Frachtdrehkreuzen mit beschränktem Betrieb (Instrumentenflugwetter, Gewitter oder starke Böen)'.(! empty($in['airports_names']) ? ': '.implode(', ', $in['airports_names']) : ''));
     }
 
     private function dimRhein(array $in): array

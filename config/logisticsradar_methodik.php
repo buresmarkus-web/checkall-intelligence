@@ -6,7 +6,7 @@
  * Die Schwellen sind Startwerte (Schritt 1) und werden mit dem Verlauf der Messwerte überprüft.
  */
 return [
-    'version' => '1.1.0',
+    'version' => '1.2.0',
     'since' => '2026-12-09',
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten. Stufen ab diesem Anteil.
@@ -23,6 +23,7 @@ return [
         'engstellen' => ['label' => 'Seewege-Engstellen', 'max' => 3],
         'rhein' => ['label' => 'Wasserstand Rhein', 'max' => 4],
         'donau' => ['label' => 'Wasserstand Donau', 'max' => 4],
+        'hubs' => ['label' => 'Wetter an Frachtdrehkreuzen', 'max' => 4],
     ],
 
     // Welche Dimensionen für welchen Verkehrsträger gelten. Schiene und Luft: in Schritt 1 keine Dimension (Datenlücke).
@@ -31,7 +32,8 @@ return [
         'schiene' => ['name' => 'Schiene', 'dimensions' => [], 'gap' => 'keine offene Schnittstelle für Störungen und Streckensperren (DB, ÖBB, SBB) – folgt, sobald es belastbare Daten gibt'],
         'see' => ['name' => 'See', 'dimensions' => ['haefen', 'engstellen', 'bunker']],
         'binnen' => ['name' => 'Binnenschiff', 'dimensions' => ['rhein', 'donau', 'kosten']],
-        'luft' => ['name' => 'Luft', 'dimensions' => [], 'gap' => 'nur monatliche Eurostat-Zahlen mit rund 3 Monaten Verzug, Live-Flugdaten sind nur nicht-kommerziell frei – kein Lagesignal'],
+        // Luft: in dieser Stufe nur das Flughafenwetter (Betriebsbedingungen) – deshalb genügt hier eine Dimension; Frachtraten, Kapazität und Flugverkehr sind Datenlücke.
+        'luft' => ['name' => 'Luft', 'dimensions' => ['hubs'], 'min_dimensions' => 1, 'gap' => 'nur monatliche Eurostat-Zahlen mit rund 3 Monaten Verzug, Live-Flugdaten sind nur nicht-kommerziell frei'],
     ],
 
     // [Schwelle, Punkte] – höchste passende Stufe zählt.
@@ -45,6 +47,10 @@ return [
         'ports_flagged' => [[3, 4], [2, 3], [1, 1]],  // Häfen mit auffälligem Rückgang der Anläufe (Abweichung zu den 28 Tagen davor)
         'chokepoints_flagged' => [[2, 3], [1, 2]],    // markierte Seewege-Engstellen
         'brent_30d_pct' => [[20, 2], [10, 1]],        // Rohöl Brent gegenüber vor 30 Tagen (Schiffstreibstoff folgt dem Rohöl)
+    ],
+    'luft' => [
+        'min_airports' => 5,                                  // weniger Flughäfen mit aktueller Meldung = Datenlücke
+        'hubs_restricted' => [[5, 4], [3, 3], [2, 2], [1, 1]], // Drehkreuze mit beschränktem Betrieb (Instrumentenflugwetter, Gewitter/Eisregen, Böen ab 35 kt)
     ],
     'binnen' => [
         // Rhein: Wasserstand ÷ gleichwertiger Wasserstand (GlW) des Pegels; kleiner als Schwelle ⇒ Punkte. Hochwasser (Schifffahrtssperre) = 4.

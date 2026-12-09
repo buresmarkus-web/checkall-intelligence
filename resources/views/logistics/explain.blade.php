@@ -11,7 +11,7 @@
     <p>Jeder Verkehrsträger hat mehrere <strong>Dimensionen</strong> mit Punkten. Die Lage ist der Anteil der erreichten Punkte an den möglichen Punkten – gerechnet nur über Dimensionen, für die Daten vorliegen.</p>
     <ul>
         <li><strong>Stufen:</strong> Beobachten ab {{ $lv('watch') }} %, Erhöht ab {{ $lv('elevated') }} %, Kritisch ab {{ $lv('critical') }} % der möglichen Punkte, darunter Stabil.</li>
-        <li><strong>Unklar statt Entwarnung:</strong> Haben weniger als {{ $m['min_dimensions'] }} Dimensionen Daten, steht „Unklar“ – nie „Stabil“. Schiene und Luft haben in dieser Beta-Stufe keine Dimension (Datenlücke).</li>
+        <li><strong>Unklar statt Entwarnung:</strong> Haben weniger als {{ $m['min_dimensions'] }} Dimensionen Daten, steht „Unklar“ – nie „Stabil“. Die Schiene hat in dieser Beta-Stufe keine Dimension (Datenlücke). Die Luft beruht allein auf dem Wetter an den Frachtdrehkreuzen und braucht deshalb nur eine Dimension.</li>
         <li><strong>Handlung</strong> = Lage × Wichtigkeit. Die Wichtigkeit ist in dieser Stufe „mittel“; mit „Meine Routen“ kommt sie später aus Ihrer Strecke.</li>
         <li><strong>Startwerte:</strong> Die Schwellen sind Startwerte und werden mit dem Verlauf der Messwerte überprüft.</li>
     </ul></div>
@@ -24,6 +24,7 @@
         <li><strong>Straße, Kosten:</strong> Diesel gegenüber der Vorwoche (in %): {{ $steps($m['strasse']['diesel_week_pct']) }}.</li>
         <li><strong>Straße, Wetter:</strong> höchste amtliche Warnstufe im Markt: orange = 1 Pkt., rot = 2 Pkt. (gelb zählt nicht).</li>
         <li><strong>See, Häfen:</strong> Anzahl der Häfen mit auffälligem Rückgang der Schiffsanläufe: {{ $steps($m['see']['ports_flagged']) }}.</li>
+        <li><strong>Luft, Wetter an Drehkreuzen:</strong> Anzahl der Frachtdrehkreuze mit beschränktem Betrieb (Instrumentenflugwetter, Gewitter/Eisregen oder Böen ab {{ config('freshradar.sources.aviationweather.restricted.gust_kt') }} kt): {{ $steps($m['luft']['hubs_restricted']) }}. Mindestens {{ $m['luft']['min_airports'] }} Flughäfen mit aktueller Meldung nötig, sonst Datenlücke.</li>
         <li><strong>See, Treibstoff:</strong> Rohöl Brent gegenüber vor 30 Tagen (in %): {{ $steps($m['see']['brent_30d_pct']) }}.</li>
         <li><strong>Binnenschiff, Treibstoff:</strong> Diesel gegenüber der Vorwoche (in %): {{ $steps($m['binnen']['diesel_week_pct']) }}.</li>
         <li><strong>See, Engstellen:</strong> Anzahl auffälliger Engstellen: {{ $steps($m['see']['chokepoints_flagged']) }}.</li>

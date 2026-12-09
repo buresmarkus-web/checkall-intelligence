@@ -378,6 +378,20 @@ return [
             'thresholds' => ['drop_pct' => 20, 'min_calls' => 15],
             'collector' => \App\Modules\LogisticsRadar\Collectors\PortsCollector::class,
         ],
+        'aviationweather' => [
+            'radars' => ['logistics'],
+            'name' => 'Flughafenwetter (METAR) an Frachtdrehkreuzen',
+            'provider' => 'NOAA Aviation Weather Center (US-Behörde)',
+            'role' => 'score',
+            'cadence_minutes' => 30,
+            'max_age_minutes' => 120,
+            'website' => 'https://aviationweather.gov',
+            'url' => 'https://aviationweather.gov/api/data/metar',
+            'license' => 'Öffentliche Daten einer US-Bundesbehörde (Quelle „NOAA Aviation Weather Center“ nennen); Nutzungshinweise auf aviationweather.gov vor dem Livebetrieb bestätigen.',
+            // Beschränkter Betrieb: Instrumentenflugwetter (IFR/LIFR), Gewitter, Eisregen oder Böen ab so vielen Knoten
+            'restricted' => ['categories' => ['IFR', 'LIFR'], 'wx' => ['TS', 'FZ'], 'gust_kt' => 35],
+            'collector' => \App\Modules\LogisticsRadar\Collectors\AirportWeatherCollector::class,
+        ],
         'pegelonline' => [
             'radars' => ['logistics'],
             'name' => 'PEGELONLINE – Wasserstände Rhein und Donau',

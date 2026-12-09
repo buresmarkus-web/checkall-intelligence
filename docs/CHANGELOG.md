@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Logistik Methodik 1.2.0: Luft über das Flughafenwetter – 2026-12-09
+- **Luft hat jetzt eine Lage:** neue Quelle `aviationweather` (NOAA Aviation Weather Center, frei, alle 30 Minuten) mit der aktuellen Wettermeldung (METAR) von 10 Frachtdrehkreuzen (Frankfurt, Amsterdam, Paris CDG, Lüttich, Luxemburg, Köln/Bonn, München, Wien, Zürich, Mailand Malpensa). Beschränkter Betrieb = Instrumentenflugwetter (IFR/LIFR), Gewitter/Eisregen oder Böen ab 35 kt; 1/2/3/5 Drehkreuze = 1/2/3/4 Punkte. Weniger als 5 Meldungen = Datenlücke; Meldung älter als 2 Stunden = Lücke. Weil das Wetter die einzige Dimension der Luft ist, genügt dort eine Dimension (`min_dimensions` je Verkehrsträger); Flugverkehr, Kapazität und Frachtraten bleiben Datenlücke und sind so benannt.
+- Karte und Seite „Verkehrsträger“ zeigen die Drehkreuze (Flugkategorie, Sicht, Wind, Wetter, Meldezeit). Startseite zählt die Flughäfen unter „Messorte“.
+- ELWIS/DoRIS (Binnenschiff-Meldungen): keine offene Schnittstelle gefunden – Anfrage bei WSV/via donau empfohlen.
+
 ## Logistik: Treibstoff, Beta-Zeichen, Startseite mit Beobachtungsobjekten – 2026-12-09
 - **Treibstoff gehört zur Logistik:** Methodik 1.1.0 – Diesel zählt bei Straße **und Binnenschiff**, Rohöl Brent (Schiffstreibstoff folgt dem Rohöl) bei See. Eigener Abschnitt „Treibstoff“ auf der Seite „Heute“ (Diesel je Markt des Kontos, Brent).
 - **„Beta“-Zeichen** an den Radar-Reitern und an der Überschrift der Logistik (gilt für alle Beta-Radare).

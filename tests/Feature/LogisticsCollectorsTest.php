@@ -88,4 +88,33 @@ class LogisticsCollectorsTest extends TestCase
         $this->expectException(\RuntimeException::class);
         (new AutobahnCollector)->collect();
     }
+
+    public function test_airport_weather_reads_category_and_marks_restricted_and_stale_stations(): void
+    {
+        $now = now()->timestamp;
+        $m = fn ($id, $cat, $extra = []) => array_merge(['icaoId' => $id, 'obsTime' => $now - 600, 'fltCat' => $cat, 'visib' => 6, 'wspd' => 8, 'wgst' => null, 'wxString' => null], $extra);
+        Http::fake(['*aviationweather.gov*' => Http::response([
+            $m('EDDF', 'IFR', ['wxString' => '-RA']), $m('LOWW', 'VFR'), $m('LSZH', 'VFR', ['wxString' => '+TSRA']), $m('EDDM', 'VFR', ['wgst' => 40]),
+            $m('EHAM', 'MVFR'), $m('EBLG', 'VFR', ['obsTime' => $now - 4 * 3600]),
+        ])]);
+        $rows = collect((new \App\Modules\LogisticsRadar\Collectors\AirportWeatherCollector)->collect())->keyBy('subject_key');
+
+        $this->assertSame('IFR', $rows['EDDF']['payload']['category']);
+        $this->assertTrue($rows['EDDF']['payload']['restricted'], 'Instrumentenflugwetter');
+        $this->assertFalse($rows['LOWW']['payload']['restricted']);
+        $this->assertTrue($rows['LSZH']['payload']['restricted'], 'Gewitter');
+        $this->assertTrue($rows['EDDM']['payload']['restricted'], 'Böen ab 35 kt');
+        $this->assertFalse($rows['EHAM']['payload']['restricted'], 'MVFR allein beschränkt nicht');
+        $this->assertSame('gap', $rows['EBLG']['status']);
+        $this->assertStringContainsString('älter als 2 Stunden', $rows['EBLG']['gap_reason']);
+        $this->assertSame('gap', $rows['LFPG']['status'], 'keine Meldung: Lücke, nie 0');
+        $this->assertNull($rows['LFPG']['value']);
+    }
+
+    public function test_airport_weather_without_any_report_is_an_error(): void
+    {
+        Http::fake(['*aviationweather.gov*' => Http::response([])]);
+        $this->expectException(\RuntimeException::class);
+        (new \App\Modules\LogisticsRadar\Collectors\AirportWeatherCollector)->collect();
+    }
 }

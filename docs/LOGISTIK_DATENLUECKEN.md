@@ -26,7 +26,7 @@ Aussagen zu Wettbewerbern sind **Eigenaussagen der Anbieter bzw. Fachpresse** au
 ### 2. Luft
 | Quelle | Status | Bemerkung |
 |---|---|---|
-| **aviationweather.gov – METAR/TAF** (Flughafenwetter, US-Behörde, frei) | ✔ getestet (08.12.2026 23:20: Frankfurt EDDF Sicht eingeschränkt, Amsterdam EHAM Nebel/„LIFR“, Wien LOWW „VFR“, Zürich LSZH eingeschränkt) | **echtes Betriebssignal**: Sicht, Wolkenuntergrenze, Wind, Gewitter, Flugkategorie je **Frachtdrehkreuz**. Neue Dimension „Wetter an Drehkreuzen“ |
+| **aviationweather.gov – METAR/TAF** (Flughafenwetter, US-Behörde, frei) | ✔ getestet **und seit 09.12.2026 eingebaut** (Methodik 1.2.0, 10 Frachtdrehkreuze) (08.12.2026 23:20: Frankfurt EDDF Sicht eingeschränkt, Amsterdam EHAM Nebel/„LIFR“, Wien LOWW „VFR“, Zürich LSZH eingeschränkt) | **echtes Betriebssignal**: Sicht, Wolkenuntergrenze, Wind, Gewitter, Flugkategorie je **Frachtdrehkreuz**. Neue Dimension „Wetter an Drehkreuzen“ |
 | Eurostat Luftfracht (`avia_gooc`) | ✔ monatlich, ca. 3 Monate Verzug | Kontext |
 | IATA Air Cargo Market Analysis | ◐ frei lesbar (monatlich), keine Schnittstelle | über Nachrichten/Verweis |
 | EUROCONTROL | ✖ Netzbericht als PDF; Rohdaten nur für Forschung nach Anmeldung, **Weitergabe verboten** | nicht für den Betrieb |
@@ -76,12 +76,12 @@ Aussagen zu Wettbewerbern sind **Eigenaussagen der Anbieter bzw. Fachpresse** au
 ### 8. Binnenschifffahrt: Schleusen- und Sperrmeldungen
 | Quelle | Status | Bemerkung |
 |---|---|---|
-| ELWIS „Nachrichten für die Binnenschifffahrt“ (Deutschland), DoRIS/via donau (Donau, Österreich) | ◐ **nicht getestet** | amtliche Meldungen zu Schleusen, Sperrungen, Fahrwasser – würden die Pegel ideal ergänzen; Feed-Format und Lizenz zu prüfen |
+| ELWIS „Nachrichten für die Binnenschifffahrt“ (Deutschland), DoRIS/via donau (Donau, Österreich) | ✖ **Webseiten erreichbar, aber keine offene Schnittstelle gefunden** (Suche und Test am 09.12.2026) | amtliche Meldungen zu Schleusen, Sperrungen, Fahrwasser würden die Pegel ideal ergänzen. **Bei WSV und via donau nach einer maschinenlesbaren Schnittstelle fragen** (Auftraggeber) |
 **Empfehlung:** als nächstes prüfen (kostenlos, amtlich).
 
 ## Zusammenfassung und Vorschlag
-1. **Sofort lohnend (frei, getestet):** METAR-Wetter an Frachtdrehkreuzen → **Luft bekommt eine echte Lage**.
-2. **Als Nächstes prüfen (frei, amtlich):** ELWIS/DoRIS-Meldungen (Binnenschiff), SBB-Feed (Schiene Schweiz, sobald aktuell), Destatis Lkw-Maut-Index (Registrierung).
+1. **Erledigt:** METAR-Wetter an Frachtdrehkreuzen → **Luft hat eine echte Lage** (Methodik 1.2.0).
+2. **Als Nächstes prüfen:** SBB-Feed (Schiene Schweiz, sobald aktuell), Destatis Lkw-Maut-Index (Registrierung); ELWIS/DoRIS: keine offene Schnittstelle gefunden, bei WSV/via donau anfragen.
 3. **Registrierung durch den Auftraggeber:** ASFINAG, opentransportdata.swiss, ggf. Mobilithek.
 4. **Redaktionell (mit Quelle und Stand):** Blockabfertigung Tirol, Fahrverbote.
 5. **Nicht frei – Entscheidung nötig:** Frachtraten (Lizenz oder später Kundenmelde-Modell), Grenzwartezeiten bleiben Datenlücke.

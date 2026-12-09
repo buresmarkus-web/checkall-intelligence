@@ -35,6 +35,12 @@ class LogisticsBoard
         return $this->latest('autobahn_api', 'road')->map(fn ($o) => ['road' => $o->subject_key, 'fetched' => $o->fetched_at] + $o->payload)->values()->all();
     }
 
+    /** @return list<array<string,mixed>> */
+    public function airports(): array
+    {
+        return $this->latest('aviationweather', 'airport')->map(fn ($o) => $o->payload + ['fetched' => $o->fetched_at])->values()->all();
+    }
+
     /** Höchste amtliche Warnstufe (0–3) im Land des Marktes; null = keine Daten (Land ohne Feed oder nicht abgerufen). */
     public function alarmSeverity(string $market): ?int
     {
@@ -46,7 +52,7 @@ class LogisticsBoard
 
     public function fetchedAt(): ?\Illuminate\Support\Carbon
     {
-        $t = Observation::whereIn('source_key', ['portwatch_ports', 'pegelonline', 'autobahn_api'])->where('status', 'ok')->max('fetched_at');
+        $t = Observation::whereIn('source_key', ['portwatch_ports', 'pegelonline', 'autobahn_api', 'aviationweather'])->where('status', 'ok')->max('fetched_at');
 
         return $t ? \Illuminate\Support\Carbon::parse($t) : null;
     }

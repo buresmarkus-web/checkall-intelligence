@@ -43,7 +43,7 @@ class LogisticsController extends Controller
         $market = Market::current();
 
         return view('logistics.modes', [
-            'market' => $market, 'ports' => collect($board->ports())->sortBy('name')->values()->all(), 'gauges' => $board->gauges(), 'roads' => $board->roads(),
+            'market' => $market, 'ports' => collect($board->ports())->sortBy('name')->values()->all(), 'gauges' => $board->gauges(), 'roads' => $board->roads(), 'airports' => collect($board->airports())->sortBy('name')->values()->all(),
             'chokepoints' => $reference->climate()['chokepoints'], 'diesel' => $energy->diesel($market), 'alarm' => $board->alarmSeverity($market), 'radarKey' => 'logistics',
         ]);
     }
@@ -74,6 +74,11 @@ class LogisticsController extends Controller
             }
             $add('pegel', $g['name'].' ('.($g['water'] === 'RHEIN' ? 'Rhein' : 'Donau').')', $g['lat'] !== null ? (float) $g['lat'] : null, $g['lon'] !== null ? (float) $g['lon'] : null, $status,
                 number_format($g['value'], 0, ',', '.').' cm'.($g['scored'] ? ', Einstufung: '.(['low' => 'niedrig', 'normal' => 'normal', 'high' => 'hoch'][$g['state']] ?? 'unbekannt') : ' (nur Anzeige, keine Einstufung)'));
+        }
+        foreach ($board->airports() as $a) {
+            $status = ['VFR' => 'ok', 'MVFR' => 'watch', 'IFR' => 'high', 'LIFR' => 'crit'][$a['category']] ?? 'gap';
+            $add('luft', $a['name'].' ('.$a['icao'].')', (float) $a['lat'], (float) $a['lon'], ! empty($a['restricted']) && $status === 'ok' ? 'high' : $status,
+                'Flugkategorie '.$a['category'].', Sicht '.($a['visibility_mi'] ?? '–').' mi, Wind '.($a['wind_kt'] ?? '–').' kt'.($a['wx'] ? ', '.$a['wx'] : ''));
         }
         foreach ($reference->climate()['chokepoints'] as $c) {
             [$lat, $lon] = config('wetter_europa.chokepoints')[$c['label']] ?? [null, null];

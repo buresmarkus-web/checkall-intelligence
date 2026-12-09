@@ -45,6 +45,7 @@ class DataBasis
             ['Herkunftsregionen', $safe(fn () => \App\Modules\FreshRadar\Models\Region::distinct()->count('label'))],
             ['Wetterorte Europa', count(config('wetter_europa.places'))],
             ['Häfen', count(config('logistics.ports'))],
+            ['Flughäfen', count(config('logistics.airports'))],
             ['Pegel', collect(config('logistics.gauges'))->sum(fn ($g) => count($g))],
             ['Autobahnen', count(config('logistics.roads'))],
             ['Seewege-Engstellen', count(config('freshradar.sources.portwatch.chokepoints'))],

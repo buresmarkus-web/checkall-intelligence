@@ -47,14 +47,25 @@ class LogisticsEngineTest extends TestCase
         $this->assertSame(3, $r['missing']);
     }
 
-    public function test_rail_and_air_are_unclear_with_a_named_reason(): void
+    public function test_rail_is_unclear_with_a_named_reason(): void
     {
-        foreach (['schiene', 'luft'] as $m) {
-            $r = $this->e()->assess($m, []);
-            $this->assertSame('unclear', $r['level']);
-            $this->assertStringStartsWith('Datenlücke:', $r['headline']);
-            $this->assertSame([], $r['dimensions']);
-        }
+        $r = $this->e()->assess('schiene', []);
+        $this->assertSame('unclear', $r['level']);
+        $this->assertStringStartsWith('Datenlücke:', $r['headline']);
+        $this->assertSame([], $r['dimensions']);
+    }
+
+    public function test_air_is_rated_by_airport_weather_alone_and_needs_enough_airports(): void
+    {
+        $calm = $this->e()->assess('luft', ['airports_total' => 10, 'airports_restricted' => 0, 'airports_names' => []]);
+        $this->assertSame('stable', $calm['level']);
+        $bad = $this->e()->assess('luft', ['airports_total' => 10, 'airports_restricted' => 3, 'airports_names' => ['Amsterdam', 'Frankfurt', 'Lüttich']]);
+        $this->assertSame(3, $this->dim($bad, 'hubs')['score']);
+        $this->assertSame('critical', $bad['level']);   // 3 von 4 Punkten
+        $this->assertStringContainsString('Amsterdam, Frankfurt, Lüttich', $this->dim($bad, 'hubs')['text']);
+        $few = $this->e()->assess('luft', ['airports_total' => 4, 'airports_restricted' => 4]);
+        $this->assertSame('unclear', $few['level'], 'zu wenige Meldungen: keine Lage, nie Entwarnung');
+        $this->assertStringContainsString('Datenlücke', $this->dim($few, 'hubs')['text']);
     }
 
     public function test_sea_ports_and_chokepoints(): void
@@ -123,6 +134,8 @@ class LogisticsEngineTest extends TestCase
         $this->assertEqualsWithDelta(0.909, $bin['rhein']['ratio'], 0.001);
         $this->assertSame(['total' => 1, 'low' => 1, 'high' => false], $bin['donau'], 'nur bewertete, aktuelle Pegel');
         $this->assertSame('unclear', $a['modes']['schiene']['level']);
+        $this->assertSame(['airports_total' => 0, 'airports_restricted' => 0, 'airports_names' => []], $a['modes']['luft']['input']);
+        $this->assertSame('unclear', $a['modes']['luft']['level'], 'ohne Flughafenwetter: Datenlücke');
     }
 
     public function test_too_few_roads_give_no_sum(): void
