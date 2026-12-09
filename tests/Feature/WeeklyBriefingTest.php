@@ -133,6 +133,15 @@ class WeeklyBriefingTest extends TestCase
         $this->assertSame([], $customer->fresh()->briefingRadars(), 'Kunden aktivieren selbst');
     }
 
+    public function test_migration_adds_logistics_to_admins_with_all_previous_radars_only(): void
+    {
+        $all = User::factory()->create(['role' => 'admin', 'briefing_radars' => ['fresh', 'energy', 'commodity']]);
+        $few = User::factory()->create(['role' => 'admin', 'briefing_radars' => ['energy']]);
+        (require base_path('database/migrations/2026_12_23_100000_briefing_logistics_for_admins.php'))->up();
+        $this->assertSame(['fresh', 'energy', 'commodity', 'logistics'], $all->fresh()->briefingRadars());
+        $this->assertSame(['energy'], $few->fresh()->briefingRadars(), 'eigene Auswahl bleibt');
+    }
+
     public function test_briefing_contains_weather_summary_and_marked_events_and_names_gaps(): void
     {
         $u = User::factory()->create(['role' => 'user', 'radars' => ['energy'], 'briefing_radars' => ['energy']]);
