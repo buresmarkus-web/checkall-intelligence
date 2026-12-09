@@ -30,6 +30,12 @@ return [
             'now' => ['Betroffene Lieferungen und Termine prüfen und Kunden früh informieren', 'Alternative Route oder anderen Verkehrsträger prüfen', 'Puffer in Lieferzeiten einplanen'],
             'high' => ['Wichtige Sendungen der nächsten Tage auf Verzug prüfen', 'Ausweichmöglichkeiten bereithalten'],
         ],
+        // Fällt ein Knoten aus (Wenn-dann-Szenario): allgemeine Prüfpunkte, keine Prognose
+        'szenario' => [
+            'Prüfen, welche laufenden Sendungen und Termine über diesen Knoten gehen',
+            'Mit Spediteur oder Reederei klären, welche Ausweichwege es gibt und wie lange sie dauern',
+            'Puffer in den Lieferzeiten und beim Lagerbestand für die betroffenen Strecken prüfen',
+        ],
         'see' => [
             'now' => ['Buchungen und Abfahrten der nächsten Wochen prüfen; mit dem Spediteur Alternativen (anderer Hafen, andere Route) besprechen', 'Lagerbestand und Lieferzeiten gegenrechnen'],
             'high' => ['Laufzeiten und Umschlag bei Spediteur oder Reederei erfragen', 'Mehr Puffer bei Seefracht einplanen'],

@@ -43,6 +43,27 @@ class LogisticsCollectorsTest extends TestCase
         $this->assertFalse(collect((new PortsCollector)->collect())->firstWhere('subject_key', 'port592')['payload']['flag']);
     }
 
+    public function test_rhine_forecast_is_attached_as_display_only_and_missing_forecast_is_just_null(): void
+    {
+        $ts = now()->toIso8601String();
+        $st = fn ($short) => ['shortname' => $short, 'km' => 1.0, 'latitude' => 50.0, 'longitude' => 7.0, 'timeseries' => [['shortname' => 'W', 'currentMeasurement' => ['timestamp' => $ts, 'value' => 76.0, 'stateMnwMhw' => 'normal', 'stateNswHsw' => 'normal'], 'characteristicValues' => [['shortname' => 'GlW', 'value' => 77.0]]]]];
+        Http::fake(function ($req) use ($st) {
+            if (str_contains($req->url(), 'KAUB/WV')) {
+                return Http::response([['initialized' => now()->toIso8601String(), 'timestamp' => now()->addHours(2)->toIso8601String(), 'value' => 71.0, 'type' => 'forecast'], ['initialized' => now()->toIso8601String(), 'timestamp' => now()->addDays(3)->toIso8601String(), 'value' => 169.0, 'type' => 'forecast']]);
+            }
+            if (str_contains($req->url(), '/WV/')) {
+                return Http::response('', 404);
+            }
+
+            return Http::response(str_contains($req->url(), 'waters=RHEIN') ? [$st('KAUB'), $st('KÖLN')] : []);
+        });
+        $rows = collect((new GaugesCollector)->collect())->keyBy('subject_key');
+        $this->assertEquals(71.0, $rows['RHEIN|KAUB']['payload']['forecast']['from']);
+        $this->assertEquals(169.0, $rows['RHEIN|KAUB']['payload']['forecast']['to']);
+        $this->assertNull($rows['RHEIN|KÖLN']['payload']['forecast']);
+        $this->assertEquals(76.0, $rows['RHEIN|KAUB']['value'], 'die Vorhersage ändert den Messwert nicht');
+    }
+
     public function test_gauges_read_value_state_and_glw_and_mark_stale_or_missing_as_gap(): void
     {
         $ts = now()->toIso8601String();

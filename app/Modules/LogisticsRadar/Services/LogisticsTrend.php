@@ -43,4 +43,50 @@ class LogisticsTrend
 
         return ['ref' => Carbon::parse($before->max('calculated_at')), 'changes' => $out];
     }
+
+    /** Lage-Wert (0–100, höher = angespannter) je Verkehrsträger und Tag, älteste zuerst; Tage ohne belastbare Bewertung („Unklar“) bleiben null. @return array<string,list<?float>> */
+    public function modeSeries(string $market, int $days = 30): array
+    {
+        $from = now('Europe/Vienna')->startOfDay()->subDays($days - 1);
+        $rows = LogisticsScore::where('market', $market)->where('calculated_at', '>=', $from->copy()->utc())->orderBy('calculated_at')->get(['mode', 'level', 'score', 'max', 'calculated_at']);
+        $out = [];
+        foreach (array_keys(config('logisticsradar_methodik.modes')) as $mode) {
+            $byDay = [];
+            foreach ($rows->where('mode', $mode) as $r) {
+                $byDay[$r->calculated_at->copy()->timezone('Europe/Vienna')->toDateString()] = ($r->level === 'unclear' || ! $r->max) ? null : round($r->score / $r->max * 100, 1);
+            }
+            $out[$mode] = $this->days($from, $days, $byDay);
+        }
+
+        return $out;
+    }
+
+    /** Stufe je Strecke und Tag als Wert (Stabil 0, Beobachten 33, Erhöht 67, Kritisch 100; Unklar = Lücke). @return array<int,list<?float>> */
+    public function routeSeries(array $routeIds, int $days = 30): array
+    {
+        $from = now('Europe/Vienna')->startOfDay()->subDays($days - 1);
+        $val = ['stable' => 0, 'watch' => 33, 'elevated' => 67, 'critical' => 100];
+        $rows = \App\Modules\LogisticsRadar\Models\LogisticsRouteLevel::whereIn('route_id', $routeIds)->where('day', '>=', $from->toDateString())->get();
+        $out = [];
+        foreach ($routeIds as $id) {
+            $byDay = [];
+            foreach ($rows->where('route_id', $id) as $r) {
+                $byDay[substr((string) $r->day, 0, 10)] = $val[$r->level] ?? null;
+            }
+            $out[$id] = $this->days($from, $days, $byDay);
+        }
+
+        return $out;
+    }
+
+    /** @return list<?float> */
+    private function days(Carbon $from, int $days, array $byDay): array
+    {
+        $out = [];
+        for ($i = 0; $i < $days; $i++) {
+            $out[] = $byDay[$from->copy()->addDays($i)->toDateString()] ?? null;
+        }
+
+        return $out;
+    }
 }

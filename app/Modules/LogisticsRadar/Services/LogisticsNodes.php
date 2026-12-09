@@ -54,7 +54,7 @@ class LogisticsNodes
                 if ($x['scored']) {
                     $status = ($x['state_hw'] ?? '') === 'high' ? 'crit' : ($water === 'RHEIN' && $x['glw'] ? ($x['value'] / $x['glw'] < 0.85 ? 'high' : ($x['value'] < $x['glw'] ? 'watch' : 'ok')) : ($x['state'] === 'low' ? 'watch' : 'ok'));
                 }
-                $add('gauge', "$water|$short", $label, $status, number_format($x['value'], 0, ',', '.').' cm'.($x['scored'] ? ', Einstufung: '.(['low' => 'niedrig', 'normal' => 'normal', 'high' => 'hoch'][$x['state']] ?? 'unbekannt') : ' (nur Anzeige, keine Einstufung)'),
+                $add('gauge', "$water|$short", $label, $status, number_format($x['value'], 0, ',', '.').' cm'.($x['scored'] ? ', Einstufung: '.(['low' => 'niedrig', 'normal' => 'normal', 'high' => 'hoch'][$x['state']] ?? 'unbekannt') : ' (nur Anzeige, keine Einstufung)').(! empty($x['forecast']) ? '; Vorhersage '.number_format($x['forecast']['from'], 0, ',', '.').' → '.number_format($x['forecast']['to'], 0, ',', '.').' cm' : ''),
                     $x['lat'] !== null ? (float) $x['lat'] : null, $x['lon'] !== null ? (float) $x['lon'] : null);
             }
         }

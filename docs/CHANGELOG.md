@@ -2,6 +2,14 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Szenario, Erste Schritte, Verlauf, Rhein-Vorhersage, Dunkelmodus, Suche – 2026-12-09
+- **Ausfall-Szenario (Logistik):** Knoten wählen (Hafen, Engstelle, Autobahn, Pegel, Flughafen) → eigene betroffene Strecken, gleichartige Knoten mit aktuellem Status, allgemeine Prüfpunkte. Wenn-dann-Betrachtung, keine Prognose; ob ein Ausweichknoten Menge und Entfernung schafft, wird nicht bewertet; Knoten ohne Daten sind Datenlücken.
+- **Erste Schritte** auf der Startseite (Auswahl treffen, Alarm einstellen, Wochenbriefing wählen); verschwinden, sobald alles erledigt ist.
+- **Verlauf der Lage:** Sparkline je Verkehrsträger (30 Tage, Punkte der Lage; „Unklar“-Tage bleiben Lücken) und je Strecke (neue Tabelle `logistics_route_levels`, ein Eintrag je Tag; Stufe als 0/33/67/100). Angezeigt erst ab 2 Werten.
+- **Rhein-Vorhersage** (PEGELONLINE-Zeitreihe „WV“, frei, soweit die Verwaltung sie liefert, z. B. Kaub): Anzeige in „Verkehrsträger“ und im Knoten-Text; **zählt nicht in die Lage**. Fehlt sie, steht „Datenlücke“.
+- **Dunkelmodus** (folgt der Geräte-Einstellung; Farben als Variablen, Karten angepasst) und **globale Suche** (Sorten, Rohstoffe, Energieträger, Verkehrsträger, Knoten, eigene Strecken – nur Bereiche, die das Konto sehen darf).
+- **Wochenbriefing:** Administratoren mit allen bisherigen Bereichen haben jetzt auch Logistik aktiviert (Migration). Echtes Briefing mit allen vier Bereichen an mb@checkall.at gesendet.
+
 ## Design-Durchsicht (Apple-Stil, aufgeräumt) – 2026-12-09
 - **Fehler behoben:** Die neue „Gesamtlage“ auf der Startseite lieferte mit dem echten Cache einen Fehler 500 (Datum-Objekte wurden zwischengespeichert). Jetzt nur einfache Werte; Test mit echtem Cache ergänzt.
 - **Lage-Karten (alle Radare):** Dimensionen ohne Daten stehen als eine ruhige Zeile „Datenlücke“ mit Grund – ohne leeren Balken und doppelten Text. Mit Daten bleibt der Balken.

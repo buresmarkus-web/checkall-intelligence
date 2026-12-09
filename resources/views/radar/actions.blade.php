@@ -13,7 +13,7 @@
 <h2 class="sec">{{ __('Vorschläge aus der aktuellen Lage') }}</h2>
 <div class="panel">
 @forelse ($suggestions as $s)
-    <div style="padding:12px 0;{{ ! $loop->first ? 'border-top:1px solid #E8E8ED' : '' }}">
+    <div style="padding:12px 0;{{ ! $loop->first ? 'border-top:1px solid var(--line2)' : '' }}">
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><strong>{{ $s['name'] }}</strong> @include('partials.level-chip', ['level' => $s['level']]) <span class="note">{{ Labels::URGENCY[$s['urgency']] }}{{ ! empty($s['mine']) ? ' · auf Ihrer Liste' : '' }}</span></div>
         @foreach ($s['texts'] as $t)
             <form method="post" action="{{ route($prefix.'.actions.store') }}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 0">@csrf

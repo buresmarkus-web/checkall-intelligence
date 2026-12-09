@@ -13,13 +13,13 @@
 @if ($routes === [])
     <p style="margin:0">Hier sehen Sie nur, was für Sie zählt: Legen Sie Ihre Strecken an (z. B. „Hamburg → Wien“ per Lkw) und das Radar zeigt für jede die Lage und die Handlung – ohne Schnittstelle zu Ihrem System. <a href="{{ route('logistics.routes') }}#neu" style="color:var(--accent)">Strecke anlegen ›</a></p>
 @else
-    @include('logistics.partials.routes-table', ['routes' => $routes])
+    @include('logistics.partials.routes-table', ['routes' => $routes, 'routeSeries' => $routeSeries])
     <p class="note" style="margin:10px 0 0"><a href="{{ route('logistics.routes') }}" style="color:var(--accent)">Strecken verwalten ›</a></p>
 @endif
 </div>
 
 <h2 class="sec">Lage je Verkehrsträger</h2>
-<div class="en-cards">@foreach ($lage['modes'] as $r)@include('energy.partials.lage-card', ['r' => $r, 'noVuln' => true])@endforeach</div>
+<div class="en-cards">@foreach ($lage['modes'] as $r)@include('energy.partials.lage-card', ['r' => $r, 'noVuln' => true, 'series' => $series])@endforeach</div>
 <p class="note" style="margin-top:10px">Alle Messwerte mit Quelle und Stand: <a href="{{ route('logistics.modes') }}" style="color:var(--accent)">Verkehrsträger ›</a></p>
 
 <p class="note" style="margin-top:-2px">Export: <a href="{{ route('logistics.export', 'pdf') }}" style="color:var(--accent)">PDF</a> · <a href="{{ route('logistics.export', 'csv') }}" style="color:var(--accent)">{{ __('CSV (Excel)') }}</a> · <a href="{{ route('logistics.compare') }}" style="color:var(--accent)">{{ __('Märkte im Vergleich') }} ›</a></p>
@@ -50,8 +50,8 @@
         <strong>Datenlücke</strong> – die Messwerte für die Karte sind noch nicht abgerufen. Es werden keine Werte geschätzt.
     @else
         <svg class="wmap" viewBox="0 0 {{ $proj->width() }} {{ $proj->height() }}" role="img" aria-label="Karte der Knoten">
-            <rect width="{{ $proj->width() }}" height="{{ $proj->height() }}" fill="#F0F4F8"/>
-            @foreach ($proj->countries() as $c)<path d="{{ $c['d'] }}" fill="#fff" stroke="#D7DCE2" stroke-width=".8" fill-rule="evenodd"/>@endforeach
+            <rect width="{{ $proj->width() }}" height="{{ $proj->height() }}" class="mapsea"/>
+            @foreach ($proj->countries() as $c)<path d="{{ $c['d'] }}" class="mapland" stroke="#D7DCE2" stroke-width=".8" fill-rule="evenodd"/>@endforeach
             @foreach ($nodes as $n)
                 <g transform="translate({{ $n['x'] }} {{ $n['y'] }})"><title>{{ $n['name'] }}: {{ $n['text'] }}</title>
                 @if ($n['type'] === 'hafen')<rect x="-9" y="-9" width="18" height="18" rx="4" fill="{{ $colors[$n['status']] }}" stroke="#fff" stroke-width="2"/>

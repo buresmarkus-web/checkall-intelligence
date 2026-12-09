@@ -28,7 +28,11 @@ class GaugesCollector implements Collector
                 foreach ($gauges as $short => $g) {
                     [$label, $scored] = $g;
                     [$lat, $lon] = [$g[2] ?? null, $g[3] ?? null];
-                    $rows[] = $this->row($base($water.'|'.$short), $found->get($short), $water, $label, $scored, $lat, $lon);
+                    $row = $this->row($base($water.'|'.$short), $found->get($short), $water, $label, $scored, $lat, $lon);
+                    if ($water === 'RHEIN' && $scored && isset($row['payload'])) {
+                        $row['payload']['forecast'] = $this->forecast(dirname($cfg['url']), $short);   // Anzeige, zählt nicht in die Lage
+                    }
+                    $rows[] = $row;
                 }
                 $okWaters++;
             } catch (\Throwable $e) {
@@ -42,6 +46,28 @@ class GaugesCollector implements Collector
         }
 
         return $rows;
+    }
+
+    /**
+     * Wasserstands-Vorhersage der Verwaltung (Zeitreihe „WV“, einige Rhein-Pegel). Fehlt sie oder schlägt der Abruf fehl: null (Datenlücke, kein Fehler).
+     *
+     * @return array{from:float,to:float,min:float,max:float,until:string,initialized:string}|null
+     */
+    private function forecast(string $base, string $short): ?array
+    {
+        try {
+            $r = Http::timeout(20)->get($base.'/stations/'.rawurlencode($short).'/WV/measurements.json', ['start' => 'P0D']);
+            $pts = collect($r->successful() ? $r->json() : [])->filter(fn ($p) => is_numeric($p['value'] ?? null) && ($p['type'] ?? '') === 'forecast')->values();
+            if ($pts->count() < 2) {
+                return null;
+            }
+            $last = $pts->last();
+
+            return ['from' => (float) $pts->first()['value'], 'to' => (float) $last['value'], 'min' => (float) $pts->min('value'), 'max' => (float) $pts->max('value'),
+                'until' => \Illuminate\Support\Carbon::parse($last['timestamp'])->toIso8601String(), 'initialized' => \Illuminate\Support\Carbon::parse($last['initialized'] ?? $pts->first()['timestamp'])->toIso8601String()];
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** @param array<string,mixed>|null $station */

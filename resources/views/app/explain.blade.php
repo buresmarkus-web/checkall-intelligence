@@ -39,7 +39,7 @@
         <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:6px 8px 6px 0">Lage ↓ / Wichtigkeit →</th>@foreach (['high', 'mid', 'low'] as $i)<th>{{ __(Labels::IMPACT[$i]) }}</th>@endforeach</tr></thead>
         <tbody>
         @foreach (['critical', 'elevated', 'watch', 'stable', 'unclear'] as $lvl)
-            <tr style="border-top:1px solid #E8E8ED"><td style="padding:8px 8px 8px 0"><strong>{{ __(Labels::LEVEL[$lvl]) }}</strong></td>@foreach (['high', 'mid', 'low'] as $i)<td>{{ Labels::URGENCY[$c['urgency'][$lvl][$i]] }}</td>@endforeach</tr>
+            <tr style="border-top:1px solid var(--line2)"><td style="padding:8px 8px 8px 0"><strong>{{ __(Labels::LEVEL[$lvl]) }}</strong></td>@foreach (['high', 'mid', 'low'] as $i)<td>{{ Labels::URGENCY[$c['urgency'][$lvl][$i]] }}</td>@endforeach</tr>
         @endforeach
         </tbody>
     </table>

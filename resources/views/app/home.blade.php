@@ -4,11 +4,24 @@
 @if ($denied)<div class="panel" style="margin-bottom:18px"><strong>{{ $denied }}</strong></div>@endif
 @if ($noneOpen)<div class="panel" style="margin-bottom:18px">Für Ihr Konto ist noch kein Radar freigeschaltet. Bitte wenden Sie sich an den Administrator.</div>
 @else<p class="sub">Wähle den Bereich, den du beobachten möchtest.</p>@endif
+@if ($steps)
+<h2 class="sec">{{ __('Erste Schritte') }}</h2>
+<div class="panel" style="margin-bottom:22px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+    @foreach ($steps as $i => $st)
+        <a href="{{ $st['url'] }}" style="color:inherit;display:flex;gap:12px;align-items:flex-start;{{ $st['done'] ? 'opacity:.55' : '' }}">
+            <span style="flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;{{ $st['done'] ? 'background:#34A853;color:#fff' : 'background:var(--bg);border:1.5px solid var(--line)' }}">{{ $st['done'] ? '✓' : $i + 1 }}</span>
+            <span><strong>{{ __($st['title']) }}</strong><br><span class="note">{{ __($st['text']) }}</span></span>
+        </a>
+    @endforeach
+    </div>
+</div>
+@endif
 @if ($overview)
 <h2 class="sec">{{ __('Gesamtlage') }}</h2>
 <div class="panel" style="margin-bottom:22px">
 @foreach ($overview as $s)
-    <div style="padding:12px 0;{{ ! $loop->first ? 'border-top:1px solid #E8E8ED' : '' }}">
+    <div style="padding:12px 0;{{ ! $loop->first ? 'border-top:1px solid var(--line2)' : '' }}">
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><strong><a href="{{ route($s['home']) }}" style="color:inherit">{{ $s['label'] }}</a></strong>
             @foreach (['critical', 'elevated', 'watch', 'stable'] as $lv)
                 @if (! empty($s['counts'][$lv]))<span class="note">{{ $s['counts'][$lv] }}× {{ \App\Modules\FreshRadar\Risk\Labels::LEVEL[$lv] }}</span>@endif

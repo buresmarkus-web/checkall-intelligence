@@ -16,7 +16,7 @@
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         @if ($watch)
         <form method="post" action="{{ route('commodity.share', $item['key']) }}" style="display:flex;gap:6px;align-items:center">@csrf
-            <input type="text" name="cost_share" inputmode="decimal" value="{{ $watch->cost_share !== null ? number_format($watch->cost_share, 2, ',', '') : '' }}" placeholder="Anteil in %" aria-label="Anteil an den Materialkosten in Prozent" style="width:120px;border:1px solid #D2D2D7;border-radius:999px;padding:7px 14px;font:inherit">
+            <input type="text" name="cost_share" inputmode="decimal" value="{{ $watch->cost_share !== null ? number_format($watch->cost_share, 2, ',', '') : '' }}" placeholder="Anteil in %" aria-label="Anteil an den Materialkosten in Prozent" style="width:120px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit">
             <button class="linkbtn" type="submit">{{ __('Speichern') }}</button></form>
         @endif
         <form method="post" action="{{ route('commodity.watch', $item['key']) }}">@csrf<button type="submit" class="linkbtn" style="font-weight:600">{{ $watch ? 'Entfernen' : 'Zu Meine Rohstoffe' }}</button></form>

@@ -24,9 +24,10 @@ class LogisticsController extends Controller
         $all = $nodes->all();
         $lage = $assessment->forMarket($market);
         $names = collect(config('logisticsradar_methodik.modes'))->map(fn ($m) => $m['name'])->all();
+        $routes = $routeAssessor->forUser($request->user()->id, $market, $lage, $all);
 
         return view('logistics.today', [
-            'market' => $market, 'lage' => $lage, 'routes' => $routeAssessor->forUser($request->user()->id, $market, $lage, $all), 'trend' => $trend->changes($market, $names), 'nodes' => $this->nodes($all),
+            'market' => $market, 'lage' => $lage, 'routes' => $routes, 'trend' => $trend->changes($market, $names), 'series' => $trend->modeSeries($market), 'routeSeries' => $trend->routeSeries(array_column($routes, 'id')), 'nodes' => $this->nodes($all),
             'fuel' => $this->fuel($request, $energy), 'proj' => MapProjection::load('europe'), 'asof' => $board->fetchedAt(), 'colors' => self::STATUS_COLOR, 'radarKey' => 'logistics',
         ]);
     }
@@ -66,6 +67,17 @@ class LogisticsController extends Controller
             : response($export->pdf($market, $uid, $request->user()->name ?: $request->user()->email), 200, $headers + ['Content-Type' => 'application/pdf']);
     }
 
+    /** Ausfall-Szenario: Knoten wählen → eigene Strecken, die betroffen wären, und gleichartige Knoten mit aktuellem Status. */
+    public function scenario(Request $request, LogisticsNodes $nodes, \App\Modules\LogisticsRadar\Services\LogisticsScenario $svc)
+    {
+        $all = $nodes->all();
+        $key = (string) $request->query('knoten', '');
+        $result = isset($all[$key]) ? $svc->run($request->user()->id, $key, $all) : null;
+
+        return view('logistics.scenario', ['catalog' => $nodes->catalog(), 'key' => $result ? $key : null, 'result' => $result, 'colors' => self::STATUS_COLOR,
+            'texts' => config('massnahmen.logistics.szenario'), 'radarKey' => 'logistics']);
+    }
+
     public function ai()
     {
         $g = \App\Modules\FreshRadar\Ai\AiGroups::get('logistik');
@@ -92,9 +104,11 @@ class LogisticsController extends Controller
     }
 
     /** Meine Routen: Strecken des Kunden mit Lage und Handlung; einfache Anlage (Name, Verkehrsträger, Knoten, Wichtigkeit). */
-    public function routes(Request $request, LogisticsRouteAssessor $assessor, LogisticsNodes $nodes)
+    public function routes(Request $request, LogisticsRouteAssessor $assessor, LogisticsNodes $nodes, LogisticsTrend $trend)
     {
-        return view('logistics.routes', ['routes' => $assessor->forUser($request->user()->id, Market::current()), 'catalog' => $nodes->catalog(), 'modes' => config('logisticsradar_methodik.modes'), 'radarKey' => 'logistics']);
+        $routes = $assessor->forUser($request->user()->id, Market::current());
+
+        return view('logistics.routes', ['routes' => $routes, 'routeSeries' => $trend->routeSeries(array_column($routes, 'id')), 'catalog' => $nodes->catalog(), 'modes' => config('logisticsradar_methodik.modes'), 'radarKey' => 'logistics']);
     }
 
     public function routeStore(Request $request, LogisticsNodes $nodes)

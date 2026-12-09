@@ -88,4 +88,23 @@ class LogisticsRoutesTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'user', 'radars' => ['logistics']]))->get('/app/logistik/routen')->assertOk()->assertDontSee('Geheime Strecke');
         $this->actingAs(User::factory()->create(['role' => 'user', 'radars' => ['fresh']]))->get('/app/logistik/routen')->assertRedirect();
     }
+
+    public function test_runner_keeps_one_level_per_route_and_day_and_series_shows_gaps(): void
+    {
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['logistics']]);
+        $r = LogisticsRoute::create(['user_id' => $u->id, 'name' => 'Nord-Süd', 'mode' => 'strasse', 'nodes' => ['road:A7'], 'importance' => 'high']);
+        app(\App\Modules\LogisticsRadar\Services\LogisticsScoreRunner::class)->run();
+        app(\App\Modules\LogisticsRadar\Services\LogisticsScoreRunner::class)->run();
+        $this->assertSame(1, \App\Modules\LogisticsRadar\Models\LogisticsRouteLevel::count());
+        $series = app(\App\Modules\LogisticsRadar\Services\LogisticsTrend::class)->routeSeries([$r->id], 30);
+        $this->assertCount(30, $series[$r->id]);
+        $this->assertNull($series[$r->id][29], '„Unklar“ bleibt eine Lücke im Verlauf');
+        $modes = app(\App\Modules\LogisticsRadar\Services\LogisticsTrend::class)->modeSeries('AT', 30);
+        $this->assertArrayHasKey('strasse', $modes);
+        $this->assertCount(30, $modes['strasse']);
+        $this->actingAs($u)->get('/app/logistik')->assertOk();
+        $this->get('/app/logistik/routen')->assertOk()->assertSee('Verlauf');
+        $u->delete();
+        $this->assertSame(0, \App\Modules\LogisticsRadar\Models\LogisticsRouteLevel::count(), 'Verlauf wird mit der Strecke gelöscht');
+    }
 }

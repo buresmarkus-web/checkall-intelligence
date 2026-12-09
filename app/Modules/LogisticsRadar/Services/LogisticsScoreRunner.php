@@ -40,9 +40,29 @@ class LogisticsScoreRunner
                 $n++;
             }
         }
+        $this->snapshotRoutes($now);
         $this->thin($now);
 
         return $n;
+    }
+
+    /** Lage jeder Strecke einmal je Tag festhalten (der letzte Lauf des Tages gilt) – Verlauf für „Meine Routen“. */
+    private function snapshotRoutes(Carbon $now): void
+    {
+        $assessor = app(LogisticsRouteAssessor::class);
+        $nodes = app(LogisticsNodes::class)->all();
+        $lage = [];
+        $day = $now->copy()->timezone('Europe/Vienna')->toDateString();
+        foreach (\App\Modules\LogisticsRadar\Models\LogisticsRoute::with('user')->get() as $r) {
+            if (! $r->user) {
+                continue;
+            }
+            $market = $r->user->marketKeys()[0] ?? config('markets.default', 'AT');
+            $lage[$market] ??= $this->assessment->forMarket($market);
+            $res = $assessor->one($r, $lage[$market], $nodes);
+            \App\Modules\LogisticsRadar\Models\LogisticsRouteLevel::updateOrCreate(['route_id' => $r->id, 'day' => $day], ['level' => $res['level'], 'urgency' => $res['urgency']]);
+        }
+        \App\Modules\LogisticsRadar\Models\LogisticsRouteLevel::where('day', '<', $now->copy()->subDays(self::DAILY_DAYS)->toDateString())->delete();
     }
 
     private function thin(Carbon $now): void

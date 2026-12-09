@@ -23,8 +23,8 @@
         <div class="panel" style="margin:0"><strong>Datenlücke</strong><p class="note" style="margin:6px 0 0">Die Wetterdaten für die Karte sind noch nicht abgerufen. Im Admin unter „Datenquellen“ bei Open-Meteo „Jetzt abrufen“ klicken.</p></div>
     @else
         <svg class="wmap" viewBox="0 0 {{ $proj->width() }} {{ $proj->height() }}" role="img" aria-label="Wetterkarte {{ WeatherMap::VALUE[$sel['wert']] }} {{ WeatherMap::WHEN[$sel['zeit']] }}">
-            <rect width="{{ $proj->width() }}" height="{{ $proj->height() }}" fill="#F0F4F8"/>
-            @foreach ($proj->countries() as $c)<path d="{{ $c['d'] }}" fill="#fff" stroke="#D7DCE2" stroke-width=".8" fill-rule="evenodd"><title>{{ $c['name'] }}</title></path>@endforeach
+            <rect width="{{ $proj->width() }}" height="{{ $proj->height() }}" class="mapsea"/>
+            @foreach ($proj->countries() as $c)<path d="{{ $c['d'] }}" class="mapland" stroke="#D7DCE2" stroke-width=".8" fill-rule="evenodd"><title>{{ $c['name'] }}</title></path>@endforeach
             @foreach ($map['points'] as $pt)
                 <g>
                     <title>{{ $pt['label'] }}: {{ $pt['value'] === null ? 'Datenlücke ('.\App\Modules\FreshRadar\Risk\Labels::neutral($pt['gap']).')' : number_format($pt['value'], 1, ',', '.').' '.$map['unit'] }}{{ $pt['products'] ? ' · '.implode(', ', array_slice($pt['products'], 0, 6)) : '' }}</title>

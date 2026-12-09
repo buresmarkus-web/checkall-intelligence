@@ -33,7 +33,24 @@ class AppController extends Controller
             return redirect()->route($open->first()['home']);
         }
 
-        return view('app.home', ['overview' => $open->isEmpty() ? [] : app(\App\Support\WeeklyBriefing::class)->overview($user), 'radars' => $allowed, 'noneOpen' => $open->isEmpty(), 'denied' => session('radar_denied')]);
+        return view('app.home', ['steps' => $open->isEmpty() ? [] : $this->firstSteps($user), 'overview' => $open->isEmpty() ? [] : app(\App\Support\WeeklyBriefing::class)->overview($user), 'radars' => $allowed, 'noneOpen' => $open->isEmpty(), 'denied' => session('radar_denied')]);
+    }
+
+    /** „Erste Schritte“ für neue Konten: drei Schritte mit Haken; verschwindet, sobald alles erledigt ist. @return list<array{done:bool,title:string,text:string,url:string}> */
+    private function firstSteps(\App\Models\User $u): array
+    {
+        $mine = \App\Modules\FreshRadar\Models\Watch::where('user_id', $u->id)->exists()
+            || \App\Modules\CommodityRadar\Models\CommodityWatch::where('user_id', $u->id)->exists()
+            || \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $u->id)->exists();
+        $alert = \App\Models\LevelAlert::where('user_id', $u->id)->exists() || \App\Modules\CommodityRadar\Models\CommodityWatch::where('user_id', $u->id)->whereNotNull('alert_pct')->exists();
+        $steps = [
+            ['done' => $mine, 'title' => 'Das Wichtige auswählen', 'text' => $u->canSeeRadar('logistics') ? 'Legen Sie Ihre erste Strecke an.' : 'Merken Sie sich Sorten oder Rohstoffe, die für Sie zählen.',
+                'url' => $u->canSeeRadar('logistics') ? route('logistics.routes') : ($u->canSeeRadar('commodity') ? route('commodity.list') : route('app.overview'))],
+            ['done' => $alert, 'title' => 'Alarm einstellen', 'text' => 'Wir schreiben Ihnen, sobald die Lage eine Stufe erreicht.', 'url' => route('app.alerts')],
+            ['done' => $u->briefingRadars() !== [], 'title' => 'Wochenbriefing wählen', 'text' => 'Montags eine kurze Zusammenfassung per E-Mail.', 'url' => route('app.alerts').'#briefing'],
+        ];
+
+        return collect($steps)->every(fn ($s) => $s['done']) ? [] : $steps;
     }
 
     public function today(Request $request, DecisionBoard $board, TrendService $trend, WeatherBoard $weather)

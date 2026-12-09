@@ -34,6 +34,7 @@ Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
 // Gliederung: /app = Warengruppen-Auswahl, darunter je Warengruppe die Bereiche (heute: Obst & Gemüse).
 Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext::class])->prefix('app')->group(function () {
     Route::get('/', [AppController::class, 'home'])->name('app.home');
+    Route::get('/suche', [\App\Http\Controllers\Portal\SearchController::class, 'index'])->name('app.search');
     Route::get('/wetter-europa', [\App\Http\Controllers\Portal\WeatherEuropeController::class, 'show'])->name('app.weather.europe');
     Route::get('/alarme', [\App\Http\Controllers\Portal\AlertController::class, 'index'])->name('app.alerts');
     Route::post('/alarme', [\App\Http\Controllers\Portal\AlertController::class, 'store'])->name('app.alerts.store');
@@ -82,6 +83,7 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::post('/routen', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeStore'])->name('logistics.routes.store');
         Route::post('/routen/{route}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeUpdate'])->whereNumber('route')->name('logistics.routes.update');
         Route::delete('/routen/{route}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeDelete'])->whereNumber('route')->name('logistics.routes.delete');
+        Route::get('/szenario', [\App\Http\Controllers\Portal\LogisticsController::class, 'scenario'])->name('logistics.scenario');
         Route::get('/ki', [\App\Http\Controllers\Portal\LogisticsController::class, 'ai'])->name('logistics.ai');
         Route::get('/vergleich', [\App\Http\Controllers\Portal\LogisticsController::class, 'compare'])->name('logistics.compare');
         Route::get('/export/{format}', [\App\Http\Controllers\Portal\LogisticsController::class, 'export'])->whereIn('format', ['pdf', 'csv'])->name('logistics.export');

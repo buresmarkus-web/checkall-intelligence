@@ -240,5 +240,19 @@
  "Noch keine Bewertung möglich (Datenlücke) – das ist keine Entwarnung.": "No assessment possible yet (data gap) – this is not an all-clear.",
  "Aktuell nichts, das eine Handlung verlangt.": "Nothing at the moment that requires action.",
  "Sie wählen einen Eintrag und eine Stufe. Der Alarm kommt einmal, wenn die Lage diese Stufe erreicht – erst wieder, nachdem sie zwischendurch darunter lag.": "You choose an entry and a level. The alert comes once when the situation reaches that level – and only again after it has dropped below in between.",
- "„Unklar“ löst nichts aus (weder Alarm noch Entwarnung). Rohstoffpreise sind Monatswerte; dort ändert sich die Lage meist nur einmal im Monat.": "“Unclear” triggers nothing (neither alert nor all-clear). Commodity prices are monthly values; there the situation usually changes only once a month."
+ "„Unklar“ löst nichts aus (weder Alarm noch Entwarnung). Rohstoffpreise sind Monatswerte; dort ändert sich die Lage meist nur einmal im Monat.": "“Unclear” triggers nothing (neither alert nor all-clear). Commodity prices are monthly values; there the situation usually changes only once a month.",
+ "Erste Schritte": "First steps",
+ "Das Wichtige auswählen": "Choose what matters",
+ "Legen Sie Ihre erste Strecke an.": "Add your first route.",
+ "Merken Sie sich Sorten oder Rohstoffe, die für Sie zählen.": "Bookmark varieties or commodities that matter to you.",
+ "Alarm einstellen": "Set an alert",
+ "Wir schreiben Ihnen, sobald die Lage eine Stufe erreicht.": "We email you as soon as the situation reaches a level.",
+ "Wochenbriefing wählen": "Choose the weekly briefing",
+ "Montags eine kurze Zusammenfassung per E-Mail.": "A short summary by email every Monday.",
+ "Suche": "Search",
+ "Sorten, Rohstoffe, Energieträger, Verkehrsträger, Häfen, Autobahnen, Pegel, Flughäfen und Ihre Strecken.": "Varieties, commodities, energy sources, transport modes, ports, motorways, gauges, airports and your routes.",
+ "Was suchen Sie?": "What are you looking for?",
+ "Bitte mindestens zwei Zeichen eingeben.": "Please enter at least two characters.",
+ "Knoten (Szenario)": "Nodes (scenario)",
+ "Meine Strecken": "My routes"
 }

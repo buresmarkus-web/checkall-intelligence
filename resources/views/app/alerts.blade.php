@@ -14,7 +14,7 @@
 </div>
 
 @if (\App\Models\PlatformSetting::briefingEnabled())
-<h2 class="sec">{{ __('Wochenbriefing') }}</h2>
+<h2 class="sec" id="briefing">{{ __('Wochenbriefing') }}</h2>
 <form method="post" action="{{ route('app.alerts.briefing') }}" class="panel">@csrf
     <p style="margin:0 0 10px">Eine kurze Zusammenfassung pro Woche per E-Mail. Wählen Sie, für welche Bereiche Sie sie erhalten möchten:</p>
     <div style="display:flex;gap:18px;flex-wrap:wrap">

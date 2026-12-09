@@ -27,12 +27,12 @@
 
 <h2 class="sec">Binnenschiff – Wasserstände</h2>
 <div class="panel"><div class="en-scroll"><table class="en-table">
-    <thead><tr><th>Pegel</th><th>Gewässer</th><th class="num">Wasserstand</th><th class="num">gleichwertiger Wasserstand (GlW)</th><th>Einstufung der Verwaltung</th><th>Stand</th></tr></thead>
+    <thead><tr><th>Pegel</th><th>Gewässer</th><th class="num">Wasserstand</th><th class="num">gleichwertiger Wasserstand (GlW)</th><th>Einstufung der Verwaltung</th><th>Vorhersage</th><th>Stand</th></tr></thead>
     <tbody>@forelse ($gauges as $g)
         <tr><td><strong>{{ $g['name'] }}</strong>@if (! $g['scored']) <span class="note">nur Anzeige</span>@endif</td><td>{{ $g['water'] === 'RHEIN' ? 'Rhein' : 'Donau' }}</td><td class="num">{{ $fmt($g['value']) }} cm</td><td class="num">{{ $g['glw'] ? $fmt($g['glw']).' cm' : '–' }}</td>
-            <td>@if ($g['state_hw'] === 'high')<strong style="color:#C0261E">Hochwasser</strong>@else{{ $state[$g['state']] ?? '–' }}@endif</td><td>{{ $at($g['timestamp'] ?? null) }}</td></tr>
-    @empty<tr><td colspan="6" class="note">Datenlücke – keine Pegeldaten abgerufen.</td></tr>@endforelse</tbody></table></div>
-    <p class="note" style="margin:8px 0 0">Quelle: Wasserstraßen- und Schifffahrtsverwaltung des Bundes (PEGELONLINE); österreichische Donau-Pegel: via donau (ohne Einstufung, daher nur Anzeige). Der Rhein wird gegen den gleichwertigen Wasserstand bewertet (unter 100 % = Niedrigwasser), die Donau nach der Einstufung der Verwaltung.</p></div>
+            <td>@if ($g['state_hw'] === 'high')<strong style="color:#C0261E">Hochwasser</strong>@else{{ $state[$g['state']] ?? '–' }}@endif</td><td>@if (! empty($g['forecast']))<span style="white-space:nowrap">{{ $fmt($g['forecast']['from']) }} → {{ $fmt($g['forecast']['to']) }} cm</span><br><span class="note">bis {{ \Illuminate\Support\Carbon::parse($g['forecast']['until'])->timezone('Europe/Vienna')->format('d.m. H:i') }}</span>@elseif ($g['water'] === 'RHEIN' && $g['scored'])<span class="note">Datenlücke</span>@else<span class="note">–</span>@endif</td><td>{{ $at($g['timestamp'] ?? null) }}</td></tr>
+    @empty<tr><td colspan="7" class="note">Datenlücke – keine Pegeldaten abgerufen.</td></tr>@endforelse</tbody></table></div>
+    <p class="note" style="margin:8px 0 0">Quelle: Wasserstraßen- und Schifffahrtsverwaltung des Bundes (PEGELONLINE); österreichische Donau-Pegel: via donau (ohne Einstufung, daher nur Anzeige). Die Vorhersage (Rhein, soweit die Verwaltung sie liefert) ist eine Anzeige und zählt nicht in die Lage. Der Rhein wird gegen den gleichwertigen Wasserstand bewertet (unter 100 % = Niedrigwasser), die Donau nach der Einstufung der Verwaltung.</p></div>
 
 <h2 class="sec">Straße – Deutschland (Autobahn GmbH)</h2>
 <div class="panel"><div class="en-scroll"><table class="en-table">

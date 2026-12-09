@@ -20,8 +20,8 @@
         <div class="panel" style="margin:0"><strong>Datenlücke</strong><p class="note" style="margin:6px 0 0">Die Wetterdaten für Europa sind noch nicht abgerufen. Es werden keine Werte geschätzt.</p></div>
     @else
         <svg class="wmap" viewBox="0 0 {{ $proj->width() }} {{ $proj->height() }}" role="img" aria-label="Wetterkarte Europa {{ $sel['wert'] === 'regen' ? 'Niederschlag' : 'Temperatur' }}">
-            <rect width="{{ $proj->width() }}" height="{{ $proj->height() }}" fill="#F0F4F8"/>
-            @foreach ($proj->countries() as $c)<path d="{{ $c['d'] }}" fill="#fff" stroke="#D7DCE2" stroke-width=".8" fill-rule="evenodd"/>@endforeach
+            <rect width="{{ $proj->width() }}" height="{{ $proj->height() }}" class="mapsea"/>
+            @foreach ($proj->countries() as $c)<path d="{{ $c['d'] }}" class="mapland" stroke="#D7DCE2" stroke-width=".8" fill-rule="evenodd"/>@endforeach
             @foreach ($m['points'] as $pt)
                 <g><title>{{ $pt['label'] }}: {{ $pt['value'] === null ? 'Datenlücke ('.$pt['gap'].')' : number_format($pt['value'], 1, ',', '.').' '.$m['unit'] }}</title>
                     <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="13" fill="{{ $pt['color'] }}" fill-opacity=".88" stroke="#fff" stroke-width="1.5"/>
@@ -51,7 +51,7 @@
 <div class="panel">
     <p class="note" style="margin:0 0 6px">Nur belegte Meldungen: amtliche Warnungen (MeteoAlarm), Ereignisse (GDACS), Schnellwarnungen (RASFF) und auffälliger Schiffsverkehr (IMF PortWatch). Die Nummer entspricht dem Pin auf der Karte.</p>
     @forelse ($m['pins'] as $p)
-        <div style="display:flex;gap:14px;padding:14px 0;border-top:1px solid #E8E8ED">
+        <div style="display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line2)">
             <b style="flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:{{ E::SEVERITY_COLOR[$p['level']] }}">{{ $p['n'] }}</b>
             <div><strong>{{ $p['kind'] }}</strong> <span class="chip" style="border:1px solid {{ E::SEVERITY_COLOR[$p['level']] }};background:{{ E::SEVERITY_COLOR[$p['level']] }}22;color:#1D1D1F">{{ E::SEVERITY_LABEL[$p['level']] }}</span>
                 <p style="margin:4px 0">{{ $p['text'] }}</p>
@@ -66,7 +66,7 @@
     <h2 class="sec">Nachrichten mit Quellenbeleg</h2>
     <div class="panel">
         @foreach ($m['news'] as $n)
-            <div style="padding:12px 0;{{ ! $loop->first ? 'border-top:1px solid #E8E8ED' : '' }}"><strong>{{ $n['title'] }}</strong> <span class="note">· {{ $n['radar'] }}</span>
+            <div style="padding:12px 0;{{ ! $loop->first ? 'border-top:1px solid var(--line2)' : '' }}"><strong>{{ $n['title'] }}</strong> <span class="note">· {{ $n['radar'] }}</span>
                 <p style="margin:4px 0">{{ $n['summary'] }}</p>
                 <span class="note">KI-gestützt, mit Quellenbeleg · <a href="{{ $n['url'] }}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Quelle öffnen</a>{{ ! empty($n['published']) ? ' · '.$n['published'] : '' }}</span></div>
         @endforeach

@@ -33,4 +33,14 @@ class HomeOverviewTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'user', 'radars' => []]))->get('/app')->assertOk()->assertDontSee('Gesamtlage');
     }
+
+    public function test_first_steps_show_open_steps_and_disappear_when_everything_is_done(): void
+    {
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['logistics', 'energy']]);
+        $this->actingAs($u)->get('/app')->assertOk()->assertSee('Erste Schritte')->assertSee('Legen Sie Ihre erste Strecke an.');
+        \App\Modules\LogisticsRadar\Models\LogisticsRoute::create(['user_id' => $u->id, 'name' => 'A', 'mode' => 'see', 'nodes' => [], 'importance' => 'mid']);
+        \App\Models\LevelAlert::create(['user_id' => $u->id, 'radar' => 'logistics', 'subject' => 'see', 'min_level' => 'watch']);
+        $u->update(['briefing_radars' => ['energy']]);
+        $this->get('/app')->assertOk()->assertDontSee('Erste Schritte');
+    }
 }
