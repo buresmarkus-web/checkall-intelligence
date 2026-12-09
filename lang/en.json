@@ -178,7 +178,6 @@
  "Rohstoff": "Commodity",
  "Rohstoffe ansehen ›": "View commodities ›",
  "Rohöl Brent": "Crude oil Brent",
- "So funktioniert es": "How it works",
  "Speichern": "Save",
  "Stahl": "Steel",
  "Strom": "Electricity",
@@ -221,7 +220,6 @@
  "– zu wenige Monate für einen Verlauf.": "– too few months for a trend.",
  "Takt · Stand": "Interval · as of",
  "Preisalarm:": "Price alert:",
- "Rohstoffpreise sind Monatswerte": "Commodity prices are monthly values",
  "Einkaufschance:": "Buying opportunity:",
  "(dauerhaft, nicht in der Lage)": "(permanent, not part of the situation score)",
  "Wetter Europa": "Weather Europe",
@@ -237,5 +235,10 @@
  "Seewege-Engstellen": "Sea chokepoints",
  "Sorten, Rohstoffe, Energieträger und Verkehrsträger wählen Sie selbst aus – in Ihrer Merkliste, bei „Meine Rohstoffe“ und für Ihre Alarme.": "You choose products, commodities, energy carriers and transport modes yourself – in your watch list, under “My commodities” and for your alerts.",
  "Flughäfen": "Airports",
- "Meine Routen": "My routes"
+ "Meine Routen": "My routes",
+ "Gesamtlage": "Overall situation",
+ "Noch keine Bewertung möglich (Datenlücke) – das ist keine Entwarnung.": "No assessment possible yet (data gap) – this is not an all-clear.",
+ "Aktuell nichts, das eine Handlung verlangt.": "Nothing at the moment that requires action.",
+ "Sie wählen einen Eintrag und eine Stufe. Der Alarm kommt einmal, wenn die Lage diese Stufe erreicht – erst wieder, nachdem sie zwischendurch darunter lag.": "You choose an entry and a level. The alert comes once when the situation reaches that level – and only again after it has dropped below in between.",
+ "„Unklar“ löst nichts aus (weder Alarm noch Entwarnung). Rohstoffpreise sind Monatswerte; dort ändert sich die Lage meist nur einmal im Monat.": "“Unclear” triggers nothing (neither alert nor all-clear). Commodity prices are monthly values; there the situation usually changes only once a month."
 }

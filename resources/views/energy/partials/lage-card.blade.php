@@ -4,9 +4,14 @@
     <div>@include('partials.level-chip', ['level' => $r['level']]) <span class="note">{{ \App\Modules\FreshRadar\Risk\Labels::URGENCY[$r['urgency']] }}</span></div>
     <p style="color:var(--text)">{{ $r['headline'] }}</p>
     @foreach ($r['dimensions'] as $d)
-        <div style="margin-top:10px;font-size:14px"><div style="display:flex;justify-content:space-between;gap:8px"><span>{{ $d['label'] }}</span><span class="note" style="white-space:nowrap">{{ $d['score'] === null ? 'Datenlücke' : $d['score'].' von '.$d['max'] }}</span></div>
-            <div class="bar"><i style="width:{{ $d['score'] === null ? 0 : round($d['score'] / $d['max'] * 100) }}%;background:{{ $c }}"></i></div>
+        @if ($d['score'] === null)
+            <div style="margin-top:10px;font-size:14px"><div style="display:flex;justify-content:space-between;gap:8px;color:var(--muted)"><span>{{ $d['label'] }}</span><span style="white-space:nowrap">Datenlücke</span></div>
+                <span class="note" style="font-size:12px">{{ preg_replace('/^Datenlücke: /', '', $d['text']) }}</span></div>
+        @else
+        <div style="margin-top:10px;font-size:14px"><div style="display:flex;justify-content:space-between;gap:8px"><span>{{ $d['label'] }}</span><span class="note" style="white-space:nowrap">{{ $d['score'] }} von {{ $d['max'] }}</span></div>
+            <div class="bar"><i style="width:{{ round($d['score'] / $d['max'] * 100) }}%;background:{{ $c }}"></i></div>
             <span class="note">{{ $d['text'] }}</span></div>
+        @endif
     @endforeach
     @if (isset($r['vulnerability']) && empty($noVuln))
         <div style="margin-top:14px;padding-top:10px;border-top:1px solid #E8E8ED;font-size:14px"><strong>{{ __('Anfälligkeit') }}</strong> <span class="note">{{ __('(dauerhaft, nicht in der Lage)') }}</span><br>

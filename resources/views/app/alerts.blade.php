@@ -9,13 +9,8 @@
 @if (session('ok'))<div class="panel" style="color:#1C6B30">{{ session('ok') }}</div>@endif
 
 <div class="panel">
-    <strong>{{ __('So funktioniert es') }}</strong>
-    <ul style="margin:8px 0 0;padding-left:20px;line-height:1.6">
-        <li>Sie wählen einen Eintrag (Sorte, Energieträger oder Rohstoff) und eine Stufe: <em>{{ __('Beobachten') }}</em>, <em>{{ __('Erhöht') }}</em> oder <em>{{ __('Kritisch') }}</em>.</li>
-        <li>Der Alarm kommt <strong>einmal</strong>, wenn die Lage diese Stufe erreicht – und erst wieder, nachdem sie zwischendurch darunter lag. Kein Dauerfeuer.</li>
-        <li>Die Lage wird nach jeder Berechnung geprüft. <strong>{{ __('Rohstoffpreise sind Monatswerte') }}</strong>: Dort ändert sich die Lage meist nur einmal im Monat, bei Energie und Obst &amp; Gemüse auch zwischendurch.</li>
-        <li>„Unklar“ löst nichts aus – bei zu wenig Daten gibt es weder Alarm noch Entwarnung.</li>
-    </ul>
+    <p style="margin:0">{{ __('Sie wählen einen Eintrag und eine Stufe. Der Alarm kommt einmal, wenn die Lage diese Stufe erreicht – erst wieder, nachdem sie zwischendurch darunter lag.') }}</p>
+    <p class="note" style="margin:8px 0 0">{{ __('„Unklar“ löst nichts aus (weder Alarm noch Entwarnung). Rohstoffpreise sind Monatswerte; dort ändert sich die Lage meist nur einmal im Monat.') }}</p>
 </div>
 
 @if (\App\Models\PlatformSetting::briefingEnabled())
@@ -64,7 +59,7 @@
         <form method="post" action="{{ route('app.alerts.delete', $a) }}" onsubmit="return confirm('Alarm löschen?')">@csrf @method('DELETE')<button class="linkbtn" type="submit" style="color:#C0261E">{{ __('Löschen') }}</button></form>
     </div>
 @empty
-    <div class="row"><div class="who"><b>{{ __('Noch keine Lage-Alarme.') }}</b></div></div>
+    <p class="note" style="margin:0">{{ __('Noch keine Lage-Alarme.') }}</p>
 @endforelse
 </div>
 @if ($priceAlerts > 0 || in_array('commodity', $radars, true))

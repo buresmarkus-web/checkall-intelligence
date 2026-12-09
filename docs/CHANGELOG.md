@@ -2,6 +2,13 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Design-Durchsicht (Apple-Stil, aufgeräumt) – 2026-12-09
+- **Fehler behoben:** Die neue „Gesamtlage“ auf der Startseite lieferte mit dem echten Cache einen Fehler 500 (Datum-Objekte wurden zwischengespeichert). Jetzt nur einfache Werte; Test mit echtem Cache ergänzt.
+- **Lage-Karten (alle Radare):** Dimensionen ohne Daten stehen als eine ruhige Zeile „Datenlücke“ mit Grund – ohne leeren Balken und doppelten Text. Mit Daten bleibt der Balken.
+- **Handy:** Radar-Reiter, Bereichsmenü und Märkte stehen je in **einer wischbaren Zeile** statt mehrzeilig; Kacheln zweispaltig, kompaktere Karten.
+- **Seiten über allen Radaren** (Startseite, Alarme, Konto, Wetter Europa) heben kein Radar mehr hervor und zeigen kein fremdes Bereichsmenü.
+- **Gesamtlage und Alarme-Seite** gekürzt: eine ruhige Zeile statt wiederholter Sätze; „Unklar“ wird nicht mehr als Stufenzähler gelistet, sondern als „Noch keine Bewertung möglich (Datenlücke)“.
+
 ## Alarm an der Strecke und Gesamtlage auf der Startseite – 2026-12-09
 - **Meine Routen:** je Strecke eine Auswahl „Alarm ab“ (Aus / Beobachten / Erhöht / Kritisch). Sie nutzt den vorhandenen Lage-Alarm (kein Dauerfeuer, „Unklar“ löst nichts aus).
 - **Startseite:** neuer Block „Gesamtlage“ – je freigeschaltetem Radar eine Zeile mit Anzahl je Stufe, den wichtigsten Auffälligkeiten (höchstens 3) und Stand; ohne Messwerte steht „Datenlücke“, nie Ruhe. 10 Minuten zwischengespeichert. Wer nur ein Radar hat, kommt weiter direkt dorthin.

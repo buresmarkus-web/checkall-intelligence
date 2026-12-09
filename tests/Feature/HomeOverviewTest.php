@@ -14,7 +14,7 @@ class HomeOverviewTest extends TestCase
     {
         $u = User::factory()->create(['role' => 'user', 'radars' => ['energy', 'logistics']]);
         $r = $this->actingAs($u)->get('/app')->assertOk()->assertSee('Gesamtlage')->assertSee('Energie')->assertSee('Logistik');
-        $r->assertSee('Datenlücke – das ist keine Entwarnung');   // ohne Messwerte: Lücke statt Ruhe
+        $r->assertSee('Noch keine Bewertung möglich (Datenlücke)');   // ohne Messwerte: Lücke statt Ruhe
         $r->assertDontSee('Rohstoffe</a></strong>', false);
         $r->assertSee('Datenlücke');
     }

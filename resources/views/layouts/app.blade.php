@@ -14,7 +14,9 @@
     // Umschalter nur mit den Radaren, die für dieses Konto freigeschaltet sind.
     $available = $radars->whereIn('status', ['available', 'beta'])->filter(fn ($r) => auth()->user()?->canSeeRadar($r['key']));
     // Aktuelle Warengruppe aus der Radar-Registry (heute nur Obst & Gemüse).
-    $current = $radars->firstWhere('key', $radarKey ?? 'fresh');
+    // Seiten über allen Radaren (Startseite, Alarme, Konto, Wetter Europa): kein Radar hervorgehoben, kein Bereichsmenü.
+    $neutral = request()->routeIs('app.home', 'app.alerts', 'app.account', 'app.account.*', 'app.weather.europe');
+    $current = $neutral ? null : $radars->firstWhere('key', $radarKey ?? 'fresh');
     // Hauptmenü: wenige Punkte. Zusammengehöriges liegt hinter einem Umschalter (Sorten, Regionen).
     $sections = [
         'fresh' => [
@@ -50,6 +52,7 @@
             'energy.explain' => ['So wird bewertet', ['energy.explain']],
         ],
     ][$current['key'] ?? 'fresh'] ?? [];
+    $neutral && $sections = [];
     $switchers = [
         'sorten' => ['app.overview' => 'Liste', 'app.decisions' => 'Entscheidungen', 'app.market' => 'Markt & Relevanz', 'app.season' => 'Saison'],
         'regionen' => ['app.regions' => 'Länder & Klumpen', 'app.weather' => 'Wetter', 'app.scenario' => 'Ausfall-Szenario'],
@@ -72,7 +75,7 @@
         <div class="radars" aria-label="{{ __('Warengruppe') }}">
             @foreach ($available as $r)<a href="{{ route($r['home']) }}" @class(['on' => ($r['key'] === ($current['key'] ?? null))])>{{ __($r['subtitle']) }}@if ($r['status'] === 'beta')<span class="beta">{{ __('Beta') }}</span>@endif</a>@endforeach
         </div>
-    @else
+    @elseif (! $neutral)
         <strong class="radarname">{{ __($current['subtitle'] ?? 'Obst & Gemüse') }}</strong>@if (($current['status'] ?? '') === 'beta')<span class="beta">{{ __('Beta') }}</span>@endif
     @endif
     @php($marketKeys = auth()->user()?->marketKeys() ?? [])
