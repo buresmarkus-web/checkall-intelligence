@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Konzept SupplierRadar (Lieferantenrisiken) und GlobalRadar – 2026-12-09 (nur Dokumente, nichts gebaut)
+- `docs/SUPPLIERRADAR_KONZEPT.md` mit Datenprüfung (getestet: Reise- und Sicherheitshinweise des Auswärtigen Amts, EU-/UN-/OFAC-Sanktionslisten, Weltbank-Governance-Indikatoren; nicht erreichbar bzw. nicht frei: UCDP, GDELT, ACLED, Bonitätsdaten), Wettbewerber-Überblick, offene Entscheidungen; Mockup `docs/mockups/lieferanten-radar.html` (Beispieldarstellung).
+- Empfehlung: GlobalRadar nicht als eigenes Radar, sondern als „Länder“-Seite im SupplierRadar; Sanktionen nur auf Länderebene (kein Compliance-Screening); Nutzung der AA-Schnittstelle beim Amt anfragen.
+
 ## Szenario, Erste Schritte, Verlauf, Rhein-Vorhersage, Dunkelmodus, Suche – 2026-12-09
 - **Ausfall-Szenario (Logistik):** Knoten wählen (Hafen, Engstelle, Autobahn, Pegel, Flughafen) → eigene betroffene Strecken, gleichartige Knoten mit aktuellem Status, allgemeine Prüfpunkte. Wenn-dann-Betrachtung, keine Prognose; ob ein Ausweichknoten Menge und Entfernung schafft, wird nicht bewertet; Knoten ohne Daten sind Datenlücken.
 - **Erste Schritte** auf der Startseite (Auswahl treffen, Alarm einstellen, Wochenbriefing wählen); verschwinden, sobald alles erledigt ist.
