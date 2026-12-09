@@ -22,6 +22,22 @@ class Radars
         return array_values(array_filter(array_keys(config('freshradar.sources')), fn ($k) => in_array($radar, self::ofSource($k), true)));
     }
 
+    /** @return list<string> Radare, die Kunden sehen können (verfügbar oder Beta) – Schlüssel in der Reihenfolge der Registry */
+    public static function customer(): array
+    {
+        $keys = array_map(fn ($r) => $r['key'], array_filter(config('radars'), fn ($r) => in_array($r['status'], ['available', 'beta'], true)));
+        $order = ['fresh', 'energy', 'commodity', 'logistics'];   // feste Reihenfolge in Mails und Auswahllisten
+        usort($keys, fn ($a, $b) => (array_search($a, $order, true) === false ? 99 : array_search($a, $order, true)) <=> (array_search($b, $order, true) === false ? 99 : array_search($b, $order, true)));
+
+        return array_values($keys);
+    }
+
+    /** Radare dieses Kontos (nur freigeschaltete), Schlüssel in Registry-Reihenfolge. @return list<string> */
+    public static function of(\App\Models\User $u): array
+    {
+        return array_values(array_filter(self::customer(), fn ($r) => $u->canSeeRadar($r)));
+    }
+
     /** @return array<string,array{key:string,name:string,subtitle:string,status:string,home:?string}> Radare mit eigenem Admin-Bereich (alles außer „in Planung“) */
     public static function admin(): array
     {

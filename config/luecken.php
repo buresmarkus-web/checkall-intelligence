@@ -48,6 +48,5 @@ return [
         ['radar' => 'logistics', 'status' => 'auftraggeber', 'title' => 'ASFINAG (Österreich) – Verkehrsdaten', 'why' => 'Straße Österreich: DATEX-II-Abo über content.asfinag.at.', 'next' => 'Kostenlos registrieren und den Zugang unter Datenquellen eintragen.', 'source' => 'asfinag'],
         ['radar' => 'logistics', 'status' => 'auftraggeber', 'title' => 'opentransportdata.swiss (Schweiz)', 'why' => 'Straße und Bahn Schweiz.', 'next' => 'Kostenlosen API-Schlüssel beantragen.'],
         ['radar' => 'logistics', 'status' => 'wir', 'title' => 'Alpenübergänge: Blockabfertigung Brenner (redaktioneller Kalender)', 'why' => 'Keine Schnittstelle; das Land Tirol veröffentlicht Termine.', 'next' => 'Als redaktionelle Stammdaten mit Quelle und Stand (Schritt 3).'],
-        ['radar' => 'logistics', 'status' => 'wir', 'title' => 'Meine Routen, Maßnahmen, Alarme, Export, KI, Englisch für Logistik', 'why' => 'Schritt 2 des Konzepts.', 'next' => 'Nach Freigabe von Schritt 1.'],
     ],
 ];

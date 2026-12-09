@@ -3,7 +3,7 @@
     use App\Modules\FreshRadar\Models\Action;
     use App\Modules\FreshRadar\Risk\Labels;
     $stCol = ['open' => '#C93400', 'doing' => '#0071E3', 'done' => '#248A3D'];
-    $prefix = $radar === 'energy' ? 'energy' : 'commodity';
+    $prefix = $radar;
 @endphp
 @section('content')
 <h1 class="page">{{ __('Maßnahmen') }}</h1>

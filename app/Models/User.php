@@ -66,7 +66,7 @@ class User extends Authenticatable implements FilamentUser
     /** Radare, für die dieses Konto das Wochenbriefing bekommt (Wunsch des Kunden oder Einstellung des Administrators), begrenzt auf freigeschaltete Radare. */
     public function briefingRadars(): array
     {
-        return array_values(array_filter(['fresh', 'energy', 'commodity'], fn ($r) => in_array($r, (array) $this->briefing_radars, true) && $this->canSeeRadar($r)));
+        return array_values(array_filter(\App\Support\Radars::customer(), fn ($r) => in_array($r, (array) $this->briefing_radars, true) && $this->canSeeRadar($r)));
     }
 
     /** Märkte (AT, DE, CH), die dieses Konto sehen darf. Administratoren: alle. Benutzer: die angehakten, ohne Auswahl Österreich. */

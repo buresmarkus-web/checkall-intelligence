@@ -30,7 +30,7 @@ class Wochenbriefing extends Page
     {
         $users = User::where('active', true)->get()->filter(fn ($u) => $u->briefingRadars() !== []);
         $per = [];
-        foreach (['fresh', 'energy', 'commodity'] as $r) {
+        foreach (\App\Support\Radars::customer() as $r) {
             $per[$r] = $users->filter(fn ($u) => in_array($r, $u->briefingRadars(), true))->count();
         }
 
@@ -49,7 +49,7 @@ class Wochenbriefing extends Page
     public function sendToMe(): void
     {
         $u = auth()->user();
-        $radars = $u->briefingRadars() ?: array_values(array_filter(['fresh', 'energy', 'commodity'], fn ($r) => $u->canSeeRadar($r)));
+        $radars = $u->briefingRadars() ?: \App\Support\Radars::of($u);
         try {
             Mail::to($u->email)->locale($u->locale ?: 'de')->send(new BriefingMail(app(WeeklyBriefing::class)->forUser($u, $radars)));
             Notification::make()->title('Briefing gesendet')->body('An Ihr eigenes Konto, mit aktuellen Daten aller Ihrer Bereiche.')->success()->send();

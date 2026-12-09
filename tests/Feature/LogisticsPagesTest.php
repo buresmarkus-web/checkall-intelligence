@@ -29,7 +29,7 @@ class LogisticsPagesTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'user', 'radars' => ['logistics']]));
 
         $this->get('/app/logistik')->assertOk()->assertSee('Heute · Logistik')->assertSee('Straße (Lkw)')->assertSee('Binnenschiff')->assertSee('Schiene')->assertSee('Datenlücke')->assertSee('Karte der Knoten')
-            ->assertSee('Methodik 1.2.0')->assertSee('Treibstoff')->assertSee('Beta')->assertSee('IMF PortWatch / UN Global Platform')->assertSee('Frachtraten');
+            ->assertSee('Methodik 1.3.0')->assertSee('Treibstoff')->assertSee('Beta')->assertSee('IMF PortWatch / UN Global Platform')->assertSee('Frachtraten');
         $this->get('/app/logistik/verkehrstraeger')->assertOk()->assertSee('Hamburg')->assertSee('auffällig')->assertSee('Kaub')->assertSee('nur Anzeige')->assertSee('A3')->assertSee('PEGELONLINE')->assertSee('Flughafenwetter an Frachtdrehkreuzen')->assertSee('Amsterdam')->assertSee('beschränkt');
         $this->get('/app/logistik/erklaerung')->assertOk()->assertSee('So kommt die Lage zustande')->assertSee('Unklar statt Entwarnung')->assertSee('gleichwertigen Wasserstand');
     }

@@ -48,6 +48,39 @@ class LogisticsEngine
         ];
     }
 
+    /**
+     * Lage einer Strecke („Meine Routen“): die schlechteste Stufe aus der Lage des Verkehrsträgers und dem Status der gewählten Knoten.
+     * Knoten ohne Daten zählen nie als „ok“, sie werden als Lücke genannt; haben weder der Verkehrsträger noch ein Knoten Daten, ist die Lage „Unklar“.
+     *
+     * @param  array{level:string,headline:string}  $mode  Ergebnis von assess() des Verkehrsträgers
+     * @param  list<array{name:string,status:string,text:string}>  $nodes
+     * @return array{level:string,urgency:string,reasons:list<string>,gaps:list<string>,impact:string}
+     */
+    public function route(array $mode, array $nodes, string $impact = 'mid'): array
+    {
+        $rank = ['stable' => 0, 'watch' => 1, 'elevated' => 2, 'critical' => 3];
+        $nodeRank = ['ok' => 0, 'watch' => 1, 'high' => 2, 'crit' => 3];
+        $levels = [];
+        $reasons = [];
+        $gaps = [];
+        if ($mode['level'] !== 'unclear') {
+            $levels[] = $rank[$mode['level']];
+            $mode['level'] !== 'stable' && $reasons[] = $mode['name'].': '.$mode['headline'];
+        }
+        foreach ($nodes as $n) {
+            if ($n['status'] === 'gap') {
+                $gaps[] = $n['name'];
+
+                continue;
+            }
+            $levels[] = $nodeRank[$n['status']];
+            $n['status'] !== 'ok' && $reasons[] = $n['name'].': '.$n['text'];
+        }
+        $level = $levels === [] ? 'unclear' : (array_search(max($levels), $rank, true));
+
+        return ['level' => $level, 'urgency' => $this->cfg['urgency'][$level][$impact], 'reasons' => $reasons, 'gaps' => $gaps, 'impact' => $impact];
+    }
+
     private function dimSperren(array $in): array
     {
         if (($in['closures'] ?? null) === null) {

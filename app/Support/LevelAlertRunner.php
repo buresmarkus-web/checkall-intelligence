@@ -32,7 +32,7 @@ class LevelAlertRunner
                 if (! $user->canSeeRadar($a->radar)) {
                     continue;
                 }
-                $level = $this->level($a->radar, $a->subject, $market);
+                $level = $this->level($a->radar, $a->subject, $market, $user->id);
                 $rank = LevelAlert::RANK[$level] ?? null;
                 if ($rank === null) {
                     continue;   // keine Berechnung oder „Unklar“
@@ -60,21 +60,42 @@ class LevelAlertRunner
         return $sent;
     }
 
-    public function level(string $radar, string $subject, string $market): ?string
+    public function level(string $radar, string $subject, string $market, ?int $userId = null): ?string
     {
         return match ($radar) {
             'energy' => EnergyScore::where('market', $market)->where('carrier', $subject)->orderByDesc('calculated_at')->value('level'),
             'commodity' => CommodityScore::where('market', $market)->where('commodity', $subject)->orderByDesc('calculated_at')->value('level'),
             'fresh' => ($p = Product::where('key', $subject)->first())
                 ? Score::withoutGlobalScopes()->where('market', $market)->where('product_id', $p->id)->orderByDesc('calculated_at')->value('level') : null,
+            'logistics' => $this->logisticsLevel($subject, $market, $userId),
             default => null,
         };
     }
 
-    /** @return array<string,array<string,string>> Radar => [Schlüssel => Name] aller Einträge, für die ein Alarm möglich ist */
-    public static function subjects(): array
+    /** Verkehrsträger: zuletzt gespeicherte Lage; eigene Strecke („route:ID“): live aus Verkehrsträger + Knoten (nur der Besitzer). */
+    private function logisticsLevel(string $subject, string $market, ?int $userId): ?string
     {
+        if (str_starts_with($subject, 'route:')) {
+            $r = $userId ? \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $userId)->find((int) substr($subject, 6)) : null;
+
+            if (! $r) {
+                return null;
+            }
+            $assessor = app(\App\Modules\LogisticsRadar\Services\LogisticsRouteAssessor::class);
+
+            return $assessor->one($r, app(\App\Modules\LogisticsRadar\Services\LogisticsAssessment::class)->forMarket($market), app(\App\Modules\LogisticsRadar\Services\LogisticsNodes::class)->all())['level'];
+        }
+
+        return \App\Modules\LogisticsRadar\Models\LogisticsScore::where('market', $market)->where('mode', $subject)->orderByDesc('calculated_at')->value('level');
+    }
+
+    /** @return array<string,array<string,string>> Radar => [Schlüssel => Name] aller Einträge, für die ein Alarm möglich ist */
+    public static function subjects(?int $userId = null): array
+    {
+        $routes = $userId ? \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $userId)->orderBy('id')->get()->mapWithKeys(fn ($r) => ['route:'.$r->id => 'Strecke: '.$r->name])->all() : [];
+
         return [
+            'logistics' => collect(config('logisticsradar_methodik.modes'))->map(fn ($m) => $m['name'])->all() + $routes,
             'fresh' => Product::displayNames(true)->all(),
             'energy' => collect(config('energyradar_methodik.carriers'))->map(fn ($c) => $c['name'])->all(),
             'commodity' => collect(config('commodities.items'))->map(fn ($i) => $i['name'])->all(),
@@ -83,13 +104,13 @@ class LevelAlertRunner
 
     private function send(User $user, array $hits, string $market): void
     {
-        $names = self::subjects();
+        $names = self::subjects($user->id);
         $details = [];
         foreach ($hits as [$a, $level]) {
             $details[Radars::label($a->radar).': '.($names[$a->radar][$a->subject] ?? $a->subject)] = 'Lage jetzt „'.\App\Modules\FreshRadar\Risk\Labels::LEVEL[$level].'“ (gewählt: ab „'.LevelAlert::LEVELS[$a->min_level].'“)';
         }
         $first = $hits[0][0]->radar;
-        $home = ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today'][$first];
+        $home = ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today', 'logistics' => 'logistics.today'][$first];
         Mail::to($user->email)->locale($user->locale ?: 'de')->send(new SimpleMail(
             'Lage-Alarm – CHECKALL Intelligence', 'Ihr Lage-Alarm',
             [count($hits) === 1 ? 'Für einen Eintrag hat die Lage Ihre gewählte Stufe erreicht (Markt '.config("markets.markets.$market.name", $market).'):' : 'Für mehrere Einträge hat die Lage Ihre gewählte Stufe erreicht (Markt '.config("markets.markets.$market.name", $market).'):'],

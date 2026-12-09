@@ -68,6 +68,7 @@ class WeeklyBriefing
         $items = match ($radar) {
             'fresh' => $this->fresh($market),
             'energy' => $this->energy($market),
+            'logistics' => $this->logistics($market, $u),
             default => $this->commodity($market, $u),
         };
         $rows = $items['rows'];
@@ -77,7 +78,7 @@ class WeeklyBriefing
 
         return ['radar' => $radar, 'label' => Radars::label($radar), 'asof' => $items['asof'], 'counts' => $counts, 'total' => count($rows),
             'top' => array_slice($top, 0, 3), 'more' => max(0, count($top) - 3), 'changes' => array_slice($items['changes'], 0, 3), 'chances' => array_slice($items['chances'] ?? [], 0, 2),
-            'gaps' => $counts['unclear'] ?? 0, 'home' => ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today'][$radar]];
+            'gaps' => $counts['unclear'] ?? 0, 'home' => ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today', 'logistics' => 'logistics.today'][$radar]];
     }
 
     private function fresh(string $market): array
@@ -122,6 +123,27 @@ class WeeklyBriefing
         }
 
         return ['rows' => $rows, 'changes' => $this->sortChanges($changes), 'chances' => array_map(fn ($o) => $o['carrier'].': '.$o['text'], $a['opportunities']),
+            'asof' => $latest ? \Illuminate\Support\Carbon::parse($latest) : null];
+    }
+
+    private function logistics(string $market, User $u): array
+    {
+        $a = app(\App\Modules\LogisticsRadar\Services\LogisticsAssessment::class)->forMarket($market);
+        $latest = \App\Modules\LogisticsRadar\Models\LogisticsScore::where('market', $market)->max('calculated_at');
+        $rows = [];
+        $changes = [];
+        foreach ($a['modes'] as $key => $m) {
+            $rows[] = ['name' => $m['name'], 'level' => $m['level'], 'urgency' => $m['urgency'], 'text' => $m['headline']];
+            $b = \App\Modules\LogisticsRadar\Models\LogisticsScore::where('market', $market)->where('mode', $key)->where('calculated_at', '<=', now()->subDays(6))->orderByDesc('calculated_at')->value('level');
+            if ($b !== null && $b !== $m['level'] && $b !== 'unclear' && $m['level'] !== 'unclear') {
+                $changes[] = ['name' => $m['name'], 'from' => $b, 'to' => $m['level']];
+            }
+        }
+        foreach (app(\App\Modules\LogisticsRadar\Services\LogisticsRouteAssessor::class)->forUser($u->id, $market, $a) as $r) {
+            $rows[] = ['name' => 'Strecke: '.$r['name'], 'level' => $r['level'], 'urgency' => $r['urgency'], 'text' => $r['reasons'][0] ?? ($r['gaps'] ? 'Datenlücke bei: '.implode(', ', $r['gaps']) : ''), 'mine' => true];
+        }
+
+        return ['rows' => $rows, 'changes' => $this->sortChanges($changes),
             'asof' => $latest ? \Illuminate\Support\Carbon::parse($latest) : null];
     }
 

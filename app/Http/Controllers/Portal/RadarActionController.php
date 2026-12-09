@@ -15,14 +15,16 @@ class RadarActionController extends Controller
 {
     private function subjects(string $radar): array
     {
-        return $radar === 'energy'
-            ? collect(config('energyradar_methodik.carriers'))->map(fn ($c) => $c['name'])->all()
-            : collect(config('commodities.items'))->map(fn ($i) => $i['name'])->all();
+        return match ($radar) {
+            'energy' => collect(config('energyradar_methodik.carriers'))->map(fn ($c) => $c['name'])->all(),
+            'logistics' => collect(config('logisticsradar_methodik.modes'))->map(fn ($m) => $m['name'])->all(),
+            default => collect(config('commodities.items'))->map(fn ($i) => $i['name'])->all(),
+        };
     }
 
     private function route(string $radar): string
     {
-        return $radar === 'energy' ? 'energy.actions' : 'commodity.actions';
+        return $radar.'.actions';
     }
 
     /** @return list<array{key:string,name:string,level:string,urgency:string,texts:list<string>}> */
@@ -39,6 +41,9 @@ class RadarActionController extends Controller
             }
 
             return $out;
+        }
+        if ($radar === 'logistics') {
+            return $this->logisticsSuggestions($market, $userId);
         }
         $a = app(CommodityAssessment::class);
         $lage = $a->forMarket($market)['items'];
@@ -59,9 +64,36 @@ class RadarActionController extends Controller
         return array_slice($out, 0, 10);
     }
 
+    /** Vorschläge je Verkehrsträger; hat der Kunde dort Strecken, zählt die höchste Handlung seiner Strecken (Lage × Wichtigkeit). */
+    private function logisticsSuggestions(string $market, ?int $userId): array
+    {
+        $cfg = config('massnahmen');
+        $lage = app(\App\Modules\LogisticsRadar\Services\LogisticsAssessment::class)->forMarket($market);
+        $routes = $userId ? collect(app(\App\Modules\LogisticsRadar\Services\LogisticsRouteAssessor::class)->forUser($userId, $market, $lage))->groupBy('mode') : collect();
+        $rank = ['now' => 0, 'high' => 1, 'normal' => 2, 'data' => 3];
+        $out = [];
+        foreach ($lage['modes'] as $key => $m) {
+            $urgency = $m['urgency'];
+            $mine = $routes->get($key, collect());
+            foreach ($mine as $r) {
+                if (($rank[$r['urgency']] ?? 9) < ($rank[$urgency] ?? 9)) {
+                    $urgency = $r['urgency'];
+                }
+            }
+            if (! in_array($urgency, $cfg['urgencies'], true)) {
+                continue;
+            }
+            $texts = $cfg['logistics'][$key][$urgency] ?? $cfg['logistics']['default'][$urgency] ?? [];
+            $out[] = ['key' => $key, 'name' => $m['name'], 'level' => $m['level'], 'urgency' => $urgency, 'texts' => $texts, 'mine' => $mine->isNotEmpty()];
+        }
+        usort($out, fn ($x, $y) => [$x['urgency'] === 'now' ? 0 : 1, empty($x['mine']) ? 1 : 0] <=> [$y['urgency'] === 'now' ? 0 : 1, empty($y['mine']) ? 1 : 0]);
+
+        return $out;
+    }
+
     public function index(Request $request, string $radar)
     {
-        abort_unless(in_array($radar, ['energy', 'commodity'], true), 404);
+        abort_unless(in_array($radar, ['energy', 'commodity', 'logistics'], true), 404);
         $me = $request->user()->id;
         $status = array_key_exists($request->query('status'), Action::STATUS) ? $request->query('status') : null;
         $list = Action::ofRadar($radar)->visibleTo($me)->with('user')->when($status, fn ($q) => $q->where('status', $status), fn ($q) => $q->where('status', '!=', 'done'))
@@ -69,14 +101,14 @@ class RadarActionController extends Controller
 
         return view('radar.actions', [
             'radar' => $radar, 'radarKey' => $radar, 'list' => $list, 'status' => $status, 'me' => $me, 'subjects' => $this->subjects($radar),
-            'subjectLabel' => $radar === 'energy' ? 'Energieträger' : 'Rohstoff', 'preselect' => $request->query('thema'), 'route' => $this->route($radar),
+            'subjectLabel' => ['energy' => 'Energieträger', 'logistics' => 'Verkehrsträger'][$radar] ?? 'Rohstoff', 'preselect' => $request->query('thema'), 'route' => $this->route($radar),
             'suggestions' => $this->suggestions($radar, Market::current(), $me), 'version' => config('massnahmen.version'),
         ]);
     }
 
     public function store(Request $request, string $radar)
     {
-        abort_unless(in_array($radar, ['energy', 'commodity'], true), 404);
+        abort_unless(in_array($radar, ['energy', 'commodity', 'logistics'], true), 404);
         $d = $request->validate([
             'title' => ['required', 'string', 'max:160'], 'product_key' => ['nullable', 'string', 'in:'.implode(',', array_keys($this->subjects($radar)))],
             'owner' => ['nullable', 'string', 'max:80'], 'due_date' => ['nullable', 'date'], 'note' => ['nullable', 'string', 'max:1000'], 'shared' => ['nullable', 'boolean'],

@@ -15,8 +15,8 @@ class AlertController extends Controller
     public function index(Request $request)
     {
         $u = $request->user();
-        $radars = array_values(array_filter(['fresh', 'energy', 'commodity'], fn ($r) => $u->canSeeRadar($r)));
-        $subjects = array_intersect_key(LevelAlertRunner::subjects(), array_flip($radars));
+        $radars = \App\Support\Radars::of($u);
+        $subjects = array_intersect_key(LevelAlertRunner::subjects($u->id), array_flip($radars));
 
         return view('app.alerts', [
             'alerts' => LevelAlert::where('user_id', $u->id)->orderBy('radar')->orderBy('id')->get()->filter(fn ($a) => in_array($a->radar, $radars, true)),
@@ -28,7 +28,7 @@ class AlertController extends Controller
     public function store(Request $request)
     {
         $u = $request->user();
-        $subjects = LevelAlertRunner::subjects();
+        $subjects = LevelAlertRunner::subjects($u->id);
         $d = $request->validate([
             'radar' => ['required', Rule::in(array_keys($subjects))],
             'subject' => ['required', 'string'],
@@ -45,7 +45,7 @@ class AlertController extends Controller
     public function briefing(Request $request)
     {
         $u = $request->user();
-        $allowed = array_values(array_filter(['fresh', 'energy', 'commodity'], fn ($r) => $u->canSeeRadar($r)));
+        $allowed = \App\Support\Radars::of($u);
         $chosen = array_values(array_intersect($allowed, array_map('strval', (array) $request->input('radars', []))));
         $u->update(['briefing_radars' => $chosen]);
 

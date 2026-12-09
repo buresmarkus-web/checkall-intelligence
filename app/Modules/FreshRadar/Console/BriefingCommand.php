@@ -55,7 +55,7 @@ class BriefingCommand extends Command
 
                 return self::FAILURE;
             }
-            $data = $b->forUser($u, $u->briefingRadars() ?: array_values(array_filter(['fresh', 'energy', 'commodity'], fn ($r) => $u->canSeeRadar($r))));   // nur für diesen einen Versand: ohne Auswahl alle freigeschalteten Radare
+            $data = $b->forUser($u, $u->briefingRadars() ?: \App\Support\Radars::of($u));   // nur für diesen einen Versand: ohne Auswahl alle freigeschalteten Radare
             if ($data['sections'] === []) {
                 $this->error('Das Konto hat kein freigeschaltetes Radar.');
 

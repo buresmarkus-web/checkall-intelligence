@@ -78,6 +78,17 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::get('/', [\App\Http\Controllers\Portal\LogisticsController::class, 'today'])->name('logistics.today');
         Route::get('/verkehrstraeger', [\App\Http\Controllers\Portal\LogisticsController::class, 'modes'])->name('logistics.modes');
         Route::get('/erklaerung', [\App\Http\Controllers\Portal\LogisticsController::class, 'explain'])->name('logistics.explain');
+        Route::get('/routen', [\App\Http\Controllers\Portal\LogisticsController::class, 'routes'])->name('logistics.routes');
+        Route::post('/routen', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeStore'])->name('logistics.routes.store');
+        Route::post('/routen/{route}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeUpdate'])->whereNumber('route')->name('logistics.routes.update');
+        Route::delete('/routen/{route}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeDelete'])->whereNumber('route')->name('logistics.routes.delete');
+        Route::get('/ki', [\App\Http\Controllers\Portal\LogisticsController::class, 'ai'])->name('logistics.ai');
+        Route::get('/vergleich', [\App\Http\Controllers\Portal\LogisticsController::class, 'compare'])->name('logistics.compare');
+        Route::get('/export/{format}', [\App\Http\Controllers\Portal\LogisticsController::class, 'export'])->whereIn('format', ['pdf', 'csv'])->name('logistics.export');
+        Route::get('/massnahmen', [\App\Http\Controllers\Portal\RadarActionController::class, 'index'])->defaults('radar', 'logistics')->name('logistics.actions');
+        Route::post('/massnahmen', [\App\Http\Controllers\Portal\RadarActionController::class, 'store'])->defaults('radar', 'logistics')->name('logistics.actions.store');
+        Route::post('/massnahmen/{action}/status', [\App\Http\Controllers\Portal\RadarActionController::class, 'status'])->name('logistics.actions.status');
+        Route::delete('/massnahmen/{action}', [\App\Http\Controllers\Portal\RadarActionController::class, 'destroy'])->name('logistics.actions.delete');
     });
 
     Route::prefix('rohstoffe')->middleware(\App\Http\Middleware\RadarAccess::class.':commodity')->group(function () {

@@ -264,7 +264,7 @@ class AiTest extends TestCase
     {
         $this->prepare();
         $this->mockApi([
-            $this->message([$this->toolUse('liefere_achtung', ['items' => []])], 'tool_use', 3_000_000, 100_000),   // kostet über 6 €
+            $this->message([$this->toolUse('liefere_achtung', ['items' => []])], 'tool_use', 4_000_000, 100_000),   // kostet über 8 €
         ]);
 
         $this->artisan('freshradar:ki', ['--function' => 'achtung'])

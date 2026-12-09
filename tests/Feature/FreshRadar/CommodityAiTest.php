@@ -135,8 +135,8 @@ class CommodityAiTest extends TestCase
 
         // Obst & Gemüse und Energie laufen unabhängig weiter (Energie ohne Daten → Fehler „keine Messwerte“, aber nicht „Budget“)
         $this->assertNotSame('budget', app(AiRunner::class)->run('energie_at', 'achtung', force: true)['status']);
-        $this->assertSame(6.0, (float) config('freshradar_ki.daily_budget_eur'));
-        $this->assertSame([2.0, 2.0, 2.0], array_values(array_map(fn ($r) => (float) $r['budget_eur'], config('freshradar_ki.radars'))));
+        $this->assertSame(8.0, (float) config('freshradar_ki.daily_budget_eur'));
+        $this->assertSame([2.0, 2.0, 2.0, 2.0], array_values(array_map(fn ($r) => (float) $r['budget_eur'], config('freshradar_ki.radars'))));
     }
 
     public function test_export_csv_and_pdf_carry_logo_honesty_method_my_commodities_and_no_source_names(): void

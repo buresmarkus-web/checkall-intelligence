@@ -26,7 +26,11 @@
         ],
         'logistics' => [
             'logistics.today' => ['Heute', ['logistics.today']],
+            'logistics.routes' => ['Meine Routen', ['logistics.routes']],
             'logistics.modes' => ['Verkehrsträger', ['logistics.modes']],
+            'logistics.compare' => ['Märkte im Vergleich', ['logistics.compare']],
+            'logistics.actions' => ['Maßnahmen', ['logistics.actions']],
+            'logistics.ai' => ['KI', ['logistics.ai']],
             'logistics.explain' => ['So wird bewertet', ['logistics.explain']],
         ],
         'commodity' => [

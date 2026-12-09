@@ -8,13 +8,14 @@ return [
     // Modell: bewusst Sonnet (Kostenvorgabe des Auftraggebers aus dem Altsystem). Opus: 'claude-opus-5-5' (doppelter Preis).
     'model' => 'claude-sonnet-5-5',
 
-    // Harte Tagesgrenzen in Euro (Entscheidung des Auftraggebers 06.12.2026, erweitert für Energie und Rohstoffe): je Bereich 2 €, zusammen höchstens 6 €.
+    // Harte Tagesgrenzen in Euro (Entscheidung des Auftraggebers 06.12.2026, erweitert für Energie und Rohstoffe): je Bereich 2 €, zusammen höchstens 8 € (Logistik 06.12.2026 ff. ergänzt).
     // Ist die Grenze erreicht, laufen für diesen Bereich keine KI-Anfragen mehr bis zum nächsten Tag.
-    'daily_budget_eur' => 6.0,
+    'daily_budget_eur' => 8.0,
     'radars' => [
         'fresh' => ['name' => 'Obst & Gemüse', 'budget_eur' => 2.0],
         'energy' => ['name' => 'Energie', 'budget_eur' => 2.0],
         'commodity' => ['name' => 'Rohstoffe', 'budget_eur' => 2.0],
+        'logistics' => ['name' => 'Logistik', 'budget_eur' => 2.0],
     ],
 
     // Übersetzung der Kundenseiten ins Englische (nur Anzeige; übersetzt wird gespeichert, jeder Text höchstens einmal).
@@ -49,6 +50,11 @@ return [
     // Rohstoffe: Weltmarktpreise sind für alle Märkte gleich – deshalb EINE Gruppe (Preise in US-Dollar, Währungseffekt allgemein) statt je Markt; das spart Kosten.
     'commodity_groups' => [
         'rohstoffe' => ['name' => 'Rohstoffe', 'radar' => 'commodity'],
+    ],
+
+    // Logistik: Verkehrslage ist europaweit; EINE Gruppe (Markt Österreich als Bezug, Diesel im Fakt) statt je Markt – spart Kosten.
+    'logistics_groups' => [
+        'logistik' => ['name' => 'Logistik', 'radar' => 'logistics'],
     ],
 
     'functions' => [

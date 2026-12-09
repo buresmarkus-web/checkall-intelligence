@@ -6,7 +6,7 @@
  * Die Schwellen sind Startwerte (Schritt 1) und werden mit dem Verlauf der Messwerte überprüft.
  */
 return [
-    'version' => '1.2.0',
+    'version' => '1.3.0',
     'since' => '2026-12-09',
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten. Stufen ab diesem Anteil.
@@ -60,6 +60,9 @@ return [
         'high_points' => 4,
         'diesel_week_pct' => [[8, 2], [4, 1]],        // Diesel (Binnenschiffe fahren mit Gasöl) gegenüber der Vorwoche
     ],
+
+    // Knoten für „Meine Routen“ (Autobahn): Schwellen je Autobahn für den Status des Knotens – Startwerte.
+    'route_nodes' => ['road' => ['closures_watch' => 1, 'closures_high' => 3, 'warnings_watch' => 10, 'warnings_high' => 25]],
 
     // Wichtigkeit (Startwert: mittel; mit „Meine Routen“ wird sie je Strecke aus der Angabe des Kunden abgeleitet).
     'impact_default' => 'mid',

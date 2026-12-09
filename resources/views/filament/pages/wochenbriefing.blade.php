@@ -16,7 +16,7 @@
     <x-filament::section heading="Wer bekommt es?">
         <p style="margin:0 0 .5rem"><strong>{{ $s['recipients'] }}</strong> {{ $s['recipients'] === 1 ? 'Konto' : 'Konten' }} mit mindestens einem Bereich.</p>
         <ul style="margin:0;padding-left:1.2rem">
-            @foreach (['fresh', 'energy', 'commodity'] as $r)<li>{{ \App\Support\Radars::label($r) }}: {{ $s['per'][$r] }}</li>@endforeach
+            @foreach (\App\Support\Radars::customer() as $r)<li>{{ \App\Support\Radars::label($r) }}: {{ $s['per'][$r] }}</li>@endforeach
         </ul>
         <p style="margin:.6rem 0 0;color:var(--gray-500)">Das Briefing enthält je Bereich nur gemessene Werte und die Bewertung der Plattform (Überblick, Wichtigstes, Veränderungen seit einer Woche, Einkaufschancen, Datenlücken) – keine Prognose.</p>
     </x-filament::section>

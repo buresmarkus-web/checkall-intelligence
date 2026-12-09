@@ -8,9 +8,21 @@
 <p class="sub">Wie angespannt sind Straße, Schiene, See, Binnenschiff und Luft? Jede Zahl mit Quelle und Stand; wo es keine Daten gibt, steht „Datenlücke“. Lage nach Methodik {{ $lage['version'] }} · <a href="{{ route('logistics.explain') }}" style="color:var(--accent)">So wird bewertet</a></p>
 <p class="note">Beta: Aktuell sind See (Häfen, Engstellen), Binnenschiff (Rhein, Donau), Straße in Deutschland und – über das Wetter an den Frachtdrehkreuzen – die Luft abgedeckt. Die Schiene folgt, sobald es belastbare Daten gibt.</p>
 
+<h2 class="sec">Meine Routen</h2>
+<div class="panel">
+@if ($routes === [])
+    <p style="margin:0">Hier sehen Sie nur, was für Sie zählt: Legen Sie Ihre Strecken an (z. B. „Hamburg → Wien“ per Lkw) und das Radar zeigt für jede die Lage und die Handlung – ohne Schnittstelle zu Ihrem System. <a href="{{ route('logistics.routes') }}#neu" style="color:var(--accent)">Strecke anlegen ›</a></p>
+@else
+    @include('logistics.partials.routes-table', ['routes' => $routes])
+    <p class="note" style="margin:10px 0 0"><a href="{{ route('logistics.routes') }}" style="color:var(--accent)">Strecken verwalten ›</a></p>
+@endif
+</div>
+
 <h2 class="sec">Lage je Verkehrsträger</h2>
 <div class="en-cards">@foreach ($lage['modes'] as $r)@include('energy.partials.lage-card', ['r' => $r, 'noVuln' => true])@endforeach</div>
 <p class="note" style="margin-top:10px">Alle Messwerte mit Quelle und Stand: <a href="{{ route('logistics.modes') }}" style="color:var(--accent)">Verkehrsträger ›</a></p>
+
+<p class="note" style="margin-top:-2px">Export: <a href="{{ route('logistics.export', 'pdf') }}" style="color:var(--accent)">PDF</a> · <a href="{{ route('logistics.export', 'csv') }}" style="color:var(--accent)">{{ __('CSV (Excel)') }}</a> · <a href="{{ route('logistics.compare') }}" style="color:var(--accent)">{{ __('Märkte im Vergleich') }} ›</a></p>
 
 <h2 class="sec">Treibstoff</h2>
 <div class="panel">
@@ -34,7 +46,7 @@
 
 <h2 class="sec">Karte der Knoten</h2>
 <div class="panel">
-    @if ($nodes === [])
+    @if (! collect($nodes)->contains(fn ($n) => $n['status'] !== 'gap'))
         <strong>Datenlücke</strong> – die Messwerte für die Karte sind noch nicht abgerufen. Es werden keine Werte geschätzt.
     @else
         <svg class="wmap" viewBox="0 0 {{ $proj->width() }} {{ $proj->height() }}" role="img" aria-label="Karte der Knoten">

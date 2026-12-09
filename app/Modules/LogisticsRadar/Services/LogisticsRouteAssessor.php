@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Modules\LogisticsRadar\Services;
+
+use App\Modules\LogisticsRadar\Models\LogisticsRoute;
+
+/** Bewertet die Strecken eines Kunden („Meine Routen“) mit der aktuellen Lage der Verkehrsträger und dem Status der Knoten. */
+class LogisticsRouteAssessor
+{
+    public function __construct(private LogisticsAssessment $assessment, private LogisticsNodes $nodes) {}
+
+    /** @return list<array<string,mixed>> */
+    public function forUser(int $userId, string $market, ?array $lage = null, ?array $nodes = null): array
+    {
+        $lage ??= $this->assessment->forMarket($market);
+        $nodes ??= $this->nodes->all();
+        $out = [];
+        foreach (LogisticsRoute::where('user_id', $userId)->orderBy('id')->get() as $r) {
+            $out[] = $this->one($r, $lage, $nodes);
+        }
+
+        return $out;
+    }
+
+    /** @return array<string,mixed> */
+    public function one(LogisticsRoute $r, array $lage, array $nodes): array
+    {
+        $mode = $lage['modes'][$r->mode] ?? null;
+        $picked = [];
+        foreach ((array) $r->nodes as $k) {
+            $n = $nodes[$k] ?? null;
+            $picked[] = $n ? ['name' => $n['name'], 'status' => $n['status'], 'text' => $n['text'], 'key' => $k] : ['name' => $k, 'status' => 'gap', 'text' => 'Knoten nicht mehr vorhanden', 'key' => $k];
+        }
+        $res = $mode ? $this->assessment->engine()->route($mode, $picked, $r->importance) : ['level' => 'unclear', 'urgency' => 'data', 'reasons' => [], 'gaps' => [], 'impact' => $r->importance];
+
+        return $res + ['id' => $r->id, 'name' => $r->name, 'mode' => $r->mode, 'mode_name' => $mode['name'] ?? $r->mode, 'importance' => $r->importance, 'nodes' => $picked];
+    }
+}

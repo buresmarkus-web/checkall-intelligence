@@ -1,0 +1,45 @@
+@extends('layouts.app', ['title' => 'Logistik – Meine Routen'])
+@php
+    $typeLabel = ['strasse' => 'Autobahnen', 'see' => 'Häfen und Engstellen', 'binnen' => 'Pegel', 'luft' => 'Flughäfen', 'schiene' => 'Knoten'];
+@endphp
+@section('content')
+<h1 class="page">Meine Routen</h1>
+<p class="sub">Legen Sie Ihre Strecken an – ohne Schnittstelle zu Ihrem System. Das Radar zeigt für jede Strecke die Lage und was zu tun ist.</p>
+@if (session('ok'))<div class="panel" style="color:#1C6B30">{{ session('ok') }}</div>@endif
+
+<h2 class="sec">Meine Strecken</h2>
+<div class="panel">
+@if ($routes === [])
+    <p style="margin:0">Noch keine Strecke. Legen Sie unten Ihre erste an, zum Beispiel „Hamburg → Wien“ per Lkw über die Autobahnen A7 und A9. <a href="#neu" style="color:var(--accent)">Strecke anlegen ›</a></p>
+@else
+    @include('logistics.partials.routes-table', ['routes' => $routes, 'manage' => true])
+    <p class="note" style="margin:10px 0 0">Die Lage einer Strecke ist die schlechteste Stufe aus der Lage des Verkehrsträgers und dem Status der gewählten Knoten. Knoten ohne aktuelle Daten werden als Datenlücke genannt – nie als „in Ordnung“. Die Handlung ergibt sich aus Lage × Wichtigkeit.</p>
+@endif
+</div>
+
+<h2 class="sec" id="neu">Neue Strecke</h2>
+<form method="post" action="{{ route('logistics.routes.store') }}" class="panel formgrid">
+    @csrf
+    <label>Name der Strecke<input name="name" required maxlength="80" value="{{ old('name') }}" placeholder="z. B. Hamburg → Wien"></label>
+    <label>Verkehrsträger
+        <select name="mode" id="mode" required>@foreach ($modes as $k => $m)<option value="{{ $k }}" @selected(old('mode', 'strasse') === $k)>{{ $m['name'] }}</option>@endforeach</select></label>
+    <label>Wichtigkeit für Ihr Unternehmen
+        <select name="importance"><option value="high">Hoch</option><option value="mid" selected>Mittel</option><option value="low">Niedrig</option></select></label>
+    <div style="grid-column:1/-1"><strong>Knoten auf der Strecke</strong> <span class="note">(optional – wählen Sie, was Ihre Strecke berührt; ohne Auswahl zählt nur der Verkehrsträger)</span></div>
+    @foreach ($catalog as $mode => $items)
+        <fieldset class="nodeset" data-mode="{{ $mode }}" style="grid-column:1/-1;border:1px solid #E8E8ED;border-radius:16px;padding:10px 14px;margin:0">
+            <legend class="note" style="padding:0 6px">{{ $modes[$mode]['name'] }}: {{ $typeLabel[$mode] }}</legend>
+            @forelse ($items as $key => $label)
+                <label style="display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;font-size:14px"><input type="checkbox" name="nodes[]" value="{{ $key }}" style="width:auto"> {{ $label }}</label>
+            @empty
+                <span class="note">Für die Schiene gibt es noch keine Knoten (Datenlücke).</span>
+            @endforelse
+        </fieldset>
+    @endforeach
+    @if ($errors->any())<div class="err" style="grid-column:1/-1">{{ $errors->first() }}</div>@endif
+    <div><button class="btn" type="submit">Strecke speichern</button></div>
+</form>
+<script>
+(function(){var m=document.getElementById('mode');function s(){document.querySelectorAll('.nodeset').forEach(function(f){var on=f.dataset.mode===m.value;f.style.display=on?'':'none';f.querySelectorAll('input').forEach(function(i){i.disabled=!on;if(!on)i.checked=false})})}m.onchange=s;s()})();
+</script>
+@endsection

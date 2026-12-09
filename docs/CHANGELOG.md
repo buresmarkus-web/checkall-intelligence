@@ -2,6 +2,13 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## LogisticsRadar Schritt 2 (Beta): Meine Routen, Maßnahmen, Alarme, Vergleich, Export, KI – 2026-12-09
+- **Meine Routen** (Methodik 1.3.0): Kunden legen Strecken an (Name, Verkehrsträger, Wichtigkeit, Knoten wie Autobahnen, Häfen, Engstellen, Pegel, Flughäfen) – ohne Schnittstelle zum eigenen System. Lage der Strecke = schlechteste Stufe aus Verkehrsträger und Knoten; Knoten ohne Daten sind als Datenlücke genannt und zählen nie als „in Ordnung“; Handlung aus Lage × Wichtigkeit. Neue Schwellen `route_nodes.road` (Autobahn-Knoten: Sperrungen ab 1 / hoch ab 3, Verkehrsmeldungen ab 10 / hoch ab 25) – Startwerte, werden mit dem Verlauf geprüft. Tabelle `logistics_routes`; Seite „Meine Routen“ und Block auf „Heute“.
+- **Maßnahmen** für Logistik (Vorschläge je Verkehrsträger nach Handlung, auch aus eigenen Strecken; `config/massnahmen.php`), **Lage-Alarm** für Verkehrsträger und eigene Strecken (`route:ID`, nur der Besitzer), **Wochenbriefing** mit Logistik-Abschnitt inkl. eigener Strecken, **Märkte im Vergleich**, **Export** (PDF/CSV, mit Pflicht-Namensnennung der Quellen).
+- **KI-Einschätzung Logistik** (Achtung, Ausblick, Nachrichten): nur mit Beleg (wörtliches Zitat je Aussage, im Code geprüft), eigene Gruppe `logistik`, eigener Ein-/Aus-Schalter im Admin, **Tagesbudget 2 € je Bereich, gesamt jetzt 8 €** (vorher 6 €). Quellennamen stehen nicht in den Fakten.
+- Radar-Auswahllisten (Briefing, Alarme, Wetter-Karte) kommen aus einer zentralen Liste `Radars::customer()` statt aus festen Listen.
+- Englisch: alle neuen Seiten laufen über den Übersetzungsspeicher.
+
 ## Logistik Methodik 1.2.0: Luft über das Flughafenwetter – 2026-12-09
 - **Luft hat jetzt eine Lage:** neue Quelle `aviationweather` (NOAA Aviation Weather Center, frei, alle 30 Minuten) mit der aktuellen Wettermeldung (METAR) von 10 Frachtdrehkreuzen (Frankfurt, Amsterdam, Paris CDG, Lüttich, Luxemburg, Köln/Bonn, München, Wien, Zürich, Mailand Malpensa). Beschränkter Betrieb = Instrumentenflugwetter (IFR/LIFR), Gewitter/Eisregen oder Böen ab 35 kt; 1/2/3/5 Drehkreuze = 1/2/3/4 Punkte. Weniger als 5 Meldungen = Datenlücke; Meldung älter als 2 Stunden = Lücke. Weil das Wetter die einzige Dimension der Luft ist, genügt dort eine Dimension (`min_dimensions` je Verkehrsträger); Flugverkehr, Kapazität und Frachtraten bleiben Datenlücke und sind so benannt.
 - Karte und Seite „Verkehrsträger“ zeigen die Drehkreuze (Flugkategorie, Sicht, Wind, Wetter, Meldezeit). Startseite zählt die Flughäfen unter „Messorte“.

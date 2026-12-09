@@ -26,7 +26,7 @@ class EuropeWeatherMap
     public function __construct(private WeatherMap $weather) {}
 
     /** @return array<string,mixed> */
-    public function build(string $when, string $value, bool $withPins = true, array $radars = ['fresh', 'energy', 'commodity']): array
+    public function build(string $when, string $value, bool $withPins = true, array $radars = ['fresh', 'energy', 'commodity', 'logistics']): array
     {
         $proj = MapProjection::load('europe');
         $obs = Observation::where('source_key', 'open_meteo_europe')->where('metric', 'forecast14d')->get()->keyBy('subject_key');
@@ -110,7 +110,7 @@ class EuropeWeatherMap
     public function news(array $radars): array
     {
         $out = [];
-        foreach (config('freshradar_ki.groups') + (array) config('freshradar_ki.energy_groups') + (array) config('freshradar_ki.commodity_groups') as $group => $g) {
+        foreach (config('freshradar_ki.groups') + (array) config('freshradar_ki.energy_groups') + (array) config('freshradar_ki.commodity_groups') + (array) config('freshradar_ki.logistics_groups') as $group => $g) {
             $radar = $g['radar'] ?? 'fresh';
             if (! in_array($radar, $radars, true) || ! AiSwitch::enabled($radar) || ! in_array('nachrichten', AiGroups::functions($group), true)) {
                 continue;

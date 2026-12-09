@@ -1,0 +1,26 @@
+@php
+    use App\Modules\FreshRadar\Risk\Labels;
+    $imp = ['high' => 'Hoch', 'mid' => 'Mittel', 'low' => 'Niedrig'];
+@endphp
+<div class="en-scroll"><table class="en-table">
+    <thead><tr><th>Strecke</th><th>Verkehrsträger</th><th>Lage</th><th>Handlung</th><th>Warum</th>@if (! empty($manage))<th>Wichtigkeit</th><th></th>@endif</tr></thead>
+    <tbody>
+    @foreach ($routes as $r)
+        <tr>
+            <td><strong>{{ $r['name'] }}</strong></td>
+            <td>{{ $r['mode_name'] }}</td>
+            <td>@include('partials.level-chip', ['level' => $r['level']])</td>
+            <td>{{ Labels::URGENCY[$r['urgency']] }}</td>
+            <td class="note">
+                @if ($r['reasons']){{ implode(' · ', array_slice($r['reasons'], 0, 3)) }}@elseif ($r['level'] === 'unclear')Datenlücke: weder der Verkehrsträger noch die gewählten Knoten haben aktuelle Daten.@else Keine Auffälligkeit auf dieser Strecke.@endif
+                @if ($r['gaps'])<br>Ohne Daten: {{ implode(', ', $r['gaps']) }} (Datenlücke, nicht „in Ordnung“).@endif
+            </td>
+            @if (! empty($manage))
+                <td><form method="post" action="{{ route('logistics.routes.update', $r['id']) }}">@csrf
+                    <select name="importance" onchange="this.form.submit()" aria-label="Wichtigkeit" style="border:1px solid #D2D2D7;border-radius:999px;padding:6px 12px;font:inherit;background:#fff">@foreach ($imp as $k => $l)<option value="{{ $k }}" @selected($r['importance'] === $k)>{{ $l }}</option>@endforeach</select></form></td>
+                <td><form method="post" action="{{ route('logistics.routes.delete', $r['id']) }}" onsubmit="return confirm('Strecke löschen?')">@csrf @method('DELETE')<button class="linkbtn" type="submit" style="color:#C0261E">Löschen</button></form></td>
+            @endif
+        </tr>
+    @endforeach
+    </tbody>
+</table></div>

@@ -24,6 +24,30 @@ return [
         ],
     ],
 
+    // Logistik: nach Verkehrsträger (Fallback 'default'); bei eigenen Strecken zusätzlich 'route'
+    'logistics' => [
+        'default' => [
+            'now' => ['Betroffene Lieferungen und Termine prüfen und Kunden früh informieren', 'Alternative Route oder anderen Verkehrsträger prüfen', 'Puffer in Lieferzeiten einplanen'],
+            'high' => ['Wichtige Sendungen der nächsten Tage auf Verzug prüfen', 'Ausweichmöglichkeiten bereithalten'],
+        ],
+        'see' => [
+            'now' => ['Buchungen und Abfahrten der nächsten Wochen prüfen; mit dem Spediteur Alternativen (anderer Hafen, andere Route) besprechen', 'Lagerbestand und Lieferzeiten gegenrechnen'],
+            'high' => ['Laufzeiten und Umschlag bei Spediteur oder Reederei erfragen', 'Mehr Puffer bei Seefracht einplanen'],
+        ],
+        'binnen' => [
+            'now' => ['Beladung an den Wasserstand anpassen oder auf Schiene/Straße ausweichen', 'Mit der Reederei Abfahrten und Teilladungen klären'],
+            'high' => ['Pegelentwicklung beobachten und Ladung planen', 'Alternativen zur Binnenschifffahrt bereithalten'],
+        ],
+        'strasse' => [
+            'now' => ['Touren neu planen und Umleitungen prüfen', 'Lieferfenster mit Empfängern abstimmen'],
+            'high' => ['Touren auf Sperren und Baustellen prüfen', 'Lieferfenster großzügiger planen'],
+        ],
+        'luft' => [
+            'now' => ['Eilige Luftfracht auf Verzug prüfen; Alternativen (Ausweichflughafen, Straße) klären'],
+            'high' => ['Sendungen über betroffene Flughäfen beobachten'],
+        ],
+    ],
+
     'commodity' => [
         'default' => [
             'now' => ['Bestand und Reichweite prüfen', 'Preisbindung oder Festpreis beim Lieferanten anfragen', 'Alternativlieferant oder Ersatzmaterial prüfen'],

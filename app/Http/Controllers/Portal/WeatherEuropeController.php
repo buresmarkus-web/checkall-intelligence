@@ -13,7 +13,7 @@ class WeatherEuropeController extends Controller
     public function show(Request $request, EuropeWeatherMap $map)
     {
         $u = $request->user();
-        $radars = array_values(array_filter(['fresh', 'energy', 'commodity'], fn ($r) => $u->canSeeRadar($r)));
+        $radars = \App\Support\Radars::of($u);
         abort_if($radars === [], 403);
         $when = array_key_exists($request->query('zeit'), WeatherMap::WHEN) ? $request->query('zeit') : 'aktuell';
         $value = array_key_exists($request->query('wert'), WeatherMap::VALUE) ? $request->query('wert') : 'temp';
