@@ -18,6 +18,22 @@ return [
         'IL' => 'Israel', 'AE' => 'Vereinigte Arabische Emirate', 'SA' => 'Saudi-Arabien', 'IR' => 'Iran', 'IQ' => 'Irak', 'AU' => 'Australien', 'NZ' => 'Neuseeland',
     ],
 
+    // Englische Ländernamen, wie sie in den Ortsangaben der Erdbebenmeldungen (USGS) vorkommen: Name => ISO2. US-Bundesstaaten zählen zu den USA.
+    'quake_names' => [
+        'Austria' => 'AT', 'Germany' => 'DE', 'Switzerland' => 'CH', 'Liechtenstein' => 'LI', 'Italy' => 'IT', 'France' => 'FR', 'Spain' => 'ES', 'Portugal' => 'PT',
+        'Netherlands' => 'NL', 'Belgium' => 'BE', 'Luxembourg' => 'LU', 'United Kingdom' => 'GB', 'Ireland' => 'IE', 'Denmark' => 'DK', 'Sweden' => 'SE', 'Norway' => 'NO',
+        'Finland' => 'FI', 'Poland' => 'PL', 'Czech Republic' => 'CZ', 'Czechia' => 'CZ', 'Slovakia' => 'SK', 'Hungary' => 'HU', 'Slovenia' => 'SI', 'Croatia' => 'HR',
+        'Romania' => 'RO', 'Bulgaria' => 'BG', 'Greece' => 'GR', 'Serbia' => 'RS', 'Bosnia and Herzegovina' => 'BA', 'Albania' => 'AL', 'North Macedonia' => 'MK',
+        'Estonia' => 'EE', 'Latvia' => 'LV', 'Lithuania' => 'LT', 'Ukraine' => 'UA', 'Moldova' => 'MD', 'Turkey' => 'TR', 'Russia' => 'RU', 'Belarus' => 'BY',
+        'China' => 'CN', 'Hong Kong' => 'HK', 'Taiwan' => 'TW', 'Japan' => 'JP', 'South Korea' => 'KR', 'India' => 'IN', 'Pakistan' => 'PK', 'Bangladesh' => 'BD',
+        'Vietnam' => 'VN', 'Thailand' => 'TH', 'Malaysia' => 'MY', 'Indonesia' => 'ID', 'Philippines' => 'PH', 'Singapore' => 'SG', 'Sri Lanka' => 'LK', 'Cambodia' => 'KH',
+        'Canada' => 'CA', 'Mexico' => 'MX', 'Brazil' => 'BR', 'Argentina' => 'AR', 'Chile' => 'CL', 'Colombia' => 'CO', 'Peru' => 'PE', 'Ecuador' => 'EC',
+        'Morocco' => 'MA', 'Egypt' => 'EG', 'Tunisia' => 'TN', 'South Africa' => 'ZA', 'Kenya' => 'KE', 'Ethiopia' => 'ET', 'Ghana' => 'GH', "Cote d'Ivoire" => 'CI',
+        'Israel' => 'IL', 'United Arab Emirates' => 'AE', 'Saudi Arabia' => 'SA', 'Iran' => 'IR', 'Iraq' => 'IQ', 'Australia' => 'AU', 'New Zealand' => 'NZ',
+        'Alabama' => 'US', 'Alaska' => 'US', 'Arizona' => 'US', 'Arkansas' => 'US', 'California' => 'US', 'Colorado' => 'US', 'Hawaii' => 'US', 'Idaho' => 'US', 'Kansas' => 'US',
+        'Montana' => 'US', 'Nevada' => 'US', 'New Mexico' => 'US', 'Oklahoma' => 'US', 'Oregon' => 'US', 'Tennessee' => 'US', 'Texas' => 'US', 'Utah' => 'US', 'Washington' => 'US', 'Wyoming' => 'US',
+    ],
+
     // EU-Sanktionsprogramm (Code in der Liste) => Land, gegen das es sich richtet. Programme ohne Länderbezug (z. B. Terrorismus, Menschenrechte, Cyber) sind absichtlich nicht aufgeführt.
     'programmes' => [
         'RUS' => 'RU', 'RUSDA' => 'RU', 'UKR' => 'RU', 'BLR' => 'BY', 'IRN' => 'IR', 'SYR' => 'SY', 'PRK' => 'KP', 'AFG' => 'AF', 'MMR' => 'MM', 'COD' => 'CD', 'IRQ' => 'IQ',

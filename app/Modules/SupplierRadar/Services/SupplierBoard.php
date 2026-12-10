@@ -12,6 +12,9 @@ class SupplierBoard
     /** @var SourceStatus|false|null Status der Quelle GDACS (einmal je Anfrage gelesen) */
     private $gdacsStatus = null;
 
+    /** @var SourceStatus|false|null Status der Quelle USGS (einmal je Anfrage gelesen) */
+    private $quakeStatus = null;
+
     private function latest(string $source, string $metric, string $iso): ?Observation
     {
         $max = (int) config("freshradar.sources.$source.max_age_minutes", 1440);
@@ -32,6 +35,19 @@ class SupplierBoard
         $level = $events->isEmpty() ? 0 : ((int) $events->max('value') >= 2 ? 3 : 2);
 
         return ['level' => $level, 'events' => $events->map(fn ($e) => (string) ($e->payload['name'] ?? ''))->filter()->unique()->values()->all()];
+    }
+
+    /** Stärkstes Erdbeben der letzten 7 Tage im Land (USGS, ab Magnitude 4,5); 0 = keines. null = Quelle nicht frisch (dann zählt nur GDACS). */
+    public function quake(string $iso): ?array
+    {
+        $st = $this->quakeStatus ??= SourceStatus::find('usgs_quakes') ?? false;
+        if (! $st || ! $st->last_ok_at || $st->last_ok_at->lt(now()->subMinutes((int) config('freshradar.sources.usgs_quakes.max_age_minutes', 360)))) {
+            return null;
+        }
+        $o = Observation::where('source_key', 'usgs_quakes')->where('subject_type', 'country')->where('subject_key', $iso)->where('metric', 'quake_max_mag')->where('status', 'ok')
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))->orderByDesc('fetched_at')->first();
+
+        return ['mag' => $o ? (float) $o->value : 0.0, 'place' => $o->payload['place'] ?? null];
     }
 
     public function meteoalarm(string $iso): ?int

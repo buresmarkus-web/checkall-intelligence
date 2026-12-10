@@ -6,8 +6,8 @@
  * Schwellen sind Startwerte und werden mit dem Verlauf überprüft.
  */
 return [
-    'version' => '1.1.0',
-    'since' => '2026-12-11',   // 1.1.0: Dimension „Rechtsstaat und Korruption“ (für Sorgfaltspflichten in der Lieferkette); 1.0.0 vom 10.12.2026
+    'version' => '1.2.0',
+    'since' => '2026-12-11',   // 1.2.0: Erdbeben (USGS) in „Naturereignisse“; 1.1.0: Dimension „Rechtsstaat und Korruption“; 1.0.0 vom 10.12.2026
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten.
     'levels' => ['watch' => 0.20, 'elevated' => 0.40, 'critical' => 0.60],
@@ -21,8 +21,8 @@ return [
         'sanktionen' => ['label' => 'Sanktionsregime', 'max' => 3],
     ],
 
-    // Natur: GDACS-Alarmstufe Orange = 2, Rot = 3 Punkte; amtliche Wetterwarnung (MeteoAlarm, nur Länder mit Feed) Stufe 3 = 2, Stufe 2 = 1. Es gilt der höhere Wert.
-    'natur' => ['gdacs' => ['orange' => 2, 'red' => 3], 'meteoalarm' => [3 => 2, 2 => 1]],
+    // Natur: GDACS-Alarmstufe Orange = 2, Rot = 3 Punkte; Erdbeben (USGS, nach Ortsangabe dem Land zugeordnet) ab Magnitude 5,5 = 1, 6,0 = 2, 6,5 = 3; amtliche Wetterwarnung (MeteoAlarm, nur Länder mit Feed) Stufe 3 = 2, Stufe 2 = 1. Es gilt der höhere Wert.
+    'natur' => ['gdacs' => ['orange' => 2, 'red' => 3], 'meteoalarm' => [3 => 2, 2 => 1], 'quake' => [[6.5, 3], [6.0, 2], [5.5, 1]]],   // Erdbeben: stärkstes der letzten 7 Tage (Magnitude, ab …)
 
     // Sicherheit: Reisehinweis des Auswärtigen Amts: Reisewarnung 3, Teil- oder situationsbedingte Warnung 2, teilweise situationsbedingte Warnung 1, sonst 0 (siehe Collector).
 

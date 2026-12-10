@@ -81,7 +81,7 @@ class SupplierEngineTest extends TestCase
         $this->assertStringContainsString('Korruptionskontrolle', $at(0, 0)['text']);
         $gap = $this->e()->assess(['governance' => null] + $this->calm());
         $this->assertNull($gap['dimensions'][3]['score']);
-        $this->assertSame('1.1.0', $gap['methodology']);
+        $this->assertSame('1.2.0', $gap['methodology']);
     }
 
     public function test_stability_thresholds(): void

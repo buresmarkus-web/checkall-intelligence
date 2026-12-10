@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Erdbeben (USGS) für Lieferanten; Kacheln „In Planung“ entfernt – 2026-12-11
+- **Neue Quelle ohne Anmeldung: USGS-Erdbebenmeldungen** (Magnitude 4,5+, letzte 7 Tage, stündlich, gemeinfrei): im Lieferanten-Radar zählt das stärkste Erdbeben im Land in „Naturereignisse und Wetter“ (ab M 5,5 = 1, ab 6,0 = 2, ab 6,5 = 3 Punkte; Methodik 1.2.0). Zuordnung zum Land nach der Ortsangabe der Meldung; **Beben auf See ohne Landbezug werden keinem Land zugeordnet** (steht in der Lizenzangabe). Ist die Quelle nicht abrufbar, zählt nur GDACS – keine erfundenen Werte; „Naturereignisse“ ist erst bei Ausfall beider Quellen eine Datenlücke.
+- Startseite: die Kacheln „Industriematerialien“, „Geopolitische Risiken“, „Marktentwicklungen“ (In Planung) entfernt – sie sind jetzt als „Materialien“ (Rohstoffe), „Länder“ (Lieferanten) und „Wirtschaftslage“ (Startseite) umgesetzt.
+
 ## Selbsterklärend, SCRM-Prüfung, Rechtsstaat/Korruption – 2026-12-11
 - **Hilfe-Seite** („Hilfe“ im Menü: Stufen, Handlung, Datenlücke, Quelle und Stand, Beta, was man einstellen kann, KI) und aufklappbare **Legende** auf allen fünf „Heute“-Seiten.
 - **Lieferanten, Methodik 1.1.0:** neue Dimension „Rechtsstaat und Korruption“ (Weltbank, Mittel aus Rechtsstaat und Korruptionskontrolle; relevant für Sorgfaltspflichten in der Lieferkette); Länder-Seite zeigt zusätzlich den Logistics Performance Index (nur Anzeige).

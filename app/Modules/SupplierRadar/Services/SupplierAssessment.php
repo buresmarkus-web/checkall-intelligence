@@ -23,7 +23,7 @@ class SupplierAssessment
         $p = $this->board->stability($iso);
         $t = $this->board->travel($iso);
 
-        return ['gdacs' => $this->board->gdacs($iso), 'meteoalarm' => $this->board->meteoalarm($iso), 'travel' => $t['value'] ?? null, 'pv' => $p ? ['value' => $p['value'], 'year' => $p['year']] : null, 'governance' => $this->board->governance($iso), 'sanctions' => $this->board->sanctions($iso)];
+        return ['gdacs' => $this->board->gdacs($iso), 'quake' => $this->board->quake($iso), 'meteoalarm' => $this->board->meteoalarm($iso), 'travel' => $t['value'] ?? null, 'pv' => $p ? ['value' => $p['value'], 'year' => $p['year']] : null, 'governance' => $this->board->governance($iso), 'sanctions' => $this->board->sanctions($iso)];
     }
 
     /** @return array<string,mixed> Lage des Landes (mit mittlerer Wichtigkeit, ohne Ersatz) */
@@ -58,6 +58,10 @@ class SupplierAssessment
         $meteo = $latest('meteoalarm', 'warning_max_severity');
         $st = \App\Modules\FreshRadar\Models\SourceStatus::find('gdacs');
         $gdacsOk = $st && $st->last_ok_at && $st->last_ok_at->gt(now()->subMinutes((int) config('freshradar.sources.gdacs.max_age_minutes', 720)));
+        $qs = \App\Modules\FreshRadar\Models\SourceStatus::find('usgs_quakes');
+        $quakeOk = $qs && $qs->last_ok_at && $qs->last_ok_at->gt(now()->subMinutes((int) config('freshradar.sources.usgs_quakes.max_age_minutes', 360)));
+        $quakes = $quakeOk ? \App\Modules\FreshRadar\Models\Observation::where('source_key', 'usgs_quakes')->where('metric', 'quake_max_mag')->where('status', 'ok')
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))->orderByDesc('fetched_at')->get()->unique('subject_key')->keyBy('subject_key') : collect();
         $events = $gdacsOk ? \App\Modules\FreshRadar\Models\Observation::where('source_key', 'gdacs')->where('metric', 'gdacs_alert')->where('status', 'ok')
             ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))->get()->groupBy('subject_key') : collect();
         $rank = ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4];
@@ -66,6 +70,7 @@ class SupplierAssessment
             $e = $events->get($iso, collect());
             $in = [
                 'gdacs' => $gdacsOk ? ['level' => $e->isEmpty() ? 0 : ((int) $e->max('value') >= 2 ? 3 : 2), 'events' => $e->map(fn ($x) => (string) ($x->payload['name'] ?? ''))->filter()->unique()->values()->all()] : null,
+                'quake' => $quakeOk ? ['mag' => $quakes->has($iso) ? (float) $quakes[$iso]->value : 0.0, 'place' => $quakes[$iso]->payload['place'] ?? null] : null,
                 'meteoalarm' => $meteo->has($iso) ? (int) $meteo[$iso]->value : null,
                 'travel' => $travel->has($iso) ? (int) $travel[$iso]->value : null,
                 'pv' => $pv->has($iso) ? ['value' => (float) $pv[$iso]->value, 'year' => (int) ($pv[$iso]->payload['year'] ?? $pv[$iso]->period)] : null,

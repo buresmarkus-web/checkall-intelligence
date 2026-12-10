@@ -418,6 +418,18 @@ return [
             'license' => 'Eurostat-Daten: frei nutzbar mit Quellenangabe.',
             'collector' => \App\Modules\EconomyRadar\Collectors\EconomyCollector::class,
         ],
+        'usgs_quakes' => [
+            'radars' => ['supplier'],
+            'name' => 'USGS – Erdbeben weltweit (Magnitude 4,5 und mehr, letzte 7 Tage)',
+            'provider' => 'U.S. Geological Survey (USGS)',
+            'role' => 'score',
+            'cadence_minutes' => 60,
+            'max_age_minutes' => 360,
+            'website' => 'https://earthquake.usgs.gov/earthquakes/feed/',
+            'url' => 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson',
+            'license' => 'Öffentliche Daten einer US-Bundesbehörde (gemeinfrei, Quellenangabe „USGS“ erwünscht). Zuordnung zum Land nach der Ortsangabe der Meldung: Beben auf See ohne Landbezug werden keinem Land zugeordnet.',
+            'collector' => \App\Modules\SupplierRadar\Collectors\UsgsQuakesCollector::class,
+        ],
         'travel_warnings' => [
             'radars' => ['supplier'],
             'name' => 'Auswärtiges Amt – Reise- und Sicherheitshinweise',

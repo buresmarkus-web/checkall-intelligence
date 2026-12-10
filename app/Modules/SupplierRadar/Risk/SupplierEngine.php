@@ -8,6 +8,7 @@ namespace App\Modules\SupplierRadar\Risk;
  * Eingabe (fehlende Werte = null = Datenlücke):
  *  gdacs:      ['level' => 0|2|3 (0 = kein laufendes Ereignis, 2 = Orange, 3 = Rot), 'events' => list<string>] | null
  *  meteoalarm: höchste amtliche Warnstufe 0–3 im Land | null (Land ohne Feed oder nicht abgerufen)
+ *  quake:      ['mag' => float (stärkstes Erdbeben der letzten 7 Tage, 0 = keines ab M4,5), 'place' => ?string] | null (Quelle nicht abrufbar – dann zählt nur GDACS)
  *  travel:     0–3 (Reisehinweis des Auswärtigen Amts: 3 Reisewarnung, 2 Teil-/situationsbedingte Warnung, 1 teilweise situationsbedingt, 0 keine) | null
  *  pv:         ['value' => float, 'year' => int] | null (Weltbank, politische Stabilität −2,5 … +2,5)
  *  governance: ['rule_of_law' => float, 'corruption_control' => float, 'year' => int] | null (Weltbank)
@@ -53,12 +54,26 @@ class SupplierEngine
     private function dimNatur(array $in): array
     {
         $g = $in['gdacs'] ?? null;
-        if ($g === null) {
-            return $this->gap('Naturereignisse (GDACS) nicht abrufbar');
+        $q = $in['quake'] ?? null;
+        if ($g === null && $q === null) {
+            return $this->gap('Naturereignisse (GDACS, Erdbeben) nicht abrufbar');
         }
         $m = $in['meteoalarm'] ?? null;
-        $pts = max($g['level'] === 3 ? $this->cfg['natur']['gdacs']['red'] : ($g['level'] === 2 ? $this->cfg['natur']['gdacs']['orange'] : 0), $m !== null ? ($this->cfg['natur']['meteoalarm'][$m] ?? 0) : 0);
-        $parts = [$g['level'] > 0 ? 'Laufendes Naturereignis (Alarmstufe '.($g['level'] === 3 ? 'Rot' : 'Orange').')'.($g['events'] ? ': '.implode(', ', array_slice($g['events'], 0, 2)) : '') : 'Kein laufendes Naturereignis mit Alarmstufe Orange oder Rot'];
+        $qp = 0;
+        foreach ($q ? $this->cfg['natur']['quake'] : [] as [$limit, $points]) {
+            if ($q['mag'] >= $limit) {
+                $qp = max($qp, $points);
+            }
+        }
+        $gp = $g === null ? 0 : ($g['level'] === 3 ? $this->cfg['natur']['gdacs']['red'] : ($g['level'] === 2 ? $this->cfg['natur']['gdacs']['orange'] : 0));
+        $pts = max($gp, $m !== null ? ($this->cfg['natur']['meteoalarm'][$m] ?? 0) : 0, $qp);
+        $parts = [];
+        if ($g !== null) {
+            $parts[] = $g['level'] > 0 ? 'Laufendes Naturereignis (Alarmstufe '.($g['level'] === 3 ? 'Rot' : 'Orange').')'.($g['events'] ? ': '.implode(', ', array_slice($g['events'], 0, 2)) : '') : 'Kein laufendes Naturereignis mit Alarmstufe Orange oder Rot';
+        } else {
+            $parts[] = 'Laufende Naturereignisse (GDACS): Datenlücke';
+        }
+        $q && $q['mag'] > 0 && $parts[] = 'stärkstes Erdbeben der letzten 7 Tage: Stärke '.number_format($q['mag'], 1, ',', '.').($q['place'] ? ' ('.$q['place'].')' : '');
         $parts[] = $m === null ? 'Wetterwarnungen: Land nicht abgedeckt' : ($m >= 2 ? 'amtliche Wetterwarnung Stufe '.$m : 'keine erhebliche Wetterwarnung');
 
         return $this->ok($pts, implode('; ', $parts));

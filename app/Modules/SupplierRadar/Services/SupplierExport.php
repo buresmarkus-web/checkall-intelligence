@@ -10,7 +10,7 @@ use Dompdf\Options;
 /** Export der Lieferanten-Lage (CSV für Excel, PDF A4): nur die Lieferanten des Kontos, mit Quellenhinweis, Zusicherung „keine Zahlen erfunden“ und Methodik. */
 class SupplierExport
 {
-    public const SOURCES = 'Reisehinweise: Auswärtiges Amt; politische Stabilität: Weltbank (CC BY 4.0); Sanktionsprogramme: Europäische Union (nur Länderebene); Naturereignisse: GDACS; Wetterwarnungen: nationale Wetterdienste (MeteoAlarm).';
+    public const SOURCES = 'Reisehinweise: Auswärtiges Amt; politische Stabilität: Weltbank (CC BY 4.0); Sanktionsprogramme: Europäische Union (nur Länderebene); Naturereignisse: GDACS, Erdbeben: USGS; Wetterwarnungen: nationale Wetterdienste (MeteoAlarm).';
 
     public function __construct(private SupplierAssessment $assessment, private SupplierBoard $board) {}
 
