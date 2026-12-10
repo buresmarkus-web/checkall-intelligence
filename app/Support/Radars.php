@@ -26,7 +26,7 @@ class Radars
     public static function customer(): array
     {
         $keys = array_map(fn ($r) => $r['key'], array_filter(config('radars'), fn ($r) => in_array($r['status'], ['available', 'beta'], true)));
-        $order = ['fresh', 'energy', 'commodity', 'logistics'];   // feste Reihenfolge in Mails und Auswahllisten
+        $order = ['fresh', 'energy', 'commodity', 'logistics', 'supplier'];   // feste Reihenfolge in Mails und Auswahllisten
         usort($keys, fn ($a, $b) => (array_search($a, $order, true) === false ? 99 : array_search($a, $order, true)) <=> (array_search($b, $order, true) === false ? 99 : array_search($b, $order, true)));
 
         return array_values($keys);

@@ -35,6 +35,10 @@ class SearchController extends Controller
             if (in_array('energy', $radars, true)) {
                 $add('Energie', collect(config('energyradar_methodik.carriers'))->filter(fn ($c) => $hit($c['name']))->map(fn ($c) => ['name' => $c['name'], 'url' => route('energy.carriers')])->values()->all());
             }
+            if (in_array('supplier', $radars, true)) {
+                $add('Meine Lieferanten', \App\Modules\SupplierRadar\Models\Supplier::where('user_id', $u->id)->get()->filter(fn ($s) => $hit($s->name))->map(fn ($s) => ['name' => $s->name, 'url' => route('supplier.list')])->values()->all());
+                $add('Länder', collect(config('supplier.countries'))->filter(fn ($n) => $hit($n))->map(fn ($n, $iso) => ['name' => $n, 'url' => route('supplier.countries', ['land' => $iso])])->values()->all());
+            }
             if (in_array('logistics', $radars, true)) {
                 $add('Verkehrsträger', collect(config('logisticsradar_methodik.modes'))->filter(fn ($m) => $hit($m['name']))->map(fn ($m) => ['name' => $m['name'], 'url' => route('logistics.modes')])->values()->all());
                 $add('Knoten (Szenario)', collect(app(LogisticsNodes::class)->all())->filter(fn ($n) => $hit($n['name']))->map(fn ($n) => ['name' => $n['name'], 'url' => route('logistics.scenario', ['knoten' => $n['key']])])->values()->all());

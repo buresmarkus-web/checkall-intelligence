@@ -30,10 +30,12 @@ return [
         'asfinag' => ['label' => 'ASFINAG persönlicher Link', 'config' => 'services.asfinag.url'],
         'open_meteo' => ['label' => 'Open-Meteo API-Key (kommerzieller Plan)', 'config' => 'services.open_meteo.key'],
         'anthropic' => ['label' => 'Anthropic API-Key (KI)', 'config' => 'services.anthropic.key'],
+        'eu_sanctions' => ['label' => 'EU-Sanktionsliste: Download-Zugangswert (steht öffentlich im Download-Link der EU-Beschreibung)', 'config' => 'services.eu_sanctions.key'],
     ],
 
     'sources' => [
         'gdacs' => [
+            'radars' => ['fresh', 'supplier'],
             'website' => 'https://www.gdacs.org',
             'name' => 'GDACS – Globale Ereignisse',
             'provider' => 'EU / UN',
@@ -47,7 +49,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\GdacsCollector::class,
         ],
         'meteoalarm' => [
-            'radars' => ['fresh', 'logistics'],
+            'radars' => ['fresh', 'logistics', 'supplier'],
             'website' => 'https://meteoalarm.org',
             'name' => 'MeteoAlarm – Wetterwarnungen Europa',
             'provider' => 'EUMETNET',
@@ -391,6 +393,43 @@ return [
             // Beschränkter Betrieb: Instrumentenflugwetter (IFR/LIFR), Gewitter, Eisregen oder Böen ab so vielen Knoten
             'restricted' => ['categories' => ['IFR', 'LIFR'], 'wx' => ['TS', 'FZ'], 'gust_kt' => 35],
             'collector' => \App\Modules\LogisticsRadar\Collectors\AirportWeatherCollector::class,
+        ],
+        'travel_warnings' => [
+            'radars' => ['supplier'],
+            'name' => 'Auswärtiges Amt – Reise- und Sicherheitshinweise',
+            'provider' => 'Auswärtiges Amt der Bundesrepublik Deutschland',
+            'role' => 'score',
+            'cadence_minutes' => 360,
+            'max_age_minutes' => 1440,
+            'website' => 'https://www.auswaertiges-amt.de/de/service/opendata/open-data-schnittstelle-736118',
+            'url' => 'https://www.auswaertiges-amt.de/opendata/travelwarning',
+            'license' => 'Open-Data-Schnittstelle des Auswärtigen Amts: Herkunft klar nennen, Inhalte unverändert und aktuell übernehmen, keine Gewähr, Widerruf vorbehalten. Keine formale Lizenz gefunden – vor Livebetrieb beim Amt anfragen (Entscheidung offen).',
+            'collector' => \App\Modules\SupplierRadar\Collectors\TravelWarningsCollector::class,
+        ],
+        'governance_wgi' => [
+            'radars' => ['supplier'],
+            'name' => 'Weltbank – Politische Stabilität (Worldwide Governance Indicators)',
+            'provider' => 'Weltbank',
+            'role' => 'score',
+            'cadence_minutes' => 10080,
+            'max_age_minutes' => 1051200,   // Jahreswert: bis 2 Jahre nach Erscheinen gültig, Jahr wird angezeigt
+            'website' => 'https://info.worldbank.org/governance/wgi/',
+            'url' => 'https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_PV.EST',
+            'license' => 'Weltbank-Daten unter CC BY 4.0 (Quelle nennen).',
+            'collector' => \App\Modules\SupplierRadar\Collectors\GovernanceCollector::class,
+        ],
+        'sanctions_eu' => [
+            'radars' => ['supplier'],
+            'name' => 'EU – Konsolidierte Sanktionsliste (Länderprogramme)',
+            'provider' => 'Europäische Kommission (Finanzsanktionen)',
+            'role' => 'score',
+            'cadence_minutes' => 1440,
+            'max_age_minutes' => 4320,
+            'website' => 'https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions',
+            'url' => 'https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content',
+            'license' => 'EU-Datensatz zur Sanktionsliste; Nutzungsbedingungen vor Livebetrieb bestätigen. Nur Länderebene – kein Compliance-Screening.',
+            'credential' => 'eu_sanctions',
+            'collector' => \App\Modules\SupplierRadar\Collectors\SanctionsCollector::class,
         ],
         'pegelonline' => [
             'radars' => ['logistics'],

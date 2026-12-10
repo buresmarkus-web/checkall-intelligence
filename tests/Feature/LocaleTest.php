@@ -50,7 +50,7 @@ class LocaleTest extends TestCase
         $views = collect(glob(base_path('resources/views/{,*/,*/*/}*.blade.php'), GLOB_BRACE))->map(fn ($f) => file_get_contents($f))->implode("\n");
         foreach (array_keys(json_decode(file_get_contents(base_path('lang/en.json')), true)) as $k) {
             $esc = str_replace("'", "\\'", $k);
-            $cfg = file_get_contents(base_path('config/radars.php')).file_get_contents(base_path('app/Modules/FreshRadar/Risk/Labels.php')).file_get_contents(base_path('app/Modules/FreshRadar/Services/DataBasis.php')).file_get_contents(base_path('app/Http/Controllers/Portal/AppController.php')).file_get_contents(base_path('app/Http/Controllers/Portal/SearchController.php'));
+            $cfg = file_get_contents(base_path('config/radars.php')).file_get_contents(base_path('app/Modules/FreshRadar/Risk/Labels.php')).file_get_contents(base_path('app/Modules/FreshRadar/Services/DataBasis.php')).file_get_contents(base_path('app/Http/Controllers/Portal/AppController.php')).file_get_contents(base_path('app/Http/Controllers/Portal/SearchController.php')).file_get_contents(base_path('app/Http/Controllers/Portal/SupplierController.php'));
             $this->assertTrue(str_contains($views, "__('$esc'") || str_contains($cfg, "'$k'") || str_contains($views, "'$k'"), "Übersetzung ohne Verwendung: $k");
         }
     }

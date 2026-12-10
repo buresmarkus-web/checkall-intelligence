@@ -12,6 +12,6 @@ return [
     ['key' => 'logistics', 'slug' => 'logistik', 'home' => 'logistics.today', 'name' => 'LogisticsRadar', 'subtitle' => 'Logistik',               'status' => 'beta',   'icon' => 'logistics', 'from' => '#5AC8FA', 'to' => '#0A84FF'],
     ['key' => 'material',  'name' => 'MaterialRadar',  'subtitle' => 'Industriematerialien',   'status' => 'planned',   'icon' => 'material',  'from' => '#A6ACB8', 'to' => '#5F6675'],
     ['key' => 'global',    'name' => 'GlobalRadar',    'subtitle' => 'Geopolitische Risiken',  'status' => 'planned',   'icon' => 'global',    'from' => '#58DCCF', 'to' => '#0C9E9B'],
-    ['key' => 'supplier',  'name' => 'SupplierRadar',  'subtitle' => 'Lieferantenrisiken',     'status' => 'planned',   'icon' => 'supplier',  'from' => '#9C9BF5', 'to' => '#5856D6'],
+    ['key' => 'supplier',  'slug' => 'lieferanten', 'home' => 'supplier.today', 'name' => 'SupplierRadar',  'subtitle' => 'Lieferantenrisiken',     'status' => 'beta',   'icon' => 'supplier',  'from' => '#9C9BF5', 'to' => '#5856D6'],
     ['key' => 'market',    'name' => 'MarketRadar',    'subtitle' => 'Marktentwicklungen',     'status' => 'planned',   'icon' => 'market',    'from' => '#FF8497', 'to' => '#FF2D55'],
 ];

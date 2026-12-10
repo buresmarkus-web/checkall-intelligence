@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Modules\SupplierRadar\Risk;
+
+/**
+ * SupplierRadar Risk Engine: reine Funktion (kein Datenbank-/Netzzugriff). Bewertet den ORT/das LAND eines Lieferanten, nicht die Firma.
+ *
+ * Eingabe (fehlende Werte = null = Datenlücke):
+ *  gdacs:      ['level' => 0|2|3 (0 = kein laufendes Ereignis, 2 = Orange, 3 = Rot), 'events' => list<string>] | null
+ *  meteoalarm: höchste amtliche Warnstufe 0–3 im Land | null (Land ohne Feed oder nicht abgerufen)
+ *  travel:     0–3 (Reisehinweis des Auswärtigen Amts: 3 Reisewarnung, 2 Teil-/situationsbedingte Warnung, 1 teilweise situationsbedingt, 0 keine) | null
+ *  pv:         ['value' => float, 'year' => int] | null (Weltbank, politische Stabilität −2,5 … +2,5)
+ *  sanctions:  ['regime' => bool, 'entries' => int] | null
+ */
+class SupplierEngine
+{
+    public function __construct(private array $cfg) {}
+
+    public function assess(array $in, string $impact = 'mid', bool $replacement = false): array
+    {
+        $dims = [];
+        foreach (array_keys($this->cfg['dimensions']) as $d) {
+            $dims[$d] = $this->{'dim'.ucfirst($d)}($in) + ['key' => $d, 'label' => $this->cfg['dimensions'][$d]['label'], 'max' => $this->cfg['dimensions'][$d]['max']];
+        }
+        $have = array_filter($dims, fn ($x) => $x['score'] !== null);
+        $max = array_sum(array_column($have, 'max'));
+        $score = array_sum(array_column($have, 'score'));
+        $ratio = $max > 0 ? $score / $max : null;
+        $level = 'unclear';
+        if (count($have) >= $this->cfg['min_dimensions'] && $ratio !== null) {
+            $level = 'stable';
+            foreach (['watch', 'elevated', 'critical'] as $l) {
+                if ($ratio >= $this->cfg['levels'][$l]) {
+                    $level = $l;
+                }
+            }
+        }
+        $urgency = $this->cfg['urgency'][$level][$impact];
+        $lowered = $replacement && $this->cfg['urgency_down'][$urgency] !== $urgency;
+        $lowered && $urgency = $this->cfg['urgency_down'][$urgency];
+        $drivers = array_map(fn ($x) => $x['text'], array_filter($have, fn ($x) => $x['score'] > 0));
+
+        return [
+            'level' => $level, 'score' => $score, 'max' => $max, 'ratio' => $ratio !== null ? round($ratio, 3) : null, 'dimensions' => array_values($dims),
+            'missing' => count($dims) - count($have), 'impact' => $impact, 'urgency' => $urgency, 'replacement_lowered' => $lowered,
+            'reasons' => array_values($drivers), 'gaps' => array_values(array_map(fn ($x) => $x['label'].' – '.preg_replace('/^Datenlücke: /', '', $x['text']), array_filter($dims, fn ($x) => $x['score'] === null))),
+            'headline' => $level === 'unclear' ? 'Zu wenig Daten für eine verlässliche Bewertung.' : ($drivers ? implode(' · ', $drivers) : 'Keine Auffälligkeit in den verfügbaren Daten.'),
+            'methodology' => $this->cfg['version'],
+        ];
+    }
+
+    private function dimNatur(array $in): array
+    {
+        $g = $in['gdacs'] ?? null;
+        if ($g === null) {
+            return $this->gap('Naturereignisse (GDACS) nicht abrufbar');
+        }
+        $m = $in['meteoalarm'] ?? null;
+        $pts = max($g['level'] === 3 ? $this->cfg['natur']['gdacs']['red'] : ($g['level'] === 2 ? $this->cfg['natur']['gdacs']['orange'] : 0), $m !== null ? ($this->cfg['natur']['meteoalarm'][$m] ?? 0) : 0);
+        $parts = [$g['level'] > 0 ? 'Laufendes Naturereignis (Alarmstufe '.($g['level'] === 3 ? 'Rot' : 'Orange').')'.($g['events'] ? ': '.implode(', ', array_slice($g['events'], 0, 2)) : '') : 'Kein laufendes Naturereignis mit Alarmstufe Orange oder Rot'];
+        $parts[] = $m === null ? 'Wetterwarnungen: Land nicht abgedeckt' : ($m >= 2 ? 'amtliche Wetterwarnung Stufe '.$m : 'keine erhebliche Wetterwarnung');
+
+        return $this->ok($pts, implode('; ', $parts));
+    }
+
+    private function dimSicherheit(array $in): array
+    {
+        $t = $in['travel'] ?? null;
+        if ($t === null) {
+            return $this->gap('Reisehinweis des Auswärtigen Amts nicht abrufbar');
+        }
+
+        return $this->ok((int) $t, [3 => 'Reisewarnung des Auswärtigen Amts', 2 => 'Teilreisewarnung oder situationsbedingte Warnung des Auswärtigen Amts', 1 => 'Teilweise situationsbedingte Warnung des Auswärtigen Amts', 0 => 'Keine Reisewarnung des Auswärtigen Amts'][(int) $t]);
+    }
+
+    private function dimStabilitaet(array $in): array
+    {
+        $p = $in['pv'] ?? null;
+        if ($p === null) {
+            return $this->gap('Kein Wert der Weltbank für dieses Land');
+        }
+        $pts = 0;
+        foreach ($this->cfg['stabilitaet'] as [$limit, $points]) {
+            if ($p['value'] <= $limit) {
+                $pts = max($pts, $points);
+            }
+        }
+
+        return $this->ok($pts, 'Politische Stabilität '.number_format($p['value'], 2, ',', '.').' (Skala −2,5 bis +2,5, Weltbank, Stand '.$p['year'].')');
+    }
+
+    private function dimSanktionen(array $in): array
+    {
+        $s = $in['sanctions'] ?? null;
+        if ($s === null) {
+            return $this->gap('EU-Sanktionsliste nicht abrufbar');
+        }
+
+        return $s['regime']
+            ? $this->ok($this->cfg['sanktionen']['regime'], 'Gegen das Land besteht ein EU-Sanktionsprogramm ('.number_format($s['entries'], 0, ',', '.').' Einträge) – Hinweis, kein Compliance-Screening')
+            : $this->ok(0, 'Kein EU-Sanktionsprogramm gegen das Land (Länderebene, kein Compliance-Screening)');
+    }
+
+    private function ok(int $score, string $text): array
+    {
+        return ['score' => $score, 'text' => $text];
+    }
+
+    private function gap(string $why): array
+    {
+        return ['score' => null, 'text' => 'Datenlücke: '.$why];
+    }
+}

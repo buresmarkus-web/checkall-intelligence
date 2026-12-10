@@ -92,6 +92,7 @@ class WeeklyBriefing
             'fresh' => $this->fresh($market),
             'energy' => $this->energy($market),
             'logistics' => $this->logistics($market, $u),
+            'supplier' => $this->supplier($u),
             default => $this->commodity($market, $u),
         };
         $rows = $items['rows'];
@@ -101,7 +102,7 @@ class WeeklyBriefing
 
         return ['radar' => $radar, 'label' => Radars::label($radar), 'asof' => $items['asof'], 'counts' => $counts, 'total' => count($rows),
             'top' => array_slice($top, 0, 3), 'more' => max(0, count($top) - 3), 'changes' => array_slice($items['changes'], 0, 3), 'chances' => array_slice($items['chances'] ?? [], 0, 2),
-            'gaps' => $counts['unclear'] ?? 0, 'home' => ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today', 'logistics' => 'logistics.today'][$radar]];
+            'gaps' => $counts['unclear'] ?? 0, 'home' => ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today', 'logistics' => 'logistics.today', 'supplier' => 'supplier.today'][$radar]];
     }
 
     private function fresh(string $market): array
@@ -147,6 +148,17 @@ class WeeklyBriefing
 
         return ['rows' => $rows, 'changes' => $this->sortChanges($changes), 'chances' => array_map(fn ($o) => $o['carrier'].': '.$o['text'], $a['opportunities']),
             'asof' => $latest ? \Illuminate\Support\Carbon::parse($latest) : null];
+    }
+
+    private function supplier(User $u): array
+    {
+        $rows = [];
+        foreach (app(\App\Modules\SupplierRadar\Services\SupplierAssessment::class)->forUser($u->id) as $r) {
+            $rows[] = ['name' => $r['name'].' ('.$r['country_name'].')', 'level' => $r['level'], 'urgency' => $r['urgency'], 'text' => $r['reasons'][0] ?? ($r['gaps'] ? 'Datenlücke: '.explode(' – ', $r['gaps'][0])[0] : ''), 'mine' => true];
+        }
+        $asof = app(\App\Modules\SupplierRadar\Services\SupplierBoard::class)->fetchedAt();
+
+        return ['rows' => $rows, 'changes' => [], 'asof' => $asof];
     }
 
     private function logistics(string $market, User $u): array

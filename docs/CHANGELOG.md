@@ -2,6 +2,13 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## SupplierRadar Schritt 1 (Beta): Lieferantenrisiken – 2026-12-10
+- **Neues Radar „Lieferanten“ (Beta)** (Konzept `docs/SUPPLIERRADAR_KONZEPT.md`, Entscheidungen des Auftraggebers: nur Länderebene bei Sanktionen, GlobalRadar als „Länder“-Seite, Beta). Der Kunde trägt Lieferanten ein (Name, Land, Ort, Ware, Wichtigkeit, Ersatz vorhanden); das Radar bewertet **Orte und Länder, nicht Firmen**.
+- **Methodik 1.0.0** (`config/supplierradar_methodik.php`, reine Engine `SupplierEngine`): Naturereignisse und Wetter (GDACS, MeteoAlarm), Reise- und Sicherheitshinweise (Auswärtiges Amt), politische Stabilität (Weltbank-Jahreswert), EU-Sanktionsprogramme (nur Länderebene, kein Compliance-Screening). Weniger als 2 Dimensionen mit Daten = „Unklar“. „Ersatz vorhanden“ senkt die Dringlichkeit um eine Stufe, sichtbar begründet. Wetterwarnungen in Ländern ohne Warndienst: „nicht abgedeckt“, nie „keine Warnung“.
+- **Neue Quellen:** Auswärtiges Amt (Open-Data-Schnittstelle; Bedingungen: Herkunft nennen, unverändert übernehmen – Anfrage beim Amt vor Livebetrieb offen), Weltbank WGI (CC BY 4.0), EU-Sanktionsliste (Download braucht einen Zugangswert, den der Auftraggeber unter Datenquellen → Zugang eintragen hinterlegt; ohne ihn bleibt die Dimension Datenlücke).
+- **Seiten:** Heute, Meine Lieferanten (Wichtigkeit, Ersatz, Alarm ab Stufe), Länder (nachschlagen), So wird bewertet. Lage-Alarm, Wochenbriefing und Suche kennen Lieferanten. Admin: eigene Gruppe „Lieferanten“ (Übersicht, Datenquellen, Methodik).
+- Noch nicht in Schritt 1: Häfen/Seewege und Lebensmittelwarnungen je Lieferland, Maßnahmen, Vergleich, Export, Szenario, KI, Verlauf (Schritt 2).
+
 ## Fix: GDACS lieferte immer 0 Ereignisse – 2026-12-10
 - **Ursache:** Die Quelle setzt das Feld „iscurrent“ bei allen Ereignissen auf „false“ (auch bei einer Dürre, die erst vor zwei Tagen endete). Wir hatten nur „iscurrent = true“ zugelassen und so alles ausgefiltert; „0 Datensätze“ war deshalb nie echt. Außerdem antwortete der Dienst ohne Zeitfenster langsam (≈ 15 s, zeitweise Fehler).
 - **Jetzt:** Abruf mit 30-Tage-Fenster (≈ 5 s, kleiner); ein Ereignis gilt als laufend, wenn es als aktuell markiert ist oder sein Ende höchstens 2 Tage zurückliegt bzw. in der Zukunft liegt. Tests ergänzt.

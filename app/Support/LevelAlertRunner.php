@@ -68,6 +68,7 @@ class LevelAlertRunner
             'fresh' => ($p = Product::where('key', $subject)->first())
                 ? Score::withoutGlobalScopes()->where('market', $market)->where('product_id', $p->id)->orderByDesc('calculated_at')->value('level') : null,
             'logistics' => $this->logisticsLevel($subject, $market, $userId),
+            'supplier' => $userId ? collect(app(\App\Modules\SupplierRadar\Services\SupplierAssessment::class)->forUser($userId))->firstWhere('id', (int) $subject)['level'] ?? null : null,
             default => null,
         };
     }
@@ -92,9 +93,11 @@ class LevelAlertRunner
     /** @return array<string,array<string,string>> Radar => [Schlüssel => Name] aller Einträge, für die ein Alarm möglich ist */
     public static function subjects(?int $userId = null): array
     {
+        $suppliers = $userId ? \App\Modules\SupplierRadar\Models\Supplier::where('user_id', $userId)->orderBy('name')->get()->mapWithKeys(fn ($s) => [(string) $s->id => $s->name.' ('.config("supplier.countries.{$s->country}", $s->country).')'])->all() : [];
         $routes = $userId ? \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $userId)->orderBy('id')->get()->mapWithKeys(fn ($r) => ['route:'.$r->id => 'Strecke: '.$r->name])->all() : [];
 
         return [
+            'supplier' => $suppliers,
             'logistics' => collect(config('logisticsradar_methodik.modes'))->map(fn ($m) => $m['name'])->all() + $routes,
             'fresh' => Product::displayNames(true)->all(),
             'energy' => collect(config('energyradar_methodik.carriers'))->map(fn ($c) => $c['name'])->all(),
@@ -110,7 +113,7 @@ class LevelAlertRunner
             $details[Radars::label($a->radar).': '.($names[$a->radar][$a->subject] ?? $a->subject)] = 'Lage jetzt „'.\App\Modules\FreshRadar\Risk\Labels::LEVEL[$level].'“ (gewählt: ab „'.LevelAlert::LEVELS[$a->min_level].'“)';
         }
         $first = $hits[0][0]->radar;
-        $home = ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today', 'logistics' => 'logistics.today'][$first];
+        $home = ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today', 'logistics' => 'logistics.today', 'supplier' => 'supplier.today'][$first];
         Mail::to($user->email)->locale($user->locale ?: 'de')->send(new SimpleMail(
             'Lage-Alarm – CHECKALL Intelligence', 'Ihr Lage-Alarm',
             [count($hits) === 1 ? 'Für einen Eintrag hat die Lage Ihre gewählte Stufe erreicht (Markt '.config("markets.markets.$market.name", $market).'):' : 'Für mehrere Einträge hat die Lage Ihre gewählte Stufe erreicht (Markt '.config("markets.markets.$market.name", $market).'):'],

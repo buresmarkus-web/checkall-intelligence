@@ -1,0 +1,30 @@
+@php
+    use App\Modules\FreshRadar\Risk\Labels;
+    $imp = ['high' => 'Hoch', 'mid' => 'Mittel', 'low' => 'Niedrig'];
+@endphp
+<div class="en-scroll"><table class="en-table">
+    <thead><tr><th>Lieferant</th><th>Standort</th><th>Lage</th><th>Handlung</th><th>Warum</th>@if (! empty($manage))<th>Wichtigkeit</th><th>Ersatz</th><th>Alarm ab</th><th></th>@endif</tr></thead>
+    <tbody>
+    @foreach ($rows as $r)
+        <tr>
+            <td><strong>{{ $r['name'] }}</strong>@if ($r['goods'])<br><span class="note">{{ $r['goods'] }}</span>@endif</td>
+            <td>{{ $r['country_name'] }}@if ($r['place'])<br><span class="note">{{ $r['place'] }}</span>@endif</td>
+            <td>@include('partials.level-chip', ['level' => $r['level']])</td>
+            <td>{{ Labels::URGENCY[$r['urgency']] }}@if ($r['replacement_lowered'])<br><span class="note">Ersatz vorhanden: eine Stufe niedriger</span>@endif</td>
+            <td class="note">
+                @if ($r['level'] === 'unclear')Datenlücke: zu wenig Daten für eine Bewertung – das ist keine Entwarnung.
+                @elseif ($r['reasons']){{ implode(' · ', array_slice($r['reasons'], 0, 3)) }}
+                @else Keine Auffälligkeit.@endif
+                @if ($r['gaps'] && $r['level'] !== 'unclear')<br>Ohne Daten: {{ implode('; ', array_map(fn ($g) => explode(' – ', $g)[0], $r['gaps'])) }} (Datenlücke).@endif
+            </td>
+            @if (! empty($manage))
+                <td><form method="post" action="{{ route('supplier.update', $r['id']) }}">@csrf<select name="importance" onchange="this.form.submit()" aria-label="Wichtigkeit" style="border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;background:var(--bg);color:var(--text)">@foreach ($imp as $k => $l)<option value="{{ $k }}" @selected($r['importance_key'] === $k)>{{ $l }}</option>@endforeach</select></form></td>
+                <td><form method="post" action="{{ route('supplier.update', $r['id']) }}">@csrf<select name="replacement" onchange="this.form.submit()" aria-label="Ersatz vorhanden" style="border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;background:var(--bg);color:var(--text)"><option value="0" @selected(! $r['replacement'])>nein</option><option value="1" @selected($r['replacement'])>ja</option></select></form></td>
+                <td><form method="post" action="{{ route('app.alerts.store') }}">@csrf<input type="hidden" name="radar" value="supplier"><input type="hidden" name="subject" value="{{ $r['id'] }}">
+                    <select name="min_level" onchange="this.form.submit()" aria-label="Alarm ab Stufe" style="border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;background:var(--bg);color:var(--text)"><option value="off">Aus</option>@foreach (\App\Models\LevelAlert::LEVELS as $k => $l)<option value="{{ $k }}" @selected(($alerts[(string) $r['id']] ?? null) === $k)>{{ $l }}</option>@endforeach</select></form></td>
+                <td><form method="post" action="{{ route('supplier.delete', $r['id']) }}" onsubmit="return confirm('Lieferant löschen?')">@csrf @method('DELETE')<button class="linkbtn" type="submit" style="color:#C0261E">Löschen</button></form></td>
+            @endif
+        </tr>
+    @endforeach
+    </tbody>
+</table></div>

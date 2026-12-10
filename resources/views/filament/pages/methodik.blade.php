@@ -121,4 +121,12 @@
         @include('filament.pages.partials.config-table', ['rows' => $this->flat('logisticsradar_methodik')])
     </x-filament::section>
     @endif
+    @if ($this->radar === 'supplier')
+    <x-filament::section heading="SupplierRadar – Methodik {{ config('supplierradar_methodik.version') }}" description="Seit {{ config('supplierradar_methodik.since') }}; alle Werte stehen in config/supplierradar_methodik.php und ändern sich nur mit neuer Version und Eintrag im CHANGELOG.">
+        <p style="font-size:14px">Bewertet werden Orte und Länder, nicht Firmen: Naturereignisse und Wetter, Reise- und Sicherheitshinweise, politische Stabilität, EU-Sanktionsprogramme (nur Länderebene). Die Schwellen sind Startwerte und werden mit dem Verlauf überprüft.</p>
+    </x-filament::section>
+    <x-filament::section heading="Alle Werte der Konfiguration" collapsible>
+        @include('filament.pages.partials.config-table', ['rows' => $this->flat('supplierradar_methodik')])
+    </x-filament::section>
+    @endif
 </x-filament-panels::page>

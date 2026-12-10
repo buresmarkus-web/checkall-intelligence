@@ -1,0 +1,43 @@
+<?php
+
+/*
+ * SupplierRadar – Methodik (versioniert). Reine Rechenregeln; Änderungen hier = neue Version + Eintrag im docs/CHANGELOG.md.
+ * Bewertet werden ORTE UND LÄNDER, nicht Firmen. Datenlücke statt Ersatzwert; dünne Datenlage = „Unklar“ (nie Entwarnung).
+ * Schwellen sind Startwerte und werden mit dem Verlauf überprüft.
+ */
+return [
+    'version' => '1.0.0',
+    'since' => '2026-12-10',
+
+    // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten.
+    'levels' => ['watch' => 0.20, 'elevated' => 0.40, 'critical' => 0.60],
+    'min_dimensions' => 2,
+
+    'dimensions' => [
+        'natur' => ['label' => 'Naturereignisse und Wetter', 'max' => 3],
+        'sicherheit' => ['label' => 'Reise- und Sicherheitshinweise', 'max' => 3],
+        'stabilitaet' => ['label' => 'Politische Stabilität', 'max' => 2],
+        'sanktionen' => ['label' => 'Sanktionsregime', 'max' => 3],
+    ],
+
+    // Natur: GDACS-Alarmstufe Orange = 2, Rot = 3 Punkte; amtliche Wetterwarnung (MeteoAlarm, nur Länder mit Feed) Stufe 3 = 2, Stufe 2 = 1. Es gilt der höhere Wert.
+    'natur' => ['gdacs' => ['orange' => 2, 'red' => 3], 'meteoalarm' => [3 => 2, 2 => 1]],
+
+    // Sicherheit: Reisehinweis des Auswärtigen Amts: Reisewarnung 3, Teil- oder situationsbedingte Warnung 2, teilweise situationsbedingte Warnung 1, sonst 0 (siehe Collector).
+
+    // Stabilität: Weltbank-Indikator „Politische Stabilität“ (−2,5 … +2,5, Jahreswert). Punkte, wenn der Wert höchstens … beträgt.
+    'stabilitaet' => [[-1.0, 2], [-0.5, 1]],
+
+    // Sanktionen: Gegen das Land besteht ein EU-Sanktionsprogramm (Länderebene, kein Compliance-Screening) = 3 Punkte.
+    'sanktionen' => ['regime' => 3],
+
+    // Wichtigkeit des Lieferanten → Handlung. „Ersatz vorhanden“ senkt die Dringlichkeit um eine Stufe (sichtbar begründet).
+    'urgency' => [
+        'critical' => ['high' => 'now', 'mid' => 'now', 'low' => 'high'],
+        'elevated' => ['high' => 'high', 'mid' => 'high', 'low' => 'watch'],
+        'watch' => ['high' => 'watch', 'mid' => 'watch', 'low' => 'normal'],
+        'stable' => ['high' => 'normal', 'mid' => 'normal', 'low' => 'normal'],
+        'unclear' => ['high' => 'data', 'mid' => 'data', 'low' => 'normal'],
+    ],
+    'urgency_down' => ['now' => 'high', 'high' => 'watch', 'watch' => 'normal', 'normal' => 'normal', 'data' => 'data'],
+];

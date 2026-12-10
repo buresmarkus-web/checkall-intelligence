@@ -1,0 +1,29 @@
+@extends('layouts.app', ['title' => 'Lieferanten – Meine Lieferanten'])
+@section('content')
+<h1 class="page">Meine Lieferanten</h1>
+<p class="sub">Tragen Sie Ihre Lieferanten ein – ohne Schnittstelle zu Ihrem System. Das Radar zeigt für jeden die Lage an seinem Standort und was zu tun ist.</p>
+@if (session('ok'))<div class="panel" style="color:#1C6B30">{{ session('ok') }}</div>@endif
+
+<h2 class="sec">Meine Lieferanten</h2>
+<div class="panel">
+@if ($rows === [])
+    <p style="margin:0">Noch kein Lieferant eingetragen. <a href="#neu" style="color:var(--accent)">Lieferanten eintragen ›</a></p>
+@else
+    @include('supplier.partials.table', ['rows' => $rows, 'manage' => true, 'alerts' => $alerts])
+    <p class="note" style="margin:10px 0 0">„Ersatz vorhanden“ senkt die Dringlichkeit um eine Stufe – das steht dann sichtbar dabei. „Alarm ab“: Sie bekommen eine E-Mail, sobald die Lage am Standort diese Stufe erreicht.</p>
+@endif
+</div>
+
+<h2 class="sec" id="neu">Neuer Lieferant</h2>
+<form method="post" action="{{ route('supplier.store') }}" class="panel formgrid">
+    @csrf
+    <label>Name<input name="name" required maxlength="80" value="{{ old('name') }}" placeholder="z. B. Metallwerk Beispiel GmbH"></label>
+    <label>Land<select name="country" required><option value="">– bitte wählen –</option>@foreach ($countries as $iso => $name)<option value="{{ $iso }}" @selected(old('country') === $iso)>{{ $name }}</option>@endforeach</select></label>
+    <label>Ort oder Region (optional)<input name="place" maxlength="80" value="{{ old('place') }}" placeholder="z. B. Mailand"></label>
+    <label>Was wird geliefert? (optional)<input name="goods" maxlength="120" value="{{ old('goods') }}" placeholder="z. B. Stahlteile"></label>
+    <label>Wichtigkeit für Ihr Unternehmen<select name="importance"><option value="high">Hoch</option><option value="mid" selected>Mittel</option><option value="low">Niedrig</option></select></label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:24px"><input type="checkbox" name="replacement" value="1" style="width:auto"> Ersatzlieferant vorhanden</label>
+    @if ($errors->any())<div class="err" style="grid-column:1/-1">{{ $errors->first() }}</div>@endif
+    <div><button class="btn" type="submit">Lieferant speichern</button></div>
+</form>
+@endsection

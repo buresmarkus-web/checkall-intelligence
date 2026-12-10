@@ -41,7 +41,8 @@ class AppController extends Controller
     {
         $mine = \App\Modules\FreshRadar\Models\Watch::where('user_id', $u->id)->exists()
             || \App\Modules\CommodityRadar\Models\CommodityWatch::where('user_id', $u->id)->exists()
-            || \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $u->id)->exists();
+            || \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $u->id)->exists()
+            || \App\Modules\SupplierRadar\Models\Supplier::where('user_id', $u->id)->exists();
         $alert = \App\Models\LevelAlert::where('user_id', $u->id)->exists() || \App\Modules\CommodityRadar\Models\CommodityWatch::where('user_id', $u->id)->whereNotNull('alert_pct')->exists();
         $steps = [
             ['done' => $mine, 'title' => 'Das Wichtige auswählen', 'text' => $u->canSeeRadar('logistics') ? 'Legen Sie Ihre erste Strecke an.' : 'Merken Sie sich Sorten oder Rohstoffe, die für Sie zählen.',

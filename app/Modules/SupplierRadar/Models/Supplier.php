@@ -1,0 +1,13 @@
+<?php
+
+namespace App\Modules\SupplierRadar\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/** „Meine Lieferanten“: ein Lieferant des Kunden (Name, Land, Ort, Ware, Wichtigkeit, Ersatz vorhanden). */
+class Supplier extends Model
+{
+    protected $guarded = [];
+
+    protected $casts = ['replacement' => 'boolean'];
+}

@@ -93,6 +93,16 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::delete('/massnahmen/{action}', [\App\Http\Controllers\Portal\RadarActionController::class, 'destroy'])->name('logistics.actions.delete');
     });
 
+    Route::prefix('lieferanten')->middleware(\App\Http\Middleware\RadarAccess::class.':supplier')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Portal\SupplierController::class, 'today'])->name('supplier.today');
+        Route::get('/meine', [\App\Http\Controllers\Portal\SupplierController::class, 'suppliers'])->name('supplier.list');
+        Route::post('/meine', [\App\Http\Controllers\Portal\SupplierController::class, 'store'])->name('supplier.store');
+        Route::post('/meine/{supplier}', [\App\Http\Controllers\Portal\SupplierController::class, 'update'])->whereNumber('supplier')->name('supplier.update');
+        Route::delete('/meine/{supplier}', [\App\Http\Controllers\Portal\SupplierController::class, 'delete'])->whereNumber('supplier')->name('supplier.delete');
+        Route::get('/laender', [\App\Http\Controllers\Portal\SupplierController::class, 'countries'])->name('supplier.countries');
+        Route::get('/erklaerung', [\App\Http\Controllers\Portal\SupplierController::class, 'explain'])->name('supplier.explain');
+    });
+
     Route::prefix('rohstoffe')->middleware(\App\Http\Middleware\RadarAccess::class.':commodity')->group(function () {
         Route::get('/', [\App\Http\Controllers\Portal\CommodityController::class, 'today'])->name('commodity.today');
         Route::get('/liste', [\App\Http\Controllers\Portal\CommodityController::class, 'list'])->name('commodity.list');
