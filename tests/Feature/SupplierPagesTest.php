@@ -74,6 +74,21 @@ class SupplierPagesTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'user', 'radars' => ['fresh']]))->get('/app/lieferanten')->assertRedirect();
     }
 
+    public function test_world_view_lists_countries_of_concern_in_few_queries_and_keeps_unclear_apart(): void
+    {
+        $this->data();
+        $u = $this->user();
+        $w = app(\App\Modules\SupplierRadar\Services\SupplierAssessment::class)->world();
+        $this->assertCount(count(config('supplier.countries')), $w);
+        $this->assertSame('BD', $w[0]['iso']);   // schlechteste zuerst
+        $this->assertContains($w[0]['level'], ['elevated', 'critical']);
+        $this->assertSame('unclear', end($w)['level']);
+        \Illuminate\Support\Facades\DB::flushQueryLog();
+        \Illuminate\Support\Facades\DB::enableQueryLog();
+        $this->actingAs($u)->get('/app/lieferanten/laender')->assertOk()->assertSee('Weltlage')->assertSee('Bangladesch')->assertSee('keine Entwarnung');
+        $this->assertLessThan(60, count(\Illuminate\Support\Facades\DB::getQueryLog()));
+    }
+
     public function test_without_any_data_every_supplier_is_unclear_never_calm(): void
     {
         $u = $this->user();

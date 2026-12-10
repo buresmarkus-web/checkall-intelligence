@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Weltlage der Länder; Konzepte Industriematerialien und Marktentwicklungen – 2026-12-10
+- **Lieferanten → Länder:** neuer Abschnitt „Weltlage: Länder mit Auffälligkeiten“ – alle Länder der Stammdaten, schlechteste zuerst, unabhängig von den Lieferanten (so geht „Geopolitik“ in die Länder-Seite auf, statt eines eigenen Radars). Wenige Abfragen (Sammelabruf), „Unklar“ getrennt ausgewiesen.
+- **Konzepte (nichts gebaut):** `docs/MATERIALRADAR_KONZEPT.md` (Erzeugerpreis-Indizes von Eurostat für AT/DE/CH getestet, frei) und `docs/MARKTRADAR_KONZEPT.md` (Annahme: Konjunktur und Nachfrage in DACH; Eurostat-Monatsdaten für Produktion, Einzelhandel, Vertrauen getestet), jeweils mit Mockup (`docs/mockups/material-radar.html`, `markt-radar.html`) und offenen Entscheidungen.
+
 ## Ladezeiten-Runde – 2026-12-10
 - Gemessen: Datenbankabfragen je Kundenseite (mit Beispieldaten). Die Lieferanten-Seiten lasen jedes Land doppelt (63 Abfragen bei 6 Lieferanten) – jetzt einmal je Land und der GDACS-Status einmal je Anfrage (unter 30). Alle anderen Seiten liegen bei höchstens 50 Abfragen und 5–16 ms (Test-Datenbank); keine weitere Änderung nötig.
 

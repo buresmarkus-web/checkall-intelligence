@@ -68,6 +68,7 @@ class SupplierController extends Controller
 
         return view('supplier.countries', [
             'rows' => collect($list)->map(fn ($c) => $a->country($c) + ['suppliers' => $mine[$c]->pluck('name')->all()])->sortBy(fn ($r) => ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4][$r['level']])->values()->all(),
+            'world' => array_values(array_filter($a->world(), fn ($r) => in_array($r['level'], ['critical', 'elevated', 'watch'], true))), 'worldUnclear' => count(array_filter($a->world(), fn ($r) => $r['level'] === 'unclear')),
             'detail' => $pick ? $a->country($pick) : null, 'pick' => $pick, 'countries' => config('supplier.countries'), 'radarKey' => 'supplier',
         ]);
     }

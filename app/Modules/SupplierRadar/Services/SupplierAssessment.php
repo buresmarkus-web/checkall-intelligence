@@ -37,6 +37,45 @@ class SupplierAssessment
         return $this->cache[$iso];
     }
 
+    /**
+     * Lage aller Länder der Stammdaten auf einmal (wenige Abfragen statt je Land): die „Weltlage“ der Länder-Seite. Schlechteste zuerst, „Unklar“ ans Ende.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function world(): array
+    {
+        $latest = function (string $source, string $metric) {
+            $max = (int) config("freshradar.sources.$source.max_age_minutes", 1440);
+
+            return \App\Modules\FreshRadar\Models\Observation::where('source_key', $source)->where('subject_type', 'country')->where('metric', $metric)->orderByDesc('fetched_at')->orderByDesc('id')->get()
+                ->unique('subject_key')->filter(fn ($o) => $o->status === 'ok' && $o->value !== null && $o->fetched_at && $o->fetched_at->gt(now()->subMinutes($max)))->keyBy('subject_key');
+        };
+        $travel = $latest('travel_warnings', 'travel_warning');
+        $pv = $latest('governance_wgi', 'political_stability');
+        $sanc = $latest('sanctions_eu', 'sanctions_regime');
+        $meteo = $latest('meteoalarm', 'warning_max_severity');
+        $st = \App\Modules\FreshRadar\Models\SourceStatus::find('gdacs');
+        $gdacsOk = $st && $st->last_ok_at && $st->last_ok_at->gt(now()->subMinutes((int) config('freshradar.sources.gdacs.max_age_minutes', 720)));
+        $events = $gdacsOk ? \App\Modules\FreshRadar\Models\Observation::where('source_key', 'gdacs')->where('metric', 'gdacs_alert')->where('status', 'ok')
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))->get()->groupBy('subject_key') : collect();
+        $rank = ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4];
+        $out = [];
+        foreach (config('supplier.countries') as $iso => $name) {
+            $e = $events->get($iso, collect());
+            $in = [
+                'gdacs' => $gdacsOk ? ['level' => $e->isEmpty() ? 0 : ((int) $e->max('value') >= 2 ? 3 : 2), 'events' => $e->map(fn ($x) => (string) ($x->payload['name'] ?? ''))->filter()->unique()->values()->all()] : null,
+                'meteoalarm' => $meteo->has($iso) ? (int) $meteo[$iso]->value : null,
+                'travel' => $travel->has($iso) ? (int) $travel[$iso]->value : null,
+                'pv' => $pv->has($iso) ? ['value' => (float) $pv[$iso]->value, 'year' => (int) ($pv[$iso]->payload['year'] ?? $pv[$iso]->period)] : null,
+                'sanctions' => $sanc->has($iso) ? ['regime' => $sanc[$iso]->value >= 1, 'entries' => (int) ($sanc[$iso]->payload['entries'] ?? 0)] : null,
+            ];
+            $out[] = $this->engine()->assess($in) + ['iso' => $iso, 'name' => $name];
+        }
+        usort($out, fn ($a, $b) => [$rank[$a['level']], -($a['ratio'] ?? 0), $a['name']] <=> [$rank[$b['level']], -($b['ratio'] ?? 0), $b['name']]);
+
+        return $out;
+    }
+
     /** @return list<array<string,mixed>> */
     public function forUser(int $userId): array
     {

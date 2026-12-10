@@ -22,4 +22,15 @@
         <div>@include('energy.partials.lage-card', ['r' => $r, 'noVuln' => true])<p class="note" style="margin:6px 6px 0">Lieferanten: {{ implode(', ', $r['suppliers']) }}</p></div>
     @endforeach</div>
 @endif
+
+<h2 class="sec">{{ __('Weltlage: Länder mit Auffälligkeiten') }}</h2>
+<div class="panel">
+@forelse ($world as $w)
+    <a href="{{ route('supplier.countries', ['land' => $w['iso']]) }}" style="display:block;padding:9px 0;{{ ! $loop->first ? 'border-top:1px solid var(--line2)' : '' }}">
+        <span style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><strong>{{ $w['name'] }}</strong> @include('partials.level-chip', ['level' => $w['level']]) <span class="note">{{ $w['headline'] }}</span></span></a>
+@empty
+    <p style="margin:0">Unter den {{ count($countries) }} Ländern der Auswahl ist aktuell keines mit Auffälligkeit in den verfügbaren Daten.</p>
+@endforelse
+    <p class="note" style="margin:12px 0 0">Das ist die Lage der Länder – unabhängig von Ihren Lieferanten.@if ($worldUnclear > 0) Bei {{ $worldUnclear }} Ländern reichen die Daten für eine Bewertung nicht aus („Unklar“, keine Entwarnung).@endif</p>
+</div>
 @endsection
