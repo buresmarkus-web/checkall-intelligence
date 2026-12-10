@@ -14,4 +14,11 @@
         <li>Fehlt der Wechselkurs eines Monats, wird in US-Dollar gezeigt und das gesagt – nie mit einem geschätzten Kurs gerechnet.</li>
         <li>Energie (Öl, Gas, Kohle, Strom) gehört zum EnergyRadar.</li>
     </ul></div>
+
+<h2 class="sec">Industriematerialien</h2>
+<div class="panel"><p style="margin:0 0 8px">Unter „Materialien“ stehen amtliche <strong>Erzeugerpreise der Industrie</strong> (Eurostat, Monatsindex 2021 = 100, etwa 1 Monat Verzug) für Metalle, Kunststoffe, Chemie, Baustoffe, Papier, Holz, Elektronik und Maschinen – für Österreich, Deutschland und die Schweiz. Es sind <strong>keine Tagespreise</strong>.</p>
+    <p style="margin:0">Die Lage misst, wie stark der Preis in 3 Monaten gestiegen ist (gemessen an der üblichen Schwankung), wie er sich zum Vorjahr und zum Vormonat entwickelt hat. Fallende Preise senken die Lage nicht, sie erscheinen getrennt als mögliche Einkaufschance. Zu wenig Verlauf = „Unklar“ (keine Entwarnung).</p></div>
+
+<h2 class="sec">Wirtschaftslage (Startseite)</h2>
+<div class="panel"><p style="margin:0">Der Block „Wirtschaftslage“ zeigt amtliche Konjunktursignale (Industrieproduktion, Einzelhandel, Vertrauen von Industrie und Verbrauchern). Fallende Werte sind ein Abschwung-Signal; es gibt keine Prognose. Fehlt ein Land in der Quelle (z. B. Umfragen der Schweiz), steht „Datenlücke“.</p></div>
 @endsection

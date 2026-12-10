@@ -261,5 +261,8 @@
  "Sie tragen ein, wo Ihre Lieferanten sitzen.": "You enter where your suppliers are based.",
  "Das Radar prüft für jeden Standort: Naturereignisse, Reisewarnungen, politische Lage, Sanktionen.": "For each location the radar checks natural events, travel warnings, the political situation and sanctions.",
  "Sie sehen sofort, wo Sie hinschauen sollten – und bekommen auf Wunsch eine E-Mail.": "You see at once where to look – and, if you wish, get an email.",
- "Weltlage: Länder mit Auffälligkeiten": "World situation: countries of concern"
+ "Weltlage: Länder mit Auffälligkeiten": "World situation: countries of concern",
+ "Wirtschaftslage": "Economic situation",
+ "Amtliche Monatsdaten (Eurostat), etwa 1 Monat Verzug. Fallende Werte = Abschwung-Signal; keine Prognose. „Unklar“ heißt: zu wenig Daten, keine Entwarnung.": "Official monthly data (Eurostat), about one month behind. Falling values = downturn signal; no forecast. “Unclear” means too little data, not an all-clear.",
+ "Materialien": "Materials"
 }

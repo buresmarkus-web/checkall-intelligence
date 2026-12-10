@@ -33,7 +33,7 @@ class AppController extends Controller
             return redirect()->route($open->first()['home']);
         }
 
-        return view('app.home', ['steps' => $open->isEmpty() ? [] : $this->firstSteps($user), 'overview' => $open->isEmpty() ? [] : app(\App\Support\WeeklyBriefing::class)->overview($user), 'radars' => $allowed, 'noneOpen' => $open->isEmpty(), 'denied' => session('radar_denied')]);
+        return view('app.home', ['economy' => $open->isEmpty() ? [] : app(\App\Modules\EconomyRadar\Services\EconomyBoard::class)->economy($user->marketKeys()[0] ?? config('markets.default', 'AT')), 'economyMarket' => config('markets.markets.'.($user->marketKeys()[0] ?? config('markets.default', 'AT')).'.name'), 'steps' => $open->isEmpty() ? [] : $this->firstSteps($user), 'overview' => $open->isEmpty() ? [] : app(\App\Support\WeeklyBriefing::class)->overview($user), 'radars' => $allowed, 'noneOpen' => $open->isEmpty(), 'denied' => session('radar_denied')]);
     }
 
     /** „Erste Schritte“ für neue Konten: drei Schritte mit Haken; verschwindet, sobald alles erledigt ist. @return list<array{done:bool,title:string,text:string,url:string}> */

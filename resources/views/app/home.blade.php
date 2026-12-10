@@ -44,6 +44,18 @@
 @endforeach
 </div>
 @endif
+@if ($economy)
+<h2 class="sec">{{ __('Wirtschaftslage') }} <span class="note" style="font-weight:400;font-size:15px">· {{ $economyMarket }}</span></h2>
+<div class="panel" style="margin-bottom:22px">
+@foreach ($economy as $e)
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:9px 0;{{ ! $loop->first ? 'border-top:1px solid var(--line2)' : '' }}">
+        <span><strong>{{ $e['name'] }}</strong>@if ($e['last'] !== null) <span class="note">· {{ number_format($e['last'], 1, ',', '.') }}@if ($e['kind'] === 'index') (Index)@endif, {{ $e['kind'] === 'index' ? ($e['pct3'] > 0 ? '+' : '').number_format($e['pct3'], 1, ',', '.').' % in 3 Monaten' : ($e['abs3'] > 0 ? '+' : '').number_format($e['abs3'], 1, ',', '.').' Punkte in 3 Monaten' }}</span>@else<span class="note"> · {{ __('Datenlücke') }}</span>@endif</span>
+        <span>@include('partials.level-chip', ['level' => $e['level']])@if (! empty($e['chance']))<span class="note"> ↗</span>@endif</span>
+    </div>
+@endforeach
+    <p class="note" style="margin:12px 0 0">{{ __('Amtliche Monatsdaten (Eurostat), etwa 1 Monat Verzug. Fallende Werte = Abschwung-Signal; keine Prognose. „Unklar“ heißt: zu wenig Daten, keine Entwarnung.') }}</p>
+</div>
+@endif
 <div class="tiles">
 @foreach ($radars as $r)
     @php($on = $r['status'] !== 'planned' && ! empty($r['home']))

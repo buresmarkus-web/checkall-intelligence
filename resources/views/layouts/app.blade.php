@@ -48,6 +48,7 @@
         'commodity' => [
             'commodity.today' => ['Heute', ['commodity.today']],
             'commodity.list' => ['Rohstoffe', ['commodity.list', 'commodity.show']],
+            'commodity.materials' => ['Materialien', ['commodity.materials']],
             'commodity.compare' => ['Märkte im Vergleich', ['commodity.compare']],
             'commodity.actions' => ['Maßnahmen', ['commodity.actions']],
             'commodity.ai' => ['KI', ['commodity.ai']],

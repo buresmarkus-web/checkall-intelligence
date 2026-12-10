@@ -36,6 +36,14 @@ class CommodityController extends Controller
         ]);
     }
 
+    /** Industriematerialien (Erzeugerpreise der Industrie, Eurostat): Lage je Materialgruppe im gewählten Markt. */
+    public function materials(Request $request, \App\Modules\EconomyRadar\Services\EconomyBoard $board)
+    {
+        $market = Market::current();
+
+        return view('commodity.materials', ['market' => $market, 'profile' => config("markets.markets.$market"), 'rows' => $board->materials($market), 'version' => config('economyradar_methodik.version'), 'radarKey' => 'commodity']);
+    }
+
     public function list(Request $request, CommodityBoard $board, CommodityAssessment $assessment)
     {
         $c = $this->ctx($request);

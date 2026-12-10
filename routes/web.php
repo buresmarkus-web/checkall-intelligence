@@ -113,6 +113,7 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
     Route::prefix('rohstoffe')->middleware(\App\Http\Middleware\RadarAccess::class.':commodity')->group(function () {
         Route::get('/', [\App\Http\Controllers\Portal\CommodityController::class, 'today'])->name('commodity.today');
         Route::get('/liste', [\App\Http\Controllers\Portal\CommodityController::class, 'list'])->name('commodity.list');
+        Route::get('/materialien', [\App\Http\Controllers\Portal\CommodityController::class, 'materials'])->name('commodity.materials');
         Route::get('/ki', [\App\Http\Controllers\Portal\CommodityController::class, 'ai'])->name('commodity.ai');
         Route::get('/vergleich', [\App\Http\Controllers\Portal\CommodityController::class, 'compare'])->name('commodity.compare');
         Route::get('/export/{format}', [\App\Http\Controllers\Portal\CommodityController::class, 'export'])->whereIn('format', ['pdf', 'csv'])->name('commodity.export');

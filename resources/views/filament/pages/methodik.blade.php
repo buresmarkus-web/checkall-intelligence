@@ -113,6 +113,11 @@
         @include('filament.pages.partials.config-table', ['rows' => $this->flat('commodityradar_methodik')])
     </x-filament::section>
     @endif
+    @if ($this->radar === 'commodity')
+    <x-filament::section heading="Materialien und Wirtschaftslage – Methodik {{ config('economyradar_methodik.version') }}" description="Seit {{ config('economyradar_methodik.since') }}; alle Werte stehen in config/economyradar_methodik.php (Industriematerialien: Erzeugerpreise; Wirtschaftslage: Konjunktursignale auf der Startseite).">
+        @include('filament.pages.partials.config-table', ['rows' => $this->flat('economyradar_methodik')])
+    </x-filament::section>
+    @endif
     @if ($this->radar === 'logistics')
     <x-filament::section heading="LogisticsRadar – Methodik {{ config('logisticsradar_methodik.version') }}" description="Seit {{ config('logisticsradar_methodik.since') }}; alle Werte stehen in config/logisticsradar_methodik.php und ändern sich nur mit neuer Version und Eintrag im CHANGELOG.">
         <p style="font-size:14px">Verkehrsträger: Straße (Sperrungen, Verkehrsmeldungen, Diesel, Wetterwarnungen), See (Häfen, Engstellen), Binnenschiff (Rhein gegen gleichwertigen Wasserstand, Donau nach Einstufung). Schiene und Luft: Datenlücke. Die Schwellen sind Startwerte und werden mit dem Verlauf überprüft.</p>

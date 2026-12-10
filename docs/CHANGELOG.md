@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Industriematerialien und Wirtschaftslage – 2026-12-10
+- **Materialien** (Erweiterung des Rohstoff-Radars, Reiter „Materialien“): amtliche Erzeugerpreis-Indizes von Eurostat (Monatsindex 2021 = 100) für zehn Materialgruppen (Metalle, Metallerzeugnisse, Kunststoff/Gummi, Chemie, Baustoffe, Papier, Holz, Elektronik, Elektro, Maschinen) in **AT, DE und CH** (2-stellige Branchen, weil nur diese in allen drei Ländern vorliegen). Lage nach Methodik 1.0.0 (`config/economyradar_methodik.php`): Preisanstieg in 3 Monaten gemessen an der üblichen Schwankung (mit Untergrenze), zum Vorjahr, zum Vormonat; fallende Preise = Einkaufschance, senken die Lage nicht; weniger als 14 Monatswerte = „Unklar“.
+- **Wirtschaftslage** (Block auf der Startseite): Industrieproduktion, Einzelhandel (Volumen), Vertrauen der Industrie, Verbrauchervertrauen – Abschwung-Signale aus fallenden Werten, Aufwärtstrend als Hinweis; Schweiz ohne Umfragedaten = Datenlücke. Keine Prognose.
+- Zwei neue Quellen (`eurostat_ppi`, `eurostat_economy`, frei, Quellenangabe), im Admin unter Rohstoffe sichtbar. Noch nicht: Alarm/Briefing/Export/KI für Materialien (später, falls gewünscht).
+
 ## Weltlage der Länder; Konzepte Industriematerialien und Marktentwicklungen – 2026-12-10
 - **Lieferanten → Länder:** neuer Abschnitt „Weltlage: Länder mit Auffälligkeiten“ – alle Länder der Stammdaten, schlechteste zuerst, unabhängig von den Lieferanten (so geht „Geopolitik“ in die Länder-Seite auf, statt eines eigenen Radars). Wenige Abfragen (Sammelabruf), „Unklar“ getrennt ausgewiesen.
 - **Konzepte (nichts gebaut):** `docs/MATERIALRADAR_KONZEPT.md` (Erzeugerpreis-Indizes von Eurostat für AT/DE/CH getestet, frei) und `docs/MARKTRADAR_KONZEPT.md` (Annahme: Konjunktur und Nachfrage in DACH; Eurostat-Monatsdaten für Produktion, Einzelhandel, Vertrauen getestet), jeweils mit Mockup (`docs/mockups/material-radar.html`, `markt-radar.html`) und offenen Entscheidungen.
