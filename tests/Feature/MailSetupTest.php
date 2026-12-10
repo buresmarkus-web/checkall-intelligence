@@ -132,6 +132,14 @@ class MailSetupTest extends TestCase
         $this->assertStringContainsString('FRESHRADAR_CONTACT_MAIL=office@example.org', file_get_contents($this->env));
     }
 
+    public function test_testmail_command_sends_several_lines_as_paragraphs_with_a_subject(): void
+    {
+        config(['mail.default' => 'array']);
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->artisan('freshradar:testmail', ['to' => 'mb@example.org', '--text' => "Eins\n\nZwei\nDrei", '--betreff' => 'Meine To-dos'])->assertSuccessful();
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\SimpleMail::class, fn ($m) => $m->heading === 'Meine To-dos' && $m->lines === ['Eins', 'Zwei', 'Drei'] && str_contains($m->mailSubject, 'Meine To-dos'));
+    }
+
     public function test_testmail_command_sends_the_text_and_refuses_bad_addresses_or_an_unconfigured_mailer(): void
     {
         Mail::fake();

@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Absicherung vor dem Test: Rauchtest, Testliste, Lizenzliste, To-do-Mail – 2026-12-10
+- **Rauchtest** (`tests/Feature/SmokeTest.php`): ruft jede Kundenseite aller fünf Radare und jede Admin-Seite auf – leer und mit Beispieldaten, Deutsch und Englisch, mit echtem Cache; keine Seite darf einen Serverfehler liefern. Hätte den Fehler der Startseite (Cache) vorab gefunden.
+- **Dokumente:** `docs/TESTLISTE.md` (Klickliste für den Abend), `docs/LIZENZEN_UND_START.md` (Datenquellen und ihre Bedingungen, Aktionen bei Ihnen, Rechtliches und Betrieb vor dem Start).
+- **To-do-Mail:** `freshradar:testmail` und der Workflow „FreshRadar Testmail“ nehmen jetzt mehrere Zeilen (je Zeile ein Absatz) und einen Betreff – damit können To-do-Listen an mb@checkall.at gesendet werden.
+
 ## SupplierRadar Schritt 2 (Beta): Maßnahmen, Szenario, Export, Verlauf, KI, Rundgang – 2026-12-10
 - **Maßnahmen** je Lieferant (Vorschläge ab „Hohe Aufmerksamkeit“, ohne Ersatzlieferant mit Zusatzhinweis), **Szenario** („Was, wenn ein Land ausfällt?“ – betroffene Lieferanten, übrige Lieferländer, keine Empfehlung), **Export** PDF/CSV (nur eigene Lieferanten, mit Quellen und Methodik), **Verlauf** je Lieferant (neue Tabelle `supplier_levels`, ein Eintrag je Tag).
 - **KI-Einschätzung** (Achtung, Ausblick, Nachrichten): nur mit Beleg; Fakten nur über Länder (ohne Namen von Lieferanten oder Kunden, ohne Quellennamen); eigener Schalter; **Tagesbudget 2 € je Bereich, gesamt jetzt 10 €**.

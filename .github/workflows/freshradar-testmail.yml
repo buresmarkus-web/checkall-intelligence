@@ -7,9 +7,13 @@ on:
         description: 'Empfängeradresse'
         required: true
       text:
-        description: 'Inhalt der Mail'
+        description: 'Inhalt der Mail (mehrere Zeilen = mehrere Absätze)'
         required: false
         default: 'test'
+      betreff:
+        description: 'Betreff (optional)'
+        required: false
+        default: ''
 concurrency: freshradar-testmail
 env:
   PHP: /usr/bin/php85
@@ -28,7 +32,9 @@ jobs:
         env:
           TO: ${{ github.event.inputs.to }}
           TEXT: ${{ github.event.inputs.text }}
+          BETREFF: ${{ github.event.inputs.betreff }}
         run: |
           [[ "$TO" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo "Ungültige Adresse"; exit 1; }
           TEXT_B64=$(printf '%s' "$TEXT" | base64 -w0)
-          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:testmail '$TO' --text=\"\$(echo $TEXT_B64 | base64 -d)\""
+          BET_B64=$(printf '%s' "$BETREFF" | base64 -w0)
+          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:testmail '$TO' --text=\"\$(echo $TEXT_B64 | base64 -d)\" --betreff=\"\$(echo $BET_B64 | base64 -d)\""
