@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## SupplierRadar Schritt 2 (Beta): Maßnahmen, Szenario, Export, Verlauf, KI, Rundgang – 2026-12-10
+- **Maßnahmen** je Lieferant (Vorschläge ab „Hohe Aufmerksamkeit“, ohne Ersatzlieferant mit Zusatzhinweis), **Szenario** („Was, wenn ein Land ausfällt?“ – betroffene Lieferanten, übrige Lieferländer, keine Empfehlung), **Export** PDF/CSV (nur eigene Lieferanten, mit Quellen und Methodik), **Verlauf** je Lieferant (neue Tabelle `supplier_levels`, ein Eintrag je Tag).
+- **KI-Einschätzung** (Achtung, Ausblick, Nachrichten): nur mit Beleg; Fakten nur über Länder (ohne Namen von Lieferanten oder Kunden, ohne Quellennamen); eigener Schalter; **Tagesbudget 2 € je Bereich, gesamt jetzt 10 €**.
+- Kurze „So einfach geht es“-Erklärung auf „Heute“. Rundgang in einfachen Worten: `docs/SUPPLIERRADAR_RUNDGANG.md`.
+- Bewusst nicht gebaut: Märkte-Vergleich (die Lage hängt nicht vom Markt ab), Häfen/Seewege und Lebensmittelwarnungen je Lieferland (später, um das Radar einfach zu halten).
+
 ## SupplierRadar Schritt 1 (Beta): Lieferantenrisiken – 2026-12-10
 - **Neues Radar „Lieferanten“ (Beta)** (Konzept `docs/SUPPLIERRADAR_KONZEPT.md`, Entscheidungen des Auftraggebers: nur Länderebene bei Sanktionen, GlobalRadar als „Länder“-Seite, Beta). Der Kunde trägt Lieferanten ein (Name, Land, Ort, Ware, Wichtigkeit, Ersatz vorhanden); das Radar bewertet **Orte und Länder, nicht Firmen**.
 - **Methodik 1.0.0** (`config/supplierradar_methodik.php`, reine Engine `SupplierEngine`): Naturereignisse und Wetter (GDACS, MeteoAlarm), Reise- und Sicherheitshinweise (Auswärtiges Amt), politische Stabilität (Weltbank-Jahreswert), EU-Sanktionsprogramme (nur Länderebene, kein Compliance-Screening). Weniger als 2 Dimensionen mit Daten = „Unklar“. „Ersatz vorhanden“ senkt die Dringlichkeit um eine Stufe, sichtbar begründet. Wetterwarnungen in Ländern ohne Warndienst: „nicht abgedeckt“, nie „keine Warnung“.

@@ -41,6 +41,12 @@ class ScoreCommand extends Command
             $this->error('LogisticsRadar: '.$ex->getMessage());
         }
         try {
+            $sp = app(\App\Modules\SupplierRadar\Services\SupplierTrend::class)->snapshot(app(\App\Modules\SupplierRadar\Services\SupplierAssessment::class));   // Lieferanten: Verlauf je Tag
+            $this->info("$sp Lieferanten-Verläufe festgehalten");
+        } catch (\Throwable $ex) {
+            $this->error('SupplierRadar: '.$ex->getMessage());
+        }
+        try {
             $l = app(\App\Support\LevelAlertRunner::class)->run();   // Lage-Alarm: nur beim Erreichen der gewählten Stufe
             $this->info("$l Lage-Alarm-Mails gesendet");
         } catch (\Throwable $ex) {

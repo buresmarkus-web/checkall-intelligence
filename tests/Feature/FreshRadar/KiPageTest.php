@@ -49,12 +49,12 @@ class KiPageTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->artisan('freshradar:import-stammdaten');
 
-        $c = Livewire::test(KiEinschaetzung::class)->call('startAll')->assertSet('total', 31);
-        for ($i = 0; $i < 31; $i++) {
+        $c = Livewire::test(KiEinschaetzung::class)->call('startAll')->assertSet('total', 34);
+        for ($i = 0; $i < 34; $i++) {
             $c->call('runNext');
         }
         $c->assertSet('queue', []);
-        $this->assertSame(31, AiRun::count());           // ohne Key: 31 Fehlerzeilen (Obst & Gemüse 18, Energie 7, Rohstoffe 3, Logistik 3), kein Absturz
+        $this->assertSame(34, AiRun::count());           // ohne Key: 34 Fehlerzeilen (Obst & Gemüse 18, Energie 7, Rohstoffe 3, Logistik 3, Lieferanten 3), kein Absturz
     }
 
     public function test_run_all_stops_when_budget_is_reached(): void
@@ -62,7 +62,7 @@ class KiPageTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->artisan('freshradar:import-stammdaten');
         \App\Modules\FreshRadar\Services\Credentials::set('anthropic', 'sk-test');
-        AiRun::create(['group' => 'beeren', 'function' => 'achtung', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'cost_eur' => 9]);   // mehr als das Gesamtbudget (8 €)
+        AiRun::create(['group' => 'beeren', 'function' => 'achtung', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'cost_eur' => 11]);   // mehr als das Gesamtbudget (10 €)
 
         Livewire::test(KiEinschaetzung::class)->call('startAll')->call('runNext')->assertSet('queue', []);
         $this->assertSame('budget', AiRun::latest('id')->first()->status);
@@ -78,7 +78,7 @@ class KiPageTest extends TestCase
         $c = Livewire::test(KiEinschaetzung::class)->call('startAll')->call('runNext');
         $left = $c->get('queue');
         $this->assertNotEmpty($left);
-        $this->assertSame(['energy', 'commodity', 'logistics'], array_values(array_unique(array_map(fn ($j) => \App\Modules\FreshRadar\Ai\AiGroups::radar($j[0]), $left))));   // nur Obst & Gemüse entfällt
+        $this->assertSame(['energy', 'commodity', 'logistics', 'supplier'], array_values(array_unique(array_map(fn ($j) => \App\Modules\FreshRadar\Ai\AiGroups::radar($j[0]), $left))));   // nur Obst & Gemüse entfällt
     }
 
     public function test_run_one_group_queues_three_runs(): void

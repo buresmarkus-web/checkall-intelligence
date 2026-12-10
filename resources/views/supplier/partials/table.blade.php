@@ -3,7 +3,7 @@
     $imp = ['high' => 'Hoch', 'mid' => 'Mittel', 'low' => 'Niedrig'];
 @endphp
 <div class="en-scroll"><table class="en-table">
-    <thead><tr><th>Lieferant</th><th>Standort</th><th>Lage</th><th>Handlung</th><th>Warum</th>@if (! empty($manage))<th>Wichtigkeit</th><th>Ersatz</th><th>Alarm ab</th><th></th>@endif</tr></thead>
+    <thead><tr><th>Lieferant</th><th>Standort</th><th>Lage</th><th>Handlung</th><th>Verlauf</th><th>Warum</th>@if (! empty($manage))<th>Wichtigkeit</th><th>Ersatz</th><th>Alarm ab</th><th></th>@endif</tr></thead>
     <tbody>
     @foreach ($rows as $r)
         <tr>
@@ -11,6 +11,7 @@
             <td>{{ $r['country_name'] }}@if ($r['place'])<br><span class="note">{{ $r['place'] }}</span>@endif</td>
             <td>@include('partials.level-chip', ['level' => $r['level']])</td>
             <td>{{ Labels::URGENCY[$r['urgency']] }}@if ($r['replacement_lowered'])<br><span class="note">Ersatz vorhanden: eine Stufe niedriger</span>@endif</td>
+            <td style="min-width:90px"><span class="sparkbox">@include('partials.spark', ['series' => ($series ?? [])[$r['id']] ?? []])</span></td>
             <td class="note">
                 @if ($r['level'] === 'unclear')Datenlücke: zu wenig Daten für eine Bewertung – das ist keine Entwarnung.
                 @elseif ($r['reasons']){{ implode(' · ', array_slice($r['reasons'], 0, 3)) }}

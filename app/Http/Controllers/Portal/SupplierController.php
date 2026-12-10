@@ -13,17 +13,19 @@ use Illuminate\Validation\Rule;
 /** SupplierRadar (Beta): Lage am Standort der eigenen Lieferanten – Orte und Länder, nicht Firmen. */
 class SupplierController extends Controller
 {
-    public function today(Request $request, SupplierAssessment $a, SupplierBoard $board)
+    public function today(Request $request, SupplierAssessment $a, SupplierBoard $board, \App\Modules\SupplierRadar\Services\SupplierTrend $trend)
     {
         $rows = $a->forUser($request->user()->id);
 
-        return view('supplier.today', ['rows' => $rows, 'asof' => $board->fetchedAt(), 'radarKey' => 'supplier']);
+        return view('supplier.today', ['rows' => $rows, 'series' => $trend->series(array_column($rows, 'id')), 'asof' => $board->fetchedAt(), 'radarKey' => 'supplier']);
     }
 
-    public function suppliers(Request $request, SupplierAssessment $a)
+    public function suppliers(Request $request, SupplierAssessment $a, \App\Modules\SupplierRadar\Services\SupplierTrend $trend)
     {
+        $rows = $a->forUser($request->user()->id);
+
         return view('supplier.list', [
-            'rows' => $a->forUser($request->user()->id), 'countries' => config('supplier.countries'), 'radarKey' => 'supplier',
+            'rows' => $rows, 'series' => $trend->series(array_column($rows, 'id')), 'countries' => config('supplier.countries'), 'radarKey' => 'supplier',
             'alerts' => LevelAlert::where('user_id', $request->user()->id)->where('radar', 'supplier')->pluck('min_level', 'subject')->all(),
         ]);
     }
@@ -68,6 +70,43 @@ class SupplierController extends Controller
             'rows' => collect($list)->map(fn ($c) => $a->country($c) + ['suppliers' => $mine[$c]->pluck('name')->all()])->sortBy(fn ($r) => ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4][$r['level']])->values()->all(),
             'detail' => $pick ? $a->country($pick) : null, 'pick' => $pick, 'countries' => config('supplier.countries'), 'radarKey' => 'supplier',
         ]);
+    }
+
+    /** Ausfall-Szenario: Land wählen → betroffene Lieferanten, die anderen Länder der Lieferanten mit aktueller Lage, allgemeine Prüfpunkte. Keine Prognose, keine Empfehlung. */
+    public function scenario(Request $request, SupplierAssessment $a)
+    {
+        $iso = strtoupper((string) $request->query('land', ''));
+        $valid = isset(config('supplier.countries')[$iso]);
+        $all = collect($a->forUser($request->user()->id));
+        $result = null;
+        if ($valid) {
+            $result = ['country' => $a->country($iso), 'affected' => $all->where('country', $iso)->values()->all(),
+                'others' => $all->where('country', '!=', $iso)->groupBy('country')->map(fn ($g, $c) => $a->country($c) + ['suppliers' => $g->pluck('name')->all()])->sortBy(fn ($r) => ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4][$r['level']])->values()->all()];
+        }
+
+        return view('supplier.scenario', ['countries' => config('supplier.countries'), 'pick' => $valid ? $iso : null, 'result' => $result, 'texts' => config('massnahmen.supplier.szenario'), 'radarKey' => 'supplier']);
+    }
+
+    public function export(Request $request, string $format, \App\Modules\SupplierRadar\Services\SupplierExport $export)
+    {
+        $name = 'lieferanten-lage-'.now('Europe/Vienna')->format('Y-m-d').'.'.$format;
+        $headers = ['Content-Disposition' => 'attachment; filename="'.$name.'"', 'Cache-Control' => 'private, no-store'];
+
+        return $format === 'csv'
+            ? response($export->csv($request->user()->id), 200, $headers + ['Content-Type' => 'text/csv; charset=UTF-8'])
+            : response($export->pdf($request->user()->id, $request->user()->name ?: $request->user()->email), 200, $headers + ['Content-Type' => 'application/pdf']);
+    }
+
+    public function ai()
+    {
+        $g = \App\Modules\FreshRadar\Ai\AiGroups::get('lieferanten');
+        $fns = [];
+        foreach (\App\Modules\FreshRadar\Ai\AiGroups::functions('lieferanten') as $fn) {
+            $fns[$fn] = \App\Modules\FreshRadar\Models\AiRun::where('group', 'lieferanten')->where('function', $fn)->where('status', 'ok')->latest('started_at')->first();
+        }
+
+        return view('supplier.ai', ['groups' => [['key' => 'lieferanten', 'name' => $g['name'], 'functions' => $fns]], 'names' => config('supplier.countries'),
+            'aiOff' => ! \App\Modules\FreshRadar\Models\AiSwitch::enabled('supplier'), 'radarKey' => 'supplier']);
     }
 
     public function explain()

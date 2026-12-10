@@ -100,7 +100,14 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::post('/meine/{supplier}', [\App\Http\Controllers\Portal\SupplierController::class, 'update'])->whereNumber('supplier')->name('supplier.update');
         Route::delete('/meine/{supplier}', [\App\Http\Controllers\Portal\SupplierController::class, 'delete'])->whereNumber('supplier')->name('supplier.delete');
         Route::get('/laender', [\App\Http\Controllers\Portal\SupplierController::class, 'countries'])->name('supplier.countries');
+        Route::get('/szenario', [\App\Http\Controllers\Portal\SupplierController::class, 'scenario'])->name('supplier.scenario');
+        Route::get('/export/{format}', [\App\Http\Controllers\Portal\SupplierController::class, 'export'])->whereIn('format', ['pdf', 'csv'])->name('supplier.export');
+        Route::get('/ki', [\App\Http\Controllers\Portal\SupplierController::class, 'ai'])->name('supplier.ai');
         Route::get('/erklaerung', [\App\Http\Controllers\Portal\SupplierController::class, 'explain'])->name('supplier.explain');
+        Route::get('/massnahmen', [\App\Http\Controllers\Portal\RadarActionController::class, 'index'])->defaults('radar', 'supplier')->name('supplier.actions');
+        Route::post('/massnahmen', [\App\Http\Controllers\Portal\RadarActionController::class, 'store'])->defaults('radar', 'supplier')->name('supplier.actions.store');
+        Route::post('/massnahmen/{action}/status', [\App\Http\Controllers\Portal\RadarActionController::class, 'status'])->name('supplier.actions.status');
+        Route::delete('/massnahmen/{action}', [\App\Http\Controllers\Portal\RadarActionController::class, 'destroy'])->name('supplier.actions.delete');
     });
 
     Route::prefix('rohstoffe')->middleware(\App\Http\Middleware\RadarAccess::class.':commodity')->group(function () {

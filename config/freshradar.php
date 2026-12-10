@@ -566,7 +566,7 @@ return [
             'collector' => \App\Modules\FreshRadar\Collectors\EuropeWeatherCollector::class,
         ],
         'anthropic' => [
-            'radars' => ['fresh', 'energy', 'commodity', 'logistics'],   // die KI dient allen Bereichen
+            'radars' => ['fresh', 'energy', 'commodity', 'logistics', 'supplier'],   // die KI dient allen Bereichen
             'name' => 'Anthropic – KI-Funktionen',
             'provider' => 'Anthropic',
             'role' => 'reference',

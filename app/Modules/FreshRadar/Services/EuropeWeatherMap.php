@@ -110,7 +110,7 @@ class EuropeWeatherMap
     public function news(array $radars): array
     {
         $out = [];
-        foreach (config('freshradar_ki.groups') + (array) config('freshradar_ki.energy_groups') + (array) config('freshradar_ki.commodity_groups') + (array) config('freshradar_ki.logistics_groups') as $group => $g) {
+        foreach (config('freshradar_ki.groups') + (array) config('freshradar_ki.energy_groups') + (array) config('freshradar_ki.commodity_groups') + (array) config('freshradar_ki.logistics_groups') + (array) config('freshradar_ki.supplier_groups') as $group => $g) {
             $radar = $g['radar'] ?? 'fresh';
             if (! in_array($radar, $radars, true) || ! AiSwitch::enabled($radar) || ! in_array('nachrichten', AiGroups::functions($group), true)) {
                 continue;

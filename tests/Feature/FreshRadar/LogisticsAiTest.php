@@ -118,7 +118,7 @@ class LogisticsAiTest extends TestCase
 
         AiRun::create(['group' => 'logistik', 'function' => 'ausblick', 'model' => 'm', 'status' => 'ok', 'started_at' => now(), 'cost_eur' => 2.0]);
         $this->assertSame('budget', app(AiRunner::class)->run('logistik', 'nachrichten', force: true)['status']);
-        $this->assertSame(8.0, (float) config('freshradar_ki.daily_budget_eur'));
+        $this->assertSame(10.0, (float) config('freshradar_ki.daily_budget_eur'));
 
         $this->actingAs(User::factory()->create(['role' => 'user', 'radars' => ['fresh']]));
         $this->get('/app/logistik/ki')->assertRedirect();

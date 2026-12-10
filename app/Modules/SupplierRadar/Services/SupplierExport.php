@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Modules\SupplierRadar\Services;
+
+use App\Modules\FreshRadar\Risk\Labels;
+use App\Modules\FreshRadar\Services\DecisionExport;
+use Dompdf\Dompdf;
+use Dompdf\Options;
+
+/** Export der Lieferanten-Lage (CSV für Excel, PDF A4): nur die Lieferanten des Kontos, mit Quellenhinweis, Zusicherung „keine Zahlen erfunden“ und Methodik. */
+class SupplierExport
+{
+    public const SOURCES = 'Reisehinweise: Auswärtiges Amt; politische Stabilität: Weltbank (CC BY 4.0); Sanktionsprogramme: Europäische Union (nur Länderebene); Naturereignisse: GDACS; Wetterwarnungen: nationale Wetterdienste (MeteoAlarm).';
+
+    public function __construct(private SupplierAssessment $assessment, private SupplierBoard $board) {}
+
+    /** @return list<string> */
+    public function methodLines(): array
+    {
+        $m = config('supplierradar_methodik');
+
+        return [
+            'Bewertet werden Orte und Länder, nicht Firmen. Lage: Anteil der erreichten Punkte an den möglichen Punkten der Dimensionen mit Daten (Naturereignisse und Wetter, Reisehinweise, politische Stabilität, Sanktionsprogramme). Beobachten ab '.($m['levels']['watch'] * 100).' %, Erhöht ab '.($m['levels']['elevated'] * 100).' %, Kritisch ab '.($m['levels']['critical'] * 100).' %.',
+            'Haben weniger als '.$m['min_dimensions'].' Dimensionen Daten, steht „Unklar“ – das ist keine Entwarnung. Dimensionen ohne Daten sind als Datenlücke genannt.',
+            'Handlung: aus Lage und Wichtigkeit; ein vorhandener Ersatzlieferant senkt die Dringlichkeit um eine Stufe (steht dabei). Sanktionen nur auf Länderebene – kein Compliance-Screening.',
+        ];
+    }
+
+    public function csv(int $userId): string
+    {
+        $rows = $this->assessment->forUser($userId);
+        $asof = $this->board->fetchedAt();
+        $out = "\xEF\xBB\xBF".$this->row(['✓ CHECKALL Intelligence'])
+            .$this->row(['Lage Lieferanten (Beta) · Stand der Daten '.($asof ? $asof->timezone('Europe/Vienna')->format('d.m.Y H:i') : 'nicht abgerufen').' · Methodik '.config('supplierradar_methodik.version')])
+            .$this->row([DecisionExport::HONESTY]).$this->row(['Methodik: '.implode(' ', $this->methodLines())]).$this->row([self::SOURCES]).$this->row([])
+            .$this->row(['Lieferant', 'Land', 'Ort', 'Ware', 'Wichtigkeit', 'Ersatz vorhanden', 'Lage', 'Handlung', 'Warum', 'Lücken']);
+        foreach ($rows as $r) {
+            $out .= $this->row([$r['name'], $r['country_name'], $r['place'], $r['goods'], Labels::IMPACT[$r['importance_key']] ?? '', $r['replacement'] ? 'ja' : 'nein', Labels::LEVEL[$r['level']], Labels::URGENCY[$r['urgency']], implode(' | ', $r['reasons']), implode(' | ', $r['gaps'])]);
+        }
+
+        return $out;
+    }
+
+    public function pdf(int $userId, string $user): string
+    {
+        $html = view('exports.supplier-pdf', ['rows' => $this->assessment->forUser($userId), 'asof' => $this->board->fetchedAt(), 'version' => config('supplierradar_methodik.version'), 'user' => $user,
+            'created' => now('Europe/Vienna'), 'honesty' => DecisionExport::HONESTY, 'methodLines' => $this->methodLines(), 'sources' => self::SOURCES])->render();
+        $opt = new Options;
+        $opt->set('isRemoteEnabled', false);
+        $opt->set('defaultFont', 'DejaVu Sans');
+        $pdf = new Dompdf($opt);
+        $pdf->loadHtml(\App\Support\Translator::page($html), 'UTF-8');
+        $pdf->setPaper('A4', 'landscape');
+        $pdf->render();
+
+        return $pdf->output();
+    }
+
+    private function row(array $cells): string
+    {
+        return implode(';', array_map(function ($v) {
+            $v = (string) ($v ?? '');
+            if ($v !== '' && str_contains('=+-@', $v[0]) && ! is_numeric($v)) {
+                $v = "'".$v;
+            }
+
+            return '"'.str_replace('"', '""', $v).'"';
+        }, $cells))."\r\n";
+    }
+}

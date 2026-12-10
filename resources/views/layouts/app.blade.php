@@ -30,6 +30,9 @@
             'supplier.today' => ['Heute', ['supplier.today']],
             'supplier.list' => ['Meine Lieferanten', ['supplier.list']],
             'supplier.countries' => ['Länder', ['supplier.countries']],
+            'supplier.scenario' => ['Szenario', ['supplier.scenario']],
+            'supplier.actions' => ['Maßnahmen', ['supplier.actions']],
+            'supplier.ai' => ['KI', ['supplier.ai']],
             'supplier.explain' => ['So wird bewertet', ['supplier.explain']],
         ],
         'logistics' => [

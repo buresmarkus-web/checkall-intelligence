@@ -10,7 +10,7 @@ class AiGroups
     {
         $fresh = array_map(fn ($g) => $g + ['radar' => 'fresh'], config('freshradar_ki.groups'));
 
-        return $fresh + (array) config('freshradar_ki.energy_groups', []) + (array) config('freshradar_ki.commodity_groups', []) + (array) config('freshradar_ki.logistics_groups', []);
+        return $fresh + (array) config('freshradar_ki.energy_groups', []) + (array) config('freshradar_ki.commodity_groups', []) + (array) config('freshradar_ki.logistics_groups', []) + (array) config('freshradar_ki.supplier_groups', []);
     }
 
     public static function get(string $group): ?array

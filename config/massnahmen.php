@@ -54,6 +54,14 @@ return [
         ],
     ],
 
+    // Lieferanten: nach Handlung; ohne Ersatzlieferant zusätzlich 'ohne_ersatz'
+    'supplier' => [
+        'now' => ['Mit dem Lieferanten Kontakt aufnehmen: Lage vor Ort und Lieferfähigkeit der nächsten Wochen klären', 'Offene Bestellungen und Lagerbestand der betroffenen Ware prüfen'],
+        'high' => ['Offene Bestellungen und Liefertermine beim Lieferanten im Blick behalten', 'Lagerreichweite der betroffenen Ware prüfen'],
+        'szenario' => ['Prüfen, welche offenen Bestellungen und Liefertermine bei Lieferanten in diesem Land liegen', 'Lagerreichweite der betroffenen Waren prüfen', 'Klären, ob ein Ersatzlieferant in einem anderen Land kurzfristig liefern könnte'],
+        'ohne_ersatz' => ['Einen Ersatzlieferanten in einem anderen Land prüfen, solange noch keiner hinterlegt ist'],
+    ],
+
     'commodity' => [
         'default' => [
             'now' => ['Bestand und Reichweite prüfen', 'Preisbindung oder Festpreis beim Lieferanten anfragen', 'Alternativlieferant oder Ersatzmaterial prüfen'],

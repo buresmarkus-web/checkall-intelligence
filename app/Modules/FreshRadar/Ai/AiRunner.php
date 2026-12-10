@@ -69,6 +69,7 @@ class AiRunner
                 'energy' => app(\App\Modules\EnergyRadar\Services\EnergyFactsBuilder::class)->forGroup($group),
                 'commodity' => app(\App\Modules\CommodityRadar\Services\CommodityFactsBuilder::class)->forGroup($group),
                 'logistics' => app(\App\Modules\LogisticsRadar\Services\LogisticsFactsBuilder::class)->forGroup($group),
+                'supplier' => app(\App\Modules\SupplierRadar\Services\SupplierFactsBuilder::class)->forGroup($group),
                 default => $this->facts->forGroup($group),
             };
             if ($data['asof'] === null) {
@@ -76,6 +77,7 @@ class AiRunner
                     'energy' => 'Noch keine Berechnung vorhanden (Energie: keine Messwerte)',
                     'commodity' => 'Noch keine Berechnung vorhanden (Rohstoffe: keine Messwerte)',
                     'logistics' => 'Noch keine Berechnung vorhanden (Logistik: keine Messwerte)',
+                    'supplier' => 'Noch keine Berechnung vorhanden (Lieferanten: noch keine Lieferanten eingetragen)',
                     default => 'Noch keine Berechnung vorhanden (Obst & Gemüse → Jetzt berechnen)',
                 });
             }
