@@ -38,7 +38,7 @@ class SupplierCollectorsTest extends TestCase
         (new TravelWarningsCollector)->collect();
     }
 
-    public function test_governance_takes_the_latest_year_and_names_missing_countries_as_gaps(): void
+    public function test_governance_takes_the_latest_year_names_gaps_and_keeps_optional_indicators_optional(): void
     {
         $recs = [];
         foreach (array_slice(array_keys(config('supplier.countries')), 0, 40) as $c) {
@@ -46,12 +46,19 @@ class SupplierCollectorsTest extends TestCase
             $recs[] = ['country' => ['id' => $c], 'date' => '2024', 'value' => 0.7];
         }
         $recs[] = ['country' => ['id' => 'ZH'], 'date' => '2024', 'value' => 9.9];   // Aggregat, kein Land der Liste
-        Http::fake(['*worldbank*' => Http::response([['page' => 1], $recs])]);
-        $rows = collect((new GovernanceCollector)->collect())->keyBy('subject_key');
-        $this->assertSame(0.7, $rows['AT']['value']);
-        $this->assertSame('2024', $rows['AT']['period']);
-        $this->assertSame('gap', $rows[array_keys(config('supplier.countries'))[50]]['status'], 'ohne Wert: Lücke, nicht 0');
-        $this->assertArrayNotHasKey('ZH', $rows->all());
+        Http::fake(function ($req) use ($recs) {
+            return str_contains($req->url(), 'LP.LPI') ? Http::response('', 500) : Http::response([['page' => 1], $recs]);
+        });
+        $rows = collect((new GovernanceCollector)->collect());
+        $pv = $rows->where('metric', 'political_stability')->keyBy('subject_key');
+        $this->assertSame(0.7, $pv['AT']['value']);
+        $this->assertSame('2024', $pv['AT']['period']);
+        $this->assertSame('gap', $pv[array_keys(config('supplier.countries'))[50]]['status'], 'ohne Wert: Lücke, nicht 0');
+        $this->assertNotNull($rows->where('metric', 'rule_of_law')->keyBy('subject_key')['AT']['value']);
+        $lpi = $rows->where('metric', 'lpi')->keyBy('subject_key');
+        $this->assertSame('gap', $lpi['AT']['status'], 'der Logistikindex ist freiwillig: Ausfall = Lücke, kein Abbruch');
+        $this->assertStringContainsString('Abruf fehlgeschlagen', $lpi['AT']['gap_reason']);
+        $this->assertArrayNotHasKey('ZH', $pv->all());
     }
 
     public function test_sanctions_need_a_credential_and_map_programmes_to_countries_without_screening(): void

@@ -5,6 +5,7 @@
 @section('content')
 <h1 class="page">Heute · Logistik <span class="beta">Beta</span></h1>
 <p class="sub">Wie angespannt sind Straße, Schiene, See, Binnenschiff und Luft? Jede Zahl mit Quelle und Stand; wo es keine Daten gibt, steht „Datenlücke“. Lage nach Methodik {{ $lage['version'] }} · <a href="{{ route('logistics.explain') }}" style="color:var(--accent)">So wird bewertet</a></p>
+@include('partials.legend')
 <div style="display:flex;flex-wrap:wrap;gap:8px 22px;margin:4px 0 14px;font-size:15px;font-weight:600">@foreach ($lage['modes'] as $k => $m)<span style="display:inline-flex;align-items:center;color:var(--text)">@include('logistics.partials.mode-icon', ['mode' => $k, 'size' => 22]){{ $m['name'] }}</span>@endforeach</div>
 <p class="note">Beta: Aktuell sind See (Häfen, Engstellen), Binnenschiff (Rhein, Donau), Straße in Deutschland und – über das Wetter an den Frachtdrehkreuzen – die Luft abgedeckt. Die Schiene folgt, sobald es belastbare Daten gibt.</p>
 

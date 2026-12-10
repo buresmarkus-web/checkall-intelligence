@@ -6,8 +6,8 @@
  * Schwellen sind Startwerte und werden mit dem Verlauf überprüft.
  */
 return [
-    'version' => '1.0.0',
-    'since' => '2026-12-10',
+    'version' => '1.1.0',
+    'since' => '2026-12-11',   // 1.1.0: Dimension „Rechtsstaat und Korruption“ (für Sorgfaltspflichten in der Lieferkette); 1.0.0 vom 10.12.2026
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten.
     'levels' => ['watch' => 0.20, 'elevated' => 0.40, 'critical' => 0.60],
@@ -17,6 +17,7 @@ return [
         'natur' => ['label' => 'Naturereignisse und Wetter', 'max' => 3],
         'sicherheit' => ['label' => 'Reise- und Sicherheitshinweise', 'max' => 3],
         'stabilitaet' => ['label' => 'Politische Stabilität', 'max' => 2],
+        'rechtsstaat' => ['label' => 'Rechtsstaat und Korruption', 'max' => 2],
         'sanktionen' => ['label' => 'Sanktionsregime', 'max' => 3],
     ],
 
@@ -27,6 +28,9 @@ return [
 
     // Stabilität: Weltbank-Indikator „Politische Stabilität“ (−2,5 … +2,5, Jahreswert). Punkte, wenn der Wert höchstens … beträgt.
     'stabilitaet' => [[-1.0, 2], [-0.5, 1]],
+
+    // Rechtsstaat und Korruption: Mittelwert aus „Rechtsstaat“ und „Korruptionskontrolle“ der Weltbank (−2,5 … +2,5). Punkte, wenn der Mittelwert höchstens … beträgt.
+    'rechtsstaat' => [[-1.0, 2], [-0.5, 1]],
 
     // Sanktionen: Gegen das Land besteht ein EU-Sanktionsprogramm (Länderebene, kein Compliance-Screening) = 3 Punkte.
     'sanktionen' => ['regime' => 3],

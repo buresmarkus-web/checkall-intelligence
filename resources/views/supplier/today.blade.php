@@ -2,6 +2,7 @@
 @section('content')
 <h1 class="page">Heute · Lieferanten <span class="beta">Beta</span></h1>
 <p class="sub">Wie sieht es dort aus, wo Ihre Lieferanten sitzen – und was heißt das für Sie? Bewertet werden Orte und Länder, nicht Firmen. Jede Zahl mit Quelle und Stand; wo es keine Daten gibt, steht „Datenlücke“. Methodik {{ config('supplierradar_methodik.version') }} · <a href="{{ route('supplier.explain') }}" style="color:var(--accent)">So wird bewertet</a></p>
+@include('partials.legend')
 
 <div class="panel" style="margin-bottom:22px"><strong>{{ __('So einfach geht es') }}</strong>
     <ol style="margin:8px 0 0;padding-left:20px;line-height:1.7"><li>{{ __('Sie tragen ein, wo Ihre Lieferanten sitzen.') }}</li><li>{{ __('Das Radar prüft für jeden Standort: Naturereignisse, Reisewarnungen, politische Lage, Sanktionen.') }}</li><li>{{ __('Sie sehen sofort, wo Sie hinschauen sollten – und bekommen auf Wunsch eine E-Mail.') }}</li></ol></div>

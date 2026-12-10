@@ -7,6 +7,7 @@
 @section('content')
 <h1 class="page">Heute</h1>
 <p class="sub">Was ist neu, was braucht jetzt Aufmerksamkeit – auf einen Blick.</p>
+@include('partials.legend')
 
 @if ($rows->isEmpty())
     <div class="panel">Noch keine Berechnung vorhanden.</div>

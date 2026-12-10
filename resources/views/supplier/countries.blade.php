@@ -12,6 +12,13 @@
 @if ($detail)
     <h2 class="sec">{{ $detail['name'] }}</h2>
     <div class="en-cards">@include('energy.partials.lage-card', ['r' => ['name' => $detail['name']] + $detail, 'noVuln' => true])</div>
+    <p class="note" style="margin:8px 6px 0">Logistikleistung (nur zur Information, zählt nicht in die Lage):
+        @if ($lpi)
+            {{ number_format($lpi['value'], 1, ',', '.') }} von 5 – Logistics Performance Index der Weltbank, Stand {{ $lpi['year'] }}
+        @else
+            <strong>Datenlücke</strong> – kein Wert der Weltbank für dieses Land
+        @endif
+    </p>
 @endif
 
 <h2 class="sec">Länder meiner Lieferanten</h2>

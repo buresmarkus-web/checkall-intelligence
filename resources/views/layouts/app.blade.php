@@ -15,7 +15,7 @@
     $available = $radars->whereIn('status', ['available', 'beta'])->filter(fn ($r) => auth()->user()?->canSeeRadar($r['key']));
     // Aktuelle Warengruppe aus der Radar-Registry (heute nur Obst & Gemüse).
     // Seiten über allen Radaren (Startseite, Alarme, Konto, Wetter Europa): kein Radar hervorgehoben, kein Bereichsmenü.
-    $neutral = request()->routeIs('app.home', 'app.alerts', 'app.account', 'app.account.*', 'app.weather.europe', 'app.search');
+    $neutral = request()->routeIs('app.home', 'app.alerts', 'app.account', 'app.account.*', 'app.weather.europe', 'app.search', 'app.help');
     $current = $neutral ? null : $radars->firstWhere('key', $radarKey ?? 'fresh');
     // Hauptmenü: wenige Punkte. Zusammengehöriges liegt hinter einem Umschalter (Sorten, Regionen).
     $sections = [
@@ -77,6 +77,7 @@
         <a href="{{ route('lang', app()->getLocale() === 'en' ? 'de' : 'en') }}" lang="{{ app()->getLocale() === 'en' ? 'de' : 'en' }}">{{ app()->getLocale() === 'en' ? 'DE' : 'EN' }}</a>
         <a href="{{ route('app.weather.europe') }}">{{ __('Wetter Europa') }}</a>
         <a href="{{ route('app.alerts') }}">{{ __('Alarme') }}</a>
+        <a href="{{ route('app.help') }}">{{ __('Hilfe') }}</a>
         <a href="{{ route('app.search') }}">{{ __('Suche') }}</a>
         <a href="{{ route('app.account') }}">{{ __('Konto') }}</a>
         <form method="post" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">{{ __('Abmelden') }}</button></form>

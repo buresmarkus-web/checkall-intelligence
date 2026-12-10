@@ -7,6 +7,7 @@
 @section('content')
 <h1 class="page">Heute · {{ $profile['name'] }}</h1>
 <p class="sub">Strompreis, Erzeugung und Weltmarkt auf einen Blick. Jede Zahl mit Stand; wo es keine Daten gibt, steht „Datenlücke“.</p>
+@include('partials.legend')
 
 <h2 class="sec" style="margin-top:8px">{{ __('Lage je Energieträger') }}</h2>
 <p class="note" style="margin-top:-6px">Export für {{ $profile['name'] }}: <a href="{{ route('energy.export', 'pdf') }}" style="color:var(--accent)">PDF</a> · <a href="{{ route('energy.export', 'csv') }}" style="color:var(--accent)">{{ __('CSV (Excel)') }}</a></p>

@@ -24,7 +24,7 @@ class SupplierFactsBuilder
         $facts = [];
         $n = 0;
         $add = function (?string $product, string $text) use (&$facts, &$n) {
-            $text = str_replace([', Weltbank', ' des Auswärtigen Amts', ' (GDACS)'], '', $text);   // Kunden sehen keine Quellennamen in KI-Texten
+            $text = str_replace([', Weltbank', ' der Weltbank', ' des Auswärtigen Amts', ' (GDACS)'], '', $text);   // Kunden sehen keine Quellennamen in KI-Texten
             $facts['F'.(++$n)] = ['product' => $product, 'text' => mb_substr(trim(preg_replace('/\s+/', ' ', $text)), 0, 420)];
         };
         $add(null, 'Heutiges Datum: '.now('Europe/Vienna')->format('d.m.Y').'. Bewertet werden Länder, nicht Firmen. Konflikt-, Bonitäts- und Firmendaten liegen nicht vor');

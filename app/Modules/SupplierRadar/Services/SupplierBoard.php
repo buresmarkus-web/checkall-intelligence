@@ -53,6 +53,23 @@ class SupplierBoard
         return $o ? ['value' => (float) $o->value, 'year' => (int) ($o->payload['year'] ?? $o->period), 'fetched' => $o->fetched_at] : null;
     }
 
+    /** Rechtsstaat und Korruptionskontrolle (beide nötig, sonst Datenlücke). */
+    public function governance(string $iso): ?array
+    {
+        $rl = $this->latest('governance_wgi', 'rule_of_law', $iso);
+        $cc = $this->latest('governance_wgi', 'corruption_control', $iso);
+
+        return $rl && $cc ? ['rule_of_law' => (float) $rl->value, 'corruption_control' => (float) $cc->value, 'year' => (int) ($rl->payload['year'] ?? $rl->period)] : null;
+    }
+
+    /** Logistics Performance Index der Weltbank (1–5), nur Anzeige. */
+    public function lpi(string $iso): ?array
+    {
+        $o = $this->latest('governance_wgi', 'lpi', $iso);
+
+        return $o ? ['value' => (float) $o->value, 'year' => (int) ($o->payload['year'] ?? $o->period)] : null;
+    }
+
     public function sanctions(string $iso): ?array
     {
         $o = $this->latest('sanctions_eu', 'sanctions_regime', $iso);

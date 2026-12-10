@@ -10,6 +10,7 @@ namespace App\Modules\SupplierRadar\Risk;
  *  meteoalarm: höchste amtliche Warnstufe 0–3 im Land | null (Land ohne Feed oder nicht abgerufen)
  *  travel:     0–3 (Reisehinweis des Auswärtigen Amts: 3 Reisewarnung, 2 Teil-/situationsbedingte Warnung, 1 teilweise situationsbedingt, 0 keine) | null
  *  pv:         ['value' => float, 'year' => int] | null (Weltbank, politische Stabilität −2,5 … +2,5)
+ *  governance: ['rule_of_law' => float, 'corruption_control' => float, 'year' => int] | null (Weltbank)
  *  sanctions:  ['regime' => bool, 'entries' => int] | null
  */
 class SupplierEngine
@@ -87,6 +88,23 @@ class SupplierEngine
         }
 
         return $this->ok($pts, 'Politische Stabilität '.number_format($p['value'], 2, ',', '.').' (Skala −2,5 bis +2,5, Weltbank, Stand '.$p['year'].')');
+    }
+
+    private function dimRechtsstaat(array $in): array
+    {
+        $g = $in['governance'] ?? null;
+        if ($g === null) {
+            return $this->gap('Kein Wert der Weltbank für Rechtsstaat und Korruption');
+        }
+        $avg = ($g['rule_of_law'] + $g['corruption_control']) / 2;
+        $pts = 0;
+        foreach ($this->cfg['rechtsstaat'] as [$limit, $points]) {
+            if ($avg <= $limit) {
+                $pts = max($pts, $points);
+            }
+        }
+
+        return $this->ok($pts, sprintf('Rechtsstaat %s, Korruptionskontrolle %s (Skala −2,5 bis +2,5, Weltbank, Stand %d)', number_format($g['rule_of_law'], 2, ',', '.'), number_format($g['corruption_control'], 2, ',', '.'), $g['year']));
     }
 
     private function dimSanktionen(array $in): array

@@ -7,6 +7,7 @@
 @section('content')
 <h1 class="page">{{ __('Heute · Rohstoffe') }}</h1>
 <p class="sub">Preise und Veränderungen der wichtigsten Rohstoffe auf einen Blick. Jede Zahl mit Stand; wo es keine Daten gibt, steht „Datenlücke“.</p>
+@include('partials.legend')
 <p class="note">Es sind <strong>{{ __('Monatswerte') }}</strong> mit etwa einem Monat Verzug{{ $latest ? ' (aktuell: '.$ym($latest).')' : '' }} – kein Tageshandel. Lage nach Methodik {{ $lage['version'] }} · <a href="{{ route('commodity.explain') }}" style="color:var(--accent)">{{ __('So wird bewertet') }}</a>.</p>
 @include('commodity.partials.toolbar')
 

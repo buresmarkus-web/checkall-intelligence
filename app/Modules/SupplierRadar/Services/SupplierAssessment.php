@@ -23,7 +23,7 @@ class SupplierAssessment
         $p = $this->board->stability($iso);
         $t = $this->board->travel($iso);
 
-        return ['gdacs' => $this->board->gdacs($iso), 'meteoalarm' => $this->board->meteoalarm($iso), 'travel' => $t['value'] ?? null, 'pv' => $p ? ['value' => $p['value'], 'year' => $p['year']] : null, 'sanctions' => $this->board->sanctions($iso)];
+        return ['gdacs' => $this->board->gdacs($iso), 'meteoalarm' => $this->board->meteoalarm($iso), 'travel' => $t['value'] ?? null, 'pv' => $p ? ['value' => $p['value'], 'year' => $p['year']] : null, 'governance' => $this->board->governance($iso), 'sanctions' => $this->board->sanctions($iso)];
     }
 
     /** @return array<string,mixed> Lage des Landes (mit mittlerer Wichtigkeit, ohne Ersatz) */
@@ -53,6 +53,8 @@ class SupplierAssessment
         $travel = $latest('travel_warnings', 'travel_warning');
         $pv = $latest('governance_wgi', 'political_stability');
         $sanc = $latest('sanctions_eu', 'sanctions_regime');
+        $rl = $latest('governance_wgi', 'rule_of_law');
+        $cc = $latest('governance_wgi', 'corruption_control');
         $meteo = $latest('meteoalarm', 'warning_max_severity');
         $st = \App\Modules\FreshRadar\Models\SourceStatus::find('gdacs');
         $gdacsOk = $st && $st->last_ok_at && $st->last_ok_at->gt(now()->subMinutes((int) config('freshradar.sources.gdacs.max_age_minutes', 720)));
@@ -67,6 +69,7 @@ class SupplierAssessment
                 'meteoalarm' => $meteo->has($iso) ? (int) $meteo[$iso]->value : null,
                 'travel' => $travel->has($iso) ? (int) $travel[$iso]->value : null,
                 'pv' => $pv->has($iso) ? ['value' => (float) $pv[$iso]->value, 'year' => (int) ($pv[$iso]->payload['year'] ?? $pv[$iso]->period)] : null,
+                'governance' => $rl->has($iso) && $cc->has($iso) ? ['rule_of_law' => (float) $rl[$iso]->value, 'corruption_control' => (float) $cc[$iso]->value, 'year' => (int) ($rl[$iso]->payload['year'] ?? $rl[$iso]->period)] : null,
                 'sanctions' => $sanc->has($iso) ? ['regime' => $sanc[$iso]->value >= 1, 'entries' => (int) ($sanc[$iso]->payload['entries'] ?? 0)] : null,
             ];
             $out[] = $this->engine()->assess($in) + ['iso' => $iso, 'name' => $name];

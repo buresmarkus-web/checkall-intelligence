@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Selbsterklärend, SCRM-Prüfung, Rechtsstaat/Korruption – 2026-12-11
+- **Hilfe-Seite** („Hilfe“ im Menü: Stufen, Handlung, Datenlücke, Quelle und Stand, Beta, was man einstellen kann, KI) und aufklappbare **Legende** auf allen fünf „Heute“-Seiten.
+- **Lieferanten, Methodik 1.1.0:** neue Dimension „Rechtsstaat und Korruption“ (Weltbank, Mittel aus Rechtsstaat und Korruptionskontrolle; relevant für Sorgfaltspflichten in der Lieferkette); Länder-Seite zeigt zusätzlich den Logistics Performance Index (nur Anzeige).
+- **Dokumente:** `docs/SCRM_SICHT.md` (Prüfung aus Kunden-/SCRM-Sicht mit Lücken und Empfehlung), `docs/DATENQUELLEN_PRUEFUNG.md` (weitere Datenquellen: getestet, mit Registrierung, nicht frei).
+
 ## Industriematerialien und Wirtschaftslage – 2026-12-10
 - **Materialien** (Erweiterung des Rohstoff-Radars, Reiter „Materialien“): amtliche Erzeugerpreis-Indizes von Eurostat (Monatsindex 2021 = 100) für zehn Materialgruppen (Metalle, Metallerzeugnisse, Kunststoff/Gummi, Chemie, Baustoffe, Papier, Holz, Elektronik, Elektro, Maschinen) in **AT, DE und CH** (2-stellige Branchen, weil nur diese in allen drei Ländern vorliegen). Lage nach Methodik 1.0.0 (`config/economyradar_methodik.php`): Preisanstieg in 3 Monaten gemessen an der üblichen Schwankung (mit Untergrenze), zum Vorjahr, zum Vormonat; fallende Preise = Einkaufschance, senken die Lage nicht; weniger als 14 Monatswerte = „Unklar“.
 - **Wirtschaftslage** (Block auf der Startseite): Industrieproduktion, Einzelhandel (Volumen), Vertrauen der Industrie, Verbrauchervertrauen – Abschwung-Signale aus fallenden Werten, Aufwärtstrend als Hinweis; Schweiz ohne Umfragedaten = Datenlücke. Keine Prognose.
