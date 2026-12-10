@@ -58,4 +58,6 @@
 <h2 class="sec">Schiene und weitere Lücken</h2>
 <div class="panel"><p style="margin:0"><strong>Schiene – Datenlücke.</strong> {{ config('logisticsradar_methodik.modes.schiene.gap') }}.</p>
     <p style="margin:8px 0 0"><strong>Luft – weitere Datenlücke.</strong> {{ ucfirst(config('logisticsradar_methodik.modes.luft.gap')) }}; Frachtraten nur mit Lizenz.</p></div>
+
+@include('partials.dwd-table')
 @endsection

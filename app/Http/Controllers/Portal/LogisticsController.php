@@ -97,7 +97,7 @@ class LogisticsController extends Controller
     {
         $market = Market::current();
 
-        return view('logistics.modes', [
+        return view('logistics.modes', ['dwd' => app(\App\Modules\FreshRadar\Services\DwdBoard::class)->states(), 
             'market' => $market, 'ports' => collect($board->ports())->sortBy('name')->values()->all(), 'gauges' => $board->gauges(), 'roads' => $board->roads(), 'airports' => collect($board->airports())->sortBy('name')->values()->all(),
             'chokepoints' => $reference->climate()['chokepoints'], 'diesel' => $energy->diesel($market), 'alarm' => $board->alarmSeverity($market), 'radarKey' => 'logistics',
         ]);

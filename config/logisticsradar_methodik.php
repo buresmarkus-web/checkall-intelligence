@@ -6,7 +6,7 @@
  * Die Schwellen sind Startwerte (Schritt 1) und werden mit dem Verlauf der Messwerte überprüft.
  */
 return [
-    'version' => '1.3.0',
+    'version' => '1.4.0',   // 1.4.0: Wetter auf deutschen Straßen zusätzlich aus den DWD-Warnungen je Bundesland
     'since' => '2026-12-09',
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten. Stufen ab diesem Anteil.
@@ -41,6 +41,7 @@ return [
         'sperren' => [[8, 3], [4, 2], [2, 1]],        // aktuelle Streckensperrungen auf den beobachteten Autobahnen (Deutschland)
         'stau' => [[80, 2], [40, 1]],                 // aktuelle Verkehrsmeldungen (Stau, Unfall, angespannte Lage)
         'diesel_week_pct' => [[8, 2], [4, 1]],        // Diesel gegenüber der Vorwoche
+        'wetter_dwd' => [[3, 2], [1, 1]],             // Bundesländer mit Unwetterwarnung (Stufe 3+; jede extreme Warnung zählt zusätzlich doppelt): ab 1 = 1 Punkt, ab 3 = 2 Punkte
         'wetter' => [[3, 2], [2, 1]],                 // höchste amtliche Warnstufe im Markt: 2 = orange, 3 = rot (1 = gelb zählt nicht)
     ],
     'see' => [

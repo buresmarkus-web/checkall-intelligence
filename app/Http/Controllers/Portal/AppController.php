@@ -183,7 +183,7 @@ class AppController extends Controller
         $when = array_key_exists($request->query('zeit'), WeatherMap::WHEN) ? $request->query('zeit') : '7';
         $val = array_key_exists($request->query('wert'), WeatherMap::VALUE) ? $request->query('wert') : 'regen';
 
-        return view('app.weather', ['countries' => $weather->countries(), 'map' => $map->build($m, $when, $val), 'sel' => ['karte' => $m, 'zeit' => $when, 'wert' => $val]]);
+        return view('app.weather', ['dwd' => app(\App\Modules\FreshRadar\Services\DwdBoard::class)->states(), 'countries' => $weather->countries(), 'map' => $map->build($m, $when, $val), 'sel' => ['karte' => $m, 'zeit' => $when, 'wert' => $val]]);
     }
 
     public function product(Request $request, string $key)

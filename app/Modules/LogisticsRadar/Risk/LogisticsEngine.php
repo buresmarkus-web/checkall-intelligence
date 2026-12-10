@@ -124,14 +124,29 @@ class LogisticsEngine
 
     private function dimWetter(array $in): array
     {
-        if (($in['alarm_severity'] ?? null) === null) {
-            return $this->gap('amtliche Wetterwarnungen für diesen Markt nicht verfügbar');
+        $sev = $in['alarm_severity'] ?? null;
+        $dwd = $in['dwd'] ?? null;
+        if ($sev === null && $dwd === null) {
+            return $this->gap('amtliche Wetterwarnungen nicht verfügbar');
         }
-        $s = (int) $in['alarm_severity'];
+        $pts = 0;
+        $parts = [];
+        if ($sev !== null) {
+            $s = (int) $sev;
+            $pts = $this->step($s, $this->cfg['strasse']['wetter']);
+            $parts[] = match (true) {
+                $s >= 3 => 'Rote Wetterwarnung (extrem) im Markt', $s === 2 => 'Orange Wetterwarnung (schwer) im Markt', $s === 1 => 'Gelbe Wetterwarnung im Markt (zählt nicht)', default => 'Keine Wetterwarnung im Markt',
+            };
+        }
+        if ($dwd !== null) {
+            $n = (int) $dwd['unwetter'] + 2 * (int) $dwd['extreme'];   // eine extreme Warnung (Stufe 4) allein genügt für 2 Punkte
+            $pts = max($pts, $this->step($n, $this->cfg['strasse']['wetter_dwd']));
+            $parts[] = $dwd['unwetter'] > 0
+                ? 'Deutschland: Unwetterwarnung in '.$dwd['unwetter'].' Bundesland'.($dwd['unwetter'] === 1 ? '' : 'ländern').(($dwd['extreme'] ?? 0) > 0 ? ' (davon '.$dwd['extreme'].' extrem)' : '').': '.implode(', ', array_slice($dwd['names'], 0, 4))
+                : 'Deutschland: keine Unwetterwarnung';
+        }
 
-        return $this->ok($this->step($s, $this->cfg['strasse']['wetter']), match (true) {
-            $s >= 3 => 'Rote Wetterwarnung (extrem) im Markt', $s === 2 => 'Orange Wetterwarnung (schwer) im Markt', $s === 1 => 'Gelbe Wetterwarnung im Markt (zählt nicht)', default => 'Keine Wetterwarnung im Markt',
-        });
+        return $this->ok($pts, implode('; ', $parts));
     }
 
     private function dimHaefen(array $in): array

@@ -53,6 +53,7 @@ class LogisticsAssessment
             'roads' => count($roads),
             'diesel_week_pct' => $diesel['prev'] ?? null,
             'alarm_severity' => $this->board->alarmSeverity($market),
+            'dwd' => app(\App\Modules\FreshRadar\Services\DwdBoard::class)->summary(),   // amtliche Warnungen der deutschen Bundesländer (die Autobahn-Daten sind deutsch)
         ];
     }
 

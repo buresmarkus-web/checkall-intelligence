@@ -418,6 +418,18 @@ return [
             'license' => 'Eurostat-Daten: frei nutzbar mit Quellenangabe.',
             'collector' => \App\Modules\EconomyRadar\Collectors\EconomyCollector::class,
         ],
+        'dwd_warnings' => [
+            'radars' => ['fresh', 'logistics'],
+            'name' => 'Deutscher Wetterdienst – amtliche Wetterwarnungen je Bundesland',
+            'provider' => 'Deutscher Wetterdienst (DWD)',
+            'role' => 'score',
+            'cadence_minutes' => 30,
+            'max_age_minutes' => 180,
+            'website' => 'https://www.dwd.de/DE/leistungen/opendata/opendata.html',
+            'url' => 'https://www.dwd.de/DWD/warnungen/warnapp/json/warnings.json',
+            'license' => 'Open Data des DWD (GeoNutzV): Quellenangabe „Deutscher Wetterdienst“ nötig, Inhalte nicht verfälschen. Nutzungsbedingungen vor dem Livebetrieb bestätigen.',
+            'collector' => \App\Modules\FreshRadar\Collectors\DwdWarningsCollector::class,
+        ],
         'usgs_quakes' => [
             'radars' => ['supplier'],
             'name' => 'USGS – Erdbeben weltweit (Magnitude 4,5 und mehr, letzte 7 Tage)',

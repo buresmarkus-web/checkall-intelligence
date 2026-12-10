@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Wetterwarnungen Deutschland (DWD) für Logistik und Obst & Gemüse – 2026-12-11
+- **Neue Quelle ohne Anmeldung: Deutscher Wetterdienst** (amtliche Warnungen je Bundesland, alle 30 Minuten; Quellenangabe „Deutscher Wetterdienst“; Bedingungen vor Livebetrieb bestätigen). Berücksichtigt werden gerade geltende Warnungen und solche, die in den nächsten 24 Stunden beginnen; je Bundesland die höchste Stufe (Wetterwarnung, markante Wetterwarnung, Unwetterwarnung, extreme Unwetterwarnung) mit den Wetterlagen. Ohne frischen, vollständigen Abruf: **Datenlücke** – nie „keine Warnung“.
+- **Logistik, Methodik 1.4.0:** „Wetterwarnungen“ der Straße berücksichtigt zusätzlich die DWD-Unwetterwarnungen auf den deutschen Straßen (ab 1 Bundesland mit Stufe 3+ = 1 Punkt, ab 3 oder einer extremen Warnung = 2 Punkte); es gilt der höhere Wert aus Marktalarm und DWD.
+- **Anzeige:** Tabelle „Wetterwarnungen Deutschland nach Bundesland“ auf „Verkehrsträger“ (Logistik) und „Wetter“ (Obst & Gemüse), mit Stand und Quelle.
+
 ## Erdbeben (USGS) für Lieferanten; Kacheln „In Planung“ entfernt – 2026-12-11
 - **Neue Quelle ohne Anmeldung: USGS-Erdbebenmeldungen** (Magnitude 4,5+, letzte 7 Tage, stündlich, gemeinfrei): im Lieferanten-Radar zählt das stärkste Erdbeben im Land in „Naturereignisse und Wetter“ (ab M 5,5 = 1, ab 6,0 = 2, ab 6,5 = 3 Punkte; Methodik 1.2.0). Zuordnung zum Land nach der Ortsangabe der Meldung; **Beben auf See ohne Landbezug werden keinem Land zugeordnet** (steht in der Lizenzangabe). Ist die Quelle nicht abrufbar, zählt nur GDACS – keine erfundenen Werte; „Naturereignisse“ ist erst bei Ausfall beider Quellen eine Datenlücke.
 - Startseite: die Kacheln „Industriematerialien“, „Geopolitische Risiken“, „Marktentwicklungen“ (In Planung) entfernt – sie sind jetzt als „Materialien“ (Rohstoffe), „Länder“ (Lieferanten) und „Wirtschaftslage“ (Startseite) umgesetzt.

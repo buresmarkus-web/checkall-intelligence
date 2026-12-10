@@ -103,4 +103,6 @@
 
 <div class="panel"><strong>Noch nicht enthalten</strong>
     <p class="note" style="margin:6px 0 0">Beobachtetes Wetter der letzten Wochen (Rückblick) ist nicht angebunden. Die Karte zeigt Vorhersage, keine Messung.</p></div>
+
+@include('partials.dwd-table')
 @endsection
