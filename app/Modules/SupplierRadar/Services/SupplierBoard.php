@@ -9,6 +9,9 @@ use App\Modules\LogisticsRadar\Services\LogisticsBoard;
 /** Liest die Messwerte je Land für das SupplierRadar. Alles, was veraltet ist oder fehlt, ist null (= Datenlücke). */
 class SupplierBoard
 {
+    /** @var SourceStatus|false|null Status der Quelle GDACS (einmal je Anfrage gelesen) */
+    private $gdacsStatus = null;
+
     private function latest(string $source, string $metric, string $iso): ?Observation
     {
         $max = (int) config("freshradar.sources.$source.max_age_minutes", 1440);
@@ -20,7 +23,7 @@ class SupplierBoard
     /** GDACS: kein Eintrag ist ein gültiges Ergebnis, solange die Quelle zuletzt erfolgreich abgerufen wurde. */
     public function gdacs(string $iso): ?array
     {
-        $st = SourceStatus::find('gdacs');
+        $st = $this->gdacsStatus ??= SourceStatus::find('gdacs') ?? false;
         if (! $st || ! $st->last_ok_at || $st->last_ok_at->lt(now()->subMinutes((int) config('freshradar.sources.gdacs.max_age_minutes', 720)))) {
             return null;
         }

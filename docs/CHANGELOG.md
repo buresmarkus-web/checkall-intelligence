@@ -2,6 +2,9 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Ladezeiten-Runde – 2026-12-10
+- Gemessen: Datenbankabfragen je Kundenseite (mit Beispieldaten). Die Lieferanten-Seiten lasen jedes Land doppelt (63 Abfragen bei 6 Lieferanten) – jetzt einmal je Land und der GDACS-Status einmal je Anfrage (unter 30). Alle anderen Seiten liegen bei höchstens 50 Abfragen und 5–16 ms (Test-Datenbank); keine weitere Änderung nötig.
+
 ## Absicherung vor dem Test: Rauchtest, Testliste, Lizenzliste, To-do-Mail – 2026-12-10
 - **Rauchtest** (`tests/Feature/SmokeTest.php`): ruft jede Kundenseite aller fünf Radare und jede Admin-Seite auf – leer und mit Beispieldaten, Deutsch und Englisch, mit echtem Cache; keine Seite darf einen Serverfehler liefern. Hätte den Fehler der Startseite (Cache) vorab gefunden.
 - **Dokumente:** `docs/TESTLISTE.md` (Klickliste für den Abend), `docs/LIZENZEN_UND_START.md` (Datenquellen und ihre Bedingungen, Aktionen bei Ihnen, Rechtliches und Betrieb vor dem Start).

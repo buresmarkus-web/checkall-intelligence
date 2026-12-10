@@ -29,7 +29,12 @@ class SupplierAssessment
     /** @return array<string,mixed> Lage des Landes (mit mittlerer Wichtigkeit, ohne Ersatz) */
     public function country(string $iso): array
     {
-        return $this->cache[$iso] ??= $this->engine()->assess($this->input($iso)) + ['iso' => $iso, 'name' => config("supplier.countries.$iso", $iso), 'input' => $this->input($iso)];
+        if (! isset($this->cache[$iso])) {
+            $in = $this->input($iso);   // einmal je Land lesen (nicht doppelt)
+            $this->cache[$iso] = $this->engine()->assess($in) + ['iso' => $iso, 'name' => config("supplier.countries.$iso", $iso), 'input' => $in];
+        }
+
+        return $this->cache[$iso];
     }
 
     /** @return list<array<string,mixed>> */
