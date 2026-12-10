@@ -13,11 +13,11 @@ class GdacsCollectorTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function feature(string $level, string $current, int $id = 1): array
+    private function feature(string $level, string $current, int $id = 1, ?\Illuminate\Support\Carbon $end = null): array
     {
         return ['properties' => [
             'eventtype' => 'FL', 'eventid' => $id, 'alertlevel' => $level, 'iscurrent' => $current,
-            'name' => 'Flood', 'todate' => now()->addDays(2)->toDateString().'T00:00:00',
+            'name' => 'Flood', 'todate' => ($end ?? now()->addDays(2))->toDateString().'T00:00:00',
             'affectedcountries' => [['iso2' => 'es', 'iso3' => 'ESP'], ['iso2' => 'MA', 'iso3' => 'MAR']],
         ]];
     }
@@ -27,17 +27,19 @@ class GdacsCollectorTest extends TestCase
         Http::fake(['*gdacs.org*' => Http::response(['features' => [
             $this->feature('Red', 'true', 1),
             $this->feature('Orange', 'true', 2),
-            $this->feature('Orange', 'false', 3),
+            $this->feature('Orange', 'false', 3, now()->subDays(10)),   // lange beendet → nicht gespeichert
             $this->feature('Green', 'true', 4),
+            $this->feature('Orange', 'false', 5, now()->addDays(3)),    // Markierung der Quelle falsch, Ereignis läuft noch → gespeichert
         ]])]);
 
         $run = app(CollectorRunner::class)->run('gdacs');
 
         $this->assertSame('ok', $run->status);
-        $this->assertSame(4, $run->records);
+        $this->assertSame(6, $run->records);
         $this->assertSame(2.0, Observation::where('subject_key', 'ES')->where('period', 'FL-1')->value('value'));
         $this->assertSame(1.0, Observation::where('subject_key', 'MA')->where('period', 'FL-2')->value('value'));
         $this->assertSame(0, Observation::where('period', 'FL-3')->count());
+        $this->assertSame(1.0, Observation::where('subject_key', 'ES')->where('period', 'FL-5')->value('value'));
     }
 
     public function test_run_is_idempotent_and_ended_events_lose_validity(): void
@@ -82,5 +84,12 @@ class GdacsCollectorTest extends TestCase
 
         $this->artisan('freshradar:collect', ['source' => 'gdacs'])->assertSuccessful();
         $this->artisan('freshradar:collect', ['source' => 'gdacs'])->expectsOutputToContain('nicht fällig')->assertSuccessful();
+    }
+
+    public function test_request_uses_a_time_window_so_the_service_answers_quickly(): void
+    {
+        Http::fake(['*gdacs.org*' => Http::response(['features' => []])]);
+        app(CollectorRunner::class)->run('gdacs');
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'fromdate='.now()->subDays(30)->toDateString()) && str_contains($r->url(), 'todate='));
     }
 }

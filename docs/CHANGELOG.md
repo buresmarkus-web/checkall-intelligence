@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Fix: GDACS lieferte immer 0 Ereignisse – 2026-12-10
+- **Ursache:** Die Quelle setzt das Feld „iscurrent“ bei allen Ereignissen auf „false“ (auch bei einer Dürre, die erst vor zwei Tagen endete). Wir hatten nur „iscurrent = true“ zugelassen und so alles ausgefiltert; „0 Datensätze“ war deshalb nie echt. Außerdem antwortete der Dienst ohne Zeitfenster langsam (≈ 15 s, zeitweise Fehler).
+- **Jetzt:** Abruf mit 30-Tage-Fenster (≈ 5 s, kleiner); ein Ereignis gilt als laufend, wenn es als aktuell markiert ist oder sein Ende höchstens 2 Tage zurückliegt bzw. in der Zukunft liegt. Tests ergänzt.
+
 ## Konzept SupplierRadar (Lieferantenrisiken) und GlobalRadar – 2026-12-09 (nur Dokumente, nichts gebaut)
 - `docs/SUPPLIERRADAR_KONZEPT.md` mit Datenprüfung (getestet: Reise- und Sicherheitshinweise des Auswärtigen Amts, EU-/UN-/OFAC-Sanktionslisten, Weltbank-Governance-Indikatoren; nicht erreichbar bzw. nicht frei: UCDP, GDELT, ACLED, Bonitätsdaten), Wettbewerber-Überblick, offene Entscheidungen; Mockup `docs/mockups/lieferanten-radar.html` (Beispieldarstellung).
 - Empfehlung: GlobalRadar nicht als eigenes Radar, sondern als „Länder“-Seite im SupplierRadar; Sanktionen nur auf Länderebene (kein Compliance-Screening); Nutzung der AA-Schnittstelle beim Amt anfragen.
