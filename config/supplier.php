@@ -9,9 +9,12 @@ return [
     'documents' => [
         'types' => [
             'ifs' => 'IFS Food', 'brc' => 'BRCGS', 'fssc' => 'FSSC 22000', 'globalgap' => 'GlobalGAP', 'bio' => 'Bio-Zertifikat', 'iso9001' => 'ISO 9001',
-            'iso14001' => 'ISO 14001', 'insurance' => 'Haftpflichtversicherung', 'contract' => 'Liefervertrag', 'audit' => 'Audit/Lieferantenbewertung', 'other' => 'Sonstiger Nachweis',
+            'iso14001' => 'ISO 14001', 'insurance' => 'Haftpflichtversicherung', 'contract' => 'Liefervertrag', 'audit' => 'Audit/Lieferantenbewertung',
+            'coc' => 'Verhaltenskodex (unterzeichnet)', 'selbstauskunft' => 'Lieferanten-Selbstauskunft', 'risikoanalyse' => 'Risikoanalyse (Sorgfaltspflichten)', 'eudr' => 'EUDR-Nachweis (Entwaldungsfreiheit)',
+            'other' => 'Sonstiger Nachweis',
         ],
         'warn_days' => [60, 30, 7],
+        'diligence' => ['coc', 'selbstauskunft', 'risikoanalyse', 'eudr'],   // Nachweisarten der Seite „Sorgfaltspflichten“
     ],
 
     // Excel-/CSV-Import: Grenzen und zusätzliche Schreibweisen für Länder (normalisiert: Kleinbuchstaben, ohne Umlaute/Leerzeichen/Satzzeichen). Änderungen im CHANGELOG festhalten.

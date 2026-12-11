@@ -109,6 +109,8 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::get('/meine/{supplier}/pdf', [\App\Http\Controllers\Portal\SupplierController::class, 'card'])->whereNumber('supplier')->name('supplier.card');
         Route::post('/meine/{supplier}/nachweise', [\App\Http\Controllers\Portal\SupplierController::class, 'docStore'])->whereNumber('supplier')->name('supplier.doc.store');
         Route::delete('/meine/{supplier}/nachweise/{doc}', [\App\Http\Controllers\Portal\SupplierController::class, 'docDelete'])->whereNumber(['supplier', 'doc'])->name('supplier.doc.delete');
+        Route::get('/sorgfalt', [\App\Http\Controllers\Portal\SupplierController::class, 'diligence'])->name('supplier.diligence');
+        Route::get('/sorgfalt/export/{format}', [\App\Http\Controllers\Portal\SupplierController::class, 'diligenceExport'])->whereIn('format', ['pdf', 'csv'])->name('supplier.diligence.export');
         Route::get('/laender', [\App\Http\Controllers\Portal\SupplierController::class, 'countries'])->name('supplier.countries');
         Route::get('/szenario', [\App\Http\Controllers\Portal\SupplierController::class, 'scenario'])->name('supplier.scenario');
         Route::get('/export/{format}', [\App\Http\Controllers\Portal\SupplierController::class, 'export'])->whereIn('format', ['pdf', 'csv'])->name('supplier.export');

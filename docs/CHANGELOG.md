@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Sorgfaltspflichten light (Lieferkettengesetz/EUDR) – 2026-12-11
+- Neue Seite „Sorgfaltspflichten“ im Lieferanten-Radar: je Lieferant Länderrisiko (unsere Daten, mit „Datenlücke“ wo nötig) und die eigenen Nachweise Verhaltenskodex, Selbstauskunft, Risikoanalyse, EUDR-Nachweis (vorhanden / läuft ab / abgelaufen / fehlt); wichtigste Prüfung zuerst. Export als PDF und CSV.
+- Neue Nachweisarten (mit „gültig bis“ = nächste Überprüfung) nutzen Erinnerung, Scorecard und Briefing der Nachweise.
+- **Keine Rechtsberatung** (steht auf Seite und Export); bewertet werden Länder, nicht Firmen; Nachweise sind ungeprüfte Eigenangaben. Keine Gesetzestermine oder Schwellenwerte im Text (würden veralten).
+
 ## Nachrichten-Hinweise am Lieferantenstandort – 2026-12-11
 - Neue Quelle `gdelt_news` (GDELT, Rolle „reference“): je Land mit Lieferanten bis zu 5 Schlagzeilen der letzten 3 Tage zu Streik, Brand, Unfall, Überschwemmung, Insolvenz – auf Scorecard und Länder-Seite, mit Link, Medium, Datum und Hinweis „ungeprüft“.
 - Datenschutz: abgefragt werden nur Ländernamen, nie Lieferanten- oder Ortsnamen. Nur Schlagzeilen, die das Land nennen, nur http(s)-Links.

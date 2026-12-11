@@ -233,6 +233,21 @@ class SupplierController extends Controller
             : response($export->pdf($request->user()->id, $request->user()->name ?: $request->user()->email), 200, $headers + ['Content-Type' => 'application/pdf']);
     }
 
+    public function diligence(Request $request, \App\Modules\SupplierRadar\Services\SupplierDiligence $d)
+    {
+        return view('supplier.diligence', ['rows' => $d->rows($request->user()->id), 'radarKey' => 'supplier']);
+    }
+
+    public function diligenceExport(Request $request, string $format, \App\Modules\SupplierRadar\Services\SupplierDiligence $d)
+    {
+        $name = 'sorgfaltspflichten-'.now('Europe/Vienna')->format('Y-m-d').'.'.$format;
+        $h = ['Content-Disposition' => 'attachment; filename="'.$name.'"', 'Cache-Control' => 'private, no-store'];
+
+        return $format === 'csv'
+            ? response($d->csv($request->user()->id), 200, $h + ['Content-Type' => 'text/csv; charset=UTF-8'])
+            : response($d->pdf($request->user()->id, $request->user()->name ?: $request->user()->email), 200, $h + ['Content-Type' => 'application/pdf']);
+    }
+
     public function ai()
     {
         $g = \App\Modules\FreshRadar\Ai\AiGroups::get('lieferanten');
