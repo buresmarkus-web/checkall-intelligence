@@ -35,6 +35,7 @@ Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
 Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext::class])->prefix('app')->group(function () {
     Route::get('/', [AppController::class, 'home'])->name('app.home');
     Route::get('/hilfe', fn () => view('app.help'))->name('app.help');
+    Route::post('/rueckmeldung', [\App\Http\Controllers\Portal\FeedbackController::class, 'store'])->middleware('throttle:5,60')->name('app.feedback');
     Route::get('/suche', [\App\Http\Controllers\Portal\SearchController::class, 'index'])->name('app.search');
     Route::get('/wetter-europa', [\App\Http\Controllers\Portal\WeatherEuropeController::class, 'show'])->name('app.weather.europe');
     Route::get('/alarme', [\App\Http\Controllers\Portal\AlertController::class, 'index'])->name('app.alerts');

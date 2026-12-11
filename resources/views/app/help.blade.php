@@ -40,4 +40,19 @@
 
 <h2 class="sec">KI-Einschätzung</h2>
 <div class="panel"><p style="margin:0">Die KI fasst zusammen und sucht Meldungen – <strong>nur mit Beleg</strong>: Jede Aussage wird im Programm gegen die vorliegenden Messwerte oder echte Suchtreffer geprüft, sonst wird sie nicht gezeigt. Sie gehört nie zur Stufe und ist keine Kauf-, Verkaufs- oder Buchungsempfehlung.</p></div>
+
+<h2 class="sec" id="rueckmeldung">Rückmeldung</h2>
+<div class="panel">
+    @if (session('ok'))<p style="margin:0 0 10px;color:#1C6B30">{{ session('ok') }}</p>@endif
+    <p style="margin:0 0 10px">Etwas unklar, kaputt oder fehlt Ihnen etwas? Schreiben Sie uns – wir lesen jede Nachricht.</p>
+    <form method="post" action="{{ route('app.feedback') }}" class="formgrid">
+        @csrf
+        <input type="hidden" name="page" value="{{ parse_url(url()->previous(), PHP_URL_PATH) }}">
+        <label>Art<select name="kind"><option value="idea">Idee</option><option value="problem">Problem</option><option value="question">Frage</option></select></label>
+        <label style="grid-column:1/-1">Ihre Nachricht<textarea name="text" rows="4" maxlength="2000" required style="width:100%;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--text)">{{ old('text') }}</textarea></label>
+        @if ($errors->any())<div class="err" style="grid-column:1/-1">{{ $errors->first() }}</div>@endif
+        <div><button class="btn" type="submit">Absenden</button></div>
+    </form>
+    <p class="note" style="margin:10px 0 0">Wir sehen Ihre E-Mail-Adresse und die Seite, von der Sie kommen – sonst nichts.</p>
+</div>
 @endsection

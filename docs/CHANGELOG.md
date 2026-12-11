@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Rückmeldung in der Anwendung und Pilotkunden-Leitfaden – 2026-12-11
+- Hilfe → „Rückmeldung“ (auch im Seitenfuß): Idee, Problem oder Frage senden; wird gespeichert (`feedback`) und per Mail an die Verwalter geschickt (nicht an den Absender); höchstens 5 je Stunde.
+- `docs/PILOTKUNDEN_INTERVIEWS.md`: Zielprofil, Einladung, 30-Minuten-Ablauf, Fragen, Auswertungsbogen, Entscheidungsregel.
+
 ## Sorgfaltspflichten light (Lieferkettengesetz/EUDR) – 2026-12-11
 - Neue Seite „Sorgfaltspflichten“ im Lieferanten-Radar: je Lieferant Länderrisiko (unsere Daten, mit „Datenlücke“ wo nötig) und die eigenen Nachweise Verhaltenskodex, Selbstauskunft, Risikoanalyse, EUDR-Nachweis (vorhanden / läuft ab / abgelaufen / fehlt); wichtigste Prüfung zuerst. Export als PDF und CSV.
 - Neue Nachweisarten (mit „gültig bis“ = nächste Überprüfung) nutzen Erinnerung, Scorecard und Briefing der Nachweise.
