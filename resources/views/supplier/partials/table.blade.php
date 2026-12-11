@@ -7,7 +7,7 @@
     <tbody>
     @foreach ($rows as $r)
         <tr>
-            <td><strong>@if (! empty($manage))<a href="{{ route('supplier.show', $r['id']) }}" style="color:inherit">{{ $r['name'] }}</a>@else{{ $r['name'] }}@endif</strong>@if ($r['goods'])<br><span class="note">{{ $r['goods'] }}</span>@endif</td>
+            <td><strong>@if (! empty($manage))<a href="{{ route('supplier.show', $r['id']) }}" style="color:inherit">{{ $r['name'] }}</a>@else{{ $r['name'] }}@endif</strong>@if ($r['what'] ?? $r['goods'])<br><span class="note">{{ $r['what'] ?? $r['goods'] }}</span>@endif</td>
             <td>{{ $r['country_name'] }}@if ($r['place'])<br><span class="note">{{ $r['place'] }}</span>@endif</td>
             <td>@include('partials.level-chip', ['level' => $r['level']])</td>
             <td>{{ Labels::URGENCY[$r['urgency']] }}@foreach ($r['adjustments'] ?? [] as $adj)<br><span class="note">{{ $adj }}</span>@endforeach</td>

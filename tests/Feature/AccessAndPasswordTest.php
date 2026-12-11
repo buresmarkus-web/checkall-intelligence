@@ -60,6 +60,23 @@ class AccessAndPasswordTest extends TestCase
         $this->assertSame('not_configured', AccessRequest::first()->mail_status);
     }
 
+    public function test_active_admins_are_notified_even_without_a_configured_mailbox_and_it_can_be_switched_off(): void
+    {
+        Mail::fake();
+        config(['freshradar.access.notify_to' => null]);
+        $admin = \App\Models\User::factory()->create(['role' => 'admin', 'active' => true]);
+        $off = \App\Models\User::factory()->create(['role' => 'admin', 'active' => false]);
+        $this->post('/zugang-anfragen', $this->form())->assertRedirect();
+        $this->assertSame('sent', AccessRequest::first()->mail_status);
+        Mail::assertSent(SimpleMail::class, fn ($m) => $m->hasTo($admin->email) && ! $m->hasTo($off->email) && $m->hasReplyTo('eva@example.org'));
+
+        Mail::fake();
+        AccessRequest::query()->delete();
+        config(['freshradar.access.notify_admins' => false]);
+        $this->post('/zugang-anfragen', $this->form())->assertRedirect();
+        $this->assertSame('not_configured', AccessRequest::first()->mail_status);
+    }
+
     public function test_mail_failure_does_not_lose_the_request(): void
     {
         config(['freshradar.access.notify_to' => 'postfach@example.test']);

@@ -26,7 +26,7 @@ table.t { width: 100%; border-collapse: collapse; margin-top: 4px; }
 <p class="meta">Stand der Daten {{ $asof ? $asof->timezone('Europe/Vienna')->format('d.m.Y H:i') : 'nicht abgerufen' }} · Methodik {{ $version }}</p>
 <table class="t"><thead><tr><th>Lieferant</th><th>Land</th><th>Lage</th><th>Handlung</th><th>Warum und Lücken</th></tr></thead><tbody>
 @forelse ($rows as $r)
-    <tr><td><b>{{ $r['name'] }}</b>@if ($r['goods'])<br><span style="color:#6E6E73">{{ $r['goods'] }}</span>@endif</td><td>{{ $r['country_name'] }}@if ($r['place'])<br><span style="color:#6E6E73">{{ $r['place'] }}</span>@endif</td>
+    <tr><td><b>{{ $r['name'] }}</b>@if ($r['what'] ?? $r['goods'])<br><span style="color:#6E6E73">{{ $r['what'] ?? $r['goods'] }}</span>@endif</td><td>{{ $r['country_name'] }}@if ($r['place'])<br><span style="color:#6E6E73">{{ $r['place'] }}</span>@endif</td>
         <td style="font-weight:bold;color:{{ Labels::LEVEL_COLOR[$r['level']] }}">{{ Labels::LEVEL[$r['level']] }}</td>
         <td>{{ Labels::URGENCY[$r['urgency']] }}@foreach ($r['adjustments'] ?? [] as $adj)<br><span style="color:#6E6E73">{{ $adj }}</span>@endforeach</td>
         <td>{{ $r['level'] === 'unclear' ? 'Datenlücke: zu wenig Daten – keine Entwarnung.' : (implode(' · ', $r['reasons']) ?: 'Keine Auffälligkeit.') }}@if ($r['gaps'])<br><span style="color:#6E6E73">Ohne Daten: {{ implode('; ', array_map(fn ($g) => explode(' – ', $g)[0], $r['gaps'])) }}</span>@endif</td></tr>

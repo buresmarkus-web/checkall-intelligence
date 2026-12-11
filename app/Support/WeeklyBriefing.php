@@ -154,7 +154,7 @@ class WeeklyBriefing
     {
         $rows = [];
         foreach (app(\App\Modules\SupplierRadar\Services\SupplierAssessment::class)->forUser($u->id) as $r) {
-            $rows[] = ['name' => $r['name'].' ('.$r['country_name'].')', 'level' => $r['level'], 'urgency' => $r['urgency'], 'text' => $r['reasons'][0] ?? ($r['gaps'] ? 'Datenlücke: '.explode(' – ', $r['gaps'][0])[0] : ''), 'mine' => true];
+            $rows[] = ['name' => $r['name'].' ('.$r['country_name'].($r['what'] ? ', '.$r['what'] : '').')', 'level' => $r['level'], 'urgency' => $r['urgency'], 'text' => $r['reasons'][0] ?? ($r['gaps'] ? 'Datenlücke: '.explode(' – ', $r['gaps'][0])[0] : ''), 'mine' => true];
         }
         $asof = app(\App\Modules\SupplierRadar\Services\SupplierBoard::class)->fetchedAt();
 

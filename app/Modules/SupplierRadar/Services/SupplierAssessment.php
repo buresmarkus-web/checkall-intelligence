@@ -90,7 +90,7 @@ class SupplierAssessment
         $out = [];
         foreach (Supplier::where('user_id', $userId)->orderBy('name')->get() as $s) {
             $res = $this->engine()->assess($this->country($s->country)['input'], $s->importance, $s->replacement, $s->share_pct, $s->stock_days);
-            $out[] = $res + ['id' => $s->id, 'name' => $s->name, 'country' => $s->country, 'country_name' => config("supplier.countries.{$s->country}", $s->country), 'place' => $s->place, 'goods' => $s->goods, 'importance_key' => $s->importance, 'replacement' => $s->replacement, 'share_pct' => $s->share_pct, 'stock_days' => $s->stock_days];
+            $out[] = $res + ['id' => $s->id, 'name' => $s->name, 'country' => $s->country, 'country_name' => config("supplier.countries.{$s->country}", $s->country), 'place' => $s->place, 'goods' => $s->goods, 'category' => $s->category, 'what' => SupplierCategories::what($s->category, $s->goods), 'importance_key' => $s->importance, 'replacement' => $s->replacement, 'share_pct' => $s->share_pct, 'stock_days' => $s->stock_days];
         }
 
         return $out;

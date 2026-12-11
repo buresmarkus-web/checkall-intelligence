@@ -20,7 +20,7 @@
     <div class="panel">
     @forelse ($result['affected'] as $s)
         <div style="padding:10px 0;{{ ! $loop->first ? 'border-top:1px solid var(--line2)' : '' }}">
-            <strong>{{ $s['name'] }}</strong> <span class="note">· Wichtigkeit {{ $imp[$s['importance_key']] ?? '' }} · Ersatz {{ $s['replacement'] ? 'vorhanden' : 'nicht hinterlegt' }}@if ($s['goods']) · {{ $s['goods'] }}@endif</span>
+            <strong>{{ $s['name'] }}</strong> <span class="note">· Wichtigkeit {{ $imp[$s['importance_key']] ?? '' }} · Ersatz {{ $s['replacement'] ? 'vorhanden' : 'nicht hinterlegt' }}@if ($s['what'] ?? $s['goods']) · {{ $s['what'] ?? $s['goods'] }}@endif</span>
         </div>
     @empty
         <p style="margin:0">Keiner Ihrer Lieferanten sitzt in diesem Land. <a href="{{ route('supplier.list') }}" style="color:var(--accent)">Lieferanten verwalten ›</a></p>

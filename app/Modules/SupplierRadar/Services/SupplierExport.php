@@ -33,9 +33,9 @@ class SupplierExport
         $out = "\xEF\xBB\xBF".$this->row(['✓ CHECKALL Intelligence'])
             .$this->row(['Lage Lieferanten (Beta) · Stand der Daten '.($asof ? $asof->timezone('Europe/Vienna')->format('d.m.Y H:i') : 'nicht abgerufen').' · Methodik '.config('supplierradar_methodik.version')])
             .$this->row([DecisionExport::HONESTY]).$this->row(['Methodik: '.implode(' ', $this->methodLines())]).$this->row([self::SOURCES]).$this->row([])
-            .$this->row(['Lieferant', 'Land', 'Ort', 'Ware', 'Wichtigkeit', 'Ersatz vorhanden', 'Einkaufsanteil %', 'Lagerreichweite Tage', 'Lage', 'Handlung', 'Warum', 'Lücken']);
+            .$this->row(['Lieferant', 'Land', 'Ort', 'Warengruppe', 'Produkt', 'Wichtigkeit', 'Ersatz vorhanden', 'Einkaufsanteil %', 'Lagerreichweite Tage', 'Lage', 'Handlung', 'Warum', 'Lücken']);
         foreach ($rows as $r) {
-            $out .= $this->row([$r['name'], $r['country_name'], $r['place'], $r['goods'], Labels::IMPACT[$r['importance_key']] ?? '', $r['replacement'] ? 'ja' : 'nein', $r['share_pct'], $r['stock_days'], Labels::LEVEL[$r['level']], Labels::URGENCY[$r['urgency']].($r['adjustments'] ? ' ('.implode('; ', $r['adjustments']).')' : ''), implode(' | ', $r['reasons']), implode(' | ', $r['gaps'])]);
+            $out .= $this->row([$r['name'], $r['country_name'], $r['place'], \App\Modules\SupplierRadar\Services\SupplierCategories::label($r['category']), $r['goods'], Labels::IMPACT[$r['importance_key']] ?? '', $r['replacement'] ? 'ja' : 'nein', $r['share_pct'], $r['stock_days'], Labels::LEVEL[$r['level']], Labels::URGENCY[$r['urgency']].($r['adjustments'] ? ' ('.implode('; ', $r['adjustments']).')' : ''), implode(' | ', $r['reasons']), implode(' | ', $r['gaps'])]);
         }
 
         return $out;

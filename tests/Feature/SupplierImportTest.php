@@ -80,7 +80,7 @@ class SupplierImportTest extends TestCase
         $this->assertCount(6, $r['rows']);
         $first = $r['rows'][0];
         unset($first['line']);
-        $this->assertSame(['name' => 'Müller & Söhne GmbH', 'country' => 'AT', 'place' => 'Graz', 'goods' => 'Stahlteile', 'importance' => 'high', 'replacement' => true, 'share_pct' => null, 'stock_days' => null, 'note' => null], $first);
+        $this->assertSame(['name' => 'Müller & Söhne GmbH', 'country' => 'AT', 'place' => 'Graz', 'goods' => 'Stahlteile', 'category' => null, 'importance' => 'high', 'replacement' => true, 'share_pct' => null, 'stock_days' => null, 'note' => null], $first);
         $this->assertSame('mid', $r['rows'][1]['importance']);   // leer = mittel
         $this->assertFalse($r['rows'][1]['replacement']);         // leer = nein
         $this->assertSame('BD', $r['rows'][2]['country']);
@@ -147,7 +147,7 @@ class SupplierImportTest extends TestCase
         $this->assertSame('Land', $by[3]['column']);
         $this->assertStringContainsString('Meinten Sie „Österreich“', $by[4]['message']);
         $this->assertSame('Atlantis', $by[5]['value']);
-        $this->assertStringContainsString('Blatt „Länder“', $by[5]['message']);
+        $this->assertStringContainsString('Blatt „Listen“', $by[5]['message']);
         $this->assertStringContainsString('hoch, mittel, niedrig', $by[6]['message']);
         $this->assertStringContainsString('ja oder nein', $by[7]['message']);
         $this->assertStringContainsString('81', $by[8]['message']);
@@ -232,6 +232,18 @@ class SupplierImportTest extends TestCase
         $this->assertNull($r['fatal']);
         $this->assertSame([], $r['rows']);
         $this->assertGreaterThanOrEqual(3, $r['skipped_examples']);
+        // Dropdowns: Datenüberprüfung im Blatt „Lieferanten“, gültiges XML, Listen verweisen auf das Blatt „Listen“
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($f));
+        $xml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        $doc = simplexml_load_string($xml);
+        $this->assertNotFalse($doc, 'Blatt-XML muss gültig bleiben');
+        $dv = $doc->dataValidations->dataValidation;
+        $this->assertCount(6, $dv);
+        $this->assertStringContainsString('Listen!$A$2:$A$', (string) $dv[0]->formula1);
+        $this->assertSame('"hoch,mittel,niedrig"', (string) $dv[2]->formula1);
+        $this->assertSame('decimal', (string) $dv[4]['type']);
         $this->actingAs($u)->get('/app/lieferanten/meine/vorlage.csv')->assertOk()->assertSee('"Name";"Land"', false);
     }
 

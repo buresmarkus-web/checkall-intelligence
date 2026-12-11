@@ -6,7 +6,7 @@
 @endphp
 <p class="note" style="margin:0 0 6px"><a href="{{ route('supplier.list') }}" style="color:var(--accent)">‹ Meine Lieferanten</a></p>
 <h1 class="page">{{ $supplier->name }}</h1>
-<p class="sub">{{ $row['country_name'] ?? '' }}@if ($supplier->place) · {{ $supplier->place }}@endif @if ($supplier->goods) · {{ $supplier->goods }}@endif</p>
+<p class="sub">{{ $row['country_name'] ?? '' }}@if ($supplier->place) · {{ $supplier->place }}@endif @if ($row && $row['what']) · {{ $row['what'] }}@endif</p>
 @if (session('ok'))<div class="panel" style="color:#1C6B30">{{ session('ok') }}</div>@endif
 
 <h2 class="sec">Auf einen Blick</h2>
@@ -28,6 +28,18 @@
 </div>
 
 @include('supplier.partials.news', ['news' => $news, 'countryName' => $row['country_name'] ?? $supplier->country])
+
+<h2 class="sec">Stammdaten ändern</h2>
+<form method="post" action="{{ route('supplier.update', $supplier) }}" class="panel formgrid">
+    @csrf
+    <label>Name<input name="name" required maxlength="80" value="{{ $supplier->name }}"></label>
+    <label>Land<select name="country" required>@foreach ($countries as $iso => $n)<option value="{{ $iso }}" @selected($supplier->country === $iso)>{{ $n }}</option>@endforeach</select></label>
+    <label>Ort oder Region<input name="place" maxlength="80" value="{{ $supplier->place }}"></label>
+    <label>Warengruppe<select name="category"><option value="">– keine Angabe –</option>@foreach ($categories as $k => $l)<option value="{{ $k }}" @selected($supplier->category === $k)>{{ $l }}</option>@endforeach</select></label>
+    <label>Produkt<input name="goods" maxlength="120" value="{{ $supplier->goods }}"></label>
+    @if ($errors->any())<div class="err" style="grid-column:1/-1">{{ $errors->first() }}</div>@endif
+    <div><button class="btn" type="submit">Änderungen speichern</button></div>
+</form>
 
 <h2 class="sec">Nachweise</h2>
 <div class="panel">

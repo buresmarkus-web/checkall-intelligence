@@ -2,6 +2,14 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Zugangsanfragen: Mail an alle aktiven Administratoren – 2026-12-11
+- Eine neue Zugangsanfrage löst die interne Meldung jetzt zusätzlich an alle aktiven Administratoren aus (bisher nur an das in der Server-Konfiguration eingetragene Postfach; fehlte es, kam keine Mail). Abschaltbar mit `FRESHRADAR_NOTIFY_ADMINS=false`.
+
+## Lieferanten: Warengruppe, Bearbeiten, Excel-Dropdowns – 2026-12-11
+- Neues Feld **Warengruppe** (feste Auswahlliste: Materialgruppen, Obst-/Gemüse-Gruppen, Verpackung, Energie, Textilien, Lebensmittel, Dienstleistung, Sonstiges) neben dem freien Feld **Produkt**; angezeigt in Tabelle, Länder-Seite, Szenario, Scorecard, Alarm-Auswahl, Wochenbriefing, PDF und CSV.
+- Name, Land, Ort, Warengruppe und Produkt sind nachträglich **bearbeitbar** (Lieferanten-Seite → „Stammdaten ändern“); bisher ging das nicht.
+- Excel-Vorlage mit **Dropdowns** (Land, Warengruppe, Wichtigkeit, Ersatz) und Zahlenprüfung (Anteil 0–100, Tage) direkt in der Datei; Blatt „Listen“ ersetzt „Länder“. Der Import prüft weiterhin jede Zeile.
+
 ## Hilfe ergänzt – 2026-12-11
 - Neuer Abschnitt „Lieferanten und Strecken: Eingabe und Zusatzangaben“: Excel-Import, Einkaufsanteil, Lagerreichweite, Nachweise und Sorgfaltspflichten (Schwellen aus der Methodik-Konfiguration, keine festen Zahlen im Text).
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LevelAlert;
 use App\Modules\SupplierRadar\Models\Supplier;
 use App\Modules\SupplierRadar\Models\SupplierDocument;
+use App\Modules\SupplierRadar\Services\SupplierCategories;
 use App\Modules\SupplierRadar\Services\SupplierDocs;
 use App\Modules\SupplierRadar\Services\SupplierAssessment;
 use App\Modules\SupplierRadar\Services\SupplierBoard;
@@ -28,7 +29,7 @@ class SupplierController extends Controller
 
         return view('supplier.list', [
             'docs' => app(SupplierDocs::class)->summaries($request->user()->id, array_column($rows, 'id')),
-            'rows' => $rows, 'series' => $trend->series(array_column($rows, 'id')), 'countries' => config('supplier.countries'), 'radarKey' => 'supplier',
+            'rows' => $rows, 'series' => $trend->series(array_column($rows, 'id')), 'countries' => config('supplier.countries'), 'categories' => SupplierCategories::all(), 'radarKey' => 'supplier',
             'alerts' => LevelAlert::where('user_id', $request->user()->id)->where('radar', 'supplier')->pluck('min_level', 'subject')->all(),
         ]);
     }
@@ -96,7 +97,7 @@ class SupplierController extends Controller
 
                     continue;
                 }
-                Supplier::create(['user_id' => $uid, 'name' => $r['name'], 'country' => $r['country'], 'place' => $r['place'], 'goods' => $r['goods'], 'importance' => $r['importance'], 'replacement' => $r['replacement'], 'share_pct' => $r['share_pct'] ?? null, 'stock_days' => $r['stock_days'] ?? null, 'note' => $r['note']]);
+                Supplier::create(['user_id' => $uid, 'name' => $r['name'], 'country' => $r['country'], 'place' => $r['place'], 'goods' => $r['goods'], 'category' => $r['category'] ?? null, 'importance' => $r['importance'], 'replacement' => $r['replacement'], 'share_pct' => $r['share_pct'] ?? null, 'stock_days' => $r['stock_days'] ?? null, 'note' => $r['note']]);
                 $have->put($k, 0);
                 $room--;
                 $made++;
@@ -117,9 +118,9 @@ class SupplierController extends Controller
     {
         $d = $request->validate([
             'name' => ['required', 'string', 'max:80'], 'country' => ['required', Rule::in(array_keys(config('supplier.countries')))],
-            'place' => ['nullable', 'string', 'max:80'], 'goods' => ['nullable', 'string', 'max:120'], 'importance' => ['required', 'in:high,mid,low'], 'replacement' => ['nullable', 'boolean'],
+            'place' => ['nullable', 'string', 'max:80'], 'goods' => ['nullable', 'string', 'max:120'], 'category' => ['nullable', Rule::in(array_keys(SupplierCategories::all()))], 'importance' => ['required', 'in:high,mid,low'], 'replacement' => ['nullable', 'boolean'],
             'share_pct' => ['nullable', 'integer', 'between:0,100'], 'stock_days' => ['nullable', 'integer', 'between:0,3650'],
-        ], ['share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).', 'name.required' => 'Bitte einen Namen für den Lieferanten eingeben.', 'country.*' => 'Bitte ein Land wählen.']);
+        ], ['share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).', 'name.required' => 'Bitte einen Namen für den Lieferanten eingeben.', 'country.*' => 'Bitte ein Land wählen.', 'category.*' => 'Bitte eine Warengruppe aus der Liste wählen.']);
         Supplier::create($d + ['user_id' => $request->user()->id, 'replacement' => $request->boolean('replacement')]);   // leere Felder werden zu null (Middleware ConvertEmptyStringsToNull)
 
         return redirect()->route('supplier.list')->with('ok', 'Lieferant gespeichert.');
@@ -128,8 +129,8 @@ class SupplierController extends Controller
     public function update(Request $request, Supplier $supplier)
     {
         abort_unless($supplier->user_id === $request->user()->id, 403);
-        $d = $request->validate(['importance' => ['sometimes', 'in:high,mid,low'], 'replacement' => ['sometimes', 'in:0,1'], 'note' => ['sometimes', 'nullable', 'string', 'max:500'],
-            'share_pct' => ['sometimes', 'nullable', 'integer', 'between:0,100'], 'stock_days' => ['sometimes', 'nullable', 'integer', 'between:0,3650']], ['share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).']);
+        $d = $request->validate(['name' => ['sometimes', 'required', 'string', 'max:80'], 'country' => ['sometimes', Rule::in(array_keys(config('supplier.countries')))], 'place' => ['sometimes', 'nullable', 'string', 'max:80'], 'goods' => ['sometimes', 'nullable', 'string', 'max:120'], 'category' => ['sometimes', 'nullable', Rule::in(array_keys(SupplierCategories::all()))], 'importance' => ['sometimes', 'in:high,mid,low'], 'replacement' => ['sometimes', 'in:0,1'], 'note' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'share_pct' => ['sometimes', 'nullable', 'integer', 'between:0,100'], 'stock_days' => ['sometimes', 'nullable', 'integer', 'between:0,3650']], ['share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).', 'name.required' => 'Bitte einen Namen eingeben.', 'country.*' => 'Bitte ein Land wählen.', 'category.*' => 'Bitte eine Warengruppe aus der Liste wählen.']);
         $supplier->update($d);
 
         return back();
@@ -153,7 +154,7 @@ class SupplierController extends Controller
             ->map(fn ($d) => ['model' => $d, 'status' => SupplierDocs::status($d->valid_until, $today)]);
 
         return view('supplier.show', ['supplier' => $supplier, 'row' => $row, 'series' => $trend->series([$supplier->id]), 'docs' => $docs, 'summary' => SupplierDocs::summary($docs->pluck('status')->all()),
-            'types' => config('supplier.documents.types'), 'news' => \App\Modules\SupplierRadar\Services\SupplierNews::forCountries([$supplier->country])[$supplier->country], 'radarKey' => 'supplier']);
+            'types' => config('supplier.documents.types'), 'categories' => SupplierCategories::all(), 'countries' => config('supplier.countries'), 'news' => \App\Modules\SupplierRadar\Services\SupplierNews::forCountries([$supplier->country])[$supplier->country], 'radarKey' => 'supplier']);
     }
 
     public function docStore(Request $request, Supplier $supplier)
@@ -204,7 +205,7 @@ class SupplierController extends Controller
         $list = $mine->keys()->all();
 
         return view('supplier.countries', [
-            'rows' => collect($list)->map(fn ($c) => $a->country($c) + ['suppliers' => $mine[$c]->pluck('name')->all()])->sortBy(fn ($r) => ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4][$r['level']])->values()->all(),
+            'rows' => collect($list)->map(fn ($c) => $a->country($c) + ['suppliers' => $mine[$c]->map(fn ($x) => $x['name'].($x['what'] ? ' ('.$x['what'].')' : ''))->all()])->sortBy(fn ($r) => ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4][$r['level']])->values()->all(),
             'world' => array_values(array_filter($a->world(), fn ($r) => in_array($r['level'], ['critical', 'elevated', 'watch'], true))), 'worldUnclear' => count(array_filter($a->world(), fn ($r) => $r['level'] === 'unclear')),
             'news' => \App\Modules\SupplierRadar\Services\SupplierNews::forCountries($list), 'detail' => $pick ? $a->country($pick) : null, 'lpi' => $pick ? app(SupplierBoard::class)->lpi($pick) : null, 'pick' => $pick, 'countries' => config('supplier.countries'), 'radarKey' => 'supplier',
         ]);

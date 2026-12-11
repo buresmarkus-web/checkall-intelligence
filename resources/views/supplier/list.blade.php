@@ -33,7 +33,8 @@
     <label>Name<input name="name" required maxlength="80" value="{{ old('name') }}" placeholder="z. B. Metallwerk Beispiel GmbH"></label>
     <label>Land<select name="country" required><option value="">– bitte wählen –</option>@foreach ($countries as $iso => $name)<option value="{{ $iso }}" @selected(old('country') === $iso)>{{ $name }}</option>@endforeach</select></label>
     <label>Ort oder Region (optional)<input name="place" maxlength="80" value="{{ old('place') }}" placeholder="z. B. Mailand"></label>
-    <label>Was wird geliefert? (optional)<input name="goods" maxlength="120" value="{{ old('goods') }}" placeholder="z. B. Stahlteile"></label>
+    <label>Warengruppe (optional)<select name="category"><option value="">– bitte wählen –</option>@foreach ($categories as $k => $l)<option value="{{ $k }}" @selected(old('category') === $k)>{{ $l }}</option>@endforeach</select></label>
+    <label>Produkt (optional)<input name="goods" maxlength="120" value="{{ old('goods') }}" placeholder="z. B. Stahlteile"></label>
     <label>Wichtigkeit für Ihr Unternehmen<select name="importance"><option value="high">Hoch</option><option value="mid" selected>Mittel</option><option value="low">Niedrig</option></select></label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:24px"><input type="checkbox" name="replacement" value="1" style="width:auto"> Ersatzlieferant vorhanden</label>
     <label>Einkaufsanteil in % (optional)<input type="number" name="share_pct" min="0" max="100" step="1" value="{{ old('share_pct') }}" placeholder="z. B. 25"></label>

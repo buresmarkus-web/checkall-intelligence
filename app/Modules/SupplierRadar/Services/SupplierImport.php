@@ -17,6 +17,7 @@ class SupplierImport
         'name' => ['name', 'lieferant', 'lieferantenname', 'firma', 'firmenname', 'unternehmen', 'supplier', 'suppliername', 'company', 'vendor'],
         'country' => ['land', 'country', 'staat', 'laendercode', 'landcode', 'iso'],
         'place' => ['ort', 'region', 'stadt', 'standort', 'place', 'city', 'location', 'ortregion'],
+        'category' => ['warengruppe', 'kategorie', 'gruppe', 'category', 'materialgruppe', 'warenkategorie'],
         'goods' => ['ware', 'waren', 'produkt', 'produkte', 'lieferung', 'wasistgeliefert', 'waswirdgeliefert', 'goods', 'product', 'material'],
         'importance' => ['wichtigkeit', 'bedeutung', 'prioritaet', 'wichtig', 'importance', 'priority', 'kritikalitaet'],
         'replacement' => ['ersatz', 'ersatzlieferant', 'ersatzvorhanden', 'alternative', 'backup', 'replacement', 'alternativlieferant'],
@@ -25,7 +26,7 @@ class SupplierImport
         'note' => ['notiz', 'bemerkung', 'anmerkung', 'kommentar', 'note', 'notes', 'comment'],
     ];
 
-    private const LABEL = ['name' => 'Name', 'country' => 'Land', 'place' => 'Ort', 'goods' => 'Ware', 'importance' => 'Wichtigkeit', 'replacement' => 'Ersatz', 'share' => 'Einkaufsanteil', 'stock' => 'Lagerreichweite', 'note' => 'Notiz'];
+    private const LABEL = ['name' => 'Name', 'country' => 'Land', 'place' => 'Ort', 'goods' => 'Produkt', 'category' => 'Warengruppe', 'importance' => 'Wichtigkeit', 'replacement' => 'Ersatz', 'share' => 'Einkaufsanteil', 'stock' => 'Lagerreichweite', 'note' => 'Notiz'];
 
     private const MAX = ['name' => 80, 'place' => 80, 'goods' => 120, 'note' => 500];
 
@@ -172,13 +173,21 @@ class SupplierImport
             $country = $this->country($c);
             if ($country === null) {
                 $hint = $this->suggest($c);
-                $err('country', $c, '„'.$c.'“ kennen wir nicht.'.($hint ? ' Meinten Sie „'.$hint.'“?' : '').' Erlaubt sind Ländernamen (deutsch oder englisch) oder das Kürzel (AT, DE …). Alle Länder stehen im Blatt „Länder“ der Vorlage; fehlt Ihr Land dort, ist es noch nicht auswählbar.');
+                $err('country', $c, '„'.$c.'“ kennen wir nicht.'.($hint ? ' Meinten Sie „'.$hint.'“?' : '').' Erlaubt sind Ländernamen (deutsch oder englisch) oder das Kürzel (AT, DE …). Alle Länder stehen im Blatt „Listen“ der Vorlage (im Excel als Dropdown wählbar); fehlt Ihr Land dort, ist es noch nicht auswählbar.');
             }
         }
         foreach (['name', 'place', 'goods', 'note'] as $f) {
             $len = mb_strlen($val($f));
             if ($len > self::MAX[$f]) {
                 $err($f, mb_substr($val($f), 0, 30).'…', 'ist zu lang ('.$len.' Zeichen, erlaubt sind '.self::MAX[$f].'). Bitte kürzen.');
+            }
+        }
+        $category = null;
+        if ($val('category') !== '') {
+            $category = SupplierCategories::find($val('category'));
+            if ($category === null) {
+                $hint = SupplierCategories::suggest($val('category'));
+                $err('category', $val('category'), '„'.$val('category').'“ ist keine Warengruppe aus unserer Liste.'.($hint ? ' Meinten Sie „'.$hint.'“?' : '').' Alle Warengruppen stehen im Blatt „Listen“ der Vorlage (im Excel als Dropdown wählbar) – oder lassen Sie die Zelle leer.');
             }
         }
         $imp = 'mid';
@@ -221,7 +230,7 @@ class SupplierImport
             }
         }
 
-        return $bad ? null : ['name' => $name, 'country' => $country, 'place' => $val('place') ?: null, 'goods' => $val('goods') ?: null, 'importance' => $imp, 'replacement' => $rep, 'share_pct' => $share, 'stock_days' => $stock, 'note' => $val('note') ?: null];
+        return $bad ? null : ['name' => $name, 'country' => $country, 'place' => $val('place') ?: null, 'goods' => $val('goods') ?: null, 'category' => $category, 'importance' => $imp, 'replacement' => $rep, 'share_pct' => $share, 'stock_days' => $stock, 'note' => $val('note') ?: null];
     }
 
 

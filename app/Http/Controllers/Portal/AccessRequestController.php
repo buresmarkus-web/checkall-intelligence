@@ -51,13 +51,19 @@ class AccessRequestController extends Controller
     private function notify(AccessRequest $r): void
     {
         $to = config('freshradar.access.notify_to');
+        // Empfänger der internen Meldung: das Anfrage-Postfach (falls in der .env gesetzt) UND alle aktiven Administratoren – so geht keine Anfrage unbemerkt ein.
+        // Abschaltbar mit FRESHRADAR_NOTIFY_ADMINS=false (z. B. wenn Sie später nur das Postfach wollen).
+        $internal = array_values(array_unique(array_filter(array_map('mb_strtolower', array_merge(
+            $to ? [$to] : [],
+            config('freshradar.access.notify_admins') ? \App\Models\User::where('role', 'admin')->where('active', true)->pluck('email')->all() : [],
+        )))));
         try {
-            if (! $to || config('mail.default') === 'log') {
+            if ($internal === [] || config('mail.default') === 'log') {
                 $r->update(['mail_status' => 'not_configured']);   // Anfrage bleibt im Admin sichtbar; ohne echten Versand keine „Bestätigung“ vortäuschen
 
                 return;
             } else {
-                Mail::to($to)->send(new SimpleMail('Neue Zugangsanfrage – CHECKALL Intelligence', 'Neue Zugangsanfrage', [
+                Mail::to($internal)->send(new SimpleMail('Neue Zugangsanfrage – CHECKALL Intelligence', 'Neue Zugangsanfrage', [
                     "Name: {$r->name}", 'Unternehmen: '.($r->company ?: '–'), "E-Mail: {$r->email}", 'Interesse: '.($r->interest ?: '–'),
                     'Freischalten oder ablehnen im Admin unter „Zugangsanfragen“.',
                 ], replyAddress: $r->email));

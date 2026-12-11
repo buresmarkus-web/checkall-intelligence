@@ -22,7 +22,7 @@ table.t { width: 100%; border-collapse: collapse; margin-top: 4px; }
     <td style="text-align:right;color:#6E6E73;font-size:8px">checkall.at</td>
 </tr></table>
 <h1>{{ $supplier->name }}</h1>
-<p class="meta">{{ $row['country_name'] ?? '' }}@if ($supplier->place) · {{ $supplier->place }}@endif @if ($supplier->goods) · {{ $supplier->goods }}@endif · Stand der Lagedaten {{ $asof ? $asof->timezone('Europe/Vienna')->format('d.m.Y H:i') : 'nicht abgerufen' }} · Methodik {{ $version }}</p>
+<p class="meta">{{ $row['country_name'] ?? '' }}@if ($supplier->place) · {{ $supplier->place }}@endif @if ($row && $row['what']) · {{ $row['what'] }}@endif · Stand der Lagedaten {{ $asof ? $asof->timezone('Europe/Vienna')->format('d.m.Y H:i') : 'nicht abgerufen' }} · Methodik {{ $version }}</p>
 <h2>Lage am Standort (öffentliche Daten)</h2>
 @if ($row)
 <p><b style="color:{{ Labels::LEVEL_COLOR[$row['level']] }}">{{ Labels::LEVEL[$row['level']] }}</b> · Handlung: {{ Labels::URGENCY[$row['urgency']] }}<br>@foreach ($row['adjustments'] ?? [] as $adj)<span style="color:#6E6E73">{{ $adj }}</span><br>@endforeach

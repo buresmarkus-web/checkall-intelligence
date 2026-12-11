@@ -35,6 +35,12 @@ return [
         'themes' => ['STRIKE', 'DISASTER_FIRE', 'MARITIME_INCIDENT', 'MANMADE_DISASTER', 'NATURAL_DISASTER_FLOOD', 'ECON_BANKRUPTCY'],
     ],
 
+    // Zusätzliche Warengruppen zu den Materialgruppen (config/materials.php) und den Obst-/Gemüse-Gruppen (freshradar_ki.groups).
+    'extra_categories' => [
+        'verpackung' => 'Verpackung', 'energie' => 'Energie und Brennstoffe', 'textil' => 'Textilien und Bekleidung', 'lebensmittel' => 'Lebensmittel (ohne Obst/Gemüse)',
+        'dienstleistung' => 'Dienstleistung und Logistik', 'sonstiges' => 'Sonstiges',
+    ],
+
     'countries' => [
         'AT' => 'Österreich', 'DE' => 'Deutschland', 'CH' => 'Schweiz', 'LI' => 'Liechtenstein', 'IT' => 'Italien', 'FR' => 'Frankreich', 'ES' => 'Spanien', 'PT' => 'Portugal',
         'NL' => 'Niederlande', 'BE' => 'Belgien', 'LU' => 'Luxemburg', 'GB' => 'Vereinigtes Königreich', 'IE' => 'Irland', 'DK' => 'Dänemark', 'SE' => 'Schweden',

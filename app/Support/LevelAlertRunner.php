@@ -93,7 +93,7 @@ class LevelAlertRunner
     /** @return array<string,array<string,string>> Radar => [Schlüssel => Name] aller Einträge, für die ein Alarm möglich ist */
     public static function subjects(?int $userId = null): array
     {
-        $suppliers = $userId ? \App\Modules\SupplierRadar\Models\Supplier::where('user_id', $userId)->orderBy('name')->get()->mapWithKeys(fn ($s) => [(string) $s->id => $s->name.' ('.config("supplier.countries.{$s->country}", $s->country).')'])->all() : [];
+        $suppliers = $userId ? \App\Modules\SupplierRadar\Models\Supplier::where('user_id', $userId)->orderBy('name')->get()->mapWithKeys(fn ($s) => [(string) $s->id => $s->name.' ('.config("supplier.countries.{$s->country}", $s->country).($s->goods || $s->category ? ', '.\App\Modules\SupplierRadar\Services\SupplierCategories::what($s->category, $s->goods) : '').')'])->all() : [];
         $routes = $userId ? \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $userId)->orderBy('id')->get()->mapWithKeys(fn ($r) => ['route:'.$r->id => 'Strecke: '.$r->name])->all() : [];
 
         return [

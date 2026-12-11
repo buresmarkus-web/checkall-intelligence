@@ -16,6 +16,7 @@ return [
     // Zugangsanfragen: Empfängerpostfach nur in der .env des Servers (nicht im Code, nicht auf der Seite sichtbar).
     'access' => [
         'notify_to' => env('FRESHRADAR_REQUEST_MAIL'),      // Postfach, das neue Anfragen erhält (intern)
+        'notify_admins' => (bool) env('FRESHRADAR_NOTIFY_ADMINS', true),   // zusätzlich alle aktiven Administratoren benachrichtigen
         // Kontaktadresse für Rückfragen der Kunden (steht auch im Impressum). Absender aller Mails ist die „noreply“-Adresse (MAIL_FROM_ADDRESS);
         // Antworten auf Mails der Plattform gehen an diese Adresse. Ohne Angabe gilt das Anfrage-Postfach.
         'contact' => env('FRESHRADAR_CONTACT_MAIL'),
