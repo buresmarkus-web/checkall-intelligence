@@ -114,7 +114,10 @@ class AiRunner
         ]);
         $run = $run->refresh();
 
-        return ['status' => $run->status, 'message' => (string) $run->message, 'run' => $run];
+        // „Noch keine Berechnung“: nichts angefragt, nichts bezahlt – kein Fehlschlag des Laufs (z. B. Lieferanten-Radar ohne Lieferanten).
+        $noData = $run->status === 'error' && str_starts_with((string) $run->message, 'Noch keine Berechnung');
+
+        return ['status' => $noData ? 'skipped' : $run->status, 'message' => (string) $run->message, 'run' => $run, 'nodata' => $noData];
     }
 
     /** Heute (Wiener Zeit) verbrauchte Euro. */

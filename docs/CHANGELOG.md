@@ -2,6 +2,9 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## KI-Lauf: Radar ohne Daten ist kein Fehler – 2026-12-11
+- Ein Radar ohne Messwerte oder ohne eingetragene Lieferanten (Lieferanten-Radar) gilt im KI-Lauf als „übersprungen“ statt „Fehler“. Der tägliche Lauf endet dadurch nicht mehr rot und löst keine Fehlermail aus. Echte Fehler (Zugang, Budget, Antwort der KI) melden weiterhin Fehler.
+
 ## Wetterwarnungen Deutschland (DWD) für Logistik und Obst & Gemüse – 2026-12-11
 - **Neue Quelle ohne Anmeldung: Deutscher Wetterdienst** (amtliche Warnungen je Bundesland, alle 30 Minuten; Quellenangabe „Deutscher Wetterdienst“; Bedingungen vor Livebetrieb bestätigen). Berücksichtigt werden gerade geltende Warnungen und solche, die in den nächsten 24 Stunden beginnen; je Bundesland die höchste Stufe (Wetterwarnung, markante Wetterwarnung, Unwetterwarnung, extreme Unwetterwarnung) mit den Wetterlagen. Ohne frischen, vollständigen Abruf: **Datenlücke** – nie „keine Warnung“.
 - **Logistik, Methodik 1.4.0:** „Wetterwarnungen“ der Straße berücksichtigt zusätzlich die DWD-Unwetterwarnungen auf den deutschen Straßen (ab 1 Bundesland mit Stufe 3+ = 1 Punkt, ab 3 oder einer extremen Warnung = 2 Punkte); es gilt der höhere Wert aus Marktalarm und DWD.

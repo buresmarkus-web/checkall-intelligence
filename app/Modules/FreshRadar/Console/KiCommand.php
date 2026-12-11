@@ -44,7 +44,7 @@ class KiCommand extends Command
                     break 2;
                 }
                 $r = $runner->run($g, $f, (bool) $this->option('force'));
-                $done += in_array($r['status'], ['skipped'], true) ? 0 : 1;   // übersprungene (nicht fällige) Läufe zählen nicht
+                $done += ($r['status'] === 'skipped' && empty($r['nodata'])) ? 0 : 1;   // übersprungene (nicht fällige) Läufe zählen nicht
                 $cost = $r['run'] ? number_format($r['run']->cost_eur, 4, ',', '.').' €' : '–';
                 $this->line("$g/$f: {$r['status']} – {$r['message']} ($cost)");
                 // Liefert die KI nichts Belegtes, steht hier warum (ihre eigene Zusammenfassung/Unsicherheit und die Zahl der Suchtreffer) – zur Kontrolle im Protokoll.

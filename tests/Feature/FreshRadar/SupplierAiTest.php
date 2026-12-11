@@ -75,7 +75,7 @@ class SupplierAiTest extends TestCase
         Credentials::set('anthropic', 'sk-ant-test-geheim-7777');
         $this->mockApi([]);
         $r = app(AiRunner::class)->run('lieferanten', 'achtung', force: true);
-        $this->assertSame('error', $r['status']);
+        $this->assertSame('skipped', $r['status']);
         $this->assertStringContainsString('noch keine Lieferanten', $r['message']);
     }
 

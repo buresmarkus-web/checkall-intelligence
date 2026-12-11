@@ -75,7 +75,7 @@ class LogisticsAiTest extends TestCase
         Credentials::set('anthropic', 'sk-ant-test-geheim-9999');
         $mock = $this->mockApi([]);
         $r = app(AiRunner::class)->run('logistik', 'achtung', force: true);
-        $this->assertSame('error', $r['status']);
+        $this->assertSame('skipped', $r['status']);
         $this->assertStringContainsString('Logistik: keine Messwerte', $r['message']);
         $this->assertSame(0, $mock->count() === 0 ? 0 : 1);
     }

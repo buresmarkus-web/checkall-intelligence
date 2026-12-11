@@ -252,12 +252,12 @@ class AiTest extends TestCase
             $this->message([$this->toolUse('liefere_achtung', ['items' => []])], 'tool_use', 2_000_000, 100_000),   // kostet über 2 €
         ]);
 
-        // Obst & Gemüse hat sein Bereichs-Budget (2 €) verbraucht: nur dieser Bereich pausiert, die anderen Bereiche laufen weiter (hier ohne Daten → Fehlerzeilen).
+        // Obst & Gemüse hat sein Bereichs-Budget (2 €) verbraucht: nur dieser Bereich pausiert, die anderen Bereiche laufen weiter (hier ohne Daten).
         $this->artisan('freshradar:ki', ['--function' => 'achtung'])
             ->expectsOutputToContain('obst_heimisch/achtung: ok')
             ->expectsOutputToContain('Tagesbudget dieses Bereichs erreicht')
             ->expectsOutputToContain('beeren/achtung: budget')
-            ->assertExitCode(1);   // Energie und Rohstoffe haben in diesem Test keine Messwerte → Fehlerzeilen
+            ->assertExitCode(0);   // Radare ohne Messwerte/Lieferanten sind „übersprungen“, kein Fehlschlag
     }
 
     public function test_command_stops_everything_when_the_total_budget_is_reached(): void
