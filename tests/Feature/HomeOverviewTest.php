@@ -55,4 +55,10 @@ class HomeOverviewTest extends TestCase
         $other = User::factory()->create(['role' => 'user', 'radars' => ['supplier', 'energy']]);
         $this->actingAs($other)->get('/app')->assertOk()->assertDontSee('IFS Food bei Metall GmbH');
     }
+
+    public function test_help_explains_import_optional_fields_and_documents(): void
+    {
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['supplier', 'energy']]);
+        $this->actingAs($u)->get('/app/hilfe')->assertOk()->assertSee('Einkaufsanteil')->assertSee('Lagerreichweite')->assertSee('Excel-Vorlage')->assertSee('Sorgfaltspflichten')->assertSee('keine Rechtsberatung');
+    }
 }

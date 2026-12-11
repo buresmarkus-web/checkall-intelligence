@@ -2,6 +2,9 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Hilfe ergänzt – 2026-12-11
+- Neuer Abschnitt „Lieferanten und Strecken: Eingabe und Zusatzangaben“: Excel-Import, Einkaufsanteil, Lagerreichweite, Nachweise und Sorgfaltspflichten (Schwellen aus der Methodik-Konfiguration, keine festen Zahlen im Text).
+
 ## Lieferanten-Methodik 1.3.0: Einkaufsanteil und Lagerreichweite – 2026-12-11
 - Zwei optionale Angaben je Lieferant (Formular, Scorecard, Import-Spalten): **Einkaufsanteil in %** und **Lagerreichweite in Tagen**. Leer = keine Wirkung.
 - Regeln (`config/supplierradar_methodik.php`): Einkaufsanteil ab 30 % hebt die Wichtigkeit eine Stufe; Lagerreichweite ab 30 Tagen wirkt wie „Ersatz vorhanden“ (zusammen höchstens eine Stufe tiefer); unter 7 Tagen steigt die Dringlichkeit eine Stufe (nur Beobachten → Hohe Aufmerksamkeit → Sofort prüfen). Die Lage-Stufe selbst und „Unklar/Datenlücke“ bleiben unberührt.

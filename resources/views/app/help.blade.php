@@ -38,6 +38,17 @@
     <li><strong>Export:</strong> PDF und Excel-Datei für Ihre Unterlagen.</li>
 </ul></div>
 
+<h2 class="sec" id="lieferanten">Lieferanten und Strecken: Eingabe und Zusatzangaben</h2>
+<div class="panel">
+    <ul style="margin:0;padding-left:20px;line-height:1.7">
+        <li><strong>Viele auf einmal:</strong> Unter „Meine Lieferanten“ und „Meine Routen“ laden Sie eine Excel-Vorlage herunter, füllen sie aus und laden sie hoch. Sie sehen zuerst eine Vorschau; gespeichert wird erst nach Ihrer Bestätigung. Bei Fehlern nennen wir Zeile und Spalte – die übrigen Zeilen können Sie trotzdem importieren, und Bereits-Vorhandenes wird übersprungen.</li>
+        <li><strong>Einkaufsanteil (optional):</strong> Wie viel Prozent Ihres Einkaufs kommen von diesem Lieferanten? Ab {{ config('supplierradar_methodik.share_high') }} % rechnen wir seine Wichtigkeit eine Stufe höher.</li>
+        <li><strong>Lagerreichweite (optional):</strong> Wie viele Tage reicht Ihr Lager ohne ihn? Ab {{ config('supplierradar_methodik.stock_ok_days') }} Tagen sinkt die Dringlichkeit eine Stufe (wie bei „Ersatz vorhanden“, zusammen höchstens eine Stufe); unter {{ config('supplierradar_methodik.stock_low_days') }} Tagen steigt sie eine Stufe.</li>
+        <li><strong>Nachweise:</strong> Zertifikate, Versicherungen, Verträge und Sorgfaltspflicht-Unterlagen tragen Sie je Lieferant mit „gültig bis“ ein. Sie bekommen eine Erinnerung 60, 30 und 7 Tage vorher und bei Ablauf. Die Seite „Sorgfaltspflichten“ zeigt, wo noch etwas fehlt – eine Hilfe für Ihre Dokumentation, keine Rechtsberatung.</li>
+    </ul>
+    <p class="note" style="margin:10px 0 0">Alle diese Angaben sind Ihre eigenen, nicht geprüft, und nur für Sie sichtbar. Wirkt eine Angabe auf die Dringlichkeit, steht das sichtbar dabei. Die Lage-Stufe selbst ändern sie nie, und „Unklar“ bleibt „Unklar“.</p>
+</div>
+
 <h2 class="sec">KI-Einschätzung</h2>
 <div class="panel"><p style="margin:0">Die KI fasst zusammen und sucht Meldungen – <strong>nur mit Beleg</strong>: Jede Aussage wird im Programm gegen die vorliegenden Messwerte oder echte Suchtreffer geprüft, sonst wird sie nicht gezeigt. Sie gehört nie zur Stufe und ist keine Kauf-, Verkaufs- oder Buchungsempfehlung.</p></div>
 
