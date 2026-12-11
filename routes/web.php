@@ -100,6 +100,11 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::post('/meine', [\App\Http\Controllers\Portal\SupplierController::class, 'store'])->name('supplier.store');
         Route::post('/meine/{supplier}', [\App\Http\Controllers\Portal\SupplierController::class, 'update'])->whereNumber('supplier')->name('supplier.update');
         Route::delete('/meine/{supplier}', [\App\Http\Controllers\Portal\SupplierController::class, 'delete'])->whereNumber('supplier')->name('supplier.delete');
+        Route::get('/meine/vorlage.{format}', [\App\Http\Controllers\Portal\SupplierController::class, 'template'])->whereIn('format', ['xlsx', 'csv'])->name('supplier.template');
+        Route::post('/meine/import', [\App\Http\Controllers\Portal\SupplierController::class, 'importUpload'])->name('supplier.import.upload');
+        Route::get('/meine/import', [\App\Http\Controllers\Portal\SupplierController::class, 'importPreview'])->name('supplier.import');
+        Route::post('/meine/import/bestaetigen', [\App\Http\Controllers\Portal\SupplierController::class, 'importConfirm'])->name('supplier.import.confirm');
+        Route::delete('/meine/import', [\App\Http\Controllers\Portal\SupplierController::class, 'importDiscard'])->name('supplier.import.discard');
         Route::get('/meine/{supplier}', [\App\Http\Controllers\Portal\SupplierController::class, 'show'])->whereNumber('supplier')->name('supplier.show');
         Route::get('/meine/{supplier}/pdf', [\App\Http\Controllers\Portal\SupplierController::class, 'card'])->whereNumber('supplier')->name('supplier.card');
         Route::post('/meine/{supplier}/nachweise', [\App\Http\Controllers\Portal\SupplierController::class, 'docStore'])->whereNumber('supplier')->name('supplier.doc.store');

@@ -33,6 +33,86 @@ class SupplierController extends Controller
         ]);
     }
 
+    public function template(string $format, \App\Modules\SupplierRadar\Services\SupplierImportTemplate $t)
+    {
+        if ($format === 'csv') {
+            return response($t->csv(), 200, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="lieferanten-vorlage.csv"']);
+        }
+        $path = $t->xlsx();
+
+        return response()->download($path, 'lieferanten-vorlage.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend(true);
+    }
+
+    /** Datei prüfen (schreibt nichts); das Ergebnis liegt nur in der Sitzung des Nutzers, bis er bestätigt. */
+    public function importUpload(Request $request, \App\Modules\SupplierRadar\Services\SupplierImport $import)
+    {
+        $fail = fn (string $m) => redirect()->route('supplier.list')->withErrors(['datei' => $m]);
+        $file = $request->file('datei');
+        $maxKb = (int) config('supplier.import.max_kb');
+        if (! $file) {
+            return $fail('Bitte eine Datei auswählen.');
+        }
+        if (! $file->isValid()) {
+            return $fail(in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'Die Datei ist zu groß (höchstens '.($maxKb / 1024).' MB).' : 'Die Datei konnte nicht hochgeladen werden. Bitte noch einmal versuchen.');
+        }
+        if ($file->getSize() > $maxKb * 1024) {
+            return $fail('Die Datei ist zu groß (höchstens '.($maxKb / 1024).' MB).');
+        }
+        $uid = $request->user()->id;
+        $existing = Supplier::where('user_id', $uid)->get(['name', 'country'])->map(fn ($s) => $import->key($s->name, $s->country))->all();
+        $result = $import->parse($file->getRealPath(), $file->getClientOriginalExtension(), $existing);
+        $request->session()->put('supplier_import', ['user' => $uid, 'file' => mb_substr(basename((string) $file->getClientOriginalName()), 0, 80), 'result' => $result]);
+
+        return redirect()->route('supplier.import');
+    }
+
+    public function importPreview(Request $request)
+    {
+        $s = $request->session()->get('supplier_import');
+        if (! $s || $s['user'] !== $request->user()->id) {
+            return redirect()->route('supplier.list');
+        }
+        $room = max(0, (int) config('supplier.import.max_suppliers') - Supplier::where('user_id', $request->user()->id)->count());
+
+        return view('supplier.import', ['file' => $s['file'], 'r' => $s['result'], 'room' => $room, 'countries' => config('supplier.countries'), 'radarKey' => 'supplier']);
+    }
+
+    public function importConfirm(Request $request, \App\Modules\SupplierRadar\Services\SupplierImport $import)
+    {
+        $s = $request->session()->pull('supplier_import');
+        if (! $s || $s['user'] !== $request->user()->id || ! empty($s['result']['fatal'])) {
+            return redirect()->route('supplier.list');
+        }
+        $uid = $request->user()->id;
+        $have = Supplier::where('user_id', $uid)->get(['name', 'country'])->map(fn ($x) => $import->key($x->name, $x->country))->flip();
+        $room = max(0, (int) config('supplier.import.max_suppliers') - $have->count());
+        $made = 0;
+        $skipped = 0;
+        \Illuminate\Support\Facades\DB::transaction(function () use ($s, $uid, $import, &$have, &$room, &$made, &$skipped) {
+            foreach ($s['result']['rows'] as $r) {
+                $k = $import->key($r['name'], $r['country']);
+                if ($have->has($k) || $room <= 0) {
+                    $skipped++;
+
+                    continue;
+                }
+                Supplier::create(['user_id' => $uid, 'name' => $r['name'], 'country' => $r['country'], 'place' => $r['place'], 'goods' => $r['goods'], 'importance' => $r['importance'], 'replacement' => $r['replacement'], 'note' => $r['note']]);
+                $have->put($k, 0);
+                $room--;
+                $made++;
+            }
+        });
+
+        return redirect()->route('supplier.list')->with('ok', $made.' '.($made === 1 ? 'Lieferant' : 'Lieferanten').' importiert.'.($skipped ? ' '.$skipped.' übersprungen (bereits vorhanden oder Höchstzahl erreicht).' : ''));
+    }
+
+    public function importDiscard(Request $request)
+    {
+        $request->session()->forget('supplier_import');
+
+        return redirect()->route('supplier.list');
+    }
+
     public function store(Request $request)
     {
         $d = $request->validate([

@@ -14,6 +14,18 @@ return [
         'warn_days' => [60, 30, 7],
     ],
 
+    // Excel-/CSV-Import: Grenzen und zusätzliche Schreibweisen für Länder (normalisiert: Kleinbuchstaben, ohne Umlaute/Leerzeichen/Satzzeichen). Änderungen im CHANGELOG festhalten.
+    'import' => [
+        'max_kb' => 2048, 'max_rows' => 500, 'max_suppliers' => 500,
+        'country_aliases' => [
+            'usa' => 'US', 'vereinigtestaaten' => 'US', 'vereinigtestaatenvonamerika' => 'US', 'unitedstatesofamerica' => 'US', 'unitedstates' => 'US', 'amerika' => 'US',
+            'uk' => 'GB', 'grossbritannien' => 'GB', 'greatbritain' => 'GB', 'england' => 'GB', 'vereinigteskoenigreich' => 'GB', 'britain' => 'GB',
+            'tschechischerepublik' => 'CZ', 'czechrepublic' => 'CZ', 'tuerkiye' => 'TR', 'turkiye' => 'TR', 'russischefoederation' => 'RU', 'weissrussland' => 'BY',
+            'vae' => 'AE', 'uae' => 'AE', 'emirate' => 'AE', 'korea' => 'KR', 'suedkorea' => 'KR', 'republikkorea' => 'KR', 'elfenbeinkueste' => 'CI', 'ivorycoast' => 'CI', 'cotedivoire' => 'CI',
+            'holland' => 'NL', 'moldawien' => 'MD', 'mazedonien' => 'MK', 'bosnien' => 'BA', 'volksrepublikchina' => 'CN', 'prchina' => 'CN', 'hongkong' => 'HK', 'swiss' => 'CH', 'brasil' => 'BR',
+        ],
+    ],
+
     'countries' => [
         'AT' => 'Österreich', 'DE' => 'Deutschland', 'CH' => 'Schweiz', 'LI' => 'Liechtenstein', 'IT' => 'Italien', 'FR' => 'Frankreich', 'ES' => 'Spanien', 'PT' => 'Portugal',
         'NL' => 'Niederlande', 'BE' => 'Belgien', 'LU' => 'Luxemburg', 'GB' => 'Vereinigtes Königreich', 'IE' => 'Irland', 'DK' => 'Dänemark', 'SE' => 'Schweden',

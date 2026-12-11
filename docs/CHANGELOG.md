@@ -2,6 +2,13 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Lieferanten-Import aus Excel/CSV – 2026-12-11
+- Unter „Meine Lieferanten“: Excel-Vorlage zum Download (Blätter „Lieferanten“ mit Beispielzeilen, „Anleitung“, „Länder“), Upload (.xlsx oder CSV), **Vorschau vor dem Speichern**, Bestätigung.
+- Prüfung je Zeile mit Zeile, Spalte, Eingetragenem und Hinweis, was zu tun ist; fehlerhafte Zeilen werden nicht übernommen, der Rest nach Bestätigung schon. Bereits vorhandene/doppelte Lieferanten werden übersprungen (Datei darf mehrfach hochgeladen werden).
+- Robust gegen: Umlaute/Sonderzeichen/fremde Schriften, unsichtbare Zeichen, falsche CSV-Kodierung (Windows/UTF-8/BOM) und Trennzeichen, Titelzeilen über der Kopfzeile, Leerzeilen, Länder in deutsch/englisch/Kürzel/Tippfehler (mit Vorschlag), kaputte oder umbenannte Dateien, zu große Dateien. Nie eine Fehlerseite; unerwartete Fehler gehen ins Protokoll.
+- Grenzen in `config/supplier.php` (`import`): 2 MB, 500 Zeilen je Datei, 500 Lieferanten je Konto. Datei wird nicht gespeichert; Vorschau nur in der eigenen Sitzung.
+- Paket `openspout/openspout` jetzt ausdrücklich in `composer.json`.
+
 ## Lieferanten-Nachweise und Scorecard – 2026-12-11
 - Je Lieferant eigene Nachweise (IFS, BRC, Bio, GlobalGAP, ISO, Versicherung, Vertrag …) mit „gültig bis“; Status gültig / läuft bald ab (≤ 60 Tage) / abgelaufen / noch nicht erfasst (nie stillschweigend „ok“).
 - Erinnerungs-Mail an den Besitzer bei 60, 30, 7 Tagen und Ablauf (je Stufe einmal), Abschnitt im Wochenbriefing, Scorecard-Seite je Lieferant, Audit-PDF.
