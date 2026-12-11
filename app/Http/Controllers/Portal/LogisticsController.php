@@ -108,18 +108,22 @@ class LogisticsController extends Controller
     {
         $routes = $assessor->forUser($request->user()->id, Market::current());
 
-        return view('logistics.routes', ['routes' => $routes, 'routeSeries' => $trend->routeSeries(array_column($routes, 'id')), 'catalog' => $nodes->catalog(), 'modes' => config('logisticsradar_methodik.modes'), 'radarKey' => 'logistics']);
+        return view('logistics.routes', ['routes' => $routes, 'routeSeries' => $trend->routeSeries(array_column($routes, 'id')), 'catalog' => $nodes->catalog(), 'modes' => config('logisticsradar_methodik.modes'), 'countries' => config('supplier.countries'), 'radarKey' => 'logistics']);
     }
 
     public function routeStore(Request $request, LogisticsNodes $nodes)
     {
         $mode = $request->validate(['mode' => ['required', 'in:'.implode(',', array_keys(config('logisticsradar_methodik.modes')))]], ['*' => 'Bitte einen Verkehrsträger wählen.'])['mode'];
         $catalog = $nodes->catalog()[$mode];
+        $country = ['required', \Illuminate\Validation\Rule::in(array_keys(config('supplier.countries')))];
         $d = $request->validate([
-            'name' => ['required', 'string', 'max:80'], 'importance' => ['required', 'in:high,mid,low'],
+            'name' => ['nullable', 'string', 'max:80'], 'importance' => ['required', 'in:high,mid,low'],
+            'from_country' => $country, 'from_place' => ['nullable', 'string', 'max:80'], 'to_country' => $country, 'to_place' => ['nullable', 'string', 'max:80'],
             'nodes' => ['nullable', 'array', 'max:12'], 'nodes.*' => ['string', \Illuminate\Validation\Rule::in(array_keys($catalog))],
-        ], ['name.required' => 'Bitte einen Namen für die Strecke eingeben (z. B. „Hamburg → Wien“).', 'nodes.*.in' => 'Ein gewählter Knoten passt nicht zum Verkehrsträger.']);
-        \App\Modules\LogisticsRadar\Models\LogisticsRoute::create(['user_id' => $request->user()->id, 'name' => $d['name'], 'mode' => $mode, 'importance' => $d['importance'], 'nodes' => array_values($d['nodes'] ?? [])]);
+        ], ['from_country.*' => 'Bitte das Land des Starts wählen.', 'to_country.*' => 'Bitte das Land des Ziels wählen.', 'nodes.*.in' => 'Ein gewählter Knoten passt nicht zum Verkehrsträger.']);
+        $name = trim((string) ($d['name'] ?? '')) ?: \App\Modules\LogisticsRadar\Services\LogisticsRouteImport::compose(['from' => [$d['from_country'], $d['from_place'] ?? null], 'to' => [$d['to_country'], $d['to_place'] ?? null]]);
+        \App\Modules\LogisticsRadar\Models\LogisticsRoute::create(['user_id' => $request->user()->id, 'name' => $name, 'mode' => $mode, 'importance' => $d['importance'], 'nodes' => array_values($d['nodes'] ?? []),
+            'from_country' => $d['from_country'], 'from_place' => $d['from_place'] ?? null, 'to_country' => $d['to_country'], 'to_place' => $d['to_place'] ?? null]);
 
         return redirect()->route('logistics.routes')->with('ok', 'Strecke gespeichert.');
     }
@@ -187,7 +191,8 @@ class LogisticsController extends Controller
 
                     continue;
                 }
-                \App\Modules\LogisticsRadar\Models\LogisticsRoute::create(['user_id' => $uid, 'name' => $r['name'], 'mode' => $r['mode'], 'importance' => $r['importance'], 'nodes' => $r['nodes']]);
+                \App\Modules\LogisticsRadar\Models\LogisticsRoute::create(['user_id' => $uid, 'name' => $r['name'], 'mode' => $r['mode'], 'importance' => $r['importance'], 'nodes' => $r['nodes'],
+                    'from_country' => $r['from_country'] ?? null, 'from_place' => $r['from_place'] ?? null, 'to_country' => $r['to_country'] ?? null, 'to_place' => $r['to_place'] ?? null]);
                 $have->put($k, 0);
                 $room--;
                 $made++;
@@ -204,12 +209,25 @@ class LogisticsController extends Controller
         return redirect()->route('logistics.routes');
     }
 
+    /** Strecke ändern (Name, Start, Ziel, Wichtigkeit) – nur der Besitzer. */
+    public function routeEdit(Request $request, \App\Modules\LogisticsRadar\Models\LogisticsRoute $route)
+    {
+        abort_unless($route->user_id === $request->user()->id, 404);
+
+        return view('logistics.route-edit', ['route' => $route, 'countries' => config('supplier.countries'), 'modes' => config('logisticsradar_methodik.modes'), 'radarKey' => 'logistics']);
+    }
+
     public function routeUpdate(Request $request, \App\Modules\LogisticsRadar\Models\LogisticsRoute $route)
     {
         abort_unless($route->user_id === $request->user()->id, 403);
-        $route->update($request->validate(['importance' => ['required', 'in:high,mid,low']]));
+        $country = ['sometimes', \Illuminate\Validation\Rule::in(array_keys(config('supplier.countries')))];
+        $d = $request->validate([
+            'importance' => ['sometimes', 'in:high,mid,low'], 'name' => ['sometimes', 'required', 'string', 'max:80'],
+            'from_country' => $country, 'from_place' => ['sometimes', 'nullable', 'string', 'max:80'], 'to_country' => $country, 'to_place' => ['sometimes', 'nullable', 'string', 'max:80'],
+        ], ['name.required' => 'Bitte einen Namen eingeben.', 'from_country.*' => 'Bitte das Land des Starts wählen.', 'to_country.*' => 'Bitte das Land des Ziels wählen.']);
+        $route->update($d);
 
-        return back()->with('ok', 'Wichtigkeit gespeichert.');
+        return back()->with('ok', 'Gespeichert.');
     }
 
     public function routeDelete(Request $request, \App\Modules\LogisticsRadar\Models\LogisticsRoute $route)

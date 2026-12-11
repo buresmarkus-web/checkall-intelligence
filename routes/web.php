@@ -88,6 +88,7 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::get('/routen/import', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeImportPreview'])->name('logistics.routes.import');
         Route::post('/routen/import/bestaetigen', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeImportConfirm'])->name('logistics.routes.import.confirm');
         Route::delete('/routen/import', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeImportDiscard'])->name('logistics.routes.import.discard');
+        Route::get('/routen/{route}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeEdit'])->whereNumber('route')->name('logistics.routes.edit');
         Route::post('/routen/{route}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeUpdate'])->whereNumber('route')->name('logistics.routes.update');
         Route::delete('/routen/{route}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeDelete'])->whereNumber('route')->name('logistics.routes.delete');
         Route::get('/szenario', [\App\Http\Controllers\Portal\LogisticsController::class, 'scenario'])->name('logistics.scenario');

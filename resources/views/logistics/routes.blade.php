@@ -33,7 +33,11 @@
 <h2 class="sec" id="neu">Neue Strecke</h2>
 <form method="post" action="{{ route('logistics.routes.store') }}" class="panel formgrid">
     @csrf
-    <label>Name der Strecke<input name="name" required maxlength="80" value="{{ old('name') }}" placeholder="z. B. Hamburg → Wien"></label>
+    <label>Von – Land<select name="from_country" required><option value="">– bitte wählen –</option>@foreach ($countries as $iso => $n)<option value="{{ $iso }}" @selected(old('from_country') === $iso)>{{ $n }}</option>@endforeach</select></label>
+    <label>Von – Ort (optional)<input name="from_place" maxlength="80" value="{{ old('from_place') }}" placeholder="z. B. Hamburg"></label>
+    <label>Nach – Land<select name="to_country" required><option value="">– bitte wählen –</option>@foreach ($countries as $iso => $n)<option value="{{ $iso }}" @selected(old('to_country') === $iso)>{{ $n }}</option>@endforeach</select></label>
+    <label>Nach – Ort (optional)<input name="to_place" maxlength="80" value="{{ old('to_place') }}" placeholder="z. B. Wien"></label>
+    <label>Name der Strecke (optional)<input name="name" maxlength="80" value="{{ old('name') }}" placeholder="leer = aus Von und Nach"></label>
     <label>Verkehrsträger
         <select name="mode" id="mode" required>@foreach ($modes as $k => $m)<option value="{{ $k }}" @selected(old('mode', 'strasse') === $k)>{{ $m['name'] }}</option>@endforeach</select></label>
     <label>Wichtigkeit für Ihr Unternehmen

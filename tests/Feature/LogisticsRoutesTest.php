@@ -52,13 +52,13 @@ class LogisticsRoutesTest extends TestCase
         $this->actingAs($u);
         $this->get('/app/logistik/routen')->assertOk()->assertSee('Noch keine Strecke')->assertSee('Autobahnen')->assertSee('Pegel');
 
-        $this->post('/app/logistik/routen', ['name' => 'Hamburg → Wien', 'mode' => 'strasse', 'importance' => 'high', 'nodes' => ['road:A7', 'road:A9']])->assertRedirect('/app/logistik/routen');
+        $this->post('/app/logistik/routen', ['name' => 'Hamburg → Wien', 'mode' => 'strasse', 'importance' => 'high', 'from_country' => 'DE', 'to_country' => 'AT', 'nodes' => ['road:A7', 'road:A9']])->assertRedirect('/app/logistik/routen');
         $r = LogisticsRoute::first();
         $this->assertSame(['road:A7', 'road:A9'], $r->nodes);
         $this->assertSame('high', $r->importance);
 
-        $this->post('/app/logistik/routen', ['name' => 'Falsch', 'mode' => 'strasse', 'importance' => 'mid', 'nodes' => ['gauge:RHEIN|KAUB']])->assertSessionHasErrors('nodes.0');   // Knoten passt nicht zum Verkehrsträger
-        $this->post('/app/logistik/routen', ['name' => '', 'mode' => 'strasse', 'importance' => 'mid'])->assertSessionHasErrors('name');
+        $this->post('/app/logistik/routen', ['name' => 'Falsch', 'mode' => 'strasse', 'importance' => 'mid', 'from_country' => 'DE', 'to_country' => 'AT', 'nodes' => ['gauge:RHEIN|KAUB']])->assertSessionHasErrors('nodes.0');   // Knoten passt nicht zum Verkehrsträger
+        $this->post('/app/logistik/routen', ['name' => '', 'mode' => 'strasse', 'importance' => 'mid'])->assertSessionHasErrors(['from_country', 'to_country']);   // Start und Ziel sind Pflicht, der Name nicht
         $this->assertSame(1, LogisticsRoute::count());
 
         $this->post('/app/logistik/routen/'.$r->id, ['importance' => 'low'])->assertRedirect();

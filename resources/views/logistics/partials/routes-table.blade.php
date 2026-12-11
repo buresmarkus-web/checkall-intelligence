@@ -7,7 +7,7 @@
     <tbody>
     @foreach ($routes as $r)
         <tr>
-            <td><strong>{{ $r['name'] }}</strong></td>
+            <td><strong>@if (! empty($manage))<a href="{{ route('logistics.routes.edit', $r['id']) }}" style="color:inherit">{{ $r['name'] }}</a>@else{{ $r['name'] }}@endif</strong>@if (! empty($r['ends']) && $r['ends'] !== $r['name'])<br><span class="note">{{ $r['ends'] }}</span>@elseif (empty($r['ends']))<br><span class="note">Start und Ziel fehlen – bitte ergänzen</span>@endif</td>
             <td style="white-space:nowrap">@include('logistics.partials.mode-icon', ['mode' => $r['mode'], 'size' => 18]){{ $r['mode_name'] }}</td>
             <td>@include('partials.level-chip', ['level' => $r['level']])</td>
             <td>{{ Labels::URGENCY[$r['urgency']] }}</td>

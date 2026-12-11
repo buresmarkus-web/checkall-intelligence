@@ -46,9 +46,9 @@
     @if ($r['rows'])
         <h2 class="sec">Diese Strecken werden importiert</h2>
         <div class="panel"><div class="en-scroll"><table class="en-table">
-            <thead><tr><th>Zeile</th><th>Name</th><th>Verkehrsträger</th><th>Knoten</th><th>Wichtigkeit</th></tr></thead><tbody>
+            <thead><tr><th>Zeile</th><th>Name</th><th>Von → Nach</th><th>Verkehrsträger</th><th>Knoten</th><th>Wichtigkeit</th></tr></thead><tbody>
             @foreach (array_slice($r['rows'], 0, 50) as $x)
-                <tr><td>{{ $x['line'] }}</td><td><strong>{{ $x['name'] }}</strong></td><td>{{ $modes[$x['mode']]['name'] }}</td><td>{{ $x['nodes'] ? implode(', ', array_map(fn ($k) => $nodeNames[$k] ?? $k, $x['nodes'])) : '– (nur Verkehrsträger)' }}</td><td>{{ $imp[$x['importance']] }}</td></tr>
+                <tr><td>{{ $x['line'] }}</td><td><strong>{{ $x['name'] }}</strong></td><td>{{ \App\Modules\LogisticsRadar\Services\LogisticsRouteImport::compose(['from' => [$x['from_country'], $x['from_place']], 'to' => [$x['to_country'], $x['to_place']]]) }}</td><td>{{ $modes[$x['mode']]['name'] }}</td><td>{{ $x['nodes'] ? implode(', ', array_map(fn ($k) => $nodeNames[$k] ?? $k, $x['nodes'])) : '– (nur Verkehrsträger)' }}</td><td>{{ $imp[$x['importance']] }}</td></tr>
             @endforeach
             </tbody></table></div>@if (count($r['rows']) > 50)<p class="note" style="margin:8px 0 0">… und {{ count($r['rows']) - 50 }} weitere.</p>@endif</div>
         <form method="post" action="{{ route('logistics.routes.import.confirm') }}" style="margin-top:14px">@csrf

@@ -2,6 +2,7 @@
 
 namespace App\Modules\SupplierRadar\Services;
 
+use App\Support\CountryLookup;
 use App\Support\TableReader;
 use Throwable;
 
@@ -37,9 +38,6 @@ class SupplierImport
     private const YES = ['ja', 'j', 'yes', 'y', 'true', 'wahr', 'x', '1', 'vorhanden', 'ok'];
 
     private const NO = ['nein', 'n', 'no', 'false', 'falsch', '0', '-', 'keiner', 'keine', 'nicht'];
-
-    /** @var array<string,string>|null normalisierter Name => ISO2 */
-    private ?array $countryMap = null;
 
     /**
      * @param  list<string>  $existing  bereits vorhandene Lieferanten des Nutzers als „name-normalisiert|ISO“
@@ -247,28 +245,6 @@ class SupplierImport
         return ['row' => $row, 'column' => $column, 'value' => $value, 'severity' => $severity, 'message' => $message];
     }
 
-    private function countries(): array
-    {
-        if ($this->countryMap === null) {
-            $m = [];
-            foreach (config('supplier.countries') as $iso => $de) {
-                $m[$this->norm($de)] = $iso;
-                $m[$this->norm($iso)] = $iso;
-            }
-            foreach (config('supplier.quake_names') as $en => $iso) {
-                if (isset(config('supplier.countries')[$iso])) {
-                    $m[$this->norm($en)] ??= $iso;
-                }
-            }
-            foreach (config('supplier.import.country_aliases') as $alias => $iso) {
-                $m[$alias] ??= $iso;
-            }
-            $this->countryMap = $m;
-        }
-
-        return $this->countryMap;
-    }
-
     private function norm(string $s): string
     {
         return (new TableReader)->norm($s);
@@ -276,28 +252,12 @@ class SupplierImport
 
     private function country(string $text): ?string
     {
-        $k = $this->norm($text);
-
-        return $this->countries()[$k] ?? $this->countries()[preg_replace('/^(republik|kingdomof|republicof|the)|(republik)$/', '', $k)] ?? null;
+        return (new CountryLookup)->find($text);
     }
 
-    /** Ähnlichster Ländername (Tippfehler), sonst null. */
     private function suggest(string $text): ?string
     {
-        $k = $this->norm($text);
-        if (strlen($k) < 3) {
-            return null;
-        }
-        $best = null;
-        $dist = 99;
-        foreach (config('supplier.countries') as $iso => $de) {
-            $d = levenshtein($k, $this->norm($de));
-            if ($d < $dist) {
-                [$best, $dist] = [$de, $d];
-            }
-        }
-
-        return $dist <= max(1, (int) floor(strlen($k) / 4)) ? $best : null;
+        return (new CountryLookup)->suggest($text);
     }
 
     /** Schlüssel für den Vergleich mit vorhandenen Lieferanten. */

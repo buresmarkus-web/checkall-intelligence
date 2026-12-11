@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Logistik: Von/Nach und Excel-Dropdowns – 2026-12-11
+- Strecken haben jetzt **Start und Ziel** (Land per Dropdown + Ort frei); der **Name** ist optional und wird sonst aus Von und Nach gebildet („Hamburg, Deutschland → Wien, Österreich“). Strecken sind nachträglich änderbar (Name anklicken); Start und Ziel erscheinen in der Tabelle, fehlende sind benannt.
+- Excel-Vorlage Strecken neu: Verkehrsträger, Von Land/Ort, Nach Land/Ort, **Knoten 1–6** (je Zelle ein Dropdown, „Straße: A7“), Wichtigkeit – alles mit Dropdowns direkt in der Datei; Blatt „Listen“ ersetzt „Knoten“. Alte Einzelspalte „Knoten“ (mit Semikolon) wird weiter gelesen. Dateien ohne „Von Land“/„Nach Land“ werden mit klarer Meldung abgelehnt.
+- Gemeinsame Länder-Erkennung `App\Support\CountryLookup` für beide Importe; Dropdown-Einbau `App\Support\XlsxValidation`.
+
 ## Zugangsanfragen: Mail an alle aktiven Administratoren – 2026-12-11
 - Eine neue Zugangsanfrage löst die interne Meldung jetzt zusätzlich an alle aktiven Administratoren aus (bisher nur an das in der Server-Konfiguration eingetragene Postfach; fehlte es, kam keine Mail). Abschaltbar mit `FRESHRADAR_NOTIFY_ADMINS=false`.
 

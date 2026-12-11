@@ -2,20 +2,24 @@
 
 namespace App\Modules\LogisticsRadar\Services;
 
+use App\Support\XlsxValidation;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Writer\XLSX\Writer;
 
-/** Vorlage zum Download: Blatt „Strecken“ (Kopfzeile + Beispielzeilen mit „BEISPIEL“), „Anleitung“ und „Knoten“ (alle wählbaren Knoten je Verkehrsträger). */
+/**
+ * Vorlage zum Download: Blatt „Strecken“ (Kopfzeile, Beispielzeilen mit „BEISPIEL“, Dropdowns), „Anleitung“ und „Listen“ (Länder, Verkehrsträger, alle wählbaren Knoten).
+ * Spalten: Name (optional), Verkehrsträger, Von Land, Von Ort, Nach Land, Nach Ort, Knoten 1–6, Wichtigkeit.
+ */
 class LogisticsRouteImportTemplate
 {
-    public const HEADER = ['Name', 'Verkehrsträger', 'Knoten', 'Wichtigkeit'];
+    public const HEADER = ['Name', 'Verkehrsträger', 'Von Land', 'Von Ort', 'Nach Land', 'Nach Ort', 'Knoten 1', 'Knoten 2', 'Knoten 3', 'Knoten 4', 'Knoten 5', 'Knoten 6', 'Wichtigkeit'];
 
     public const EXAMPLES = [
-        ['BEISPIEL – Hamburg → Wien', 'Straße (Lkw)', 'A7; A9; A3', 'hoch'],
-        ['BEISPIEL – Container Asien → Rotterdam', 'See', 'Rotterdam', 'mittel'],
-        ['BEISPIEL – Luftfracht Frankfurt', 'Luft', 'Frankfurt', 'niedrig'],
+        ['BEISPIEL – Hamburg → Wien', 'Straße (Lkw)', 'Deutschland', 'Hamburg', 'Österreich', 'Wien', 'Straße: A7', 'Straße: A9', 'Straße: A3', '', '', '', 'hoch'],
+        ['BEISPIEL – Container Asien → Rotterdam', 'See', 'China', 'Shanghai', 'Niederlande', 'Rotterdam', 'See: Rotterdam', '', '', '', '', '', 'mittel'],
+        ['BEISPIEL – Luftfracht Frankfurt', 'Luft', 'USA', 'Chicago', 'Deutschland', 'Frankfurt', 'Luft: Frankfurt', '', '', '', '', '', 'niedrig'],
     ];
 
     public function __construct(private LogisticsNodes $nodes) {}
@@ -26,25 +30,41 @@ class LogisticsRouteImportTemplate
         return [
             'So füllen Sie die Vorlage aus',
             '1. Löschen Sie die drei Beispielzeilen im Blatt „Strecken“ (oder lassen Sie sie stehen – Zeilen, die mit BEISPIEL beginnen, werden beim Import übersprungen).',
-            '2. Tragen Sie je Strecke eine Zeile ein. Pflicht sind „Name“ und „Verkehrsträger“.',
-            'Name: z. B. „Hamburg → Wien“, höchstens 80 Zeichen. Umlaute und Sonderzeichen sind erlaubt.',
-            'Verkehrsträger: Straße (Lkw), Schiene, See, Binnenschiff oder Luft (auch Lkw, Seefracht, Luftfracht, Bahn werden verstanden).',
-            'Knoten (optional): Was die Strecke berührt – Autobahnen, Häfen, Engstellen, Pegel oder Flughäfen. Mehrere Knoten trennen Sie mit Semikolon oder einem Zeilenumbruch (Alt+Enter). Name oder Kürzel genügt; alle gültigen Knoten stehen im Blatt „Knoten“. Knoten müssen zum Verkehrsträger passen (Autobahnen nur bei Straße, Häfen nur bei See …). Höchstens 12 je Strecke.',
+            '2. Tragen Sie je Strecke eine Zeile ein. Pflicht sind „Verkehrsträger“, „Von Land“ und „Nach Land“. Fast alle Felder sind Dropdowns: einfach in die Zelle klicken und aus der Liste wählen – dann sind Tippfehler ausgeschlossen.',
+            'Name (optional): z. B. „Hamburg → Wien“. Bleibt er leer, bilden wir ihn aus Von und Nach.',
+            'Verkehrsträger: Straße (Lkw), Schiene, See, Binnenschiff oder Luft.',
+            'Von Land / Nach Land: Start und Ziel der Strecke (Dropdown, Länderliste im Blatt „Listen“). Von Ort / Nach Ort (optional): Stadt oder Region, frei einzutragen.',
+            'Knoten 1–6 (optional): Was die Strecke berührt – Autobahnen, Häfen, Engstellen, Pegel oder Flughäfen. Je Zelle ein Knoten aus dem Dropdown (davor steht der Verkehrsträger, z. B. „Straße: A7“). Knoten müssen zum Verkehrsträger passen. Für die Schiene gibt es noch keine Knoten (Datenlücke).',
             'Wichtigkeit: hoch, mittel oder niedrig (leer = mittel).',
             '3. Speichern Sie die Datei als Excel (.xlsx) und laden Sie sie unter „Meine Routen“ hoch. Sie sehen zuerst eine Vorschau – erst nach Ihrer Bestätigung wird importiert.',
             'Gut zu wissen: Höchstens '.config('logistics.import.max_rows').' Strecken je Datei, Dateigröße bis 2 MB. Fehler nennen Zeile und Spalte; die übrigen Zeilen können Sie trotzdem importieren. Bereits vorhandene Strecken (gleicher Name und Verkehrsträger) werden übersprungen – Sie können die korrigierte Datei also gefahrlos nochmals hochladen.',
-            'Ohne Knoten zählt nur die Lage des Verkehrsträgers. Für die Schiene gibt es noch keine Knoten (Datenlücke).',
+            'Ohne Knoten zählt die Lage des Verkehrsträgers und die Lage in den Ländern von Start und Ziel.',
         ];
+    }
+
+    /** @return list<string> alle Knoten als „Verkehrsträger: Name“ */
+    private function nodeList(): array
+    {
+        $out = [];
+        foreach ($this->nodes->catalog() as $mode => $items) {
+            foreach ($items as $label) {
+                $out[] = LogisticsRouteImport::MODE_SHORT[$mode].': '.$label;
+            }
+        }
+
+        return $out;
     }
 
     public function xlsx(): string
     {
         $path = tempnam(sys_get_temp_dir(), 'vorlage').'.xlsx';
         $opt = new Options;
-        $opt->setColumnWidth(40, 1);
-        $opt->setColumnWidth(20, 2);
-        $opt->setColumnWidth(40, 3);
-        $opt->setColumnWidth(16, 4);
+        $opt->setColumnWidth(36, 1);
+        $opt->setColumnWidth(18, 2);
+        $opt->setColumnWidth(18, 3, 5);
+        $opt->setColumnWidth(16, 4, 6);
+        $opt->setColumnWidth(20, 7, 8, 9, 10, 11, 12);
+        $opt->setColumnWidth(14, 13);
         $w = new Writer($opt);
         $w->openToFile($path);
         $w->getCurrentSheet()->setName('Strecken');
@@ -57,15 +77,31 @@ class LogisticsRouteImportTemplate
         foreach (self::guide() as $i => $line) {
             $w->addRow(Row::fromValues([$line], $i === 0 ? (new Style)->setFontBold() : null));
         }
-        $w->addNewSheetAndMakeItCurrent()->setName('Knoten');
-        $w->addRow(Row::fromValues(['Verkehrsträger', 'Knoten (Name)', 'Kürzel'], (new Style)->setFontBold()));
-        foreach ($this->nodes->catalog() as $mode => $items) {
-            foreach ($items as $key => $label) {
-                $short = preg_match('/^(road|airport):(.+)$/', $key, $m) ? $m[2] : '';
-                $w->addRow(Row::fromValues([config("logisticsradar_methodik.modes.$mode.name"), $label, $short]));
-            }
+        $w->addNewSheetAndMakeItCurrent()->setName('Listen');
+        $w->addRow(Row::fromValues(['Land (deutsch)', 'Kürzel', 'Land (englisch)', 'Verkehrsträger', 'Knoten'], (new Style)->setFontBold()));
+        $en = array_flip(config('supplier.quake_names'));
+        $countries = config('supplier.countries');
+        $isos = array_keys($countries);
+        $modes = array_values(array_map(fn ($m) => $m['name'], config('logisticsradar_methodik.modes')));
+        $nodes = $this->nodeList();
+        $n = max(count($countries), count($nodes), count($modes));
+        for ($i = 0; $i < $n; $i++) {
+            $iso = $isos[$i] ?? null;
+            $w->addRow(Row::fromValues([$iso ? $countries[$iso] : '', $iso ?? '', $iso ? ($en[$iso] ?? '') : '', $modes[$i] ?? '', $nodes[$i] ?? '']));
         }
         $w->close();
+
+        $last = (int) config('logistics.import.max_rows') + 1;
+        $land = 'Listen!$A$2:$A$'.(count($countries) + 1);
+        $knoten = 'Listen!$E$2:$E$'.max(2, count($nodes) + 1);
+        $rules = [
+            ['sqref' => "B2:B$last", 'type' => 'list', 'formula1' => 'Listen!$D$2:$D$'.(count($modes) + 1), 'error' => 'Bitte einen Verkehrsträger aus der Liste wählen.', 'prompt' => 'Verkehrsträger aus der Liste wählen'],
+            ['sqref' => "C2:C$last", 'type' => 'list', 'formula1' => $land, 'error' => 'Bitte ein Land aus der Liste wählen.', 'prompt' => 'Startland aus der Liste wählen'],
+            ['sqref' => "E2:E$last", 'type' => 'list', 'formula1' => $land, 'error' => 'Bitte ein Land aus der Liste wählen.', 'prompt' => 'Zielland aus der Liste wählen'],
+            ['sqref' => "G2:L$last", 'type' => 'list', 'formula1' => $knoten, 'error' => 'Bitte einen Knoten aus der Liste wählen – oder die Zelle leer lassen.', 'prompt' => 'Knoten aus der Liste wählen (optional)'],
+            ['sqref' => "M2:M$last", 'type' => 'list', 'formula1' => '"hoch,mittel,niedrig"', 'error' => 'Bitte hoch, mittel oder niedrig wählen.', 'prompt' => 'hoch, mittel oder niedrig (leer = mittel)'],
+        ];
+        XlsxValidation::apply($path, 1, $rules);
 
         return $path;
     }

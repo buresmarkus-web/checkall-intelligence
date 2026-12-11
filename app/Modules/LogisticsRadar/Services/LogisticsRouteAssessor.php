@@ -33,6 +33,6 @@ class LogisticsRouteAssessor
         }
         $res = $mode ? $this->assessment->engine()->route($mode, $picked, $r->importance) : ['level' => 'unclear', 'urgency' => 'data', 'reasons' => [], 'gaps' => [], 'impact' => $r->importance];
 
-        return $res + ['id' => $r->id, 'name' => $r->name, 'mode' => $r->mode, 'mode_name' => $mode['name'] ?? $r->mode, 'importance' => $r->importance, 'nodes' => $picked];
+        return $res + ['id' => $r->id, 'name' => $r->name, 'mode' => $r->mode, 'mode_name' => $mode['name'] ?? $r->mode, 'importance' => $r->importance, 'nodes' => $picked, 'ends' => $r->from_country && $r->to_country ? LogisticsRouteImport::compose(['from' => [$r->from_country, $r->from_place], 'to' => [$r->to_country, $r->to_place]]) : null];
     }
 }
