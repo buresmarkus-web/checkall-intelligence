@@ -33,7 +33,24 @@ class AppController extends Controller
             return redirect()->route($open->first()['home']);
         }
 
-        return view('app.home', ['economy' => $open->isEmpty() ? [] : app(\App\Modules\EconomyRadar\Services\EconomyBoard::class)->economy($user->marketKeys()[0] ?? config('markets.default', 'AT')), 'economyMarket' => config('markets.markets.'.($user->marketKeys()[0] ?? config('markets.default', 'AT')).'.name'), 'steps' => $open->isEmpty() ? [] : $this->firstSteps($user), 'overview' => $open->isEmpty() ? [] : app(\App\Support\WeeklyBriefing::class)->overview($user), 'radars' => $allowed, 'noneOpen' => $open->isEmpty(), 'denied' => session('radar_denied')]);
+        return view('app.home', ['economy' => $open->isEmpty() ? [] : app(\App\Modules\EconomyRadar\Services\EconomyBoard::class)->economy($user->marketKeys()[0] ?? config('markets.default', 'AT')), 'economyMarket' => config('markets.markets.'.($user->marketKeys()[0] ?? config('markets.default', 'AT')).'.name'), 'steps' => $open->isEmpty() ? [] : $this->firstSteps($user), 'quality' => $open->isEmpty() ? [] : $this->quality($user), 'overview' => $open->isEmpty() ? [] : app(\App\Support\WeeklyBriefing::class)->overview($user), 'radars' => $allowed, 'noneOpen' => $open->isEmpty(), 'denied' => session('radar_denied')]);
+    }
+
+    /** Hinweise zur Datenqualität der eigenen Lieferanten/Strecken (nur für Konten mit den Radaren): Anzahl und Link zur ersten betroffenen Liste. @return array{count:int,url:string}|array{} */
+    private function quality(\App\Models\User $u): array
+    {
+        $sup = $u->canSeeRadar('supplier');
+        $log = $u->canSeeRadar('logistics');
+        if (! $sup && ! $log) {
+            return [];
+        }
+        $f = array_filter(app(\App\Modules\SupplierRadar\Services\DataQuality::class)->forUser($u->id), fn ($x) => ($x['kind'] === 'supplier' && $sup) || ($x['kind'] === 'route' && $log));
+        if ($f === []) {
+            return [];
+        }
+        $first = reset($f);
+
+        return ['count' => count($f), 'url' => $first['kind'] === 'supplier' ? route('supplier.list') : route('logistics.routes')];
     }
 
     /** „Erste Schritte“ für neue Konten: drei Schritte mit Haken; verschwindet, sobald alles erledigt ist. @return list<array{done:bool,title:string,text:string,url:string}> */

@@ -11,6 +11,20 @@
         @if ($s['url'])<x-filament::button tag="a" :href="$s['url']" icon="heroicon-o-arrow-top-right-on-square" size="sm" color="gray">Kundenansicht öffnen</x-filament::button>@endif
     </div>
 
+    @if (in_array($this->radarKey(), ['supplier', 'logistics'], true))
+        @php($dq = app(\App\Modules\SupplierRadar\Services\DataQuality::class)->totals())
+        <x-filament::section heading="Datenqualität der Kunden-Eingaben (nur Zahlen)">
+            <p style="margin:0; color: var(--gray-500);">Prüft eingetragene Lieferanten und Strecken auf fehlende oder ungültige Angaben (Land, Warengruppe, Start/Ziel, Knoten). Die Kunden sehen ihre eigenen Hinweise mit Link zum Korrigieren; hier stehen nur Zahlen, keine Namen.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:1.5rem; margin-top:.75rem;">
+                <div><div style="font-size:1.6rem; font-weight:700;">{{ $dq['users'] }}</div><div style="color: var(--gray-500); font-size:.85rem;">Konten mit Hinweisen</div></div>
+                <div><div style="font-size:1.6rem; font-weight:700; color:#C0261E">{{ $dq['fix'] }}</div><div style="color: var(--gray-500); font-size:.85rem;">zu korrigieren</div></div>
+                <div><div style="font-size:1.6rem; font-weight:700; color:#B25E00">{{ $dq['hint'] }}</div><div style="color: var(--gray-500); font-size:.85rem;">Hinweise</div></div>
+                <div><div style="font-size:1.6rem; font-weight:700;">{{ $dq['suppliers'] }}</div><div style="color: var(--gray-500); font-size:.85rem;">Lieferanten betroffen</div></div>
+                <div><div style="font-size:1.6rem; font-weight:700;">{{ $dq['routes'] }}</div><div style="color: var(--gray-500); font-size:.85rem;">Strecken betroffen</div></div>
+            </div>
+        </x-filament::section>
+    @endif
+
     <x-filament::section heading="Lage jetzt (Startmarkt)">
         @if ($s['levels'] === [])
             <p style="margin:0; color: var(--gray-500);">Noch keine Berechnung vorhanden.</p>

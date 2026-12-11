@@ -4,6 +4,8 @@
 <p class="sub">Tragen Sie Ihre Lieferanten ein – ohne Schnittstelle zu Ihrem System. Das Radar zeigt für jeden die Lage an seinem Standort und was zu tun ist.</p>
 @if (session('ok'))<div class="panel" style="color:#1C6B30">{{ session('ok') }}</div>@endif
 
+@include('partials.data-quality', ['findings' => $findings])
+
 <h2 class="sec">Meine Lieferanten</h2>
 <div class="panel">
 @if ($rows === [])

@@ -17,6 +17,9 @@
     </div>
 </div>
 @endif
+@if (! empty($quality))
+<div class="panel" style="margin-bottom:18px;border-left:4px solid #B25E00"><strong>{{ $quality['count'] }} {{ $quality['count'] === 1 ? 'Eintrag braucht' : 'Einträge brauchen' }}</strong> Ihre Aufmerksamkeit – bei Lieferanten oder Strecken passt etwas nicht oder fehlt. Zahlen und Lage stimmen erst, wenn das korrigiert ist. <a href="{{ $quality['url'] }}" style="color:var(--accent)">Jetzt prüfen ›</a></div>
+@endif
 @if ($overview)
 <h2 class="sec">{{ __('Gesamtlage') }}</h2>
 <div class="panel" style="margin-bottom:22px">

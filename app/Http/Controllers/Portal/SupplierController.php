@@ -28,6 +28,7 @@ class SupplierController extends Controller
         $rows = $a->forUser($request->user()->id);
 
         return view('supplier.list', [
+            'findings' => array_values(array_filter(app(\App\Modules\SupplierRadar\Services\DataQuality::class)->forUser($request->user()->id), fn ($f) => $f['kind'] === 'supplier')),
             'docs' => app(SupplierDocs::class)->summaries($request->user()->id, array_column($rows, 'id')),
             'rows' => $rows, 'series' => $trend->series(array_column($rows, 'id')), 'countries' => config('supplier.countries'), 'categories' => SupplierCategories::all(), 'radarKey' => 'supplier',
             'alerts' => LevelAlert::where('user_id', $request->user()->id)->where('radar', 'supplier')->pluck('min_level', 'subject')->all(),

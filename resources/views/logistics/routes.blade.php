@@ -7,6 +7,8 @@
 <p class="sub">Legen Sie Ihre Strecken an – ohne Schnittstelle zu Ihrem System. Das Radar zeigt für jede Strecke die Lage und was zu tun ist.</p>
 @if (session('ok'))<div class="panel" style="color:#1C6B30">{{ session('ok') }}</div>@endif
 
+@include('partials.data-quality', ['findings' => $findings])
+
 <h2 class="sec">Meine Strecken</h2>
 <div class="panel">
 @if ($routes === [])

@@ -108,7 +108,7 @@ class LogisticsController extends Controller
     {
         $routes = $assessor->forUser($request->user()->id, Market::current());
 
-        return view('logistics.routes', ['routes' => $routes, 'routeSeries' => $trend->routeSeries(array_column($routes, 'id')), 'catalog' => $nodes->catalog(), 'modes' => config('logisticsradar_methodik.modes'), 'countries' => config('supplier.countries'), 'radarKey' => 'logistics']);
+        return view('logistics.routes', ['routes' => $routes, 'routeSeries' => $trend->routeSeries(array_column($routes, 'id')), 'catalog' => $nodes->catalog(), 'modes' => config('logisticsradar_methodik.modes'), 'countries' => config('supplier.countries'), 'findings' => array_values(array_filter(app(\App\Modules\SupplierRadar\Services\DataQuality::class)->forUser($request->user()->id), fn ($f) => $f['kind'] === 'route')), 'radarKey' => 'logistics']);
     }
 
     public function routeStore(Request $request, LogisticsNodes $nodes)

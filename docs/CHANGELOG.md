@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Datenprüfung der eingetragenen Lieferanten und Strecken – 2026-12-11
+- Neuer Dienst `DataQuality`: prüft bereits vorhandene Einträge eines Kontos und sagt dem Kunden, was nicht passt – mit „Bearbeiten“-Link. „Korrigieren“ (Bewertung beeinträchtigt): unbekanntes Land, fehlender Name, Werte außerhalb des Bereichs, fehlender/ungültiger Start/Ziel der Strecke, Knoten, die es nicht mehr gibt oder nicht zum Verkehrsträger passen, unbekannter Verkehrsträger. „Hinweis“: Warengruppe/Produkt fehlt, Warengruppe nicht mehr in der Liste, Duplikate.
+- Anzeige: Block „Bitte prüfen“ auf „Meine Lieferanten“ und „Meine Routen“ und ein Hinweis auf der Startseite (nur eigene Einträge).
+- Verwaltung: auf den Übersichten Lieferanten/Logistik eine Zahlenübersicht (Konten, zu korrigieren, Hinweise) – keine Namen oder Inhalte.
+
 ## Logistik: Von/Nach und Excel-Dropdowns – 2026-12-11
 - Strecken haben jetzt **Start und Ziel** (Land per Dropdown + Ort frei); der **Name** ist optional und wird sonst aus Von und Nach gebildet („Hamburg, Deutschland → Wien, Österreich“). Strecken sind nachträglich änderbar (Name anklicken); Start und Ziel erscheinen in der Tabelle, fehlende sind benannt.
 - Excel-Vorlage Strecken neu: Verkehrsträger, Von Land/Ort, Nach Land/Ort, **Knoten 1–6** (je Zelle ein Dropdown, „Straße: A7“), Wichtigkeit – alles mit Dropdowns direkt in der Datei; Blatt „Listen“ ersetzt „Knoten“. Alte Einzelspalte „Knoten“ (mit Semikolon) wird weiter gelesen. Dateien ohne „Von Land“/„Nach Land“ werden mit klarer Meldung abgelehnt.
