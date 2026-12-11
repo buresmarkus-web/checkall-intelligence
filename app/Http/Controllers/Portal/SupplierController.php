@@ -151,7 +151,7 @@ class SupplierController extends Controller
             ->map(fn ($d) => ['model' => $d, 'status' => SupplierDocs::status($d->valid_until, $today)]);
 
         return view('supplier.show', ['supplier' => $supplier, 'row' => $row, 'series' => $trend->series([$supplier->id]), 'docs' => $docs, 'summary' => SupplierDocs::summary($docs->pluck('status')->all()),
-            'types' => config('supplier.documents.types'), 'radarKey' => 'supplier']);
+            'types' => config('supplier.documents.types'), 'news' => \App\Modules\SupplierRadar\Services\SupplierNews::forCountries([$supplier->country])[$supplier->country], 'radarKey' => 'supplier']);
     }
 
     public function docStore(Request $request, Supplier $supplier)
@@ -204,7 +204,7 @@ class SupplierController extends Controller
         return view('supplier.countries', [
             'rows' => collect($list)->map(fn ($c) => $a->country($c) + ['suppliers' => $mine[$c]->pluck('name')->all()])->sortBy(fn ($r) => ['critical' => 0, 'elevated' => 1, 'watch' => 2, 'stable' => 3, 'unclear' => 4][$r['level']])->values()->all(),
             'world' => array_values(array_filter($a->world(), fn ($r) => in_array($r['level'], ['critical', 'elevated', 'watch'], true))), 'worldUnclear' => count(array_filter($a->world(), fn ($r) => $r['level'] === 'unclear')),
-            'detail' => $pick ? $a->country($pick) : null, 'lpi' => $pick ? app(SupplierBoard::class)->lpi($pick) : null, 'pick' => $pick, 'countries' => config('supplier.countries'), 'radarKey' => 'supplier',
+            'news' => \App\Modules\SupplierRadar\Services\SupplierNews::forCountries($list), 'detail' => $pick ? $a->country($pick) : null, 'lpi' => $pick ? app(SupplierBoard::class)->lpi($pick) : null, 'pick' => $pick, 'countries' => config('supplier.countries'), 'radarKey' => 'supplier',
         ]);
     }
 

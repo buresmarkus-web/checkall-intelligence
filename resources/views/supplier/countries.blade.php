@@ -26,7 +26,7 @@
     <div class="panel">Noch keine Lieferanten eingetragen. <a href="{{ route('supplier.list') }}#neu" style="color:var(--accent)">Lieferanten eintragen ›</a></div>
 @else
     <div class="en-cards">@foreach ($rows as $r)
-        <div>@include('energy.partials.lage-card', ['r' => $r, 'noVuln' => true])<p class="note" style="margin:6px 6px 0">Lieferanten: {{ implode(', ', $r['suppliers']) }}</p></div>
+        <div>@include('energy.partials.lage-card', ['r' => $r, 'noVuln' => true])<p class="note" style="margin:6px 6px 0">Lieferanten: {{ implode(', ', $r['suppliers']) }}</p>@include('supplier.partials.news', ['news' => $news[$r['iso']] ?? null, 'countryName' => $r['name']])</div>
     @endforeach</div>
 @endif
 

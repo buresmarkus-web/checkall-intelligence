@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Nachrichten-Hinweise am Lieferantenstandort – 2026-12-11
+- Neue Quelle `gdelt_news` (GDELT, Rolle „reference“): je Land mit Lieferanten bis zu 5 Schlagzeilen der letzten 3 Tage zu Streik, Brand, Unfall, Überschwemmung, Insolvenz – auf Scorecard und Länder-Seite, mit Link, Medium, Datum und Hinweis „ungeprüft“.
+- Datenschutz: abgefragt werden nur Ländernamen, nie Lieferanten- oder Ortsnamen. Nur Schlagzeilen, die das Land nennen, nur http(s)-Links.
+- Ehrlichkeit: Abruf fehlgeschlagen = **Datenlücke** (nie „keine Meldungen“); keine Wirkung auf die Lage-Stufe. Quellenangabe im Seitenfuß.
+
 ## Lieferanten-Import aus Excel/CSV – 2026-12-11
 - Unter „Meine Lieferanten“: Excel-Vorlage zum Download (Blätter „Lieferanten“ mit Beispielzeilen, „Anleitung“, „Länder“), Upload (.xlsx oder CSV), **Vorschau vor dem Speichern**, Bestätigung.
 - Prüfung je Zeile mit Zeile, Spalte, Eingetragenem und Hinweis, was zu tun ist; fehlerhafte Zeilen werden nicht übernommen, der Rest nach Bestätigung schon. Bereits vorhandene/doppelte Lieferanten werden übersprungen (Datei darf mehrfach hochgeladen werden).

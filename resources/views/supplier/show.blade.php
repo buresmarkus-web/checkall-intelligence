@@ -21,6 +21,8 @@
     <p style="margin:12px 0 0"><a class="btn" href="{{ route('supplier.card', $supplier) }}">Als PDF (für Audits)</a></p>
 </div>
 
+@include('supplier.partials.news', ['news' => $news, 'countryName' => $row['country_name'] ?? $supplier->country])
+
 <h2 class="sec">Nachweise</h2>
 <div class="panel">
 @if ($docs->isEmpty())

@@ -26,6 +26,12 @@ return [
         ],
     ],
 
+    // Nachrichten-Hinweise je Land (GDELT): nur Ländernamen werden abgefragt, nie Lieferanten- oder Ortsnamen. Pause wegen der Abfragegrenze der Quelle.
+    'news' => [
+        'pause_seconds' => 6, 'max_countries' => 30, 'max_items' => 5, 'timespan' => '3d',
+        'themes' => ['STRIKE', 'DISASTER_FIRE', 'MARITIME_INCIDENT', 'MANMADE_DISASTER', 'NATURAL_DISASTER_FLOOD', 'ECON_BANKRUPTCY'],
+    ],
+
     'countries' => [
         'AT' => 'Österreich', 'DE' => 'Deutschland', 'CH' => 'Schweiz', 'LI' => 'Liechtenstein', 'IT' => 'Italien', 'FR' => 'Frankreich', 'ES' => 'Spanien', 'PT' => 'Portugal',
         'NL' => 'Niederlande', 'BE' => 'Belgien', 'LU' => 'Luxemburg', 'GB' => 'Vereinigtes Königreich', 'IE' => 'Irland', 'DK' => 'Dänemark', 'SE' => 'Schweden',
