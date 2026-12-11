@@ -41,7 +41,7 @@ class SearchController extends Controller
             }
             if (in_array('logistics', $radars, true)) {
                 $add('Verkehrsträger', collect(config('logisticsradar_methodik.modes'))->filter(fn ($m) => $hit($m['name']))->map(fn ($m) => ['name' => $m['name'], 'url' => route('logistics.modes')])->values()->all());
-                $add('Knoten (Szenario)', collect(app(LogisticsNodes::class)->all())->filter(fn ($n) => $hit($n['name']))->map(fn ($n) => ['name' => $n['name'], 'url' => route('logistics.scenario', ['knoten' => $n['key']])])->values()->all());
+                $add('Stationen (Szenario)', collect(app(LogisticsNodes::class)->all())->filter(fn ($n) => $hit($n['name']))->map(fn ($n) => ['name' => $n['name'], 'url' => route('logistics.scenario', ['knoten' => $n['key']])])->values()->all());
                 $add('Meine Strecken', LogisticsRoute::where('user_id', $u->id)->get()->filter(fn ($r) => $hit($r->name))->map(fn ($r) => ['name' => $r->name, 'url' => route('logistics.routes')])->values()->all());
             }
         }

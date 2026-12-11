@@ -70,9 +70,9 @@ details.proof summary::-webkit-details-marker{display:none}
 .subnav .radarname{font-size:15px;font-weight:600}
 .subnav .radars{display:flex;gap:6px}.subnav .radars a{padding:3px 12px;border-radius:999px;background:var(--surface);color:var(--text)}.subnav .radars a.on{background:var(--accent);color:#fff}
 .subnav nav{display:flex;flex-wrap:wrap;gap:4px 22px}.subnav nav a{color:var(--muted)}.subnav nav a.on,.subnav nav a:hover{color:var(--text);font-weight:500}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.tile{background:var(--surface);border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:14px;min-height:200px}
-.tile.off{opacity:.55}.tile h3{font-size:22px;font-weight:600}.tile p{margin:0;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.tile{background:var(--surface);border-radius:28px;padding:22px;overflow-wrap:anywhere;hyphens:auto;display:flex;flex-direction:column;gap:14px;min-height:200px}
+.tile.off{opacity:.55}.tile h3{font-size:19px;font-weight:600}.tile p{margin:0;color:var(--muted)}
 
 /* Apple-Feinschliff: ruhige Flächen, große Typo, Segmented Control, Listen */
 body{background:var(--bg);font-size:17px;letter-spacing:-.008em}
@@ -117,7 +117,7 @@ details.panel summary::-webkit-details-marker{display:none}
 .fc14{width:100%;max-width:640px;height:auto}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
 .formgrid label{display:block;font-size:14px;color:var(--muted)}
-.formgrid input[type=text],.formgrid input:not([type]),.formgrid input[type=date],.formgrid select{display:block;width:100%;margin-top:6px;font:inherit;color:var(--text);padding:11px 14px;border:0;border-radius:14px;background:var(--fill)}
+.formgrid input[type=text],.formgrid input:not([type]),.formgrid input[type=date],.formgrid input[type=number],.formgrid input[type=email],.formgrid textarea,.formgrid select{display:block;width:100%;margin-top:6px;font:inherit;color:var(--text);padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .watchbtn{background:var(--fill);border:0;border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;cursor:pointer}.watchbtn.on{background:#FFF4D6;color:#8A6500}
 .switcher{margin:26px 0 -18px}
 /* Saisonkalender */
@@ -187,7 +187,7 @@ details.panel summary::-webkit-details-marker{display:none}
   :root{--bg:#000;--line2:#2C2C2E;--fill:#2C2C2E;--map:#1C1C1E;--land:#2C2C2E;--accent:#2997FF;--text:#F5F5F7;--muted:#A1A1A6;--surface:#1C1C1E;--line:#38383A}
   .nav{background:rgba(0,0,0,.72);border-bottom-color:rgba(255,255,255,.12)}
   .subnav{border-top-color:rgba(255,255,255,.08)}
-  .tools input,.tools select,.formgrid select,.formgrid input{color:var(--text);background:var(--fill)}
+  .tools input,.tools select,.formgrid select,.formgrid input,.formgrid textarea{color:var(--text);background:var(--bg)}
   .good{background:#12301A}.good ul{color:#7FD99A}
   .seg a.on{background:#48484A;box-shadow:none}
   .watchbtn.on{background:#4A3B0B;color:#F2C94C}
@@ -197,3 +197,20 @@ details.panel summary::-webkit-details-marker{display:none}
 }
 .mapsea{fill:var(--map)}.mapland{fill:var(--land)}
 @media (prefers-color-scheme:dark){.mapland{stroke:#48484A}}
+
+/* Aufklappbare Bereiche (Neuer Eintrag, Excel-Import) und eigener Dateiknopf */
+.fold{background:var(--surface);border-radius:28px;margin:0 0 14px}
+.fold>summary{list-style:none;cursor:pointer;padding:18px 24px;font-size:19px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"+";font-size:26px;font-weight:400;color:var(--accent);line-height:1}
+.fold[open]>summary::after{content:"–"}
+.fold>.fold-body{padding:0 24px 24px}
+.fold>.fold-body>.panel{padding:0;background:transparent;margin:0}
+.filepick{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.filepick input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.filepick .pick{display:inline-block;background:var(--fill);color:var(--text);border-radius:999px;padding:10px 18px;cursor:pointer;font-size:15px}
+.filepick .pick:hover{filter:brightness(.96)}
+.filepick .fname{color:var(--muted);font-size:14px}
+.rowlink{white-space:nowrap}
+@media (max-width:600px){.hide-sm{display:none}}
+.show-sm{display:none}@media (max-width:600px){.show-sm{display:inline}}

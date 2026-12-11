@@ -25,7 +25,7 @@ class LogisticsExport
         return [
             'Lage je Verkehrsträger: Anteil der erreichten Punkte an den möglichen Punkten der Dimensionen, für die Daten vorliegen. Beobachten ab '.$lv('watch').' %, Erhöht ab '.$lv('elevated').' %, Kritisch ab '.$lv('critical').' %.',
             'Haben zu wenige Dimensionen Daten, steht „Unklar“ – das ist keine Entwarnung. Dimensionen ohne Daten zählen nicht mit und sind als Datenlücke genannt.',
-            'Eigene Strecken: schlechteste Stufe aus Lage des Verkehrsträgers und Status der gewählten Knoten; Knoten ohne Daten sind Datenlücken, nie „in Ordnung“. Handlung aus Lage × Wichtigkeit.',
+            'Eigene Strecken: schlechteste Stufe aus Lage des Verkehrsträgers und Status der gewählten Stationen; Stationen ohne Daten sind Datenlücken, nie „in Ordnung“. Handlung aus Lage × Wichtigkeit.',
         ];
     }
 

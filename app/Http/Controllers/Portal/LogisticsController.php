@@ -120,7 +120,7 @@ class LogisticsController extends Controller
             'name' => ['nullable', 'string', 'max:80'], 'importance' => ['required', 'in:high,mid,low'],
             'from_country' => $country, 'from_place' => ['nullable', 'string', 'max:80'], 'to_country' => $country, 'to_place' => ['nullable', 'string', 'max:80'],
             'nodes' => ['nullable', 'array', 'max:12'], 'nodes.*' => ['string', \Illuminate\Validation\Rule::in(array_keys($catalog))],
-        ], ['from_country.*' => 'Bitte das Land des Starts wählen.', 'to_country.*' => 'Bitte das Land des Ziels wählen.', 'nodes.*.in' => 'Ein gewählter Knoten passt nicht zum Verkehrsträger.']);
+        ], ['from_country.*' => 'Bitte das Land des Starts wählen.', 'to_country.*' => 'Bitte das Land des Ziels wählen.', 'nodes.*.in' => 'Eine gewählte Station passt nicht zum Verkehrsträger.']);
         $name = trim((string) ($d['name'] ?? '')) ?: \App\Modules\LogisticsRadar\Services\LogisticsRouteImport::compose(['from' => [$d['from_country'], $d['from_place'] ?? null], 'to' => [$d['to_country'], $d['to_place'] ?? null]]);
         \App\Modules\LogisticsRadar\Models\LogisticsRoute::create(['user_id' => $request->user()->id, 'name' => $name, 'mode' => $mode, 'importance' => $d['importance'], 'nodes' => array_values($d['nodes'] ?? []),
             'from_country' => $d['from_country'], 'from_place' => $d['from_place'] ?? null, 'to_country' => $d['to_country'], 'to_place' => $d['to_place'] ?? null]);
@@ -214,7 +214,7 @@ class LogisticsController extends Controller
     {
         abort_unless($route->user_id === $request->user()->id, 404);
 
-        return view('logistics.route-edit', ['route' => $route, 'countries' => config('supplier.countries'), 'modes' => config('logisticsradar_methodik.modes'), 'radarKey' => 'logistics']);
+        return view('logistics.route-edit', ['alertLevel' => \App\Models\LevelAlert::where(['user_id' => $request->user()->id, 'radar' => 'logistics', 'subject' => 'route:'.$route->id])->value('min_level'), 'route' => $route, 'countries' => config('supplier.countries'), 'modes' => config('logisticsradar_methodik.modes'), 'radarKey' => 'logistics']);
     }
 
     public function routeUpdate(Request $request, \App\Modules\LogisticsRadar\Models\LogisticsRoute $route)

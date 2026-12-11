@@ -77,8 +77,8 @@ class DataQuality
                 }
                 $elsewhere = collect($catalog)->contains(fn ($items) => isset($items[$k]));
                 $mk('route', $r->id, $label, 'fix', $elsewhere
-                    ? 'Der Knoten „'.$k.'“ passt nicht zum Verkehrsträger dieser Strecke. Bitte die Strecke neu anlegen.'
-                    : 'Den Knoten „'.$k.'“ gibt es nicht mehr. Bitte die Strecke neu anlegen.');
+                    ? 'Die Station „'.$k.'“ passt nicht zum Verkehrsträger dieser Strecke. Bitte die Strecke neu anlegen.'
+                    : 'Die Station „'.$k.'“ gibt es nicht mehr. Bitte die Strecke neu anlegen.');
             }
             $key = $norm($r->name).'|'.$r->mode;
             if (isset($seen[$key])) {

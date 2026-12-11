@@ -18,7 +18,7 @@ class SearchTest extends TestCase
         LogisticsRoute::create(['user_id' => User::factory()->create(['role' => 'user', 'radars' => ['logistics']])->id, 'name' => 'Hamburg-Geheim', 'mode' => 'strasse', 'nodes' => [], 'importance' => 'mid']);
         $this->actingAs($u);
 
-        $this->get('/app/suche?q=Hamburg')->assertOk()->assertSee('Hamburg-Wien')->assertSee('Knoten (Szenario)')->assertDontSee('Hamburg-Geheim');
+        $this->get('/app/suche?q=Hamburg')->assertOk()->assertSee('Hamburg-Wien')->assertSee('Stationen (Szenario)')->assertDontSee('Hamburg-Geheim');
         $this->get('/app/suche?q=Erdgas')->assertOk()->assertSee('Erdgas');
         $this->get('/app/suche?q=Kupfer')->assertOk()->assertSee('Nichts gefunden')->assertDontSee('Rohstoffe</h2>', false);   // Rohstoff-Radar nicht freigeschaltet
         $this->get('/app/suche?q=x')->assertOk()->assertSee('mindestens zwei Zeichen');

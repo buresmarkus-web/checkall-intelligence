@@ -12,24 +12,23 @@
     <p style="margin:0">Noch kein Lieferant eingetragen. <a href="#neu" style="color:var(--accent)">Lieferanten eintragen ›</a></p>
 @else
     @include('supplier.partials.table', ['rows' => $rows, 'series' => $series, 'manage' => true, 'alerts' => $alerts, 'docs' => $docs])
-    <p class="note" style="margin:10px 0 0">„Ersatz vorhanden“ senkt die Dringlichkeit um eine Stufe – das steht dann sichtbar dabei. „Alarm ab“: Sie bekommen eine E-Mail, sobald die Lage am Standort diese Stufe erreicht.</p>
+    <p class="note" style="margin:10px 0 0">Mit „Öffnen“ sehen Sie die Gründe, ändern Angaben (Wichtigkeit, Ersatz, Lager, Alarm) und tragen Nachweise ein.</p>
 @endif
 </div>
 
-<h2 class="sec" id="import">Viele Lieferanten auf einmal (Excel)</h2>
-<div class="panel">
+<details class="fold" id="import" @if ($rows === [] || $errors->has('datei') || request()->has('zu_gross')) open @endif><summary>Viele Lieferanten auf einmal (Excel)</summary><div class="fold-body"><div class="panel">
     <p style="margin:0 0 10px">Haben Sie Ihre Lieferanten schon in einer Liste? Laden Sie unsere Vorlage herunter, füllen Sie sie aus und laden Sie sie wieder hoch. Sie sehen vorher eine Vorschau, und wir sagen Ihnen genau, welche Zeile ein Problem hat.</p>
     <p style="margin:0 0 12px"><a class="btn" href="{{ route('supplier.template', 'xlsx') }}">Excel-Vorlage herunterladen</a> <a href="{{ route('supplier.template', 'csv') }}" class="note" style="margin-left:10px;color:var(--accent)">oder als CSV</a></p>
     <form method="post" action="{{ route('supplier.import.upload') }}" enctype="multipart/form-data" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         @csrf
-        <input type="file" name="datei" accept=".xlsx,.csv,.txt" required aria-label="Datei auswählen">
+        @include('partials.file-pick')
         <button class="btn" type="submit">Datei prüfen</button>
     </form>
     @if ($errors->has('datei') || request()->has('zu_gross'))<div class="err" style="margin-top:10px">{{ $errors->first('datei') ?: 'Die Datei ist zu groß (höchstens 2 MB).' }}</div>@endif
     <p class="note" style="margin:10px 0 0">Excel (.xlsx) oder CSV, bis 2 MB und {{ config('supplier.import.max_rows') }} Lieferanten je Datei. Ihre Datei wird nicht gespeichert; nur Sie sehen, was Sie importieren.</p>
-</div>
+</div></div></details>
 
-<h2 class="sec" id="neu">Neuer Lieferant</h2>
+<details class="fold" id="neu" @if ($rows === [] || ($errors->any() && ! $errors->has('datei')) || old('name')) open @endif><summary>Neuer Lieferant</summary><div class="fold-body">
 <form method="post" action="{{ route('supplier.store') }}" class="panel formgrid">
     @csrf
     <label>Name<input name="name" required maxlength="80" value="{{ old('name') }}" placeholder="z. B. Metallwerk Beispiel GmbH"></label>
@@ -44,4 +43,5 @@
     @if ($errors->any())<div class="err" style="grid-column:1/-1">{{ $errors->first() }}</div>@endif
     <div><button class="btn" type="submit">Lieferant speichern</button></div>
 </form>
+</div></details>
 @endsection

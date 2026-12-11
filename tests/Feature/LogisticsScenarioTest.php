@@ -25,7 +25,7 @@ class LogisticsScenarioTest extends TestCase
         $r = $this->get('/app/logistik/szenario?knoten=road:A7')->assertOk();
         $r->assertSee('Fällt aus: A7')->assertSee('Nord-Süd')->assertSee('A9 (Datenlücke)')->assertSee('keine Empfehlung')->assertDontSee('Fremde Linie');
         $this->get('/app/logistik/szenario?knoten=road:A9')->assertSee('Datenlücke');
-        $this->get('/app/logistik/szenario?knoten=road:A1')->assertSee('Keine Ihrer Strecken führt über diesen Knoten');
+        $this->get('/app/logistik/szenario?knoten=road:A1')->assertSee('Keine Ihrer Strecken führt über diese Station');
         $this->get('/app/logistik/szenario?knoten=unsinn')->assertOk()->assertDontSee('Fällt aus:');
     }
 

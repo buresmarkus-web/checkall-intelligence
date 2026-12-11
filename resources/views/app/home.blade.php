@@ -1,9 +1,9 @@
-@extends('layouts.app', ['title' => 'Warengruppen'])
+@extends('layouts.app', ['title' => 'Ihre Radare'])
 @section('content')
-<h1 class="page">Warengruppen</h1>
+<h1 class="page">Ihre Radare</h1>
 @if ($denied)<div class="panel" style="margin-bottom:18px"><strong>{{ $denied }}</strong></div>@endif
 @if ($noneOpen)<div class="panel" style="margin-bottom:18px">Für Ihr Konto ist noch kein Radar freigeschaltet. Bitte wenden Sie sich an den Administrator.</div>
-@else<p class="sub">Wähle den Bereich, den du beobachten möchtest.</p>@endif
+@else<p class="sub">Wählen Sie den Bereich, den Sie beobachten möchten.</p>@endif
 @if ($steps)
 <h2 class="sec">{{ __('Erste Schritte') }}</h2>
 <div class="panel" style="margin-bottom:22px">

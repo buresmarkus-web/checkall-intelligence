@@ -68,7 +68,7 @@ class LogisticsActionsAlertsTest extends TestCase
         $this->actingAs($u)->get('/app/logistik/routen')->assertOk()->assertSee('Alarm ab');
         $this->post('/app/alarme', ['radar' => 'logistics', 'subject' => 'route:'.$r->id, 'min_level' => 'elevated'])->assertRedirect();
         $this->assertSame('elevated', LevelAlert::first()->min_level);
-        $this->get('/app/logistik/routen')->assertSee('value="elevated" selected', false);
+        $this->get('/app/logistik/routen/'.$r->id)->assertSee('value="elevated" selected', false);   // Alarm-Einstellung steht auf der Strecken-Seite
         $this->post('/app/alarme', ['radar' => 'logistics', 'subject' => 'route:'.$r->id, 'min_level' => 'off'])->assertRedirect();
         $this->assertSame(0, LevelAlert::count());
     }

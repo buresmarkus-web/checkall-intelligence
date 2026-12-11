@@ -51,9 +51,10 @@ class SupplierPagesTest extends TestCase
         $this->post('/app/lieferanten/meine', ['name' => '', 'country' => 'IT', 'importance' => 'mid'])->assertSessionHasErrors('name');
         $this->assertSame(2, Supplier::where('user_id', $u->id)->count());
 
-        foreach (['/app/lieferanten', '/app/lieferanten/meine'] as $url) {
-            $this->get($url)->assertOk()->assertSee('Textil Co.')->assertSee('Bangladesch')->assertSee('Reisewarnung des Auswärtigen Amts')->assertSee('Sturmflut Bangladesch')->assertSee('Metall GmbH')->assertDontSee('Fremde Firma');
-        }
+        $this->get('/app/lieferanten')->assertOk()->assertSee('Textil Co.')->assertSee('Bangladesch')->assertSee('Reisewarnung des Auswärtigen Amts')->assertSee('Sturmflut Bangladesch')->assertSee('Metall GmbH')->assertDontSee('Fremde Firma');
+        $this->get('/app/lieferanten/meine')->assertOk()->assertSee('Textil Co.')->assertSee('Bangladesch')->assertSee('Metall GmbH')->assertSee('Öffnen')->assertDontSee('Fremde Firma');   // schlanke Liste; Gründe stehen auf der Lieferanten-Seite
+        $first = Supplier::where('name', 'Textil Co.')->first();
+        $this->get('/app/lieferanten/meine/'.$first->id)->assertOk()->assertSee('Reisewarnung des Auswärtigen Amts')->assertSee('Sturmflut Bangladesch')->assertSee('Alarm per E-Mail');
         $this->get('/app/lieferanten')->assertSee('Wetterwarnungen: Land nicht abgedeckt', false);   // BD ohne Wetterwarnungs-Feed: genannt
         $s = Supplier::where('name', 'Textil Co.')->first();
         $this->post('/app/lieferanten/meine/'.$s->id, ['importance' => 'low'])->assertRedirect();

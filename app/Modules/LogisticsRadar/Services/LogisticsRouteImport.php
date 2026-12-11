@@ -9,7 +9,7 @@ use Throwable;
 /**
  * Liest eine Streckenliste (Excel .xlsx oder CSV) und prüft sie Zeile für Zeile; schreibt nichts in die Datenbank.
  * Nie eine Ausnahme nach außen: unbrauchbare Datei = ein verständlicher Satz in „fatal“, Zeilenprobleme in „issues“ (Zeile, Spalte, Wert, Hinweis).
- * Knoten (Autobahnen, Häfen, Pegel, Flughäfen) werden über Namen oder Kürzel gefunden; mehrere Knoten in einer Zelle, getrennt durch ; | , oder Zeilenumbruch.
+ * Stationen (Autobahnen, Häfen, Pegel, Flughäfen) werden über Namen oder Kürzel gefunden; mehrere Stationen in einer Zelle, getrennt durch ; | , oder Zeilenumbruch.
  */
 class LogisticsRouteImport
 {
@@ -24,7 +24,7 @@ class LogisticsRouteImport
         'importance' => ['wichtigkeit', 'bedeutung', 'prioritaet', 'wichtig', 'importance', 'priority', 'kritikalitaet'],
     ];
 
-    private const LABEL = ['name' => 'Name', 'mode' => 'Verkehrsträger', 'from_country' => 'Von Land', 'from_place' => 'Von Ort', 'to_country' => 'Nach Land', 'to_place' => 'Nach Ort', 'nodes' => 'Knoten', 'importance' => 'Wichtigkeit'];
+    private const LABEL = ['name' => 'Name', 'mode' => 'Verkehrsträger', 'from_country' => 'Von Land', 'from_place' => 'Von Ort', 'to_country' => 'Nach Land', 'to_place' => 'Nach Ort', 'nodes' => 'Station', 'importance' => 'Wichtigkeit'];
 
     public const MODE_SHORT = ['strasse' => 'Straße', 'schiene' => 'Schiene', 'see' => 'See', 'binnen' => 'Binnenschiff', 'luft' => 'Luft'];
 
@@ -98,7 +98,7 @@ class LogisticsRouteImport
                     continue;
                 }
                 $k = $this->norm($text);
-                if (preg_match('/^knoten(\d{1,2})$/', $k, $m)) {
+                if (preg_match('/^(?:knoten|station)(\d{1,2})$/', $k, $m)) {
                     $cols[$i] = (int) $m[1];
 
                     continue;
@@ -155,7 +155,7 @@ class LogisticsRouteImport
             }
             $nodeCells = [];
             foreach ($nodeCols as $i => $num) {
-                $nodeCells[] = ['Knoten '.$num, trim((string) ($cells[$i] ?? ''), ' |')];
+                $nodeCells[] = ['Station '.$num, trim((string) ($cells[$i] ?? ''), ' |')];
             }
             $row = $this->row($n, $val, $nodeCells, $out);
             if ($row === null) {
@@ -178,7 +178,7 @@ class LogisticsRouteImport
         }
     }
 
-    /** @param list<array{0:string,1:string}> $nodeCells  [Spaltenname, Text] je „Knoten n“-Spalte; @return ?array<string,mixed> */
+    /** @param list<array{0:string,1:string}> $nodeCells  [Spaltenname, Text] je „Station n“-Spalte; @return ?array<string,mixed> */
     private function row(int $n, \Closure $val, array $nodeCells, array &$out): ?array
     {
         $bad = false;
@@ -231,13 +231,13 @@ class LogisticsRouteImport
         $cells = $nodeCells;
         if ($val('nodes') !== '') {
             foreach (array_filter(array_map('trim', preg_split('/[;|,]+/', $val('nodes')) ?: []), fn ($p) => $p !== '') as $p) {
-                $cells[] = ['Knoten', $p];
+                $cells[] = ['Station', $p];
             }
         }
         $cells = array_values(array_filter($cells, fn ($c) => $c[1] !== ''));
         $nodes = [];
         if (count($cells) > 12) {
-            $err('Knoten', '', 'Es sind '.count($cells).' Knoten eingetragen – erlaubt sind höchstens 12 je Strecke.');
+            $err('Stationen', '', 'Es sind '.count($cells).' Stationen eingetragen – erlaubt sind höchstens 12 je Strecke.');
         } elseif ($mode !== null) {
             foreach ($cells as [$label, $text]) {
                 $key = $this->node($mode, $text, $why);
@@ -272,7 +272,7 @@ class LogisticsRouteImport
         return null;
     }
 
-    /** Knoten-Schlüssel für Namen oder Kürzel; bei Fehlschlag steht der Grund (mit Hilfe) in $why. */
+    /** Stations-Schlüssel für Namen oder Kürzel; bei Fehlschlag steht der Grund (mit Hilfe) in $why. */
     private function node(string $mode, string $text, ?string &$why = null): ?string
     {
         $catalog = $this->catalog ??= $this->nodes->catalog();
@@ -325,7 +325,7 @@ class LogisticsRouteImport
                 [$best, $dist] = [$label, $d];
             }
         }
-        $why = '„'.$text.'“ kennen wir für '.config("logisticsradar_methodik.modes.$mode.name").' nicht.'.($best !== null && strlen($k) >= 3 && $dist <= max(1, (int) floor(strlen($k) / 4)) ? ' Meinten Sie „'.$best.'“?' : '').' Erlaubt sind die Knoten aus dem Blatt „Listen“ der Vorlage (im Excel als Dropdown wählbar).'.(($catalog[$mode] ?? []) === [] ? ' Für diesen Verkehrsträger gibt es noch keine Knoten – lassen Sie die Spalte leer.' : '');
+        $why = '„'.$text.'“ kennen wir für '.config("logisticsradar_methodik.modes.$mode.name").' nicht.'.($best !== null && strlen($k) >= 3 && $dist <= max(1, (int) floor(strlen($k) / 4)) ? ' Meinten Sie „'.$best.'“?' : '').' Erlaubt sind die Stationen aus dem Blatt „Listen“ der Vorlage (im Excel als Dropdown wählbar).'.(($catalog[$mode] ?? []) === [] ? ' Für diesen Verkehrsträger gibt es noch keine Stationen – lassen Sie die Spalte leer.' : '');
 
         return null;
     }

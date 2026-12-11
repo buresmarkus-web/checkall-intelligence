@@ -155,7 +155,7 @@ class SupplierController extends Controller
             ->map(fn ($d) => ['model' => $d, 'status' => SupplierDocs::status($d->valid_until, $today)]);
 
         return view('supplier.show', ['supplier' => $supplier, 'row' => $row, 'series' => $trend->series([$supplier->id]), 'docs' => $docs, 'summary' => SupplierDocs::summary($docs->pluck('status')->all()),
-            'types' => config('supplier.documents.types'), 'categories' => SupplierCategories::all(), 'countries' => config('supplier.countries'), 'news' => \App\Modules\SupplierRadar\Services\SupplierNews::forCountries([$supplier->country])[$supplier->country], 'radarKey' => 'supplier']);
+            'types' => config('supplier.documents.types'), 'categories' => SupplierCategories::all(), 'countries' => config('supplier.countries'), 'alertLevel' => LevelAlert::where(['user_id' => $request->user()->id, 'radar' => 'supplier', 'subject' => (string) $supplier->id])->value('min_level'), 'news' => \App\Modules\SupplierRadar\Services\SupplierNews::forCountries([$supplier->country])[$supplier->country], 'radarKey' => 'supplier']);
     }
 
     public function docStore(Request $request, Supplier $supplier)

@@ -59,7 +59,7 @@ class LogisticsRouteImportTest extends TestCase
     public function test_good_file_with_von_nach_knoten_columns_and_auto_names(): void
     {
         $r = $this->parse($this->xlsx([
-            ['Name', 'Verkehrsträger', 'Von Land', 'Von Ort', 'Nach Land', 'Nach Ort', 'Knoten 1', 'Knoten 2', 'Knoten 3', 'Wichtigkeit'],
+            ['Name', 'Verkehrsträger', 'Von Land', 'Von Ort', 'Nach Land', 'Nach Ort', 'Station 1', 'Station 2', 'Station 3', 'Wichtigkeit'],
             ['Hamburg → Wien', 'Lkw', 'Deutschland', 'Hamburg', 'Österreich', 'Wien', 'Straße: A7', 'a9', 'A3', 'hoch'],
             ['', 'Seefracht', 'China', 'Shanghai', 'Niederlande', 'Rotterdam', 'See: Hamburg', 'Rotterdam', '', ''],
             ['Luft', 'Luft', 'USA', '', 'DE', '', 'EDDF', '', '', 'niedrig'],
@@ -111,7 +111,7 @@ class LogisticsRouteImportTest extends TestCase
         $this->assertStringContainsString('nicht zum Verkehrsträger', $by[8]['message']);
         $this->assertStringContainsString('nicht zum Verkehrsträger', $by[9]['message']);
         $this->assertStringContainsString('hoch, mittel, niedrig', $by[10]['message']);
-        $this->assertSame('Knoten 1', $by[7]['column']);
+        $this->assertSame('Station 1', $by[7]['column']);
     }
 
     public function test_duplicates_skipped_and_template_reimports_as_examples_only(): void
@@ -200,7 +200,7 @@ class LogisticsRouteImportTest extends TestCase
         $r = LogisticsRoute::first();
         $this->assertSame('Hamburg, Deutschland → Wien, Österreich', $r->name);
         $this->get('/app/logistik/routen')->assertOk()->assertSee('Hamburg, Deutschland → Wien, Österreich', false);
-        $this->get('/app/logistik/routen/'.$r->id)->assertOk()->assertSee('Verkehrsträger und Knoten ändern Sie', false);
+        $this->get('/app/logistik/routen/'.$r->id)->assertOk()->assertSee('Verkehrsträger und Stationen ändern Sie', false);
         $this->post('/app/logistik/routen/'.$r->id, ['from_country' => 'PL', 'from_place' => 'Danzig', 'name' => 'Ostsee-Lkw'])->assertRedirect();
         $f = $r->fresh();
         $this->assertSame(['PL', 'Danzig', 'Ostsee-Lkw'], [$f->from_country, $f->from_place, $f->name]);

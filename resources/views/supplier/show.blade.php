@@ -14,20 +14,31 @@
     <div class="en-scroll"><table class="en-table"><tbody>
         <tr><th>Lage am Standort</th><td>@if ($row)@include('partials.level-chip', ['level' => $row['level']]) <span class="note">· {{ Labels::URGENCY[$row['urgency']] }}</span><br><span class="note">@if ($row['level'] === 'unclear')Datenlücke: zu wenig Daten für eine Bewertung – das ist keine Entwarnung.@elseif ($row['reasons']){{ implode(' · ', array_slice($row['reasons'], 0, 3)) }}@else Keine Auffälligkeit.@endif</span>@endif</td></tr>
         <tr><th>Nachweise</th><td><span class="chip" style="background:{{ SupplierDocs::COLOR[$summary['key']] }}18;color:{{ SupplierDocs::COLOR[$summary['key']] }}">{{ SupplierDocs::LABEL[$summary['key']] }}</span> @if ($summary['total'])<span class="note">· {{ $summary['valid'] }} gültig, {{ $summary['soon'] }} bald ablaufend, {{ $summary['expired'] }} abgelaufen</span>@endif</td></tr>
-        <tr><th>Ersatzlieferant</th><td>{{ $supplier->replacement ? 'vorhanden' : 'nicht eingetragen' }}</td></tr>
-        <tr><th>Meine Angaben</th><td><form method="post" action="{{ route('supplier.update', $supplier) }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">@csrf
-            <label class="note">Einkaufsanteil in %<br><input type="number" name="share_pct" min="0" max="100" step="1" value="{{ $supplier->share_pct }}" style="width:110px"></label>
-            <label class="note">Lagerreichweite in Tagen<br><input type="number" name="stock_days" min="0" max="3650" step="1" value="{{ $supplier->stock_days }}" style="width:130px"></label>
-            <button class="btn" type="submit">Speichern</button></form>
-            <span class="note">Optional. Ab {{ config('supplierradar_methodik.share_high') }} % Anteil wird die Wichtigkeit eine Stufe höher gerechnet; ab {{ config('supplierradar_methodik.stock_ok_days') }} Tagen Lager sinkt die Dringlichkeit eine Stufe, unter {{ config('supplierradar_methodik.stock_low_days') }} Tagen steigt sie. Steht dann sichtbar dabei.</span>
-            @if ($row && ! empty($row['adjustments']))<br>@foreach ($row['adjustments'] as $a)<span class="note" style="color:var(--text)">· {{ $a }}</span><br>@endforeach @endif</td></tr>
-        <tr><th>Meine Notiz</th><td><form method="post" action="{{ route('supplier.update', $supplier) }}" style="display:flex;gap:8px;flex-wrap:wrap">@csrf<input name="note" maxlength="500" value="{{ $supplier->note }}" placeholder="z. B. Audit im März" style="flex:1;min-width:220px"><button class="btn" type="submit">Speichern</button></form></td></tr>
+        @if ($row && ! empty($row['adjustments']))<tr><th>Wirkung Ihrer Angaben</th><td>@foreach ($row['adjustments'] as $adj)<span class="note" style="color:var(--text)">· {{ $adj }}</span><br>@endforeach</td></tr>@endif
     </tbody></table></div>
-    <p class="note" style="margin:10px 0 0">Die Lage kommt aus öffentlichen Daten zum Standort (Stand siehe „Heute“). Nachweise und Notiz sind Ihre eigenen Angaben, nicht geprüft; sie beeinflussen die Lage nicht.</p>
+    <p class="note" style="margin:10px 0 0">Die Lage kommt aus öffentlichen Daten zum Standort (Stand siehe „Heute“). Nachweise und Notiz sind Ihre eigenen Angaben, nicht geprüft; sie beeinflussen die Lage nicht. Einkaufsanteil und Lagerreichweite wirken nur auf die Dringlichkeit – ab {{ config('supplierradar_methodik.share_high') }} % Anteil wird die Wichtigkeit eine Stufe höher gerechnet, ab {{ config('supplierradar_methodik.stock_ok_days') }} Tagen Lager sinkt die Dringlichkeit eine Stufe, unter {{ config('supplierradar_methodik.stock_low_days') }} Tagen steigt sie.</p>
     <p style="margin:12px 0 0"><a class="btn" href="{{ route('supplier.card', $supplier) }}">Als PDF (für Audits)</a></p>
 </div>
 
 @include('supplier.partials.news', ['news' => $news, 'countryName' => $row['country_name'] ?? $supplier->country])
+
+<h2 class="sec">Einstellungen</h2>
+<div class="panel">
+    <form method="post" action="{{ route('supplier.update', $supplier) }}" class="formgrid" style="margin-bottom:14px">@csrf
+        <label>Wichtigkeit für Ihr Unternehmen<select name="importance"><option value="high" @selected($supplier->importance === 'high')>Hoch</option><option value="mid" @selected($supplier->importance === 'mid')>Mittel</option><option value="low" @selected($supplier->importance === 'low')>Niedrig</option></select></label>
+        <label>Ersatzlieferant vorhanden<select name="replacement"><option value="0" @selected(! $supplier->replacement)>nein</option><option value="1" @selected($supplier->replacement)>ja</option></select></label>
+        <label>Einkaufsanteil in % (optional)<input type="number" name="share_pct" min="0" max="100" step="1" value="{{ $supplier->share_pct }}" placeholder="z. B. 25"></label>
+        <label>Lagerreichweite in Tagen (optional)<input type="number" name="stock_days" min="0" max="3650" step="1" value="{{ $supplier->stock_days }}" placeholder="z. B. 30"></label>
+        <label style="grid-column:1/-1">Meine Notiz (nur für mich sichtbar)<input name="note" maxlength="500" value="{{ $supplier->note }}" placeholder="z. B. Audit im März"></label>
+        <div style="align-self:end"><button class="btn" type="submit">Speichern</button></div>
+    </form>
+    <form method="post" action="{{ route('app.alerts.store') }}" class="formgrid" style="margin-bottom:14px">@csrf
+        <input type="hidden" name="radar" value="supplier"><input type="hidden" name="subject" value="{{ $supplier->id }}">
+        <label>Alarm per E-Mail ab Stufe<select name="min_level"><option value="off">Aus</option>@foreach (\App\Models\LevelAlert::LEVELS as $k => $l)<option value="{{ $k }}" @selected($alertLevel === $k)>{{ $l }}</option>@endforeach</select></label>
+        <div style="align-self:end"><button class="btn" type="submit">Alarm speichern</button></div>
+    </form>
+    <form method="post" action="{{ route('supplier.delete', $supplier) }}" onsubmit="return confirm('Lieferant löschen?')">@csrf @method('DELETE')<button class="linkbtn" type="submit" style="color:#C0261E">Lieferant löschen</button></form>
+</div>
 
 <h2 class="sec">Stammdaten ändern</h2>
 <form method="post" action="{{ route('supplier.update', $supplier) }}" class="panel formgrid">

@@ -45,12 +45,12 @@
     <p class="note" style="margin:10px 0 0">Quellen: EU Oil Bulletin (Diesel, wöchentlich), FRED/EIA (Brent, täglich). Die Schweiz hat keine freie Dieselpreisreihe (Datenlücke). Ausführlich im EnergyRadar.</p>
 </div>
 
-<h2 class="sec">Karte der Knoten</h2>
+<h2 class="sec">Karte der Stationen</h2>
 <div class="panel">
     @if (! collect($nodes)->contains(fn ($n) => $n['status'] !== 'gap'))
         <strong>Datenlücke</strong> – die Messwerte für die Karte sind noch nicht abgerufen. Es werden keine Werte geschätzt.
     @else
-        <svg class="wmap" viewBox="0 0 {{ $proj->width() }} {{ $proj->height() }}" role="img" aria-label="Karte der Knoten">
+        <svg class="wmap" viewBox="0 0 {{ $proj->width() }} {{ $proj->height() }}" role="img" aria-label="Karte der Stationen">
             <rect width="{{ $proj->width() }}" height="{{ $proj->height() }}" class="mapsea"/>
             @foreach ($proj->countries() as $c)<path d="{{ $c['d'] }}" class="mapland" stroke="#D7DCE2" stroke-width=".8" fill-rule="evenodd"/>@endforeach
             @foreach ($nodes as $n)

@@ -14,7 +14,7 @@
     @if (in_array($this->radarKey(), ['supplier', 'logistics'], true))
         @php($dq = app(\App\Modules\SupplierRadar\Services\DataQuality::class)->totals())
         <x-filament::section heading="Datenqualität der Kunden-Eingaben (nur Zahlen)">
-            <p style="margin:0; color: var(--gray-500);">Prüft eingetragene Lieferanten und Strecken auf fehlende oder ungültige Angaben (Land, Warengruppe, Start/Ziel, Knoten). Die Kunden sehen ihre eigenen Hinweise mit Link zum Korrigieren; hier stehen nur Zahlen, keine Namen.</p>
+            <p style="margin:0; color: var(--gray-500);">Prüft eingetragene Lieferanten und Strecken auf fehlende oder ungültige Angaben (Land, Warengruppe, Start/Ziel, Stationen). Die Kunden sehen ihre eigenen Hinweise mit Link zum Korrigieren; hier stehen nur Zahlen, keine Namen.</p>
             <div style="display:flex; flex-wrap:wrap; gap:1.5rem; margin-top:.75rem;">
                 <div><div style="font-size:1.6rem; font-weight:700;">{{ $dq['users'] }}</div><div style="color: var(--gray-500); font-size:.85rem;">Konten mit Hinweisen</div></div>
                 <div><div style="font-size:1.6rem; font-weight:700; color:#C0261E">{{ $dq['fix'] }}</div><div style="color: var(--gray-500); font-size:.85rem;">zu korrigieren</div></div>

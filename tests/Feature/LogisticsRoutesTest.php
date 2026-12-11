@@ -103,7 +103,7 @@ class LogisticsRoutesTest extends TestCase
         $this->assertArrayHasKey('strasse', $modes);
         $this->assertCount(30, $modes['strasse']);
         $this->actingAs($u)->get('/app/logistik')->assertOk();
-        $this->get('/app/logistik/routen')->assertOk()->assertSee('Verlauf');
+        $this->get('/app/logistik/routen')->assertOk()->assertSee('Öffnen');
         $u->delete();
         $this->assertSame(0, \App\Modules\LogisticsRadar\Models\LogisticsRouteLevel::count(), 'Verlauf wird mit der Strecke gelöscht');
     }

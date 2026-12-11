@@ -2,6 +2,14 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Seiten aufgeräumt (Lieferanten, Strecken, Startseite) – 2026-12-11
+- **Listen schlank:** „Meine Lieferanten“ und „Meine Routen“ zeigen nur Name, Standort, Lage, Handlung, Nachweise und „Öffnen ›“ – nichts mehr wird seitlich abgeschnitten (auf dem Handy bleiben Lieferant/Strecke, Lage und „Öffnen“). Wichtigkeit, Ersatz, Einkaufsanteil, Lagerreichweite, Notiz, Alarm und Löschen stehen auf der Detailseite (Lieferant / Strecke).
+- **Aufklappbare Bereiche** „Neuer Lieferant / Neue Strecke“ und „Excel-Import“ (offen, solange die Liste leer ist oder ein Fehler vorliegt).
+- **„Bitte prüfen“ gebündelt:** ein Block je Eintrag mit allen Meldungen (statt je Meldung eine Zeile).
+- **Eingabefelder** sichtbar abgesetzt (weißer Grund, feine Linie; vorher gleiche Farbe wie die Fläche) und einheitlich, auch Zahlenfelder; eigener deutscher Dateiknopf statt des Browser-Standards.
+- **Startseite:** Überschrift „Ihre Radare“, durchgehend „Sie“ (stand „du“); fünf Kacheln in einer Reihe.
+- **Sprache:** „Knoten“ heißt für Kunden jetzt „Station“ (Formular, Excel-Spalten „Station 1–6“, Meldungen, Hilfe); „Knoten 1–6“ in alten Dateien wird weiter gelesen.
+
 ## Logistik-Methodik 1.5.0: Länder von Start und Ziel – 2026-12-11
 - Die Lage der Länder von **Start und Ziel** (Lieferanten-Radar: Naturereignisse, Reise-/Sicherheitshinweise, Stabilität, Rechtsstaat, Sanktionen) fließt wie ein Knoten in die Bewertung jeder Strecke ein: ruhig = ok, Beobachten, Erhöht, Kritisch; „Unklar“ = Datenlücke (benannt, macht die Strecke nicht besser). Gleiches Land zählt einmal.
 - Absicherung: Stützen nur Länder die Strecke (Verkehrsträger „Unklar“, keine echten Knoten mit Messwerten), bleibt sie „Unklar“ – ruhige Länder allein sind keine Entwarnung; schlechte Länder zählen immer.

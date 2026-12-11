@@ -203,7 +203,7 @@ class UserAreaTest extends TestCase
     {
         config(['radars' => array_map(fn ($r) => $r['key'] === 'energy' ? ['status' => 'available', 'home' => 'app.overview'] + $r : $r, config('radars'))]);
         $this->actingAs(User::factory()->member()->create(['radars' => ['fresh', 'energy']]));
-        $this->get('/app')->assertOk()->assertSee('Warengruppen')->assertSee('Energie');
+        $this->get('/app')->assertOk()->assertSee('Ihre Radare')->assertSee('Energie');
         $this->get('/app/obst-gemuese/sorten')->assertSee('aria-label="Warengruppe"', false);
     }
 

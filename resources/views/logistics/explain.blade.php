@@ -33,8 +33,8 @@
     </ul></div>
 <div class="panel"><h2 style="margin-top:0">Ihre Strecken: Start und Ziel</h2>
     <ul>
-        <li>Die Lage einer Strecke ist die <strong>schlechteste Stufe</strong> aus dem Verkehrsträger, den gewählten Knoten und den <strong>Ländern von Start und Ziel</strong>.</li>
-        <li>Die Lage eines Landes kommt aus dem Lieferanten-Radar (Naturereignisse, Reise- und Sicherheitshinweise, politische Stabilität, Rechtsstaat, Sanktionen): ruhig = unauffällig, Beobachten, Erhöht, Kritisch zählen wie bei einem Knoten. Fehlen Länderdaten, steht „Datenlücke“ dabei – das macht die Strecke nicht besser.</li>
+        <li>Die Lage einer Strecke ist die <strong>schlechteste Stufe</strong> aus dem Verkehrsträger, den gewählten Stationen und den <strong>Ländern von Start und Ziel</strong>.</li>
+        <li>Die Lage eines Landes kommt aus dem Lieferanten-Radar (Naturereignisse, Reise- und Sicherheitshinweise, politische Stabilität, Rechtsstaat, Sanktionen): ruhig = unauffällig, Beobachten, Erhöht, Kritisch zählen wie bei einer Station. Fehlen Länderdaten, steht „Datenlücke“ dabei – das macht die Strecke nicht besser.</li>
         <li>Ist schon der Verkehrsträger „Unklar“, machen ruhige Länder allein die Strecke nicht „unauffällig“; eine schlechte Länderlage zählt immer.</li>
         <li>Ein Land zählt einmal, auch wenn Start und Ziel im selben Land liegen („Start und Ziel“).</li>
     </ul></div>
