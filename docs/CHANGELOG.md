@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Startseite nachgezogen – 2026-12-11
+- „Erste Schritte“: Konten mit Lieferanten-Radar (ohne Logistik) bekommen „Lieferanten eintragen – oder aus Excel hochladen“ statt des Rohstoff-Textes.
+- Gesamtlage: Lieferanten-Radar ohne Lieferanten zeigt „Noch keine Lieferanten eingetragen“ mit Link (statt „Datenlücke“); bald ablaufende/abgelaufene Nachweise stehen unter „Ihre Nachweise“ (nur eigene).
+
 ## Rückmeldung in der Anwendung und Pilotkunden-Leitfaden – 2026-12-11
 - Hilfe → „Rückmeldung“ (auch im Seitenfuß): Idee, Problem oder Frage senden; wird gespeichert (`feedback`) und per Mail an die Verwalter geschickt (nicht an den Absender); höchstens 5 je Stunde.
 - `docs/PILOTKUNDEN_INTERVIEWS.md`: Zielprofil, Einladung, 30-Minuten-Ablauf, Fragen, Auswertungsbogen, Entscheidungsregel.

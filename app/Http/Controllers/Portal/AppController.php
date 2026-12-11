@@ -45,8 +45,9 @@ class AppController extends Controller
             || \App\Modules\SupplierRadar\Models\Supplier::where('user_id', $u->id)->exists();
         $alert = \App\Models\LevelAlert::where('user_id', $u->id)->exists() || \App\Modules\CommodityRadar\Models\CommodityWatch::where('user_id', $u->id)->whereNotNull('alert_pct')->exists();
         $steps = [
-            ['done' => $mine, 'title' => 'Das Wichtige auswählen', 'text' => $u->canSeeRadar('logistics') ? 'Legen Sie Ihre erste Strecke an.' : 'Merken Sie sich Sorten oder Rohstoffe, die für Sie zählen.',
-                'url' => $u->canSeeRadar('logistics') ? route('logistics.routes') : ($u->canSeeRadar('commodity') ? route('commodity.list') : route('app.overview'))],
+            ['done' => $mine, 'title' => 'Das Wichtige auswählen',
+                'text' => $u->canSeeRadar('logistics') ? 'Legen Sie Ihre erste Strecke an.' : ($u->canSeeRadar('supplier') ? 'Tragen Sie Ihre Lieferanten ein – oder laden Sie sie aus einer Excel-Liste hoch.' : 'Merken Sie sich Sorten oder Rohstoffe, die für Sie zählen.'),
+                'url' => $u->canSeeRadar('logistics') ? route('logistics.routes') : ($u->canSeeRadar('supplier') ? route('supplier.list') : ($u->canSeeRadar('commodity') ? route('commodity.list') : route('app.overview')))],
             ['done' => $alert, 'title' => 'Alarm einstellen', 'text' => 'Wir schreiben Ihnen, sobald die Lage eine Stufe erreicht.', 'url' => route('app.alerts')],
             ['done' => $u->briefingRadars() !== [], 'title' => 'Wochenbriefing wählen', 'text' => 'Montags eine kurze Zusammenfassung per E-Mail.', 'url' => route('app.alerts').'#briefing'],
         ];

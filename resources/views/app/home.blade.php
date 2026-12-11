@@ -26,7 +26,8 @@
             @foreach (['critical', 'elevated', 'watch', 'stable'] as $lv)
                 @if (! empty($s['counts'][$lv]))<span class="note">{{ $s['counts'][$lv] }}× {{ \App\Modules\FreshRadar\Risk\Labels::LEVEL[$lv] }}</span>@endif
             @endforeach
-            @if ($s['total'] === 0)<span class="note">{{ __('Datenlücke') }}: noch keine Berechnung</span>@endif
+            @if ($s['total'] === 0 && $s['radar'] === 'supplier')<span class="note">Noch keine Lieferanten eingetragen · <a href="{{ route('supplier.list') }}" style="color:var(--accent)">Eintragen oder aus Excel importieren ›</a></span>
+            @elseif ($s['total'] === 0)<span class="note">{{ __('Datenlücke') }}: noch keine Berechnung</span>@endif
             @if ($s['asof'])<span class="note">· Stand {{ \Illuminate\Support\Carbon::parse($s['asof'])->timezone('Europe/Vienna')->format('d.m.Y H:i') }}</span>@endif</div>
         @forelse ($s['top'] as $t)
             <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">@include('partials.level-chip', ['level' => $t['level']]) <strong>{{ $t['name'] }}</strong> <span class="note">{{ $t['text'] }}</span></div>
@@ -40,6 +41,11 @@
             @endif
         @endforelse
         @if ($s['more'] > 0)<div class="note" style="margin-top:4px"><a href="{{ route($s['home']) }}" style="color:var(--accent)">+ {{ $s['more'] }} weitere ›</a></div>@endif
+        @if (! empty($s['docs']))
+            <div style="margin-top:8px"><span class="note" style="font-weight:600">Ihre Nachweise:</span>
+            @foreach (array_slice($s['docs'], 0, 2) as $d)<div class="note">{{ $d }}</div>@endforeach
+            @if (count($s['docs']) > 2)<div class="note"><a href="{{ route('supplier.list') }}" style="color:var(--accent)">+ {{ count($s['docs']) - 2 }} weitere ›</a></div>@endif</div>
+        @endif
     </div>
 @endforeach
 </div>

@@ -43,4 +43,16 @@ class HomeOverviewTest extends TestCase
         $u->update(['briefing_radars' => ['energy']]);
         $this->get('/app')->assertOk()->assertDontSee('Erste Schritte');
     }
+
+    public function test_supplier_users_get_supplier_steps_empty_hint_and_expiring_documents_on_the_start_page(): void
+    {
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['supplier', 'energy']]);
+        $this->actingAs($u)->get('/app')->assertOk()->assertSee('Tragen Sie Ihre Lieferanten ein')->assertSee('Noch keine Lieferanten eingetragen')->assertDontSee('Merken Sie sich Sorten');
+        $s = \App\Modules\SupplierRadar\Models\Supplier::create(['user_id' => $u->id, 'name' => 'Metall GmbH', 'country' => 'IT', 'importance' => 'mid']);
+        \App\Modules\SupplierRadar\Models\SupplierDocument::create(['user_id' => $u->id, 'supplier_id' => $s->id, 'type' => 'ifs', 'valid_until' => now('Europe/Vienna')->addDays(10)->toDateString()]);
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->get('/app')->assertOk()->assertSee('Ihre Nachweise')->assertSee('IFS Food bei Metall GmbH');
+        $other = User::factory()->create(['role' => 'user', 'radars' => ['supplier', 'energy']]);
+        $this->actingAs($other)->get('/app')->assertOk()->assertDontSee('IFS Food bei Metall GmbH');
+    }
 }
