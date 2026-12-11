@@ -83,6 +83,11 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
         Route::get('/erklaerung', [\App\Http\Controllers\Portal\LogisticsController::class, 'explain'])->name('logistics.explain');
         Route::get('/routen', [\App\Http\Controllers\Portal\LogisticsController::class, 'routes'])->name('logistics.routes');
         Route::post('/routen', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeStore'])->name('logistics.routes.store');
+        Route::get('/routen/vorlage.{format}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeTemplate'])->whereIn('format', ['xlsx', 'csv'])->name('logistics.routes.template');
+        Route::post('/routen/import', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeImportUpload'])->name('logistics.routes.import.upload');
+        Route::get('/routen/import', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeImportPreview'])->name('logistics.routes.import');
+        Route::post('/routen/import/bestaetigen', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeImportConfirm'])->name('logistics.routes.import.confirm');
+        Route::delete('/routen/import', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeImportDiscard'])->name('logistics.routes.import.discard');
         Route::post('/routen/{route}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeUpdate'])->whereNumber('route')->name('logistics.routes.update');
         Route::delete('/routen/{route}', [\App\Http\Controllers\Portal\LogisticsController::class, 'routeDelete'])->whereNumber('route')->name('logistics.routes.delete');
         Route::get('/szenario', [\App\Http\Controllers\Portal\LogisticsController::class, 'scenario'])->name('logistics.scenario');

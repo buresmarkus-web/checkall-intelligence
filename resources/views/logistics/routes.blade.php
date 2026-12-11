@@ -17,6 +17,19 @@
 @endif
 </div>
 
+<h2 class="sec" id="import">Viele Routen auf einmal (Excel)</h2>
+<div class="panel">
+    <p style="margin:0 0 10px">Haben Sie Ihre Strecken schon in einer Liste? Laden Sie unsere Vorlage herunter, füllen Sie sie aus und laden Sie sie wieder hoch. Sie sehen vorher eine Vorschau, und wir sagen Ihnen genau, welche Zeile ein Problem hat.</p>
+    <p style="margin:0 0 12px"><a class="btn" href="{{ route('logistics.routes.template', 'xlsx') }}">Excel-Vorlage herunterladen</a> <a href="{{ route('logistics.routes.template', 'csv') }}" class="note" style="margin-left:10px;color:var(--accent)">oder als CSV</a></p>
+    <form method="post" action="{{ route('logistics.routes.import.upload') }}" enctype="multipart/form-data" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        @csrf
+        <input type="file" name="datei" accept=".xlsx,.csv,.txt" required aria-label="Datei auswählen">
+        <button class="btn" type="submit">Datei prüfen</button>
+    </form>
+    @if ($errors->has('datei') || request()->has('zu_gross'))<div class="err" style="margin-top:10px">{{ $errors->first('datei') ?: 'Die Datei ist zu groß (höchstens 2 MB).' }}</div>@endif
+    <p class="note" style="margin:10px 0 0">Excel (.xlsx) oder CSV, bis 2 MB und {{ config('logistics.import.max_rows') }} Strecken je Datei. Ihre Datei wird nicht gespeichert; nur Sie sehen, was Sie importieren.</p>
+</div>
+
 <h2 class="sec" id="neu">Neue Strecke</h2>
 <form method="post" action="{{ route('logistics.routes.store') }}" class="panel formgrid">
     @csrf

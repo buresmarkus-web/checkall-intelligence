@@ -124,6 +124,86 @@ class LogisticsController extends Controller
         return redirect()->route('logistics.routes')->with('ok', 'Strecke gespeichert.');
     }
 
+    public function routeTemplate(string $format, \App\Modules\LogisticsRadar\Services\LogisticsRouteImportTemplate $t)
+    {
+        if ($format === 'csv') {
+            return response($t->csv(), 200, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="strecken-vorlage.csv"']);
+        }
+
+        return response()->download($t->xlsx(), 'strecken-vorlage.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend(true);
+    }
+
+    /** Datei prüfen (schreibt nichts); das Ergebnis liegt nur in der Sitzung des Nutzers, bis er bestätigt. */
+    public function routeImportUpload(Request $request, \App\Modules\LogisticsRadar\Services\LogisticsRouteImport $import)
+    {
+        $fail = fn (string $m) => redirect()->route('logistics.routes')->withErrors(['datei' => $m]);
+        $file = $request->file('datei');
+        $maxKb = (int) config('logistics.import.max_kb');
+        if (! $file) {
+            return $fail('Bitte eine Datei auswählen.');
+        }
+        if (! $file->isValid()) {
+            return $fail(in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'Die Datei ist zu groß (höchstens '.($maxKb / 1024).' MB).' : 'Die Datei konnte nicht hochgeladen werden. Bitte noch einmal versuchen.');
+        }
+        if ($file->getSize() > $maxKb * 1024) {
+            return $fail('Die Datei ist zu groß (höchstens '.($maxKb / 1024).' MB).');
+        }
+        $uid = $request->user()->id;
+        $existing = \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $uid)->get(['name', 'mode'])->map(fn ($r) => $import->key($r->name, $r->mode))->all();
+        $result = $import->parse($file->getRealPath(), $file->getClientOriginalExtension(), $existing);
+        $request->session()->put('route_import', ['user' => $uid, 'file' => mb_substr(basename((string) $file->getClientOriginalName()), 0, 80), 'result' => $result]);
+
+        return redirect()->route('logistics.routes.import');
+    }
+
+    public function routeImportPreview(Request $request, LogisticsNodes $nodes)
+    {
+        $s = $request->session()->get('route_import');
+        if (! $s || $s['user'] !== $request->user()->id) {
+            return redirect()->route('logistics.routes');
+        }
+        $room = max(0, (int) config('logistics.import.max_routes') - \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $request->user()->id)->count());
+        $names = collect($nodes->catalog())->flatMap(fn ($x) => $x)->all();
+
+        return view('logistics.routes-import', ['file' => $s['file'], 'r' => $s['result'], 'room' => $room, 'nodeNames' => $names, 'modes' => config('logisticsradar_methodik.modes'), 'radarKey' => 'logistics']);
+    }
+
+    public function routeImportConfirm(Request $request, \App\Modules\LogisticsRadar\Services\LogisticsRouteImport $import)
+    {
+        $s = $request->session()->pull('route_import');
+        if (! $s || $s['user'] !== $request->user()->id || ! empty($s['result']['fatal'])) {
+            return redirect()->route('logistics.routes');
+        }
+        $uid = $request->user()->id;
+        $have = \App\Modules\LogisticsRadar\Models\LogisticsRoute::where('user_id', $uid)->get(['name', 'mode'])->map(fn ($r) => $import->key($r->name, $r->mode))->flip();
+        $room = max(0, (int) config('logistics.import.max_routes') - $have->count());
+        $made = 0;
+        $skipped = 0;
+        \Illuminate\Support\Facades\DB::transaction(function () use ($s, $uid, $import, &$have, &$room, &$made, &$skipped) {
+            foreach ($s['result']['rows'] as $r) {
+                $k = $import->key($r['name'], $r['mode']);
+                if ($have->has($k) || $room <= 0) {
+                    $skipped++;
+
+                    continue;
+                }
+                \App\Modules\LogisticsRadar\Models\LogisticsRoute::create(['user_id' => $uid, 'name' => $r['name'], 'mode' => $r['mode'], 'importance' => $r['importance'], 'nodes' => $r['nodes']]);
+                $have->put($k, 0);
+                $room--;
+                $made++;
+            }
+        });
+
+        return redirect()->route('logistics.routes')->with('ok', $made.' '.($made === 1 ? 'Strecke' : 'Strecken').' importiert.'.($skipped ? ' '.$skipped.' übersprungen (bereits vorhanden oder Höchstzahl erreicht).' : ''));
+    }
+
+    public function routeImportDiscard(Request $request)
+    {
+        $request->session()->forget('route_import');
+
+        return redirect()->route('logistics.routes');
+    }
+
     public function routeUpdate(Request $request, \App\Modules\LogisticsRadar\Models\LogisticsRoute $route)
     {
         abort_unless($route->user_id === $request->user()->id, 403);

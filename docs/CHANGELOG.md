@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Excel-Import für Strecken – 2026-12-11
+- „Meine Routen“: Excel-/CSV-Vorlage (Blätter „Strecken“, „Anleitung“, „Knoten“ mit allen wählbaren Autobahnen, Häfen, Pegeln, Flughäfen), Upload, Vorschau, Bestätigung – wie beim Lieferanten-Import.
+- Verkehrsträger auch als Lkw/Seefracht/Luftfracht/Bahn; mehrere Knoten je Zelle (Semikolon, Zeilenumbruch), Name oder Kürzel; Knoten, der zu einem anderen Verkehrsträger gehört, wird als solcher benannt; Tippfehler mit Vorschlag. Grenzen in `config/logistics.php` (`import`).
+- Gemeinsamer Datei-Leser `App\Support\TableReader` für beide Importe. **Fehler behoben:** Spaltenüberschriften mit Umlauten (z. B. „Priorität“, „Verkehrsträger“) wurden nicht erkannt – jetzt in jeder Schreibweise.
+
 ## Startseite nachgezogen – 2026-12-11
 - „Erste Schritte“: Konten mit Lieferanten-Radar (ohne Logistik) bekommen „Lieferanten eintragen – oder aus Excel hochladen“ statt des Rohstoff-Textes.
 - Gesamtlage: Lieferanten-Radar ohne Lieferanten zeigt „Noch keine Lieferanten eingetragen“ mit Link (statt „Datenlücke“); bald ablaufende/abgelaufene Nachweise stehen unter „Ihre Nachweise“ (nur eigene).

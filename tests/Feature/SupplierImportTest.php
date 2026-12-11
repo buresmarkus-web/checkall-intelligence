@@ -89,6 +89,14 @@ class SupplierImportTest extends TestCase
         $this->assertSame(['ES', 'IT'], [$r['rows'][4]['country'], $r['rows'][5]['country']]);
     }
 
+    public function test_headers_with_umlauts_are_recognised_in_any_spelling(): void
+    {
+        foreach (['Priorität', 'Prioritaet', 'PRIORITÄT'] as $h) {
+            $r = $this->parse($this->xlsx([['Name', 'Land', $h], ['A GmbH', 'Italien', 'hoch']]));
+            $this->assertSame('high', $r['rows'][0]['importance'] ?? null, $h);
+        }
+    }
+
     public function test_csv_semicolon_windows_encoding_and_bom_and_comma_are_detected(): void
     {
         $semi = "Name;Land;Ort\r\nBäckerei Süß;Österreich;Wien\r\n";

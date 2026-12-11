@@ -44,4 +44,7 @@ return [
 
     // Autobahn GmbH: Fernstraßen mit hohem Güterverkehr
     'roads' => ['A1', 'A2', 'A3', 'A5', 'A6', 'A7', 'A8', 'A9', 'A45', 'A61', 'A93', 'A99'],
+
+    // Excel-/CSV-Import der Strecken: Grenzen (Datei höchstens 2 MB).
+    'import' => ['max_kb' => 2048, 'max_rows' => 200, 'max_routes' => 200],
 ];
