@@ -29,7 +29,8 @@ class SourceProblemMailer
             if ($h === 'stale') {
                 $out[] = ['key' => $s->key, 'name' => $cfg['name'] ?? $s->key, 'why' => 'Daten veraltet – '.$since];
             } elseif ($h === 'error' && ($s->last_ok_at === null || $s->last_ok_at->lt(now()->subMinutes($cadence * 2)))) {
-                $out[] = ['key' => $s->key, 'name' => $cfg['name'] ?? $s->key, 'why' => 'Abruf schlägt fehl – '.$since];
+                $err = trim((string) $s->last_error);   // bereits ohne Zugangswerte (Credentials::redact)
+                $out[] = ['key' => $s->key, 'name' => $cfg['name'] ?? $s->key, 'why' => 'Abruf schlägt fehl – '.$since.($err !== '' ? ' · Fehler: '.mb_substr($err, 0, 300) : '')];
             }
         }
 

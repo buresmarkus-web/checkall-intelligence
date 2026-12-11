@@ -18,7 +18,7 @@ class SupplierEngine
 {
     public function __construct(private array $cfg) {}
 
-    public function assess(array $in, string $impact = 'mid', bool $replacement = false): array
+    public function assess(array $in, string $impact = 'mid', bool $replacement = false, ?int $sharePct = null, ?int $stockDays = null): array
     {
         $dims = [];
         foreach (array_keys($this->cfg['dimensions']) as $d) {
@@ -37,14 +37,30 @@ class SupplierEngine
                 }
             }
         }
+        // Optionale Angaben des Nutzers; jede Wirkung steht sichtbar in „adjustments“.
+        $adjust = [];
+        if ($sharePct !== null && $sharePct >= $this->cfg['share_high'] && $impact !== 'high') {
+            $impact = $impact === 'low' ? 'mid' : 'high';
+            $adjust[] = 'Einkaufsanteil '.$sharePct.' %: Wichtigkeit eine Stufe höher';
+        }
         $urgency = $this->cfg['urgency'][$level][$impact];
-        $lowered = $replacement && $this->cfg['urgency_down'][$urgency] !== $urgency;
+        $stockOk = $stockDays !== null && $stockDays >= $this->cfg['stock_ok_days'];
+        $stockLow = $stockDays !== null && $stockDays < $this->cfg['stock_low_days'];
+        $buffer = $replacement || $stockOk;
+        $lowered = $buffer && $this->cfg['urgency_down'][$urgency] !== $urgency;
         $lowered && $urgency = $this->cfg['urgency_down'][$urgency];
+        if ($lowered) {
+            $adjust[] = $replacement && $stockOk ? 'Ersatz vorhanden und Lagerreichweite '.$stockDays.' Tage: Dringlichkeit eine Stufe niedriger' : ($replacement ? 'Ersatz vorhanden: Dringlichkeit eine Stufe niedriger' : 'Lagerreichweite '.$stockDays.' Tage: Dringlichkeit eine Stufe niedriger');
+        }
+        if ($stockLow && isset($this->cfg['urgency_up'][$urgency])) {
+            $urgency = $this->cfg['urgency_up'][$urgency];
+            $adjust[] = 'Lagerreichweite nur '.$stockDays.' '.($stockDays === 1 ? 'Tag' : 'Tage').': Dringlichkeit eine Stufe höher';
+        }
         $drivers = array_map(fn ($x) => $x['text'], array_filter($have, fn ($x) => $x['score'] > 0));
 
         return [
             'level' => $level, 'score' => $score, 'max' => $max, 'ratio' => $ratio !== null ? round($ratio, 3) : null, 'dimensions' => array_values($dims),
-            'missing' => count($dims) - count($have), 'impact' => $impact, 'urgency' => $urgency, 'replacement_lowered' => $lowered,
+            'missing' => count($dims) - count($have), 'impact' => $impact, 'urgency' => $urgency, 'replacement_lowered' => $lowered && $replacement, 'adjustments' => $adjust,
             'reasons' => array_values($drivers), 'gaps' => array_values(array_map(fn ($x) => $x['label'].' – '.preg_replace('/^Datenlücke: /', '', $x['text']), array_filter($dims, fn ($x) => $x['score'] === null))),
             'headline' => $level === 'unclear' ? 'Zu wenig Daten für eine verlässliche Bewertung.' : ($drivers ? implode(' · ', $drivers) : 'Keine Auffälligkeit in den verfügbaren Daten.'),
             'methodology' => $this->cfg['version'],

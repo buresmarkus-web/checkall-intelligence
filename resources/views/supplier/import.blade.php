@@ -46,9 +46,9 @@
     @if ($r['rows'])
         <h2 class="sec">Diese Lieferanten werden importiert</h2>
         <div class="panel"><div class="en-scroll"><table class="en-table">
-            <thead><tr><th>Zeile</th><th>Name</th><th>Land</th><th>Ort</th><th>Ware</th><th>Wichtigkeit</th><th>Ersatz</th></tr></thead><tbody>
+            <thead><tr><th>Zeile</th><th>Name</th><th>Land</th><th>Ort</th><th>Ware</th><th>Wichtigkeit</th><th>Ersatz</th><th>Anteil</th><th>Lager</th></tr></thead><tbody>
             @foreach (array_slice($r['rows'], 0, 50) as $x)
-                <tr><td>{{ $x['line'] }}</td><td><strong>{{ $x['name'] }}</strong>@if ($x['note'])<br><span class="note">{{ $x['note'] }}</span>@endif</td><td>{{ $countries[$x['country']] ?? $x['country'] }}</td><td>{{ $x['place'] ?: '–' }}</td><td>{{ $x['goods'] ?: '–' }}</td><td>{{ $imp[$x['importance']] }}</td><td>{{ $x['replacement'] ? 'ja' : 'nein' }}</td></tr>
+                <tr><td>{{ $x['line'] }}</td><td><strong>{{ $x['name'] }}</strong>@if ($x['note'])<br><span class="note">{{ $x['note'] }}</span>@endif</td><td>{{ $countries[$x['country']] ?? $x['country'] }}</td><td>{{ $x['place'] ?: '–' }}</td><td>{{ $x['goods'] ?: '–' }}</td><td>{{ $imp[$x['importance']] }}</td><td>{{ $x['replacement'] ? 'ja' : 'nein' }}</td><td>{{ ($x['share_pct'] ?? null) !== null ? $x['share_pct'].' %' : '–' }}</td><td>{{ ($x['stock_days'] ?? null) !== null ? $x['stock_days'].' Tage' : '–' }}</td></tr>
             @endforeach
             </tbody></table></div>@if (count($r['rows']) > 50)<p class="note" style="margin:8px 0 0">… und {{ count($r['rows']) - 50 }} weitere.</p>@endif</div>
         <form method="post" action="{{ route('supplier.import.confirm') }}" style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">@csrf

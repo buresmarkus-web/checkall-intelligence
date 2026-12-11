@@ -2,6 +2,15 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Lieferanten-Methodik 1.3.0: Einkaufsanteil und Lagerreichweite – 2026-12-11
+- Zwei optionale Angaben je Lieferant (Formular, Scorecard, Import-Spalten): **Einkaufsanteil in %** und **Lagerreichweite in Tagen**. Leer = keine Wirkung.
+- Regeln (`config/supplierradar_methodik.php`): Einkaufsanteil ab 30 % hebt die Wichtigkeit eine Stufe; Lagerreichweite ab 30 Tagen wirkt wie „Ersatz vorhanden“ (zusammen höchstens eine Stufe tiefer); unter 7 Tagen steigt die Dringlichkeit eine Stufe (nur Beobachten → Hohe Aufmerksamkeit → Sofort prüfen). Die Lage-Stufe selbst und „Unklar/Datenlücke“ bleiben unberührt.
+- Jede Wirkung steht sichtbar bei der Dringlichkeit (Tabelle, Scorecard, PDF, CSV) und in „So wird bewertet“. Schwellen sind Startwerte.
+- Importvorlage und Vorschau um die zwei Spalten erweitert (Zahlen werden geprüft: 0–100 %, ganze Tage).
+
+## Quellen-Problemmail nennt den Fehlertext – 2026-12-11
+- Die Mail „Datenquelle mit Problem“ enthält jetzt die letzte Fehlermeldung der Quelle (ohne Zugangswerte), damit die Ursache sofort erkennbar ist. Die Toleranz bleibt: Meldung erst, wenn zwei Abrufintervalle in Folge ohne Erfolg waren; je Quelle höchstens eine Mail pro Tag.
+
 ## Excel-Import für Strecken – 2026-12-11
 - „Meine Routen“: Excel-/CSV-Vorlage (Blätter „Strecken“, „Anleitung“, „Knoten“ mit allen wählbaren Autobahnen, Häfen, Pegeln, Flughäfen), Upload, Vorschau, Bestätigung – wie beim Lieferanten-Import.
 - Verkehrsträger auch als Lkw/Seefracht/Luftfracht/Bahn; mehrere Knoten je Zelle (Semikolon, Zeilenumbruch), Name oder Kürzel; Knoten, der zu einem anderen Verkehrsträger gehört, wird als solcher benannt; Tippfehler mit Vorschlag. Grenzen in `config/logistics.php` (`import`).

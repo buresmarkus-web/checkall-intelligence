@@ -36,6 +36,8 @@
     <label>Was wird geliefert? (optional)<input name="goods" maxlength="120" value="{{ old('goods') }}" placeholder="z. B. Stahlteile"></label>
     <label>Wichtigkeit für Ihr Unternehmen<select name="importance"><option value="high">Hoch</option><option value="mid" selected>Mittel</option><option value="low">Niedrig</option></select></label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:24px"><input type="checkbox" name="replacement" value="1" style="width:auto"> Ersatzlieferant vorhanden</label>
+    <label>Einkaufsanteil in % (optional)<input type="number" name="share_pct" min="0" max="100" step="1" value="{{ old('share_pct') }}" placeholder="z. B. 25"></label>
+    <label>Lagerreichweite in Tagen (optional)<input type="number" name="stock_days" min="0" max="3650" step="1" value="{{ old('stock_days') }}" placeholder="z. B. 30"></label>
     @if ($errors->any())<div class="err" style="grid-column:1/-1">{{ $errors->first() }}</div>@endif
     <div><button class="btn" type="submit">Lieferant speichern</button></div>
 </form>

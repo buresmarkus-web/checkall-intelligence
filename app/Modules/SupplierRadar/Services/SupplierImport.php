@@ -20,10 +20,12 @@ class SupplierImport
         'goods' => ['ware', 'waren', 'produkt', 'produkte', 'lieferung', 'wasistgeliefert', 'waswirdgeliefert', 'goods', 'product', 'material'],
         'importance' => ['wichtigkeit', 'bedeutung', 'prioritaet', 'wichtig', 'importance', 'priority', 'kritikalitaet'],
         'replacement' => ['ersatz', 'ersatzlieferant', 'ersatzvorhanden', 'alternative', 'backup', 'replacement', 'alternativlieferant'],
+        'share' => ['einkaufsanteil', 'anteil', 'anteilameinkauf', 'anteilprozent', 'anteilinprozent', 'share', 'einkaufsvolumenanteil'],
+        'stock' => ['lagerreichweite', 'reichweite', 'lagertage', 'lagerbestand', 'lager', 'stockdays', 'reichweitetage', 'lagerreichweitetage'],
         'note' => ['notiz', 'bemerkung', 'anmerkung', 'kommentar', 'note', 'notes', 'comment'],
     ];
 
-    private const LABEL = ['name' => 'Name', 'country' => 'Land', 'place' => 'Ort', 'goods' => 'Ware', 'importance' => 'Wichtigkeit', 'replacement' => 'Ersatz', 'note' => 'Notiz'];
+    private const LABEL = ['name' => 'Name', 'country' => 'Land', 'place' => 'Ort', 'goods' => 'Ware', 'importance' => 'Wichtigkeit', 'replacement' => 'Ersatz', 'share' => 'Einkaufsanteil', 'stock' => 'Lagerreichweite', 'note' => 'Notiz'];
 
     private const MAX = ['name' => 80, 'place' => 80, 'goods' => 120, 'note' => 500];
 
@@ -196,7 +198,30 @@ class SupplierImport
             }
         }
 
-        return $bad ? null : ['name' => $name, 'country' => $country, 'place' => $val('place') ?: null, 'goods' => $val('goods') ?: null, 'importance' => $imp, 'replacement' => $rep, 'note' => $val('note') ?: null];
+        $share = null;
+        if ($val('share') !== '') {
+            $t = str_replace(',', '.', preg_replace('/[\s%]+/u', '', $val('share')) ?? '');
+            if (! preg_match('/^\d+(\.\d+)?$/', $t)) {
+                $err('share', $val('share'), '„'.$val('share').'“ ist keine Zahl. Bitte den Einkaufsanteil in Prozent eintragen (z. B. 25) – oder die Zelle leer lassen.');
+            } elseif ((float) $t > 100) {
+                $err('share', $val('share'), '„'.$val('share').'“ liegt nicht zwischen 0 und 100. Bitte den Anteil in Prozent eintragen.');
+            } else {
+                $share = (int) round((float) $t);
+            }
+        }
+        $stock = null;
+        if ($val('stock') !== '') {
+            $t = preg_replace('/\s*(tage|tag|days|day|d)$/iu', '', trim($val('stock'))) ?? '';
+            if (! preg_match('/^\d+$/', trim($t))) {
+                $err('stock', $val('stock'), '„'.$val('stock').'“ ist keine ganze Zahl. Bitte die Lagerreichweite in Tagen eintragen (z. B. 30) – oder die Zelle leer lassen.');
+            } elseif ((int) $t > 3650) {
+                $err('stock', $val('stock'), '„'.$val('stock').'“ ist zu groß (höchstens 3650 Tage).');
+            } else {
+                $stock = (int) $t;
+            }
+        }
+
+        return $bad ? null : ['name' => $name, 'country' => $country, 'place' => $val('place') ?: null, 'goods' => $val('goods') ?: null, 'importance' => $imp, 'replacement' => $rep, 'share_pct' => $share, 'stock_days' => $stock, 'note' => $val('note') ?: null];
     }
 
 

@@ -10,12 +10,12 @@ use OpenSpout\Writer\XLSX\Writer;
 /** Vorlage zum Download: Blatt „Lieferanten“ (Kopfzeile + Beispielzeilen mit „BEISPIEL“), Blatt „Anleitung“, Blatt „Länder“. Beispielzeilen werden beim Import übersprungen. */
 class SupplierImportTemplate
 {
-    public const HEADER = ['Name', 'Land', 'Ort', 'Ware', 'Wichtigkeit', 'Ersatz', 'Notiz'];
+    public const HEADER = ['Name', 'Land', 'Ort', 'Ware', 'Wichtigkeit', 'Ersatz', 'Einkaufsanteil', 'Lagerreichweite', 'Notiz'];
 
     public const EXAMPLES = [
-        ['BEISPIEL – Metallwerk Mustermann GmbH', 'Italien', 'Mailand', 'Stahlteile', 'hoch', 'ja', 'Rahmenvertrag bis 2027'],
-        ['BEISPIEL – Textil Beispiel Ltd.', 'Bangladesch', 'Dhaka', 'Stoffe', 'mittel', 'nein', ''],
-        ['BEISPIEL – Verpackung Muster AG', 'Österreich', 'Graz', 'Kartonagen', 'niedrig', '', ''],
+        ['BEISPIEL – Metallwerk Mustermann GmbH', 'Italien', 'Mailand', 'Stahlteile', 'hoch', 'ja', 40, 14, 'Rahmenvertrag bis 2027'],
+        ['BEISPIEL – Textil Beispiel Ltd.', 'Bangladesch', 'Dhaka', 'Stoffe', 'mittel', 'nein', 10, 60, ''],
+        ['BEISPIEL – Verpackung Muster AG', 'Österreich', 'Graz', 'Kartonagen', 'niedrig', '', '', '', ''],
     ];
 
     /** @return list<string> Zeilen der Anleitung */
@@ -33,6 +33,8 @@ class SupplierImportTemplate
             'Ware: was geliefert wird (optional, höchstens 120 Zeichen).',
             'Wichtigkeit: hoch, mittel oder niedrig (leer = mittel).',
             'Ersatz: ja oder nein – ist ein Ersatzlieferant vorhanden? (leer = nein)',
+            'Einkaufsanteil (optional): Anteil dieses Lieferanten an Ihrem Einkauf in Prozent, 0 bis 100. Ab '.config('supplierradar_methodik.share_high').' % rechnen wir die Wichtigkeit eine Stufe höher (steht dann dabei).',
+            'Lagerreichweite (optional): wie viele Tage Ihr Lager ohne diesen Lieferanten reicht. Ab '.config('supplierradar_methodik.stock_ok_days').' Tagen sinkt die Dringlichkeit eine Stufe, unter '.config('supplierradar_methodik.stock_low_days').' Tagen steigt sie (steht dann dabei).',
             'Notiz: Ihre eigene Anmerkung, nur für Sie sichtbar (optional, höchstens 500 Zeichen).',
             '3. Speichern Sie die Datei als Excel (.xlsx) und laden Sie sie unter „Meine Lieferanten“ hoch. Sie sehen zuerst eine Vorschau – erst nach Ihrer Bestätigung wird importiert.',
             'Gut zu wissen: Höchstens '.$max.' Lieferanten je Datei, Dateigröße bis 2 MB. Enthält eine Zeile einen Fehler, sagen wir Ihnen Zeile und Spalte – die übrigen Zeilen können Sie trotzdem importieren. Bereits vorhandene Lieferanten (gleicher Name und gleiches Land) werden übersprungen, Sie können die korrigierte Datei also gefahrlos nochmals hochladen.',
@@ -47,9 +49,9 @@ class SupplierImportTemplate
         $opt = new Options;
         $opt->setColumnWidth(38, 1);
         $opt->setColumnWidth(18, 2);
-        $opt->setColumnWidth(16, 3, 5, 6);
+        $opt->setColumnWidth(16, 3, 5, 6, 7, 8);
         $opt->setColumnWidth(26, 4);
-        $opt->setColumnWidth(30, 7);
+        $opt->setColumnWidth(30, 9);
         $w = new Writer($opt);
         $w->openToFile($path);
         $w->getCurrentSheet()->setName('Lieferanten');

@@ -6,8 +6,8 @@
  * Schwellen sind Startwerte und werden mit dem Verlauf überprüft.
  */
 return [
-    'version' => '1.2.0',
-    'since' => '2026-12-11',   // 1.2.0: Erdbeben (USGS) in „Naturereignisse“; 1.1.0: Dimension „Rechtsstaat und Korruption“; 1.0.0 vom 10.12.2026
+    'version' => '1.3.0',
+    'since' => '2026-12-11',   // 1.3.0: optionale Felder Einkaufsanteil und Lagerreichweite wirken auf Wichtigkeit/Dringlichkeit (sichtbar begründet); 1.2.0: Erdbeben (USGS) in „Naturereignisse“; 1.1.0: Dimension „Rechtsstaat und Korruption“; 1.0.0 vom 10.12.2026
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten.
     'levels' => ['watch' => 0.20, 'elevated' => 0.40, 'critical' => 0.60],
@@ -43,5 +43,12 @@ return [
         'stable' => ['high' => 'normal', 'mid' => 'normal', 'low' => 'normal'],
         'unclear' => ['high' => 'data', 'mid' => 'data', 'low' => 'normal'],
     ],
+    // Optionale Angaben des Nutzers (nicht geprüft; ohne Angabe ändert sich nichts):
+    // Einkaufsanteil ab … % hebt die Wichtigkeit um eine Stufe (niedrig → mittel → hoch).
+    'share_high' => 30,
+    // Lagerreichweite ab … Tagen wirkt wie „Ersatz vorhanden“ (zusammen höchstens eine Stufe tiefer); unter … Tagen eine Stufe höher (nur „Beobachten“ → „Hohe Aufmerksamkeit“ → „Sofort prüfen“).
+    'stock_ok_days' => 30,
+    'stock_low_days' => 7,
+    'urgency_up' => ['watch' => 'high', 'high' => 'now'],
     'urgency_down' => ['now' => 'high', 'high' => 'watch', 'watch' => 'normal', 'normal' => 'normal', 'data' => 'data'],
 ];

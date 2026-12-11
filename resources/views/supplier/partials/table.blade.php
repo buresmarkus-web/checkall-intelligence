@@ -10,7 +10,7 @@
             <td><strong>@if (! empty($manage))<a href="{{ route('supplier.show', $r['id']) }}" style="color:inherit">{{ $r['name'] }}</a>@else{{ $r['name'] }}@endif</strong>@if ($r['goods'])<br><span class="note">{{ $r['goods'] }}</span>@endif</td>
             <td>{{ $r['country_name'] }}@if ($r['place'])<br><span class="note">{{ $r['place'] }}</span>@endif</td>
             <td>@include('partials.level-chip', ['level' => $r['level']])</td>
-            <td>{{ Labels::URGENCY[$r['urgency']] }}@if ($r['replacement_lowered'])<br><span class="note">Ersatz vorhanden: eine Stufe niedriger</span>@endif</td>
+            <td>{{ Labels::URGENCY[$r['urgency']] }}@foreach ($r['adjustments'] ?? [] as $adj)<br><span class="note">{{ $adj }}</span>@endforeach</td>
             <td style="min-width:90px"><span class="sparkbox">@include('partials.spark', ['series' => ($series ?? [])[$r['id']] ?? []])</span></td>
             <td class="note">
                 @if ($r['level'] === 'unclear')Datenlücke: zu wenig Daten für eine Bewertung – das ist keine Entwarnung.

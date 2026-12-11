@@ -96,7 +96,7 @@ class SupplierController extends Controller
 
                     continue;
                 }
-                Supplier::create(['user_id' => $uid, 'name' => $r['name'], 'country' => $r['country'], 'place' => $r['place'], 'goods' => $r['goods'], 'importance' => $r['importance'], 'replacement' => $r['replacement'], 'note' => $r['note']]);
+                Supplier::create(['user_id' => $uid, 'name' => $r['name'], 'country' => $r['country'], 'place' => $r['place'], 'goods' => $r['goods'], 'importance' => $r['importance'], 'replacement' => $r['replacement'], 'share_pct' => $r['share_pct'] ?? null, 'stock_days' => $r['stock_days'] ?? null, 'note' => $r['note']]);
                 $have->put($k, 0);
                 $room--;
                 $made++;
@@ -118,8 +118,9 @@ class SupplierController extends Controller
         $d = $request->validate([
             'name' => ['required', 'string', 'max:80'], 'country' => ['required', Rule::in(array_keys(config('supplier.countries')))],
             'place' => ['nullable', 'string', 'max:80'], 'goods' => ['nullable', 'string', 'max:120'], 'importance' => ['required', 'in:high,mid,low'], 'replacement' => ['nullable', 'boolean'],
-        ], ['name.required' => 'Bitte einen Namen für den Lieferanten eingeben.', 'country.*' => 'Bitte ein Land wählen.']);
-        Supplier::create($d + ['user_id' => $request->user()->id, 'replacement' => $request->boolean('replacement')]);
+            'share_pct' => ['nullable', 'integer', 'between:0,100'], 'stock_days' => ['nullable', 'integer', 'between:0,3650'],
+        ], ['share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).', 'name.required' => 'Bitte einen Namen für den Lieferanten eingeben.', 'country.*' => 'Bitte ein Land wählen.']);
+        Supplier::create($d + ['user_id' => $request->user()->id, 'replacement' => $request->boolean('replacement')]);   // leere Felder werden zu null (Middleware ConvertEmptyStringsToNull)
 
         return redirect()->route('supplier.list')->with('ok', 'Lieferant gespeichert.');
     }
@@ -127,7 +128,8 @@ class SupplierController extends Controller
     public function update(Request $request, Supplier $supplier)
     {
         abort_unless($supplier->user_id === $request->user()->id, 403);
-        $d = $request->validate(['importance' => ['sometimes', 'in:high,mid,low'], 'replacement' => ['sometimes', 'in:0,1'], 'note' => ['sometimes', 'nullable', 'string', 'max:500']]);
+        $d = $request->validate(['importance' => ['sometimes', 'in:high,mid,low'], 'replacement' => ['sometimes', 'in:0,1'], 'note' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'share_pct' => ['sometimes', 'nullable', 'integer', 'between:0,100'], 'stock_days' => ['sometimes', 'nullable', 'integer', 'between:0,3650']], ['share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).']);
         $supplier->update($d);
 
         return back();

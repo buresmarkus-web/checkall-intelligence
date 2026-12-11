@@ -28,7 +28,7 @@ table.t { width: 100%; border-collapse: collapse; margin-top: 4px; }
 @forelse ($rows as $r)
     <tr><td><b>{{ $r['name'] }}</b>@if ($r['goods'])<br><span style="color:#6E6E73">{{ $r['goods'] }}</span>@endif</td><td>{{ $r['country_name'] }}@if ($r['place'])<br><span style="color:#6E6E73">{{ $r['place'] }}</span>@endif</td>
         <td style="font-weight:bold;color:{{ Labels::LEVEL_COLOR[$r['level']] }}">{{ Labels::LEVEL[$r['level']] }}</td>
-        <td>{{ Labels::URGENCY[$r['urgency']] }}@if ($r['replacement_lowered'])<br><span style="color:#6E6E73">Ersatz vorhanden: eine Stufe niedriger</span>@endif</td>
+        <td>{{ Labels::URGENCY[$r['urgency']] }}@foreach ($r['adjustments'] ?? [] as $adj)<br><span style="color:#6E6E73">{{ $adj }}</span>@endforeach</td>
         <td>{{ $r['level'] === 'unclear' ? 'Datenlücke: zu wenig Daten – keine Entwarnung.' : (implode(' · ', $r['reasons']) ?: 'Keine Auffälligkeit.') }}@if ($r['gaps'])<br><span style="color:#6E6E73">Ohne Daten: {{ implode('; ', array_map(fn ($g) => explode(' – ', $g)[0], $r['gaps'])) }}</span>@endif</td></tr>
 @empty
     <tr><td colspan="5" style="color:#6E6E73">Noch keine Lieferanten eingetragen.</td></tr>

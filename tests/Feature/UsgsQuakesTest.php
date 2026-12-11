@@ -55,7 +55,7 @@ class UsgsQuakesTest extends TestCase
         $this->assertSame(3, $pts(6.8)['score']);
         $this->assertStringContainsString('Erdbeben der letzten 7 Tage: Stärke 6,8 (Osaka, Japan)', $pts(6.8)['text']);
         $this->assertSame(0, $e->assess($base + ['quake' => null])['dimensions'][0]['score'], 'Quelle nicht abrufbar: nur GDACS zählt, keine Erfindung');
-        $this->assertSame('1.2.0', $e->assess($base)['methodology']);
+        $this->assertSame('1.3.0', $e->assess($base)['methodology']);
     }
 
     public function test_board_reads_quakes_only_while_the_source_is_fresh_and_world_matches(): void

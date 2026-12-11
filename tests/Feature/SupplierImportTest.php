@@ -80,7 +80,7 @@ class SupplierImportTest extends TestCase
         $this->assertCount(6, $r['rows']);
         $first = $r['rows'][0];
         unset($first['line']);
-        $this->assertSame(['name' => 'Müller & Söhne GmbH', 'country' => 'AT', 'place' => 'Graz', 'goods' => 'Stahlteile', 'importance' => 'high', 'replacement' => true, 'note' => null], $first);
+        $this->assertSame(['name' => 'Müller & Söhne GmbH', 'country' => 'AT', 'place' => 'Graz', 'goods' => 'Stahlteile', 'importance' => 'high', 'replacement' => true, 'share_pct' => null, 'stock_days' => null, 'note' => null], $first);
         $this->assertSame('mid', $r['rows'][1]['importance']);   // leer = mittel
         $this->assertFalse($r['rows'][1]['replacement']);         // leer = nein
         $this->assertSame('BD', $r['rows'][2]['country']);

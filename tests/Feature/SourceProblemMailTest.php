@@ -39,4 +39,11 @@ class SourceProblemMailTest extends TestCase
         $this->assertSame(0, app(SourceProblemMailer::class)->run());
         Mail::assertNothingSent();
     }
+
+    public function test_mail_names_the_error_text_of_a_persistently_failing_source(): void
+    {
+        SourceStatus::create(['key' => 'awattar', 'status' => 'error', 'last_ok_at' => now()->subDays(1), 'last_error' => 'GDACS: HTTP 503']);
+        $p = app(SourceProblemMailer::class)->problems();
+        $this->assertStringContainsString('Fehler: GDACS: HTTP 503', $p[0]['why']);
+    }
 }

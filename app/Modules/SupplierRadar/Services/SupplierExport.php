@@ -22,7 +22,7 @@ class SupplierExport
         return [
             'Bewertet werden Orte und Länder, nicht Firmen. Lage: Anteil der erreichten Punkte an den möglichen Punkten der Dimensionen mit Daten (Naturereignisse und Wetter, Reisehinweise, politische Stabilität, Sanktionsprogramme). Beobachten ab '.($m['levels']['watch'] * 100).' %, Erhöht ab '.($m['levels']['elevated'] * 100).' %, Kritisch ab '.($m['levels']['critical'] * 100).' %.',
             'Haben weniger als '.$m['min_dimensions'].' Dimensionen Daten, steht „Unklar“ – das ist keine Entwarnung. Dimensionen ohne Daten sind als Datenlücke genannt.',
-            'Handlung: aus Lage und Wichtigkeit; ein vorhandener Ersatzlieferant senkt die Dringlichkeit um eine Stufe (steht dabei). Sanktionen nur auf Länderebene – kein Compliance-Screening.',
+            'Handlung: aus Lage und Wichtigkeit; ein vorhandener Ersatzlieferant oder eine Lagerreichweite ab '.$m['stock_ok_days'].' Tagen senkt die Dringlichkeit um höchstens eine Stufe, eine Lagerreichweite unter '.$m['stock_low_days'].' Tagen hebt sie um eine Stufe, ein Einkaufsanteil ab '.$m['share_high'].' % hebt die Wichtigkeit um eine Stufe – jeweils nur bei Ihrer Angabe und mit Hinweis dabei. Sanktionen nur auf Länderebene – kein Compliance-Screening.',
         ];
     }
 
@@ -33,9 +33,9 @@ class SupplierExport
         $out = "\xEF\xBB\xBF".$this->row(['✓ CHECKALL Intelligence'])
             .$this->row(['Lage Lieferanten (Beta) · Stand der Daten '.($asof ? $asof->timezone('Europe/Vienna')->format('d.m.Y H:i') : 'nicht abgerufen').' · Methodik '.config('supplierradar_methodik.version')])
             .$this->row([DecisionExport::HONESTY]).$this->row(['Methodik: '.implode(' ', $this->methodLines())]).$this->row([self::SOURCES]).$this->row([])
-            .$this->row(['Lieferant', 'Land', 'Ort', 'Ware', 'Wichtigkeit', 'Ersatz vorhanden', 'Lage', 'Handlung', 'Warum', 'Lücken']);
+            .$this->row(['Lieferant', 'Land', 'Ort', 'Ware', 'Wichtigkeit', 'Ersatz vorhanden', 'Einkaufsanteil %', 'Lagerreichweite Tage', 'Lage', 'Handlung', 'Warum', 'Lücken']);
         foreach ($rows as $r) {
-            $out .= $this->row([$r['name'], $r['country_name'], $r['place'], $r['goods'], Labels::IMPACT[$r['importance_key']] ?? '', $r['replacement'] ? 'ja' : 'nein', Labels::LEVEL[$r['level']], Labels::URGENCY[$r['urgency']], implode(' | ', $r['reasons']), implode(' | ', $r['gaps'])]);
+            $out .= $this->row([$r['name'], $r['country_name'], $r['place'], $r['goods'], Labels::IMPACT[$r['importance_key']] ?? '', $r['replacement'] ? 'ja' : 'nein', $r['share_pct'], $r['stock_days'], Labels::LEVEL[$r['level']], Labels::URGENCY[$r['urgency']].($r['adjustments'] ? ' ('.implode('; ', $r['adjustments']).')' : ''), implode(' | ', $r['reasons']), implode(' | ', $r['gaps'])]);
         }
 
         return $out;

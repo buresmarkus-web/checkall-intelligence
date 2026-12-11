@@ -9,5 +9,5 @@ class Supplier extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['replacement' => 'boolean'];
+    protected $casts = ['replacement' => 'boolean', 'share_pct' => 'integer', 'stock_days' => 'integer'];
 }
