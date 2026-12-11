@@ -56,6 +56,26 @@ class SupplierExport
         return $pdf->output();
     }
 
+    /** Scorecard-PDF eines Lieferanten (Lage + eigene Nachweise, jeweils mit Quelle und Stand). */
+    public function cardPdf(int $userId, \App\Modules\SupplierRadar\Models\Supplier $supplier, string $user): string
+    {
+        $today = now('Europe/Vienna')->startOfDay();
+        $docs = \App\Modules\SupplierRadar\Models\SupplierDocument::where('user_id', $userId)->where('supplier_id', $supplier->id)->orderBy('valid_until')->get()
+            ->map(fn ($d) => ['model' => $d, 'status' => SupplierDocs::status($d->valid_until, $today)]);
+        $html = view('exports.supplier-card-pdf', ['supplier' => $supplier, 'row' => collect($this->assessment->forUser($userId))->firstWhere('id', $supplier->id), 'docs' => $docs,
+            'summary' => SupplierDocs::summary($docs->pluck('status')->all()), 'asof' => $this->board->fetchedAt(), 'version' => config('supplierradar_methodik.version'), 'user' => $user,
+            'created' => now('Europe/Vienna'), 'honesty' => DecisionExport::HONESTY, 'methodLines' => $this->methodLines(), 'sources' => self::SOURCES])->render();
+        $opt = new Options;
+        $opt->set('isRemoteEnabled', false);
+        $opt->set('defaultFont', 'DejaVu Sans');
+        $pdf = new Dompdf($opt);
+        $pdf->loadHtml(\App\Support\Translator::page($html), 'UTF-8');
+        $pdf->setPaper('A4', 'portrait');
+        $pdf->render();
+
+        return $pdf->output();
+    }
+
     private function row(array $cells): string
     {
         return implode(';', array_map(function ($v) {

@@ -9,7 +9,7 @@
 @if ($rows === [])
     <p style="margin:0">Noch kein Lieferant eingetragen. <a href="#neu" style="color:var(--accent)">Lieferanten eintragen ›</a></p>
 @else
-    @include('supplier.partials.table', ['rows' => $rows, 'series' => $series, 'manage' => true, 'alerts' => $alerts])
+    @include('supplier.partials.table', ['rows' => $rows, 'series' => $series, 'manage' => true, 'alerts' => $alerts, 'docs' => $docs])
     <p class="note" style="margin:10px 0 0">„Ersatz vorhanden“ senkt die Dringlichkeit um eine Stufe – das steht dann sichtbar dabei. „Alarm ab“: Sie bekommen eine E-Mail, sobald die Lage am Standort diese Stufe erreicht.</p>
 @endif
 </div>

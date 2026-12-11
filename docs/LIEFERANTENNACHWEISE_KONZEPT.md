@@ -9,13 +9,10 @@ Anlass: Vergleich mit TraceGains (Dokumenten- und Qualitätsverwaltung). Wir bau
 4. **Nachweis-PDF** „Risikobewertung Lieferant X“ mit Quelle und Stand (für Audits), aufbauend auf dem bestehenden PDF-Export.
 
 ## Wer sieht was (Entscheidung des Auftraggebers vom 11.12.)
-- **Standard: privat.** Jeder Eintrag ist nur für den eigenen Nutzer sichtbar.
-- **Freigabe je Eintrag** („Für alle freigeben“, jederzeit zurücknehmbar). Voreinstellung immer „privat“.
-- **Was geteilt wird** (nur bei Freigabe): Lieferantenname, Land, Art des Nachweises, Aussteller, gültig bis. **Nie** geteilt: Notizen, Nummern, interne Bewertung, Einkaufsanteil, Ersatz-Angaben, der Name des Nutzers (anonym: „von einem Nutzer freigegeben“).
-- Geteilte Angaben sind **Nutzerangaben, nicht geprüft**; das steht dabei. Sie fließen **nie** in die Risikostufe ein.
-- Verwalter (Admin) sehen private Einträge **nicht**, nur Zahlen (Anzahl Nutzer/Einträge). Zugriffe nur im Rahmen der Datenschutzerklärung.
-- Löschen: Der Nutzer kann Einträge löschen; bei Kontolöschung verschwinden auch freigegebene Einträge.
-- **Offen (Ihre Entscheidung):** „Für alle“ = alle Nutzer der Plattform (so gebaut, da es noch kein Firmenkonto gibt). Kommt später das Firmenkonto, wird „für meine Firma“ als zweite Stufe ergänzt.
+- **Jeder sieht nur seine eigenen Eingaben. Teilen zwischen Nutzern gibt es nicht** – weder freiwillig noch „für alle“.
+- Fremde Lieferanten-/Nachweis-Nummern verhalten sich wie nicht vorhanden (404). Auch Verwalter (Admin) sehen private Einträge nicht.
+- Nachweise und Notizen sind Eingaben des Nutzers, nicht geprüft, und fließen nie in die Risikostufe ein.
+- Löschen: Der Nutzer kann Einträge löschen; mit dem Lieferanten oder dem Konto verschwinden auch die Nachweise.
 
 ## Bewusst nicht enthalten
 - Keine Datei-Uploads in Stufe 1 (nur Angaben; spart Virenprüfung, Speicher, Datenschutz). Später möglich.
@@ -23,13 +20,13 @@ Anlass: Vergleich mit TraceGains (Dokumenten- und Qualitätsverwaltung). Wir bau
 - Keine KI-Prüfung von Zertifikaten.
 
 ## Technik (Skizze)
-- Tabelle `supplier_documents` (`user_id`, `supplier_id`, `type`, `issuer`, `reference`, `valid_until`, `note`, `shared` bool, Zeitstempel). Zugriff nur über `user_id`-Filter; geteilte Sicht über eigene, schmale Abfrage ohne Notiz/Nummer/Nutzer.
+- Tabelle `supplier_documents` (`user_id`, `supplier_id`, `type`, `issuer`, `reference`, `valid_until`, `note`, Zeitstempel). Zugriff nur über `user_id`-Filter.
 - `SupplierDocs` (reine Funktion): Status je Nachweis aus Datum und Schwellen aus `config/supplier.php` (60/30/7 – versioniert, CHANGELOG).
 - Alarm über bestehenden `LevelAlertRunner`-Weg, Briefing-Abschnitt „Nachweise“.
-- Tests zuerst: Privatsphäre (fremder Nutzer sieht privat nichts, Admin auch nicht), Freigabe zeigt nur die erlaubten Felder, Fristen-Status, Alarm, PDF, Englisch, Rauchtest.
+- Tests zuerst: Privatsphäre (fremder Nutzer und Admin sehen nichts), Fristen-Status, Alarm, PDF, Englisch, Rauchtest.
 - Aufwand: mittel (ca. 1 Arbeitsschritt wie Logistik Schritt 2A).
 
 ## Reihenfolge nach Freigabe
-1 Nachweise + Fristen + Privatsphäre → 2 Alarm + Briefing → 3 Scorecard + PDF.
+Gebaut (11.12.): Nachweise + Fristen + Privatsphäre, Erinnerungs-Mail und Briefing, Scorecard-Seite + PDF.
 
 Mockup: `docs/mockups/lieferanten-nachweise.html` (Beispieldarstellung).

@@ -47,6 +47,12 @@ class ScoreCommand extends Command
             $this->error('SupplierRadar: '.$ex->getMessage());
         }
         try {
+            $dr = app(\App\Modules\SupplierRadar\Services\SupplierDocReminder::class)->run();   // Nachweis-Fristen: je Stufe eine Mail an den Besitzer
+            $this->info("$dr Nachweis-Erinnerungen gesendet");
+        } catch (\Throwable $ex) {
+            $this->error('Nachweis-Erinnerung: '.$ex->getMessage());
+        }
+        try {
             $l = app(\App\Support\LevelAlertRunner::class)->run();   // Lage-Alarm: nur beim Erreichen der gewählten Stufe
             $this->info("$l Lage-Alarm-Mails gesendet");
         } catch (\Throwable $ex) {

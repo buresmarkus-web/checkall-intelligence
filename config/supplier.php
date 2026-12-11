@@ -5,6 +5,15 @@
  * Das sind feste Zuordnungen (Struktur), keine Messwerte. Ob ein Programm GERADE besteht, kommt aus der abgerufenen Sanktionsliste.
  */
 return [
+    // Nachweise (privat, vom Nutzer eingetragen): Arten zur Auswahl und Warnstufen in Tagen vor Ablauf. Änderungen im CHANGELOG festhalten.
+    'documents' => [
+        'types' => [
+            'ifs' => 'IFS Food', 'brc' => 'BRCGS', 'fssc' => 'FSSC 22000', 'globalgap' => 'GlobalGAP', 'bio' => 'Bio-Zertifikat', 'iso9001' => 'ISO 9001',
+            'iso14001' => 'ISO 14001', 'insurance' => 'Haftpflichtversicherung', 'contract' => 'Liefervertrag', 'audit' => 'Audit/Lieferantenbewertung', 'other' => 'Sonstiger Nachweis',
+        ],
+        'warn_days' => [60, 30, 7],
+    ],
+
     'countries' => [
         'AT' => 'Österreich', 'DE' => 'Deutschland', 'CH' => 'Schweiz', 'LI' => 'Liechtenstein', 'IT' => 'Italien', 'FR' => 'Frankreich', 'ES' => 'Spanien', 'PT' => 'Portugal',
         'NL' => 'Niederlande', 'BE' => 'Belgien', 'LU' => 'Luxemburg', 'GB' => 'Vereinigtes Königreich', 'IE' => 'Irland', 'DK' => 'Dänemark', 'SE' => 'Schweden',

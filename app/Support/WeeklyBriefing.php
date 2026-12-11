@@ -102,7 +102,7 @@ class WeeklyBriefing
 
         return ['radar' => $radar, 'label' => Radars::label($radar), 'asof' => $items['asof'], 'counts' => $counts, 'total' => count($rows),
             'top' => array_slice($top, 0, 3), 'more' => max(0, count($top) - 3), 'changes' => array_slice($items['changes'], 0, 3), 'chances' => array_slice($items['chances'] ?? [], 0, 2),
-            'gaps' => $counts['unclear'] ?? 0, 'home' => ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today', 'logistics' => 'logistics.today', 'supplier' => 'supplier.today'][$radar]];
+            'docs' => $items['docs'] ?? [], 'gaps' => $counts['unclear'] ?? 0, 'home' => ['fresh' => 'app.today', 'energy' => 'energy.today', 'commodity' => 'commodity.today', 'logistics' => 'logistics.today', 'supplier' => 'supplier.today'][$radar]];
     }
 
     private function fresh(string $market): array
@@ -158,7 +158,7 @@ class WeeklyBriefing
         }
         $asof = app(\App\Modules\SupplierRadar\Services\SupplierBoard::class)->fetchedAt();
 
-        return ['rows' => $rows, 'changes' => [], 'asof' => $asof];
+        return ['rows' => $rows, 'changes' => [], 'asof' => $asof, 'docs' => array_map([\App\Modules\SupplierRadar\Services\SupplierDocs::class, 'sentence'], \App\Modules\SupplierRadar\Services\SupplierDocs::expiringFor($u->id))];
     }
 
     private function logistics(string $market, User $u): array

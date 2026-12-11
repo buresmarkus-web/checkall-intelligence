@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\LevelAlert;
 use App\Modules\SupplierRadar\Models\Supplier;
+use App\Modules\SupplierRadar\Models\SupplierDocument;
+use App\Modules\SupplierRadar\Services\SupplierDocs;
 use App\Modules\SupplierRadar\Services\SupplierAssessment;
 use App\Modules\SupplierRadar\Services\SupplierBoard;
 use Illuminate\Http\Request;
@@ -25,6 +27,7 @@ class SupplierController extends Controller
         $rows = $a->forUser($request->user()->id);
 
         return view('supplier.list', [
+            'docs' => app(SupplierDocs::class)->summaries($request->user()->id, array_column($rows, 'id')),
             'rows' => $rows, 'series' => $trend->series(array_column($rows, 'id')), 'countries' => config('supplier.countries'), 'radarKey' => 'supplier',
             'alerts' => LevelAlert::where('user_id', $request->user()->id)->where('radar', 'supplier')->pluck('min_level', 'subject')->all(),
         ]);
@@ -44,15 +47,67 @@ class SupplierController extends Controller
     public function update(Request $request, Supplier $supplier)
     {
         abort_unless($supplier->user_id === $request->user()->id, 403);
-        $d = $request->validate(['importance' => ['sometimes', 'in:high,mid,low'], 'replacement' => ['sometimes', 'in:0,1']]);
+        $d = $request->validate(['importance' => ['sometimes', 'in:high,mid,low'], 'replacement' => ['sometimes', 'in:0,1'], 'note' => ['sometimes', 'nullable', 'string', 'max:500']]);
         $supplier->update($d);
 
         return back();
     }
 
+    /** Nur eigene Lieferanten – fremde Nummern verhalten sich wie nicht vorhanden (404). */
+    private function own(Request $request, Supplier $supplier): Supplier
+    {
+        abort_unless($supplier->user_id === $request->user()->id, 404);
+
+        return $supplier;
+    }
+
+    /** Scorecard: Außenlage, Nachweise (eigene Angaben), Ersatz, Notiz – alles nur für den Besitzer. */
+    public function show(Request $request, Supplier $supplier, SupplierAssessment $a, \App\Modules\SupplierRadar\Services\SupplierTrend $trend)
+    {
+        $this->own($request, $supplier);
+        $row = collect($a->forUser($request->user()->id))->firstWhere('id', $supplier->id);
+        $today = now('Europe/Vienna')->startOfDay();
+        $docs = SupplierDocument::where('user_id', $request->user()->id)->where('supplier_id', $supplier->id)->orderBy('valid_until')->get()
+            ->map(fn ($d) => ['model' => $d, 'status' => SupplierDocs::status($d->valid_until, $today)]);
+
+        return view('supplier.show', ['supplier' => $supplier, 'row' => $row, 'series' => $trend->series([$supplier->id]), 'docs' => $docs, 'summary' => SupplierDocs::summary($docs->pluck('status')->all()),
+            'types' => config('supplier.documents.types'), 'radarKey' => 'supplier']);
+    }
+
+    public function docStore(Request $request, Supplier $supplier)
+    {
+        $this->own($request, $supplier);
+        $d = $request->validate([
+            'type' => ['required', Rule::in(array_keys(config('supplier.documents.types')))], 'issuer' => ['nullable', 'string', 'max:80'], 'reference' => ['nullable', 'string', 'max:80'],
+            'valid_until' => ['required', 'date_format:Y-m-d'], 'note' => ['nullable', 'string', 'max:300'],
+        ], ['type.*' => 'Bitte eine Art wählen.', 'valid_until.*' => 'Bitte ein Datum „gültig bis“ angeben.']);
+        SupplierDocument::create($d + ['user_id' => $request->user()->id, 'supplier_id' => $supplier->id]);
+
+        return redirect()->route('supplier.show', $supplier)->with('ok', 'Nachweis gespeichert.');
+    }
+
+    public function docDelete(Request $request, Supplier $supplier, SupplierDocument $doc)
+    {
+        $this->own($request, $supplier);
+        abort_unless($doc->user_id === $request->user()->id && $doc->supplier_id === $supplier->id, 404);
+        $doc->delete();
+
+        return redirect()->route('supplier.show', $supplier)->with('ok', 'Nachweis gelöscht.');
+    }
+
+    public function card(Request $request, Supplier $supplier, \App\Modules\SupplierRadar\Services\SupplierExport $export)
+    {
+        $this->own($request, $supplier);
+        $name = 'lieferant-'.\Illuminate\Support\Str::slug($supplier->name).'-'.now('Europe/Vienna')->format('Y-m-d').'.pdf';
+
+        return response($export->cardPdf($request->user()->id, $supplier, $request->user()->name ?: $request->user()->email), 200,
+            ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="'.$name.'"', 'Cache-Control' => 'private, no-store']);
+    }
+
     public function delete(Request $request, Supplier $supplier)
     {
         abort_unless($supplier->user_id === $request->user()->id, 403);
+        SupplierDocument::where('supplier_id', $supplier->id)->delete();
         LevelAlert::where(['user_id' => $request->user()->id, 'radar' => 'supplier', 'subject' => (string) $supplier->id])->delete();
         $supplier->delete();
 

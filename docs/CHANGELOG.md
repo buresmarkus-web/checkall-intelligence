@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Lieferanten-Nachweise und Scorecard – 2026-12-11
+- Je Lieferant eigene Nachweise (IFS, BRC, Bio, GlobalGAP, ISO, Versicherung, Vertrag …) mit „gültig bis“; Status gültig / läuft bald ab (≤ 60 Tage) / abgelaufen / noch nicht erfasst (nie stillschweigend „ok“).
+- Erinnerungs-Mail an den Besitzer bei 60, 30, 7 Tagen und Ablauf (je Stufe einmal), Abschnitt im Wochenbriefing, Scorecard-Seite je Lieferant, Audit-PDF.
+- **Privat:** jeder sieht nur seine eigenen Einträge (kein Teilen, auch nicht für Admins). Nachweise sind Nutzerangaben, nicht geprüft, ohne Einfluss auf die Lage. Warnstufen in `config/supplier.php` (`documents.warn_days`).
+- Neue Tabelle `supplier_documents`, Feld `suppliers.note`.
+
 ## KI-Lauf: Radar ohne Daten ist kein Fehler – 2026-12-11
 - Ein Radar ohne Messwerte oder ohne eingetragene Lieferanten (Lieferanten-Radar) gilt im KI-Lauf als „übersprungen“ statt „Fehler“. Der tägliche Lauf endet dadurch nicht mehr rot und löst keine Fehlermail aus. Echte Fehler (Zugang, Budget, Antwort der KI) melden weiterhin Fehler.
 

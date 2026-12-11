@@ -1,0 +1,54 @@
+@extends('layouts.app', ['title' => $supplier->name.' – Lieferant'])
+@section('content')
+@php
+    use App\Modules\FreshRadar\Risk\Labels;
+    use App\Modules\SupplierRadar\Services\SupplierDocs;
+@endphp
+<p class="note" style="margin:0 0 6px"><a href="{{ route('supplier.list') }}" style="color:var(--accent)">‹ Meine Lieferanten</a></p>
+<h1 class="page">{{ $supplier->name }}</h1>
+<p class="sub">{{ $row['country_name'] ?? '' }}@if ($supplier->place) · {{ $supplier->place }}@endif @if ($supplier->goods) · {{ $supplier->goods }}@endif</p>
+@if (session('ok'))<div class="panel" style="color:#1C6B30">{{ session('ok') }}</div>@endif
+
+<h2 class="sec">Auf einen Blick</h2>
+<div class="panel">
+    <div class="en-scroll"><table class="en-table"><tbody>
+        <tr><th>Lage am Standort</th><td>@if ($row)@include('partials.level-chip', ['level' => $row['level']]) <span class="note">· {{ Labels::URGENCY[$row['urgency']] }}@if ($row['replacement_lowered']) (Ersatz vorhanden: eine Stufe niedriger)@endif</span><br><span class="note">@if ($row['level'] === 'unclear')Datenlücke: zu wenig Daten für eine Bewertung – das ist keine Entwarnung.@elseif ($row['reasons']){{ implode(' · ', array_slice($row['reasons'], 0, 3)) }}@else Keine Auffälligkeit.@endif</span>@endif</td></tr>
+        <tr><th>Nachweise</th><td><span class="chip" style="background:{{ SupplierDocs::COLOR[$summary['key']] }}18;color:{{ SupplierDocs::COLOR[$summary['key']] }}">{{ SupplierDocs::LABEL[$summary['key']] }}</span> @if ($summary['total'])<span class="note">· {{ $summary['valid'] }} gültig, {{ $summary['soon'] }} bald ablaufend, {{ $summary['expired'] }} abgelaufen</span>@endif</td></tr>
+        <tr><th>Ersatzlieferant</th><td>{{ $supplier->replacement ? 'vorhanden' : 'nicht eingetragen' }}</td></tr>
+        <tr><th>Meine Notiz</th><td><form method="post" action="{{ route('supplier.update', $supplier) }}" style="display:flex;gap:8px;flex-wrap:wrap">@csrf<input name="note" maxlength="500" value="{{ $supplier->note }}" placeholder="z. B. Audit im März" style="flex:1;min-width:220px"><button class="btn" type="submit">Speichern</button></form></td></tr>
+    </tbody></table></div>
+    <p class="note" style="margin:10px 0 0">Die Lage kommt aus öffentlichen Daten zum Standort (Stand siehe „Heute“). Nachweise und Notiz sind Ihre eigenen Angaben, nicht geprüft; sie beeinflussen die Lage nicht.</p>
+    <p style="margin:12px 0 0"><a class="btn" href="{{ route('supplier.card', $supplier) }}">Als PDF (für Audits)</a></p>
+</div>
+
+<h2 class="sec">Nachweise</h2>
+<div class="panel">
+@if ($docs->isEmpty())
+    <p style="margin:0">Noch nicht erfasst. Tragen Sie Zertifikate, Versicherungen oder Verträge mit „gültig bis“ ein – Sie bekommen eine Erinnerung 60, 30 und 7 Tage vorher und bei Ablauf.</p>
+@else
+    <div class="en-scroll"><table class="en-table">
+        <thead><tr><th>Art</th><th>Aussteller</th><th>Nummer</th><th>Gültig bis</th><th>Status</th><th>Notiz</th><th></th></tr></thead><tbody>
+        @foreach ($docs as $d)
+            @php $m = $d["model"]; $st = $d["status"]; @endphp
+            <tr><td><strong>{{ $types[$m->type] ?? $m->type }}</strong></td><td>{{ $m->issuer ?: '–' }}</td><td>{{ $m->reference ?: '–' }}</td><td>{{ $m->valid_until->format('d.m.Y') }}</td>
+                <td><span class="chip" style="background:{{ SupplierDocs::COLOR[$st['key']] }}18;color:{{ SupplierDocs::COLOR[$st['key']] }}">{{ SupplierDocs::LABEL[$st['key']] }}</span><br><span class="note">{{ $st['days'] < 0 ? 'seit '.abs($st['days']).' Tag(en)' : 'noch '.$st['days'].' Tag(e)' }}</span></td>
+                <td class="note">{{ $m->note }}</td>
+                <td><form method="post" action="{{ route('supplier.doc.delete', [$supplier, $m]) }}" onsubmit="return confirm('Nachweis löschen?')">@csrf @method('DELETE')<button class="linkbtn" type="submit" style="color:#C0261E">Löschen</button></form></td></tr>
+        @endforeach
+        </tbody></table></div>
+@endif
+</div>
+
+<h2 class="sec" id="neu">Nachweis eintragen</h2>
+<form method="post" action="{{ route('supplier.doc.store', $supplier) }}" class="panel formgrid">
+    @csrf
+    <label>Art<select name="type" required>@foreach ($types as $k => $l)<option value="{{ $k }}" @selected(old('type') === $k)>{{ $l }}</option>@endforeach</select></label>
+    <label>Gültig bis<input type="date" name="valid_until" required value="{{ old('valid_until') }}"></label>
+    <label>Aussteller (optional)<input name="issuer" maxlength="80" value="{{ old('issuer') }}"></label>
+    <label>Nummer (optional)<input name="reference" maxlength="80" value="{{ old('reference') }}"></label>
+    <label>Notiz (optional)<input name="note" maxlength="300" value="{{ old('note') }}"></label>
+    @if ($errors->any())<div class="err" style="grid-column:1/-1">{{ $errors->first() }}</div>@endif
+    <div><button class="btn" type="submit">Nachweis speichern</button></div>
+</form>
+<p class="note">🔒 Nur Sie sehen Ihre Einträge – andere Nutzer und auch die Verwaltung nicht. Es gibt kein Teilen zwischen Nutzern.</p>
+@endsection

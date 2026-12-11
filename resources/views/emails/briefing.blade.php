@@ -55,6 +55,11 @@
                     @foreach ($s['changes'] as $c)<p style="font-size:14px;margin:0 0 4px">{{ $c['name'] }}: von {{ Labels::LEVEL[$c['from']] ?? $c['from'] }} auf <strong>{{ Labels::LEVEL[$c['to']] ?? $c['to'] }}</strong></p>@endforeach
                 @endif
 
+                @if (! empty($s['docs']))
+                    <p style="font-size:13px;font-weight:600;margin:12px 0 4px">Nachweise Ihrer Lieferanten (Ihre Eingaben)</p>
+                    @foreach ($s['docs'] as $c)<p style="font-size:14px;margin:0 0 4px">{{ $c }}</p>@endforeach
+                @endif
+
                 @if ($s['chances'])
                     <p style="font-size:13px;font-weight:600;margin:12px 0 4px">Einkaufschancen</p>
                     @foreach ($s['chances'] as $c)<p style="font-size:14px;margin:0 0 4px">{{ $c }}</p>@endforeach
