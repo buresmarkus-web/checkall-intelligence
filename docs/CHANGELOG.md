@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Logistik-Methodik 1.5.0: Länder von Start und Ziel – 2026-12-11
+- Die Lage der Länder von **Start und Ziel** (Lieferanten-Radar: Naturereignisse, Reise-/Sicherheitshinweise, Stabilität, Rechtsstaat, Sanktionen) fließt wie ein Knoten in die Bewertung jeder Strecke ein: ruhig = ok, Beobachten, Erhöht, Kritisch; „Unklar“ = Datenlücke (benannt, macht die Strecke nicht besser). Gleiches Land zählt einmal.
+- Absicherung: Stützen nur Länder die Strecke (Verkehrsträger „Unklar“, keine echten Knoten mit Messwerten), bleibt sie „Unklar“ – ruhige Länder allein sind keine Entwarnung; schlechte Länder zählen immer.
+- Strecken ohne Start/Ziel (alte Einträge) bleiben unverändert und werden unter „Bitte prüfen“ zum Ergänzen gemeldet.
+- Betrifft auch Lage-Alarm, Briefing und KI-Fakten der Strecken (gleiche Bewertung). Erklärseite, Hilfe und Quellenangabe im Fuß ergänzt. Mapping in `config/logisticsradar_methodik.php` (`country_nodes`).
+
 ## Datenprüfung der eingetragenen Lieferanten und Strecken – 2026-12-11
 - Neuer Dienst `DataQuality`: prüft bereits vorhandene Einträge eines Kontos und sagt dem Kunden, was nicht passt – mit „Bearbeiten“-Link. „Korrigieren“ (Bewertung beeinträchtigt): unbekanntes Land, fehlender Name, Werte außerhalb des Bereichs, fehlender/ungültiger Start/Ziel der Strecke, Knoten, die es nicht mehr gibt oder nicht zum Verkehrsträger passen, unbekannter Verkehrsträger. „Hinweis“: Warengruppe/Produkt fehlt, Warengruppe nicht mehr in der Liste, Duplikate.
 - Anzeige: Block „Bitte prüfen“ auf „Meine Lieferanten“ und „Meine Routen“ und ein Hinweis auf der Startseite (nur eigene Einträge).

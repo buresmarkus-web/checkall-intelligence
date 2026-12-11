@@ -31,6 +31,13 @@
         <li><strong>Binnenschiff, Rhein:</strong> niedrigster Pegel im Verhältnis zum gleichwertigen Wasserstand (GlW): unter {{ $m['binnen']['rhein_ratio'][2][0] * 100 }} % = {{ $m['binnen']['rhein_ratio'][2][1] }} Pkt., unter {{ $m['binnen']['rhein_ratio'][1][0] * 100 }} % = {{ $m['binnen']['rhein_ratio'][1][1] }} Pkt., unter {{ $m['binnen']['rhein_ratio'][0][0] * 100 }} % = {{ $m['binnen']['rhein_ratio'][0][1] }} Pkt.; Hochwasser = {{ $m['binnen']['high_points'] }} Pkt.</li>
         <li><strong>Binnenschiff, Donau:</strong> Anteil der bewerteten Pegel unter mittlerem Niedrigwasser: ab {{ $m['binnen']['donau_low_share'][2][0] * 100 }} % = {{ $m['binnen']['donau_low_share'][2][1] }} Pkt., ab {{ $m['binnen']['donau_low_share'][1][0] * 100 }} % = {{ $m['binnen']['donau_low_share'][1][1] }} Pkt., ab {{ $m['binnen']['donau_low_share'][0][0] * 100 }} % = {{ $m['binnen']['donau_low_share'][0][1] }} Pkt.; Hochwasser = {{ $m['binnen']['high_points'] }} Pkt.</li>
     </ul></div>
+<div class="panel"><h2 style="margin-top:0">Ihre Strecken: Start und Ziel</h2>
+    <ul>
+        <li>Die Lage einer Strecke ist die <strong>schlechteste Stufe</strong> aus dem Verkehrsträger, den gewählten Knoten und den <strong>Ländern von Start und Ziel</strong>.</li>
+        <li>Die Lage eines Landes kommt aus dem Lieferanten-Radar (Naturereignisse, Reise- und Sicherheitshinweise, politische Stabilität, Rechtsstaat, Sanktionen): ruhig = unauffällig, Beobachten, Erhöht, Kritisch zählen wie bei einem Knoten. Fehlen Länderdaten, steht „Datenlücke“ dabei – das macht die Strecke nicht besser.</li>
+        <li>Ist schon der Verkehrsträger „Unklar“, machen ruhige Länder allein die Strecke nicht „unauffällig“; eine schlechte Länderlage zählt immer.</li>
+        <li>Ein Land zählt einmal, auch wenn Start und Ziel im selben Land liegen („Start und Ziel“).</li>
+    </ul></div>
 <div class="panel"><h2 style="margin-top:0">Ehrlichkeit der Zahlen</h2>
     <ul>
         <li>Jede Zahl hat einen Stand. Zu alte Werte werden nicht weitergezeigt, sondern als <strong>Datenlücke</strong> markiert.</li>

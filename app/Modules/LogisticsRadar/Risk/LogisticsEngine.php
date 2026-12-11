@@ -67,16 +67,22 @@ class LogisticsEngine
             $levels[] = $rank[$mode['level']];
             $mode['level'] !== 'stable' && $reasons[] = $mode['name'].': '.$mode['headline'];
         }
+        $real = $mode['level'] !== 'unclear';   // gibt es Messwerte zum Verkehrsträger oder zu einem echten Knoten (nicht nur Länder)?
         foreach ($nodes as $n) {
             if ($n['status'] === 'gap') {
                 $gaps[] = $n['name'];
 
                 continue;
             }
+            empty($n['country']) && $real = true;
             $levels[] = $nodeRank[$n['status']];
             $n['status'] !== 'ok' && $reasons[] = $n['name'].': '.$n['text'];
         }
         $level = $levels === [] ? 'unclear' : (array_search(max($levels), $rank, true));
+        // Stützen nur Länder die Strecke (Verkehrsträger „Unklar“, keine echten Knoten), ist „unauffällig“ keine Entwarnung für die Strecke.
+        if (! $real && $level === 'stable') {
+            $level = 'unclear';
+        }
 
         return ['level' => $level, 'urgency' => $this->cfg['urgency'][$level][$impact], 'reasons' => $reasons, 'gaps' => $gaps, 'impact' => $impact];
     }

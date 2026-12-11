@@ -6,7 +6,7 @@
  * Die Schwellen sind Startwerte (Schritt 1) und werden mit dem Verlauf der Messwerte überprüft.
  */
 return [
-    'version' => '1.4.0',   // 1.4.0: Wetter auf deutschen Straßen zusätzlich aus den DWD-Warnungen je Bundesland
+    'version' => '1.5.0',   // 1.5.0: Lage der Länder von Start und Ziel fließt in die Streckenbewertung; 1.4.0: Wetter auf deutschen Straßen zusätzlich aus den DWD-Warnungen je Bundesland
     'since' => '2026-12-09',
 
     // Lage = Summe der Punkte ÷ Summe der Höchstpunkte der Dimensionen MIT Daten. Stufen ab diesem Anteil.
@@ -64,6 +64,11 @@ return [
 
     // Knoten für „Meine Routen“ (Autobahn): Schwellen je Autobahn für den Status des Knotens – Startwerte.
     'route_nodes' => ['road' => ['closures_watch' => 1, 'closures_high' => 3, 'warnings_watch' => 10, 'warnings_high' => 25]],
+
+    // Länder von Start und Ziel einer Strecke („Meine Routen“): Lage des Landes (Lieferanten-Radar: Naturereignisse, Reisehinweise, Stabilität, Rechtsstaat, Sanktionen)
+    // wird wie ein Knoten behandelt: stable → ok, watch → watch, elevated → high, critical → crit; „Unklar“ = Datenlücke (benannt, nie Entwarnung).
+    // Ist der Verkehrsträger selbst „Unklar“, machen ruhige Länder allein die Strecke nicht „unauffällig“ (bleibt „Unklar“); schlechte Länder zählen immer.
+    'country_nodes' => ['stable' => 'ok', 'watch' => 'watch', 'elevated' => 'high', 'critical' => 'crit', 'unclear' => 'gap'],
 
     // Wichtigkeit (Startwert: mittel; mit „Meine Routen“ wird sie je Strecke aus der Angabe des Kunden abgeleitet).
     'impact_default' => 'mid',
