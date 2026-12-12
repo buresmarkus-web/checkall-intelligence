@@ -89,6 +89,7 @@ class UserResource extends Resource
                     ->placeholder('keines'),
                 TextColumn::make('markets')->label('Märkte')->badge()->color('gray')
                     ->state(fn (User $r) => $r->isAdmin() ? ['alle'] : $r->marketKeys()),
+                IconColumn::make('newsletter')->label('Newsletter')->boolean()->state(fn (User $r) => \App\Models\NewsletterSubscriber::isActiveEmail($r->email)),
                 IconColumn::make('active')->label('Aktiv')->boolean(),
                 TextColumn::make('created_at')->label('Angelegt')->dateTime('d.m.Y')->timezone('Europe/Vienna'),
             ])

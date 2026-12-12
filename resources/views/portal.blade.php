@@ -138,6 +138,28 @@
     </form>
     @endif
 </div></section>
+@if (\App\Support\Newsletter::publicEnabled())
+<section id="newsletter" class="access"><div class="box">
+    <h2>{{ __('Newsletter.') }}</h2>
+    <p class="sub">{{ __('Neues von CHECKALL Intelligence per E-Mail. Sie bestätigen Ihre Anmeldung per Link und können sich jederzeit mit einem Klick abmelden.') }}</p>
+    @if (request()->boolean('newsletter'))
+        <p style="font-size:19px;font-weight:600">{{ __('Fast geschafft – bitte E-Mail prüfen.') }}</p>
+        <p class="sub" style="margin-bottom:0">{{ __('Wenn die Adresse gültig ist, haben wir Ihnen einen Link zur Bestätigung gesendet. Erst nach dem Klick sind Sie angemeldet.') }}</p>
+    @else
+    <form action="{{ route('newsletter.store') }}" method="post">
+        @csrf
+        <input type="hidden" name="ts" value="{{ \Illuminate\Support\Facades\Crypt::encryptString((string) time()) }}">
+        <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label>{{ __('Name (freiwillig)') }}<input type="text" name="name" value="{{ old('name') }}" maxlength="120" autocomplete="name"></label>
+        <label>{{ __('E-Mail') }}<input type="email" name="email" value="{{ old('email') }}" required maxlength="190" autocomplete="email"></label>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" name="consent" value="1" required style="width:auto;margin-top:4px"><span>{{ __(config('newsletter.consent_text')) }}</span></label>
+        @if ($errors->any())<p style="color:#C0261E;font-size:14px">{{ $errors->first() }}</p>@endif
+        <button type="submit">{{ __('Newsletter abonnieren') }}</button>
+        <p class="sub" style="font-size:14px;margin:12px 0 0"><a href="{{ route('newsletter.unsubscribe.form') }}" style="color:var(--accent)">{{ __('Newsletter abmelden') }}</a></p>
+    </form>
+    @endif
+</div></section>
+@endif
 </main>
 
 <footer><div class="wrap"><span>© CHECKALL Intelligence · checkall.at</span><span class="links"><a href="#top">{{ __('Impressum') }}</a><a href="#top">{{ __('Datenschutz') }}</a></span></div></footer>

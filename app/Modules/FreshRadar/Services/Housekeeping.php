@@ -11,7 +11,7 @@ class Housekeeping
     /** Abgelehnte Zugangsanfragen (Name, Firma, E-Mail, Interesse) werden nach so vielen Tagen automatisch gelöscht. */
     public const REJECTED_DAYS = 90;
 
-    /** @return array{rejected_requests:int} */
+    /** @return array{rejected_requests:int, newsletter_pending:int} */
     public function run(): array
     {
         $cut = now()->subDays(self::REJECTED_DAYS);
@@ -23,6 +23,9 @@ class Housekeeping
             Log::info("Aufräumen: $n abgelehnte Zugangsanfrage(n) nach ".self::REJECTED_DAYS.' Tagen gelöscht');   // ohne Inhalt
         }
 
-        return ['rejected_requests' => $n];
+        // Unbestätigte Newsletter-Anmeldungen (Double-Opt-in) verfallen mit dem Link und werden gelöscht – ohne Bestätigung bleibt nichts gespeichert.
+        $nl = \App\Models\NewsletterSubscriber::where('status', 'pending')->where('requested_at', '<', now()->subDays((int) config('newsletter.confirm_days')))->delete();
+
+        return ['rejected_requests' => $n, 'newsletter_pending' => $nl];
     }
 }

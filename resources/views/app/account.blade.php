@@ -12,4 +12,18 @@
     @if ($errors->any())<div class="err" style="grid-column:1/-1">{{ $errors->first() }}</div>@endif
     <div><button class="btn" type="submit">Passwort speichern</button></div>
 </form>
+@php $nl = \App\Models\NewsletterSubscriber::where('email', mb_strtolower(auth()->user()->email))->first(); $nlOn = $nl && $nl->status === 'active'; @endphp
+<h2 class="sec">Newsletter</h2>
+<form method="post" action="{{ route('app.newsletter') }}" class="panel" style="max-width:640px">
+    @csrf
+    @if ($nlOn)
+        <p>Sie erhalten den Newsletter an <strong>{{ auth()->user()->email }}</strong> (angemeldet seit {{ $nl->confirmed_at?->timezone('Europe/Vienna')->format('d.m.Y') }}).</p>
+        <input type="hidden" name="aktion" value="ab">
+        <button class="btn" type="submit">Newsletter abmelden</button>
+    @else
+        <p>Sie erhalten derzeit keinen Newsletter. Mit Ihrer Anmeldung an <strong>{{ auth()->user()->email }}</strong> stimmen Sie zu: „{{ config('newsletter.consent_text') }}“</p>
+        <input type="hidden" name="aktion" value="an">
+        <button class="btn" type="submit">Newsletter anmelden</button>
+    @endif
+</form>
 @endsection

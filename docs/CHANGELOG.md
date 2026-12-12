@@ -2,6 +2,14 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Newsletter-Anmeldung (ohne Inhalt/Versand) – 2026-12-12
+- **Anmeldung nach Double-Opt-in:** Eintrag „wartet“ → Bestätigungsmail → erst der Klick auf den Link aktiviert (7 Tage gültig; unbestätigte Adressen werden automatisch gelöscht). Einwilligung wird mit Zeitpunkt, Textfassung (`config/newsletter.php`), Herkunft und einem nicht umkehrbaren IP-Hash nachgewiesen.
+- **Abmelden mit einem Klick:** Link mit stabiler Signatur (kann in jedem späteren Newsletter stehen), Knopf „Jetzt abmelden“ (Mail-Programme melden durch bloßes Prüfen des Links niemanden ab); zusätzlich Abmeldung per E-Mail-Adresse (Link per Mail, gleiche Antwort für bekannte/unbekannte Adressen).
+- **Benutzer** schalten den Newsletter selbst in „Konto“ an/aus (kein zweites Bestätigen nötig, die Adresse ist durch die Anmeldung bestätigt).
+- **Admin „Newsletter“** (Verwaltung): getrennt nach „Nur Newsletter“ und „Benutzer mit Newsletter“; Benutzerliste zeigt die Spalte „Newsletter“. Aktionen: Einladung (immer mit Bestätigung), Bestätigung erneut senden, abmelden, löschen, CSV nur der Angemeldeten.
+- **Öffentliches Formular auf der Startseite ist AUS**, bis es im Admin freigegeben wird (Impressum und Datenschutzerklärung fehlen noch).
+- Noch offen: Inhalt, Gestaltung und Versand des Newsletters (dort „List-Unsubscribe“-Kopfzeile ergänzen).
+
 ## Gartenbau im Rohstoff-Radar (Methodik 1.0.0) – 2026-12-12
 - Neuer Reiter „Gartenbau“ (Rohstoffe): **Einfuhr von Schnittblumen, lebenden Pflanzen und Blumenzwiebeln** (Eurostat Comext, DS-045409, Wert in Euro, monatlich, ~3 Monate Verzug) je Markt (AT, DE) und Herkunftsland (NL, KE, EC, ET, CO, IT, DK, PL, BE) mit Vorjahresvergleich, Lage-Stufe, auffälligen Herkunftsländern und der Länder-Lage; dazu **Erzeugerpreisindex Düngemittel** (sts_inppd_m, C2015).
 - Methodik `config/gartenbau_methodik.php`: 3-Monats- und 12-Monats-Rückgang zum Vorjahr; sinkende Einfuhr = Hinweis (nicht Ursache), steigende kein Risiko; zu wenig Verlauf/fehlender Monat/Vorjahr 0 = „Unklar“. Quelle `eurostat_gartenbau` (alle 3 Tage).

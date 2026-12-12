@@ -15,6 +15,13 @@ Route::middleware('throttle:20,1')->withoutMiddleware([\Illuminate\Session\Middl
 Route::get('/status', \App\Http\Controllers\StatusController::class)->name('status');
 
 Route::post('/zugang-anfragen', [\App\Http\Controllers\Portal\AccessRequestController::class, 'store'])->middleware('throttle:5,60')->name('access.request');
+// Newsletter: Anmeldung (Double-Opt-in, nur wenn im Admin freigegeben), Bestätigung und Abmeldung mit einem Klick
+Route::post('/newsletter', [\App\Http\Controllers\Portal\NewsletterController::class, 'store'])->middleware('throttle:5,60')->name('newsletter.store');
+Route::get('/newsletter/bestaetigen/{id}/{sig}', [\App\Http\Controllers\Portal\NewsletterController::class, 'confirm'])->whereNumber('id')->middleware('throttle:30,1')->name('newsletter.confirm');
+Route::get('/newsletter/abmelden', [\App\Http\Controllers\Portal\NewsletterController::class, 'unsubscribeByEmailForm'])->name('newsletter.unsubscribe.form');
+Route::post('/newsletter/abmelden', [\App\Http\Controllers\Portal\NewsletterController::class, 'unsubscribeByEmail'])->middleware('throttle:5,60')->name('newsletter.unsubscribe.email');
+Route::get('/newsletter/abmelden/{id}/{sig}', [\App\Http\Controllers\Portal\NewsletterController::class, 'unsubscribeForm'])->whereNumber('id')->middleware('throttle:30,1')->name('newsletter.unsubscribe.page');
+Route::post('/newsletter/abmelden/{id}/{sig}', [\App\Http\Controllers\Portal\NewsletterController::class, 'unsubscribe'])->whereNumber('id')->middleware('throttle:30,1')->name('newsletter.unsubscribe');
 Route::get('/passwort-vergessen', [\App\Http\Controllers\Portal\PasswordController::class, 'forgot'])->name('password.request');
 Route::post('/passwort-vergessen', [\App\Http\Controllers\Portal\PasswordController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
 Route::get('/passwort/zuruecksetzen/{token}', [\App\Http\Controllers\Portal\PasswordController::class, 'resetForm'])->name('password.reset');
@@ -43,6 +50,7 @@ Route::middleware(['auth', ActiveUser::class, \App\Http\Middleware\MarketContext
     Route::post('/alarme/briefing', [\App\Http\Controllers\Portal\AlertController::class, 'briefing'])->name('app.alerts.briefing');
     Route::delete('/alarme/{alert}', [\App\Http\Controllers\Portal\AlertController::class, 'destroy'])->name('app.alerts.delete');
     Route::get('/konto', [\App\Http\Controllers\Portal\PasswordController::class, 'account'])->name('app.account');
+    Route::post('/newsletter', [\App\Http\Controllers\Portal\NewsletterController::class, 'account'])->middleware('throttle:10,1')->name('app.newsletter');
     Route::post('/konto/passwort', [\App\Http\Controllers\Portal\PasswordController::class, 'change'])->middleware('throttle:10,1')->name('app.account.password');
     Route::prefix('obst-gemuese')->middleware(\App\Http\Middleware\RadarAccess::class.':fresh')->group(function () {
         Route::get('/', [AppController::class, 'today'])->name('app.today');
