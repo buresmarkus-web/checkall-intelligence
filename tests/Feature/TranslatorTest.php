@@ -213,4 +213,10 @@ class TranslatorTest extends TestCase
             $this->get($u)->assertOk();
         }
     }
+
+    public function test_pretranslation_can_be_limited_to_the_market_independent_pages(): void
+    {
+        \App\Models\User::factory()->create(['role' => 'admin', 'active' => true]);
+        $this->artisan('freshradar:uebersetzen', ['--durchgaenge' => 1, '--nur-neue' => true])->expectsOutputToContain('Durchgang 1')->assertSuccessful();
+    }
 }

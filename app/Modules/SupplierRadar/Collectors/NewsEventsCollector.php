@@ -65,8 +65,8 @@ class NewsEventsCollector implements Collector
             $this->pause(max(1, (int) $cfg['pause_seconds']) * 2);
             $r = $get();
         }
-        if ($r->status() === 429) {   // Abfragegrenze: einmal nach doppelter Pause erneut
-            $this->pause(max(1, (int) $cfg['pause_seconds']) * 2);
+        if ($r->status() === 429) {   // Abfragegrenze: einmal nach langer Pause erneut (die Quelle erlaubt offiziell nur eine Anfrage je 5 Sekunden und sperrt bei Überschreitung länger)
+            $this->pause(max(1, (int) $cfg['pause_seconds']) * 3);
             $r = $get();
         }
         if (! $r->successful()) {

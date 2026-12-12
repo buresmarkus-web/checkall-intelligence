@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: '41 2 * * 0'   # Sonntag 02:41 UTC
   workflow_dispatch:
+    inputs:
+      nur_neue:
+        description: 'Nur Logistik, Lieferanten, Hilfe, Startseite (schneller)'
+        type: boolean
+        default: false
 concurrency: freshradar-uebersetzen
 env:
   PHP: /usr/bin/php85
@@ -20,5 +25,8 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
       - name: Seiten vorübersetzen
+        env:
+          NUR_NEUE: ${{ github.event.inputs.nur_neue }}
         run: |
-          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:uebersetzen"
+          OPT=''; [ "$NUR_NEUE" = 'true' ] && OPT='--nur-neue'
+          ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=40 -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cd '${{ secrets.DEPLOY_PATH }}' && $PHP artisan freshradar:uebersetzen $OPT"

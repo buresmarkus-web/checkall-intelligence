@@ -4,6 +4,8 @@ Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` 
 
 ## GDELT-Abruf robuster, Vorübersetzung erweitert – 2026-12-12
 - **GDELT:** Verbindungs-Zeitüberschreitung auf 25 s, Antwortzeit 45 s, bei Verbindungsfehler ein zweiter Versuch nach Pause (vorher fiel der Abruf nach 10 s komplett aus). Die Problemmail für diese reine Hinweisquelle kommt erst nach einem Tag ohne Erfolg (`alert_after_minutes`); die Quelle bleibt als fehlerhaft sichtbar.
+- **GDELT, Nachtrag:** Auf dem Server antwortete die Quelle trotz Pausen mit „HTTP 429“ (Abfragegrenze); Pause jetzt 10 s, Wartezeit vor dem zweiten Versuch 30 s.
+- **Vorübersetzung:** Option `--nur-neue` (nur marktunabhängige Seiten), Verbindung wird im Workflow offen gehalten (Lauf brach nach ca. 5 Minuten ab; der Übersetzungsspeicher behält den Fortschritt).
 - **Englisch:** Die Vorübersetzung (`freshradar:uebersetzen`, wöchentlich und von Hand) kannte die Seiten Logistik, Lieferanten, Rohstoff-Materialien, Startseite und Hilfe nicht – jetzt enthalten (marktunabhängig, je einmal). Neue Texte werden dadurch vorab übersetzt statt erst beim ersten englischen Aufruf.
 
 ## Seiten aufgeräumt (Lieferanten, Strecken, Startseite) – 2026-12-11

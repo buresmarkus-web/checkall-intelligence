@@ -31,7 +31,7 @@ return [
 
     // Nachrichten-Hinweise je Land (GDELT): nur Ländernamen werden abgefragt, nie Lieferanten- oder Ortsnamen. Pause wegen der Abfragegrenze der Quelle.
     'news' => [
-        'pause_seconds' => 6, 'max_countries' => 30, 'max_items' => 5, 'timespan' => '3d',
+        'pause_seconds' => 10, 'max_countries' => 30, 'max_items' => 5, 'timespan' => '3d',
         'themes' => ['STRIKE', 'DISASTER_FIRE', 'MARITIME_INCIDENT', 'MANMADE_DISASTER', 'NATURAL_DISASTER_FLOOD', 'ECON_BANKRUPTCY'],
     ],
 

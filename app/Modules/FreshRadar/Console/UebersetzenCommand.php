@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Auth;
  */
 class UebersetzenCommand extends Command
 {
-    protected $signature = 'freshradar:uebersetzen {--durchgaenge=4 : höchstens so viele Durchgänge}';
+    protected $signature = 'freshradar:uebersetzen {--durchgaenge=4 : höchstens so viele Durchgänge} {--nur-neue : nur die marktunabhängigen Seiten (Logistik, Lieferanten, Hilfe, Startseite) – schneller}';
 
     protected $description = 'Übersetzt die Kundenseiten vorab ins Englische (Speicher füllen)';
 
@@ -35,6 +35,9 @@ class UebersetzenCommand extends Command
             return self::FAILURE;
         }
         $urls = $this->urls();
+        if ($this->option('nur-neue')) {
+            $urls = array_values(array_filter($urls, fn ($u) => ! str_contains($u, 'markt=')));
+        }
         $before = Translation::count();
         $kernel = app(Kernel::class);
         for ($pass = 1; $pass <= (int) $this->option('durchgaenge'); $pass++) {
