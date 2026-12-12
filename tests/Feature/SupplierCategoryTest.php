@@ -105,4 +105,21 @@ class SupplierCategoryTest extends TestCase
         $this->assertContains('Warengruppe', \App\Modules\SupplierRadar\Services\SupplierImportTemplate::HEADER);
         $this->assertContains('Produkt', \App\Modules\SupplierRadar\Services\SupplierImportTemplate::HEADER);
     }
+
+    public function test_garden_trade_categories_exist_and_fertiliser_points_to_the_commodity_prices(): void
+    {
+        $all = SupplierCategories::all();
+        $this->assertSame(['Blumen und Pflanzen', 'Erde und Substrate', 'Dünger und Pflanzenschutz'], [$all['blumen_pflanzen'], $all['erde_substrate'], $all['duenger']]);
+        $this->assertSame('blumen_pflanzen', SupplierCategories::find('blumen und pflanzen'));
+        $u = User::factory()->create(['role' => 'user', 'radars' => ['supplier', 'commodity']]);
+        $s = Supplier::create(['user_id' => $u->id, 'name' => 'Dünger AG', 'country' => 'DE', 'importance' => 'mid', 'category' => 'duenger']);
+        $p = Supplier::create(['user_id' => $u->id, 'name' => 'Gärtnerei', 'country' => 'NL', 'importance' => 'mid', 'category' => 'blumen_pflanzen']);
+        $this->actingAs($u);
+        $this->get('/app/lieferanten/meine/'.$s->id)->assertOk()->assertSee('Düngerpreise im Blick behalten')->assertSee('Düngemittel öffnen')->assertSee('keine Preisdaten', false);
+        $this->get('/app/lieferanten/meine/'.$p->id)->assertOk()->assertDontSee('Düngerpreise im Blick behalten');
+        $this->get('/app/rohstoffe/liste?gruppe=duenger')->assertOk()->assertSee('Harnstoff');
+        $only = User::factory()->create(['role' => 'user', 'radars' => ['supplier']]);
+        $t = Supplier::create(['user_id' => $only->id, 'name' => 'Dünger 2', 'country' => 'DE', 'importance' => 'mid', 'category' => 'duenger']);
+        $this->actingAs($only)->get('/app/lieferanten/meine/'.$t->id)->assertOk()->assertSee('Düngerpreise im Blick behalten')->assertDontSee('Düngemittel öffnen');
+    }
 }

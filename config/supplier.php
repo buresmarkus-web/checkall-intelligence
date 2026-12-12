@@ -37,6 +37,7 @@ return [
 
     // Zusätzliche Warengruppen zu den Materialgruppen (config/materials.php) und den Obst-/Gemüse-Gruppen (freshradar_ki.groups).
     'extra_categories' => [
+        'blumen_pflanzen' => 'Blumen und Pflanzen', 'erde_substrate' => 'Erde und Substrate', 'duenger' => 'Dünger und Pflanzenschutz',
         'verpackung' => 'Verpackung', 'energie' => 'Energie und Brennstoffe', 'textil' => 'Textilien und Bekleidung', 'lebensmittel' => 'Lebensmittel (ohne Obst/Gemüse)',
         'dienstleistung' => 'Dienstleistung und Logistik', 'sonstiges' => 'Sonstiges',
     ],

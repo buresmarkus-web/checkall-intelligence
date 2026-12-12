@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Warengruppen Blumen/Pflanzen, Erde, Dünger – 2026-12-12
+- Neue Warengruppen in der Lieferantenliste (und damit in den Excel-Dropdowns): „Blumen und Pflanzen“, „Erde und Substrate“, „Dünger und Pflanzenschutz“.
+- Bei „Dünger und Pflanzenschutz“ verweist die Lieferanten-Seite auf die Düngerpreise im Rohstoff-Radar (Harnstoff, DAP, Kali, Rohphosphat; Weltbank, Monatswerte) und sagt ehrlich, dass es für Pflanzenschutzmittel keine Preisdaten gibt. Für Blumen/Pflanzen und Erde gibt es (noch) keine eigene Lage – nur die Ordnung nach Warengruppe.
+
 ## GDELT-Abruf robuster, Vorübersetzung erweitert – 2026-12-12
 - **GDELT:** Verbindungs-Zeitüberschreitung auf 25 s, Antwortzeit 45 s, bei Verbindungsfehler ein zweiter Versuch nach Pause (vorher fiel der Abruf nach 10 s komplett aus). Die Problemmail für diese reine Hinweisquelle kommt erst nach einem Tag ohne Erfolg (`alert_after_minutes`); die Quelle bleibt als fehlerhaft sichtbar.
 - **GDELT, Nachtrag:** Auf dem Server antwortete die Quelle trotz Pausen mit „HTTP 429“ (Abfragegrenze); Pause jetzt 10 s, Wartezeit vor dem zweiten Versuch 30 s.

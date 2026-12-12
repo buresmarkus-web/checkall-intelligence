@@ -22,6 +22,12 @@
 
 @include('supplier.partials.news', ['news' => $news, 'countryName' => $row['country_name'] ?? $supplier->country])
 
+@if ($supplier->category === 'duenger')
+<div class="panel"><strong>Düngerpreise im Blick behalten.</strong> Für Harnstoff, DAP, Kali und Rohphosphat zeigt das Rohstoff-Radar die Weltmarktpreise (Monatswerte der Weltbank, etwa 1 Monat Verzug).
+    @if ($canCommodity)<a href="{{ route('commodity.list', ['gruppe' => 'duenger']) }}" style="color:var(--accent)">Düngemittel öffnen ›</a>@endif
+    <span class="note">Für Pflanzenschutzmittel liegen uns keine Preisdaten vor.</span></div>
+@endif
+
 <h2 class="sec">Einstellungen</h2>
 <div class="panel">
     <form method="post" action="{{ route('supplier.update', $supplier) }}" class="formgrid" style="margin-bottom:14px">@csrf
