@@ -101,4 +101,26 @@ class SupplierNewsTest extends TestCase
         $this->assertSame(1, SupplierNews::forCountries(['IT'])['IT']['count']);
         $this->assertNull(SupplierNews::forCountries(['FR'])['FR']);
     }
+
+    public function test_a_slow_connection_is_retried_once_and_a_dead_one_fails_visibly(): void
+    {
+        $u = $this->user();
+        Supplier::create(['user_id' => $u->id, 'name' => 'A', 'country' => 'IT', 'importance' => 'mid']);
+        $n = 0;
+        Http::fake(function () use (&$n) {
+            if (++$n === 1) {
+                throw new \Illuminate\Http\Client\ConnectionException('cURL error 28: Connection timed out');
+            }
+
+            return Http::response(['articles' => [$this->art('Strike in Italy', 'https://a.example/1')]]);
+        });
+        $rows = (new NewsEventsCollector)->collect();
+        $this->assertSame(1, $rows[0]['value']);
+        $this->assertSame(2, $n, 'ein zweiter Versuch nach dem Zeitüberschreiten');
+
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('cURL error 28: Connection timed out'));
+        $this->expectException(\RuntimeException::class);
+        (new NewsEventsCollector)->collect();
+    }
 }

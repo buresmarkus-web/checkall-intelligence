@@ -450,6 +450,7 @@ return [
             'role' => 'reference',
             'cadence_minutes' => 360,
             'max_age_minutes' => 1440,
+            'alert_after_minutes' => 1440,   // reine Hinweisquelle, bekannt unzuverlässig: Problemmail erst nach einem Tag ohne Erfolg
             'website' => 'https://www.gdeltproject.org/',
             'url' => 'https://api.gdeltproject.org/api/v2/doc/doc',
             'license' => 'GDELT-Daten sind laut Nutzungsbedingungen frei auch kommerziell nutzbar, wenn das GDELT-Projekt mit Link genannt wird (Quellenangabe steht im Seitenfuß). Ob dies auch für die DOC-API-Ausgabe gilt, ist nicht ausdrücklich belegt – Auftraggeber bitte bestätigen. Abfrage nur mit Ländernamen. Die Quelle kann Meldungen nicht nach dem Ort des Ereignisses filtern; wir übernehmen nur Schlagzeilen, die das Land nennen. Reine Hinweise, ungeprüft, ohne Einfluss auf die Lage.',

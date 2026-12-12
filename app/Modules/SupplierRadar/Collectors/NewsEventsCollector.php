@@ -57,10 +57,17 @@ class NewsEventsCollector implements Collector
     private function fetch(string $nameEn, string $nameDe, string $themes, array $cfg): array
     {
         $params = ['query' => '"'.$nameEn.'" ('.$themes.')', 'mode' => 'artlist', 'format' => 'json', 'maxrecords' => 40, 'timespan' => $cfg['timespan'], 'sort' => 'hybridrel'];
-        $r = Http::timeout(30)->withHeaders(['User-Agent' => 'CHECKALL-Intelligence'])->get(config('freshradar.sources.gdelt_news.url'), $params);
+        // Der Dienst antwortet oft langsam oder gar nicht (Verbindungs-Zeitüberschreitung, Abfragegrenze 429): großzügige Zeiten, einmal nach Pause erneut.
+        $get = fn () => Http::connectTimeout(25)->timeout(45)->withHeaders(['User-Agent' => 'CHECKALL-Intelligence'])->get(config('freshradar.sources.gdelt_news.url'), $params);
+        try {
+            $r = $get();
+        } catch (\Illuminate\Http\Client\ConnectionException) {
+            $this->pause(max(1, (int) $cfg['pause_seconds']) * 2);
+            $r = $get();
+        }
         if ($r->status() === 429) {   // Abfragegrenze: einmal nach doppelter Pause erneut
             $this->pause(max(1, (int) $cfg['pause_seconds']) * 2);
-            $r = Http::timeout(30)->withHeaders(['User-Agent' => 'CHECKALL-Intelligence'])->get(config('freshradar.sources.gdelt_news.url'), $params);
+            $r = $get();
         }
         if (! $r->successful()) {
             throw new RuntimeException('HTTP '.$r->status());

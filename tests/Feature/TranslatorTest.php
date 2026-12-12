@@ -198,4 +198,19 @@ class TranslatorTest extends TestCase
             app()->setLocale($old);
         }
     }
+
+    public function test_pretranslation_covers_logistics_suppliers_help_and_start_page_and_every_url_exists(): void
+    {
+        $admin = \App\Models\User::factory()->create(['role' => 'admin', 'radars' => ['fresh', 'energy', 'commodity', 'logistics', 'supplier'], 'active' => true]);
+        $m = new \ReflectionMethod(\App\Modules\FreshRadar\Console\UebersetzenCommand::class, 'urls');
+        $m->setAccessible(true);
+        $urls = $m->invoke(app(\App\Modules\FreshRadar\Console\UebersetzenCommand::class));
+        foreach (['/app', '/app/hilfe', '/app/logistik/routen', '/app/lieferanten/meine', '/app/lieferanten/sorgfalt', '/app/rohstoffe/materialien'] as $must) {
+            $this->assertContains($must, $urls);
+        }
+        $this->actingAs($admin);
+        foreach (array_filter($urls, fn ($u) => ! str_contains($u, 'markt=') && $u !== '/') as $u) {   // die neuen, marktunabhängigen Seiten
+            $this->get($u)->assertOk();
+        }
+    }
 }

@@ -68,7 +68,11 @@ class UebersetzenCommand extends Command
             '/app/energie', '/app/energie/energietraeger', '/app/energie/vergleich', '/app/energie/massnahmen', '/app/energie/ki', '/app/energie/erklaerung',
             '/app/rohstoffe', '/app/rohstoffe/liste', '/app/rohstoffe/vergleich', '/app/rohstoffe/massnahmen', '/app/rohstoffe/ki', '/app/rohstoffe/erklaerung',
             '/app/rohstoffe/kupfer', '/app/rohstoffe/gold', '/app/rohstoffe/weizen', '/app/wetter-europa', '/app/alarme', '/app/konto'];
-        $urls = [];
+        // Marktunabhängige Kundenseiten (Logistik, Lieferanten, Rohstoff-Materialien, Startseite, Hilfe): einmal genügt. Eigene Listen („meine …“) erscheinen mit den Texten des Administrator-Kontos.
+        $once = ['/app', '/app/hilfe', '/app/suche?q=ha', '/app/rohstoffe/materialien',
+            '/app/logistik', '/app/logistik/verkehrstraeger', '/app/logistik/routen', '/app/logistik/szenario', '/app/logistik/vergleich', '/app/logistik/massnahmen', '/app/logistik/ki', '/app/logistik/erklaerung',
+            '/app/lieferanten', '/app/lieferanten/meine', '/app/lieferanten/laender', '/app/lieferanten/sorgfalt', '/app/lieferanten/szenario', '/app/lieferanten/massnahmen', '/app/lieferanten/ki', '/app/lieferanten/erklaerung'];
+        $urls = $once;
         foreach ($routes as $r) {
             foreach (['AT', 'DE', 'CH'] as $m) {
                 $urls[] = $r.'?markt='.$m;

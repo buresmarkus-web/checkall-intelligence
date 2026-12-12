@@ -46,4 +46,12 @@ class SourceProblemMailTest extends TestCase
         $p = app(SourceProblemMailer::class)->problems();
         $this->assertStringContainsString('Fehler: GDACS: HTTP 503', $p[0]['why']);
     }
+
+    public function test_unreliable_hint_source_is_only_reported_after_a_full_day(): void
+    {
+        SourceStatus::create(['key' => 'gdelt_news', 'status' => 'error', 'last_ok_at' => now()->subHours(10), 'last_error' => 'timeout']);
+        $this->assertSame([], app(SourceProblemMailer::class)->problems(), '10 Stunden ohne Erfolg: noch keine Meldung');
+        SourceStatus::where('key', 'gdelt_news')->update(['last_ok_at' => now()->subHours(30)]);
+        $this->assertCount(1, app(SourceProblemMailer::class)->problems());
+    }
 }
