@@ -205,7 +205,7 @@ class TranslatorTest extends TestCase
         $m = new \ReflectionMethod(\App\Modules\FreshRadar\Console\UebersetzenCommand::class, 'urls');
         $m->setAccessible(true);
         $urls = $m->invoke(app(\App\Modules\FreshRadar\Console\UebersetzenCommand::class));
-        foreach (['/app', '/app/hilfe', '/app/logistik/routen', '/app/lieferanten/meine', '/app/lieferanten/sorgfalt', '/app/rohstoffe/materialien'] as $must) {
+        foreach (['/app', '/app/hilfe', '/app/logistik/routen', '/app/lieferanten/meine', '/app/lieferanten/sorgfalt', '/app/rohstoffe/materialien', '/app/rohstoffe/gartenbau'] as $must) {
             $this->assertContains($must, $urls);
         }
         $this->actingAs($admin);

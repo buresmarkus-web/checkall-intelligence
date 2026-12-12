@@ -2,6 +2,12 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Gartenbau im Rohstoff-Radar (Methodik 1.0.0) – 2026-12-12
+- Neuer Reiter „Gartenbau“ (Rohstoffe): **Einfuhr von Schnittblumen, lebenden Pflanzen und Blumenzwiebeln** (Eurostat Comext, DS-045409, Wert in Euro, monatlich, ~3 Monate Verzug) je Markt (AT, DE) und Herkunftsland (NL, KE, EC, ET, CO, IT, DK, PL, BE) mit Vorjahresvergleich, Lage-Stufe, auffälligen Herkunftsländern und der Länder-Lage; dazu **Erzeugerpreisindex Düngemittel** (sts_inppd_m, C2015).
+- Methodik `config/gartenbau_methodik.php`: 3-Monats- und 12-Monats-Rückgang zum Vorjahr; sinkende Einfuhr = Hinweis (nicht Ursache), steigende kein Risiko; zu wenig Verlauf/fehlender Monat/Vorjahr 0 = „Unklar“. Quelle `eurostat_gartenbau` (alle 3 Tage).
+- Ehrlich als Datenlücke genannt: Marktpreise Schnittblumen, Topf-/Beetpflanzen, Erde, Pflanzenschutz; Schweiz (kein EU-Meldeland); Düngerpreise für Länder ohne Reihe (derzeit nur Deutschland belegt).
+- Erklärseite, Hilfe, Vorübersetzung und Lizenzliste ergänzt. Grundlage: `docs/BLUMEN_PFLANZEN_DATEN.md`.
+
 ## Warengruppen Blumen/Pflanzen, Erde, Dünger – 2026-12-12
 - Neue Warengruppen in der Lieferantenliste (und damit in den Excel-Dropdowns): „Blumen und Pflanzen“, „Erde und Substrate“, „Dünger und Pflanzenschutz“.
 - Bei „Dünger und Pflanzenschutz“ verweist die Lieferanten-Seite auf die Düngerpreise im Rohstoff-Radar (Harnstoff, DAP, Kali, Rohphosphat; Weltbank, Monatswerte) und sagt ehrlich, dass es für Pflanzenschutzmittel keine Preisdaten gibt. Für Blumen/Pflanzen und Erde gibt es (noch) keine eigene Lage – nur die Ordnung nach Warengruppe.

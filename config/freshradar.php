@@ -407,6 +407,18 @@ return [
             'license' => 'Eurostat-Daten: frei nutzbar mit Quellenangabe.',
             'collector' => \App\Modules\EconomyRadar\Collectors\MaterialPricesCollector::class,
         ],
+        'eurostat_gartenbau' => [
+            'radars' => ['commodity'],
+            'name' => 'Eurostat – Gartenbau: Einfuhr Blumen und Pflanzen (Comext) und Dünger-Erzeugerpreise',
+            'provider' => 'Eurostat',
+            'role' => 'score',
+            'cadence_minutes' => 4320,
+            'max_age_minutes' => 86400,   // Monatsdaten: 60 Tage
+            'website' => 'https://ec.europa.eu/eurostat/databrowser/view/DS-045409',
+            'url' => 'https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409',
+            'license' => 'Eurostat-Daten: frei nutzbar mit Quellenangabe (CC BY 4.0). Handelsdaten: etwa 3 Monate Verzug; für Österreich dürfen 8-stellige Warencodes nicht verkauft werden – wir nutzen nur die 4-stelligen Codes 0601–0603. Die Schweiz ist kein EU-Meldeland (Datenlücke). Düngerpreise nur für Länder mit Reihe (derzeit Deutschland).',
+            'collector' => \App\Modules\EconomyRadar\Collectors\GartenbauCollector::class,
+        ],
         'eurostat_economy' => [
             'radars' => ['commodity'],
             'name' => 'Eurostat – Konjunktursignale (Produktion, Einzelhandel, Vertrauen)',

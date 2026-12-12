@@ -19,6 +19,17 @@
 <div class="panel"><p style="margin:0 0 8px">Unter „Materialien“ stehen amtliche <strong>Erzeugerpreise der Industrie</strong> (Eurostat, Monatsindex 2021 = 100, etwa 1 Monat Verzug) für Metalle, Kunststoffe, Chemie, Baustoffe, Papier, Holz, Elektronik und Maschinen – für Österreich, Deutschland und die Schweiz. Es sind <strong>keine Tagespreise</strong>.</p>
     <p style="margin:0">Die Lage misst, wie stark der Preis in 3 Monaten gestiegen ist (gemessen an der üblichen Schwankung), wie er sich zum Vorjahr und zum Vormonat entwickelt hat. Fallende Preise senken die Lage nicht, sie erscheinen getrennt als mögliche Einkaufschance. Zu wenig Verlauf = „Unklar“ (keine Entwarnung).</p></div>
 
+<h2 class="sec">Gartenbau</h2>
+@php($g = config('gartenbau_methodik'))
+<div class="panel"><p style="margin:0 0 8px">Unter „Gartenbau“ stehen die <strong>Einfuhr von Schnittblumen, lebenden Pflanzen und Blumenzwiebeln</strong> (EU-Außenhandel, Eurostat Comext, Wert in Euro, etwa 3 Monate Verzug) und die <strong>Erzeugerpreise für Düngemittel</strong> (Methodik {{ $g['version'] }}, seit {{ \Illuminate\Support\Carbon::parse($g['since'])->format('d.m.Y') }}).</p>
+    <ul style="margin:0;padding-left:20px;line-height:1.7">
+        <li>Verglichen wird die Einfuhr der letzten 3 Monate mit demselben Zeitraum des Vorjahres (wegen der Saison): ab {{ abs($g['trade']['kurz']['pct'][2][0]) }} % Rückgang 1 Pkt., ab {{ abs($g['trade']['kurz']['pct'][1][0]) }} % 2 Pkt., ab {{ abs($g['trade']['kurz']['pct'][0][0]) }} % 3 Pkt.; dazu die letzten 12 Monate (ab {{ abs($g['trade']['jahr']['pct'][1][0]) }} % bzw. {{ abs($g['trade']['jahr']['pct'][0][0]) }} % Rückgang). Stufen ab {{ $g['levels']['watch'] * 100 }} / {{ $g['levels']['elevated'] * 100 }} / {{ $g['levels']['critical'] * 100 }} % der möglichen Punkte.</li>
+        <li>Ein Herkunftsland wird als auffällig genannt, wenn es mindestens {{ $g['trade']['partner_share_min'] * 100 }} % der Einfuhr stellt und seine Einfuhr in 3 Monaten um mindestens {{ abs($g['trade']['partner_drop_pct']) }} % sinkt.</li>
+        <li><strong>Sinkende Einfuhr ist ein Hinweis, kein Beweis:</strong> Sie kann auf Lieferprobleme oder auf schwächere Nachfrage hindeuten. Steigende Einfuhr zählt nicht als Risiko.</li>
+        <li>Fehlt Verlauf oder fehlt ein Monat, steht „Unklar“; war die Einfuhr im Vorjahreszeitraum 0, gibt es keinen Prozentwert. Die Schweiz ist kein EU-Meldeland (Datenlücke); Düngerpreise gibt es derzeit nur für Länder mit Reihe in der Quelle.</li>
+        <li><strong>Bewusst Datenlücke:</strong> Marktpreise für Schnittblumen, Topf- und Beetpflanzen, Erde und Pflanzenschutzmittel – dafür gibt es keine offene Quelle.</li>
+    </ul></div>
+
 <h2 class="sec">Wirtschaftslage (Startseite)</h2>
 <div class="panel"><p style="margin:0">Der Block „Wirtschaftslage“ zeigt amtliche Konjunktursignale (Industrieproduktion, Einzelhandel, Vertrauen von Industrie und Verbrauchern). Fallende Werte sind ein Abschwung-Signal; es gibt keine Prognose. Fehlt ein Land in der Quelle (z. B. Umfragen der Schweiz), steht „Datenlücke“.</p></div>
 @endsection

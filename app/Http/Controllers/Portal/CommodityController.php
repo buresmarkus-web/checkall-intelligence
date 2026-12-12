@@ -44,6 +44,14 @@ class CommodityController extends Controller
         return view('commodity.materials', ['market' => $market, 'profile' => config("markets.markets.$market"), 'rows' => $board->materials($market), 'version' => config('economyradar_methodik.version'), 'radarKey' => 'commodity']);
     }
 
+    /** Gartenbau: Einfuhr Blumen/Pflanzen (Eurostat Comext) und Dünger-Erzeugerpreise – Lage statt Preise; fehlende Preisquellen sind als Datenlücke genannt. */
+    public function horticulture(Request $request, \App\Modules\EconomyRadar\Services\GartenbauBoard $board)
+    {
+        $market = Market::current();
+
+        return view('commodity.horticulture', ['market' => $market, 'profile' => config("markets.markets.$market"), 'b' => $board->forMarket($market), 'version' => config('gartenbau_methodik.version'), 'radarKey' => 'commodity']);
+    }
+
     public function list(Request $request, CommodityBoard $board, CommodityAssessment $assessment)
     {
         $c = $this->ctx($request);

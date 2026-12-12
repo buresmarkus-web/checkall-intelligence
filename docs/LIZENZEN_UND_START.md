@@ -34,5 +34,7 @@ awattar (Strompreis AT), BLE Marktpreisbericht, IMF-Daten über FRED (Banane, En
 
 **Neu, bitte bestätigen (11.12.):** (1) **Deutscher Wetterdienst** (Wetterwarnungen Deutschland): Nutzungsbedingungen des DWD nicht von mir geprüft – Quellenangabe steht im Seitenfuß. (2) **GDELT** (Nachrichten-Hinweise je Land): laut about.html frei auch kommerziell mit Nennung/Link des GDELT-Projekts; ob das auch für die DOC-API-Ausgabe gilt, ist nicht ausdrücklich belegt. Abfrage nur mit Ländernamen. Quelle filtert nicht nach Ereignisort; Treffer sind ungeprüfte Schlagzeilen ohne Einfluss auf die Lage – Qualität erst beurteilbar, wenn Lieferanten eingetragen sind.
 
+**Neu (12.12.):** **Eurostat Comext** (Einfuhr Blumen/Pflanzen, Codes 0601–0603) und **Erzeugerpreise Düngemittel**: frei nutzbar mit Quellenangabe (CC BY 4.0); Österreich-Handelsdaten dürfen in 8-stelliger Gliederung nicht verkauft werden – wir nutzen nur 4-stellige Codes. Bitte bestätigen.
+
 ## D. Was nicht frei verfügbar ist (bewusst Datenlücke)
 Frachtraten (Straße/Container/Luft), Schiene (DB/ÖBB/SBB Störungen), Grenzwartezeiten, Fahrverbote, Konfliktdaten (ACLED u. a.), Firmenbonität/Insolvenz, Stahl-/Zellstoff-/Schrottpreise, CO₂-Tagespreis, Blockabfertigung Tirol (redaktionell).
