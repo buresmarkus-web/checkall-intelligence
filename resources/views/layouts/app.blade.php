@@ -34,7 +34,6 @@
             'supplier.scenario' => ['Szenario', ['supplier.scenario']],
             'supplier.actions' => ['Maßnahmen', ['supplier.actions']],
             'supplier.ai' => ['KI', ['supplier.ai']],
-            'supplier.explain' => ['So wird bewertet', ['supplier.explain']],
         ],
         'logistics' => [
             'logistics.today' => ['Heute', ['logistics.today']],
@@ -44,7 +43,6 @@
             'logistics.compare' => ['Märkte im Vergleich', ['logistics.compare']],
             'logistics.actions' => ['Maßnahmen', ['logistics.actions']],
             'logistics.ai' => ['KI', ['logistics.ai']],
-            'logistics.explain' => ['So wird bewertet', ['logistics.explain']],
         ],
         'commodity' => [
             'commodity.today' => ['Heute', ['commodity.today']],
@@ -54,7 +52,6 @@
             'commodity.compare' => ['Märkte im Vergleich', ['commodity.compare']],
             'commodity.actions' => ['Maßnahmen', ['commodity.actions']],
             'commodity.ai' => ['KI', ['commodity.ai']],
-            'commodity.explain' => ['So wird bewertet', ['commodity.explain']],
         ],
         'energy' => [
             'energy.today' => ['Heute', ['energy.today']],
@@ -62,7 +59,6 @@
             'energy.compare' => ['Märkte im Vergleich', ['energy.compare']],
             'energy.actions' => ['Maßnahmen', ['energy.actions']],
             'energy.ai' => ['KI', ['energy.ai']],
-            'energy.explain' => ['So wird bewertet', ['energy.explain']],
         ],
     ][$current['key'] ?? 'fresh'] ?? [];
     $neutral && $sections = [];
