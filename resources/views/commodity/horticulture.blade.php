@@ -3,7 +3,8 @@
     use App\Modules\FreshRadar\Risk\Labels;
     $imp = Labels::URGENCY;
     $pct = fn ($v, $d = 1) => $v === null ? '–' : ($v > 0 ? '+' : '').number_format($v, $d, ',', '.').' %';
-    $mio = fn ($v) => $v === null ? '–' : number_format($v / 1e6, 1, ',', '.').' Mio. €';
+    $mio = fn ($v) => $v === null ? '–' : ($v > 0 && $v < 5e4 ? '< 0,1 Mio. €' : number_format($v / 1e6, 1, ',', '.').' Mio. €');
+    $monat = fn ($m) => preg_match('/^(\d{4})-(\d{2})$/', (string) $m, $x) ? ['01'=>'Jänner','02'=>'Februar','03'=>'März','04'=>'April','05'=>'Mai','06'=>'Juni','07'=>'Juli','08'=>'August','09'=>'September','10'=>'Oktober','11'=>'November','12'=>'Dezember'][$x[2]].' '.$x[1] : (string) $m;
 @endphp
 @section('content')
 <h1 class="page">Gartenbau <span class="beta">Beta</span></h1>
@@ -21,7 +22,7 @@
     @if ($f['last'] === null)
         <p style="margin:8px 0 0">{{ $f['headline'] }} <span class="note">Die Weltmarktpreise für Harnstoff, DAP, Kali und Rohphosphat stehen im Rohstoff-Radar: <a href="{{ route('commodity.list', ['gruppe' => 'duenger']) }}" style="color:var(--accent)">Düngemittel ›</a></span></p>
     @else
-        <p style="margin:8px 0 0">Index {{ number_format($f['last'], 1, ',', '.') }} (2021 = 100), Stand {{ $f['last_month'] }} · Monat {{ $pct($f['pct1']) }} · 3 Monate {{ $pct($f['pct3']) }} · Jahr {{ $pct($f['pct12']) }}</p>
+        <p style="margin:8px 0 0">Index {{ number_format($f['last'], 1, ',', '.') }} (2021 = 100), Stand {{ $monat($f['last_month']) }} · Monat {{ $pct($f['pct1']) }} · 3 Monate {{ $pct($f['pct3']) }} · Jahr {{ $pct($f['pct12']) }}</p>
         @if ($f['level'] !== 'stable' && $f['level'] !== 'unclear')<p class="note" style="margin:6px 0 0">{{ $f['headline'] }}</p>@endif
         @if (! empty($f['chance']))<p class="note" style="margin:6px 0 0;color:#248A3D">{{ $f['chance'] }}</p>@endif
         <p class="note" style="margin:8px 0 0">Weltmarktpreise je Düngersorte: <a href="{{ route('commodity.list', ['gruppe' => 'duenger']) }}" style="color:var(--accent)">Düngemittel ›</a></p>
@@ -36,17 +37,17 @@
         @if ($t['sum3'] === null)
             <p style="margin:8px 0 0">{{ $t['headline'] }}</p>
         @else
-            <p style="margin:8px 0 0">Einfuhr der letzten 3 Monate: <strong>{{ $mio($t['sum3']) }}</strong> ({{ $pct($t['pct3']) }} zum Vorjahreszeitraum) · 12 Monate {{ $pct($t['pct12']) }} · Stand {{ $t['last_month'] }}</p>
+            <p style="margin:8px 0 0">Einfuhr der letzten 3 Monate: <strong>{{ $mio($t['sum3']) }}</strong> ({{ $pct($t['pct3']) }} zum Vorjahreszeitraum) · 12 Monate {{ $pct($t['pct12']) }} · Stand {{ $monat($t['last_month']) }}</p>
             @if ($t['level'] !== 'stable')<p class="note" style="margin:6px 0 0">{{ $t['headline'] }}. Weniger Einfuhr kann auf Lieferprobleme oder schwächere Nachfrage hindeuten – die Ursache sagt die Statistik nicht.</p>@endif
             @foreach ($p['flags'] as $fl)<p style="margin:6px 0 0;color:#B25E00"><strong>Auffällig:</strong> {{ $fl }}</p>@endforeach
             @if ($p['partners'])
                 <div class="en-scroll" style="margin-top:10px"><table class="en-table">
                     <thead><tr><th>Herkunft</th><th class="num">3 Monate</th><th class="num">zum Vorjahr</th><th class="num">Anteil (12 Mon.)</th><th class="hide-sm">Lage im Land</th></tr></thead><tbody>
                     @foreach ($p['partners'] as $q)
-                        <tr><td><strong>{{ $q['name'] }}</strong></td><td class="num">{{ $mio($q['sum3']) }}</td><td class="num" @if ($q['flag']) style="color:#B25E00;font-weight:600" @endif>{{ $pct($q['pct3'], 0) }}</td><td class="num">{{ $q['share'] === null ? '–' : number_format($q['share'] * 100, 0, ',', '.').' %' }}</td><td class="hide-sm">@include('partials.level-chip', ['level' => $q['country_level']])</td></tr>
+                        <tr><td><strong>{{ $q['name'] }}</strong></td><td class="num">{{ $mio($q['sum3']) }}</td><td class="num" @if ($q['flag']) style="color:#B25E00;font-weight:600" @endif>{{ $pct($q['pct3'], 0) }}</td><td class="num">{{ $q['share'] === null ? '–' : ($q['share'] > 0 && $q['share'] < 0.01 ? '< 1 %' : number_format($q['share'] * 100, 0, ',', '.').' %') }}</td><td class="hide-sm">@include('partials.level-chip', ['level' => $q['country_level']])</td></tr>
                     @endforeach
                     </tbody></table></div>
-                <p class="note" style="margin:8px 0 0">Nur Herkunftsländer mit Meldungen. „Lage im Land“ kommt aus dem Lieferanten-Radar (Naturereignisse, Reisehinweise, Stabilität, Sanktionen).</p>
+                <p class="note" style="margin:8px 0 0">Nur Herkunftsländer mit Meldungen; „–“ = in den letzten 3 Monaten keine Einfuhr gemeldet. Wichtig: Bei Lieferungen aus EU-Ländern zählt das Versandland, nicht das Ursprungsland – Blumen aus Kenia oder Ecuador können daher unter „Niederlande“ erscheinen. „Lage im Land“ kommt aus dem Lieferanten-Radar (Naturereignisse, Reisehinweise, Stabilität, Sanktionen).</p>
             @endif
         @endif
     </div>
