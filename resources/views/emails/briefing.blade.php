@@ -11,7 +11,7 @@
     @if ($d['sample'])<div style="background:#FFF4D6;color:#7A5B00;border-radius:16px;padding:10px 16px;font-size:13px;margin:0 0 12px">Beispieldarstellung – die Werte sind Platzhalter zur Freigabe der Gestaltung, keine echten Daten.</div>@endif
     <div style="padding:18px 8px 26px">
         <p style="font-size:14px;font-weight:600;color:#6E6E73;margin:0 0 8px">Kalenderwoche {{ $d['week'] }} · {{ $d['marketName'] }}</p>
-        <h1 style="font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.035em;margin:0">Ihr Wochenbriefing.</h1>
+        <h1 style="font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.035em;margin:0">Ihr Wochenbriefing</h1>
     </div>
     <div>
 
