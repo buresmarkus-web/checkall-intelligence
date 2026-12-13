@@ -33,6 +33,16 @@
             </div>
         @endif
 
+        @if (! empty($d['ai']))
+            <div style="background:#fff;border-radius:28px;padding:28px 28px 20px;margin:0 0 14px">
+                <h2 style="font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.025em;margin:0 0 6px">Das Wichtigste dieser Woche</h2>
+                <p style="font-size:13px;color:#6E6E73;margin:0 0 14px">KI-generiert, jede Aussage im Code gegen unsere Daten geprüft – nicht Teil der Bewertung.@if ($d['sample']) Beispieldarstellung.@endif</p>
+                @foreach ($d['ai'] as $a)
+                    <p style="font-size:16px;line-height:1.45;margin:0 0 12px"><strong>{{ $a['title'] }}</strong><br><span style="color:#3A3A3C">{{ $a['text'] }}</span><br><span style="font-size:12px;color:#6E6E73">{{ \App\Modules\FreshRadar\Ai\AiGroups::radarName($a['radar']) }} · Stand {{ $a['asof']->timezone('Europe/Vienna')->format('d.m.Y H:i') }}</span></p>
+                @endforeach
+            </div>
+        @endif
+
         @foreach ($d['sections'] as $s)
             <div style="background:#fff;border-radius:28px;padding:28px 28px 20px;margin:0 0 14px">
                 <h2 style="font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.025em;margin:0 0 10px">{{ $s['label'] }}</h2>

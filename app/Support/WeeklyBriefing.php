@@ -34,7 +34,34 @@ class WeeklyBriefing
         }
 
         return ['user' => $u->name, 'weather' => $this->weather($market), 'market' => $market, 'marketName' => config("markets.markets.$market.name", $market), 'week' => (int) now()->isoWeek, 'year' => (int) now()->isoWeekYear,
-            'sections' => $sections, 'sample' => false, 'multi' => count($u->briefingMarkets()) > 1];
+            'ai' => $this->aiHighlights($u, array_column($sections, 'radar'), $market), 'sections' => $sections, 'sample' => false, 'multi' => count($u->briefingMarkets()) > 1];
+    }
+
+    /**
+     * Das Wichtigste aus der KI-Einschätzung: nur Aussagen mit hoher Priorität aus „Achtung“, die den Belegcheck im Code bestanden haben
+     * (gespeichert sind nur geprüfte Aussagen), aus Läufen der letzten 3 Tage, höchstens 4. Die KI ändert nie Lage oder Score.
+     *
+     * @param  list<string>  $radars
+     * @return list<array{radar:string,title:string,text:string,asof:\Illuminate\Support\Carbon}>
+     */
+    private function aiHighlights(User $u, array $radars, string $market): array
+    {
+        $out = [];
+        foreach (\App\Modules\FreshRadar\Ai\AiGroups::all() as $key => $g) {
+            $radar = $g['radar'] ?? 'fresh';
+            if (! in_array($radar, $radars, true) || (isset($g['market']) && $g['market'] !== $market) || ! \App\Modules\FreshRadar\Models\AiSwitch::enabled($radar)
+                || ! in_array('achtung', \App\Modules\FreshRadar\Ai\AiGroups::functions($key), true)) {
+                continue;
+            }
+            $run = \App\Modules\FreshRadar\Models\AiRun::where('group', $key)->where('function', 'achtung')->where('status', 'ok')->where('started_at', '>=', now()->subDays(3))->latest('started_at')->first();
+            foreach ($run?->items ?? [] as $it) {
+                if (($it['priority'] ?? '') === 'hoch' && ! empty($it['title']) && ! empty($it['text'])) {
+                    $out[] = ['radar' => $radar, 'title' => (string) $it['title'], 'text' => (string) $it['text'], 'asof' => $run->started_at];
+                }
+            }
+        }
+
+        return array_slice($out, 0, 4);
     }
 
     /**
@@ -216,7 +243,7 @@ class WeeklyBriefing
         $now = now();
 
         return ['user' => 'Beispiel Kunde', 'weather' => ['summary' => 'Nächste 7 Tage in Österreich: 2 bis 11 °C, Niederschlag etwa 14 mm (Vorhersage) – Beispielwerte.', 'gap' => null, 'asof' => $now,
-            'pins' => [['n' => 1, 'level' => 'orange', 'kind' => 'Wetterwarnung', 'text' => 'Beispiel: Amtliche Starkregen-Warnung in Frankreich', 'source' => 'MeteoAlarm', 'asof' => $now, 'url' => null]]], 'market' => 'AT', 'marketName' => 'Österreich', 'week' => (int) $now->isoWeek, 'year' => (int) $now->isoWeekYear, 'sample' => true, 'sections' => [
+            'pins' => [['n' => 1, 'level' => 'orange', 'kind' => 'Wetterwarnung', 'text' => 'Beispiel: Amtliche Starkregen-Warnung in Frankreich', 'source' => 'MeteoAlarm', 'asof' => $now, 'url' => null]]], 'market' => 'AT', 'marketName' => 'Österreich', 'week' => (int) $now->isoWeek, 'year' => (int) $now->isoWeekYear, 'ai' => [['radar' => 'fresh', 'title' => 'Beispiel: Frost im Hauptanbaugebiet', 'text' => 'Beispieltext: Eine kurze, belegte Aussage mit Prüfhinweis.', 'asof' => $now]], 'sample' => true, 'sections' => [
             ['radar' => 'fresh', 'label' => 'Obst & Gemüse', 'asof' => $now, 'total' => 24, 'counts' => ['stable' => 18, 'watch' => 4, 'elevated' => 2], 'more' => 0, 'gaps' => 0, 'home' => 'app.today', 'chances' => [],
                 'top' => [['name' => 'Beispiel-Sorte A', 'level' => 'elevated', 'urgency' => 'high', 'text' => 'Beispieltext: Wetterwarnung im Hauptanbaugebiet'], ['name' => 'Beispiel-Sorte B', 'level' => 'elevated', 'urgency' => 'high', 'text' => 'Beispieltext: Preisanstieg und Importabhängigkeit']],
                 'changes' => [['name' => 'Beispiel-Sorte B', 'from' => 'watch', 'to' => 'elevated']]],
