@@ -2,6 +2,10 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Wochenbriefing je Markt – 2026-12-13
+- Kunden mit mehreren Märkten (AT/DE/CH) wählen unter „Alarme → Wochenbriefing“, für welche Märkte sie das Briefing bekommen. **Je gewähltem Markt eine eigene E-Mail** (Markt im Betreff). Ohne Auswahl wie bisher nur der erste Markt.
+- Briefing-Mail im Apple-Stil (große Überschrift, Karten je Bereich).
+
 ## Newsletter-Anmeldung (ohne Inhalt/Versand) – 2026-12-12
 - **Anmeldung nach Double-Opt-in:** Eintrag „wartet“ → Bestätigungsmail → erst der Klick auf den Link aktiviert (7 Tage gültig; unbestätigte Adressen werden automatisch gelöscht). Einwilligung wird mit Zeitpunkt, Textfassung (`config/newsletter.php`), Herkunft und einem nicht umkehrbaren IP-Hash nachgewiesen.
 - **Abmelden mit einem Klick:** Link mit stabiler Signatur (kann in jedem späteren Newsletter stehen), Knopf „Jetzt abmelden“ (Mail-Programme melden durch bloßes Prüfen des Links niemanden ab); zusätzlich Abmeldung per E-Mail-Adresse (Link per Mail, gleiche Antwort für bekannte/unbekannte Adressen).

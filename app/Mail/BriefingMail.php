@@ -15,7 +15,7 @@ class BriefingMail extends Mailable
     {
         $reply = SimpleMail::contactAddress();
 
-        return new Envelope(subject: ($this->data['sample'] ? '[Muster] ' : '').\App\Support\Translator::text('Ihr Wochenbriefing KW '.$this->data['week'].' – CHECKALL Intelligence'), replyTo: $reply ? [$reply] : []);
+        return new Envelope(subject: ($this->data['sample'] ? '[Muster] ' : '').\App\Support\Translator::text('Ihr Wochenbriefing KW '.$this->data['week'].' – CHECKALL Intelligence').(! empty($this->data['multi']) ? ' · '.$this->data['marketName'] : ''), replyTo: $reply ? [$reply] : []);
     }
 
     public function content(): Content

@@ -94,8 +94,10 @@ class BriefingCommand extends Command
                 continue;
             }
             try {
-                Mail::to($u->email)->locale($u->locale ?: 'de')->send(new BriefingMail($b->forUser($u)));
-                $n++;
+                foreach ($u->briefingMarkets() as $m) {   // je gewähltem Markt eine eigene Mail
+                    Mail::to($u->email)->locale($u->locale ?: 'de')->send(new BriefingMail($b->forUser($u, null, $m)));
+                    $n++;
+                }
             } catch (\Throwable $e) {
                 report($e);
                 $this->error('Versand fehlgeschlagen für ein Konto: '.class_basename($e));

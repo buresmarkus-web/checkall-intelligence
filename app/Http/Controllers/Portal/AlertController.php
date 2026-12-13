@@ -52,7 +52,11 @@ class AlertController extends Controller
         $u = $request->user();
         $allowed = \App\Support\Radars::of($u);
         $chosen = array_values(array_intersect($allowed, array_map('strval', (array) $request->input('radars', []))));
-        $u->update(['briefing_radars' => $chosen]);
+        $update = ['briefing_radars' => $chosen];
+        if ($request->has('markets_sent')) {   // Marktauswahl nur, wenn das Formular sie anbot (Kunden mit mehreren Märkten)
+            $update['briefing_markets'] = array_values(array_intersect($u->marketKeys(), array_map('strval', (array) $request->input('markets', []))));
+        }
+        $u->update($update);
 
         return back()->with('ok', $chosen === [] ? 'Wochenbriefing ausgeschaltet.' : 'Wochenbriefing gespeichert.');
     }

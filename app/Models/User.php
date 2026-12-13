@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'active', 'radars', 'markets', 'default_market', 'briefing_radars'])]
+#[Fillable(['name', 'email', 'password', 'role', 'active', 'radars', 'markets', 'default_market', 'briefing_radars', 'briefing_markets'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -63,6 +63,15 @@ class User extends Authenticatable implements FilamentUser
         return array_values(array_filter((array) $this->radars, 'is_string'));
     }
 
+    /** Märkte des Wochenbriefings (je Markt eine eigene Mail): Auswahl des Kunden, begrenzt auf seine Märkte; ohne Auswahl nur der erste Markt. */
+    public function briefingMarkets(): array
+    {
+        $own = $this->marketKeys();
+        $chosen = array_values(array_filter($own, fn ($m) => in_array($m, (array) $this->briefing_markets, true)));
+
+        return $chosen !== [] ? $chosen : array_slice($own, 0, 1);
+    }
+
     /** Radare, für die dieses Konto das Wochenbriefing bekommt (Wunsch des Kunden oder Einstellung des Administrators), begrenzt auf freigeschaltete Radare. */
     public function briefingRadars(): array
     {
@@ -111,6 +120,7 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'active' => 'boolean',
             'briefing_radars' => 'array',
+            'briefing_markets' => 'array',
             'radars' => 'array',
             'markets' => 'array',
         ];

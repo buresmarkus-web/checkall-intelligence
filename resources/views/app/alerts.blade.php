@@ -22,6 +22,15 @@
             <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="radars[]" value="{{ $r }}" @checked(in_array($r, (array) auth()->user()->briefing_radars, true)) style="width:auto" onchange="this.form.submit()"> {{ \App\Support\Radars::label($r) }}</label>
         @endforeach
     </div>
+    @if (count(auth()->user()->marketKeys()) > 1)
+        <input type="hidden" name="markets_sent" value="1">
+        <p style="margin:16px 0 8px">Für welche Märkte? Sie bekommen je Markt eine eigene E-Mail (ohne Auswahl nur für {{ config('markets.markets.'.auth()->user()->marketKeys()[0].'.name') }}):</p>
+        <div style="display:flex;gap:18px;flex-wrap:wrap">
+            @foreach (auth()->user()->marketKeys() as $mk)
+                <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="markets[]" value="{{ $mk }}" @checked(in_array($mk, auth()->user()->briefingMarkets(), true)) style="width:auto" onchange="this.form.submit()"> {{ config('markets.markets.'.$mk.'.name', $mk) }}</label>
+            @endforeach
+        </div>
+    @endif
     <p class="note" style="margin:10px 0 0">Ohne Haken in allen Bereichen bekommen Sie kein Wochenbriefing. Jederzeit änderbar.</p>
     <noscript><button class="linkbtn" type="submit">Speichern</button></noscript>
 </form>
