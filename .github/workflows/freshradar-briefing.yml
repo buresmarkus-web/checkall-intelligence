@@ -1,9 +1,9 @@
 name: FreshRadar Wochenbriefing
-# Kein Cron beim Hoster: GitHub Actions ruft per SSH "php artisan freshradar:briefing" auf (jeden Montag früh).
+# Kein Cron beim Hoster: GitHub Actions ruft per SSH "php artisan freshradar:briefing" auf (jeden Montag früh, nach dem KI-Lauf).
 # Gesendet wird nur, wenn der Versand im Admin eingeschaltet ist und der Kunde das Briefing selbst aktiviert hat.
 on:
   schedule:
-    - cron: '23 5 * * 1'   # Montag 05:23 UTC = 06:23 bzw. 07:23 Uhr in Österreich
+    - cron: '45 5 * * 1'   # Montag 05:45 UTC = 06:45 bzw. 07:45 Uhr in Österreich – nach dem KI-Lauf (05:11 UTC)
   workflow_dispatch:
     inputs:
       to:

@@ -38,7 +38,7 @@
 
     <x-filament::section heading="Läufe">
         <p style="margin:0 0 .5rem;">
-            <strong>Automatisch</strong> läuft täglich gegen 06:41 Uhr (Wiener Zeit) jede Funktion, wenn ihr Mindestabstand abgelaufen ist
+            <strong>Automatisch</strong> läuft täglich gegen 06:11 Uhr (Wiener Zeit, im Sommer 07:11) jede Funktion, wenn ihr Mindestabstand abgelaufen ist
             (Achtung und Nachrichten 20 Stunden, Ausblick 72 Stunden, bei Energie 48 Stunden) und das Tagesbudget des Bereichs reicht.
             Energie-Märkte, die kein Kunde nutzt (Deutschland, Schweiz), werden automatisch ausgelassen – das spart Kosten.
             <strong>Von Hand</strong> startest du hier alle Läufe sofort – unabhängig vom Mindestabstand, aber nie über das Tagesbudget hinaus.

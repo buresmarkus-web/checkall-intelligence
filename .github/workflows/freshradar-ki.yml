@@ -3,7 +3,7 @@ name: FreshRadar KI
 # und das Tagesbudget (config/freshradar_ki.php) selbst ein; ohne Key im Admin passiert nichts außer einem Fehlereintrag.
 on:
   schedule:
-    - cron: '41 5 * * *'   # 05:41 UTC = 06:41 / 07:41 Wien
+    - cron: '11 5 * * *'   # 05:11 UTC = 06:11 / 07:11 Wien – vor dem Wochenbriefing (Montag 05:45 UTC)
   workflow_dispatch:
     inputs:
       group:
