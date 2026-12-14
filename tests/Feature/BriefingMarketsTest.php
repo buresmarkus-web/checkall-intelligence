@@ -61,4 +61,15 @@ class BriefingMarketsTest extends TestCase
         $this->assertStringContainsString('im Code gegen unsere Daten geprüft', $html);
         $this->assertStringNotContainsString('Nebensache', $html);
     }
+
+    public function test_regular_run_sends_only_once_per_calendar_week(): void
+    {
+        Mail::fake();
+        $this->user();
+        $this->artisan('freshradar:briefing')->assertSuccessful();
+        $this->artisan('freshradar:briefing')->assertSuccessful();
+        Mail::assertSent(BriefingMail::class, 1);
+        $this->artisan('freshradar:briefing', ['--nochmal' => true])->assertSuccessful();
+        Mail::assertSent(BriefingMail::class, 2);
+    }
 }

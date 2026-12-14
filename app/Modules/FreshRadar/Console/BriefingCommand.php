@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Validator;
  */
 class BriefingCommand extends Command
 {
-    protected $signature = 'freshradar:briefing {--vorschau= : E-Mail-Adresse eines Benutzers: Briefing als HTML ausgeben} {--beispiel : Muster mit Platzhalterwerten als HTML ausgeben} {--jetzt= : E-Mail-Adresse eines Kontos: das echte Briefing mit aktuellen Daten sofort an dieses Konto senden (alle seine Radare, wenn keine gewählt sind)} {--beispiel-an= : Muster (Platzhalterwerte, als Beispieldarstellung gekennzeichnet) an diese Adresse senden}';
+    protected $signature = 'freshradar:briefing {--vorschau= : E-Mail-Adresse eines Benutzers: Briefing als HTML ausgeben} {--beispiel : Muster mit Platzhalterwerten als HTML ausgeben} {--jetzt= : E-Mail-Adresse eines Kontos: das echte Briefing mit aktuellen Daten sofort an dieses Konto senden (alle seine Radare, wenn keine gewählt sind)} {--nochmal : Auch senden, wenn für diese Kalenderwoche schon an alle gesendet wurde} {--beispiel-an= : Muster (Platzhalterwerte, als Beispieldarstellung gekennzeichnet) an diese Adresse senden}';
 
     protected $description = 'Sendet das Wochenbriefing an alle, die es wünschen (nur nach Freigabe)';
 
@@ -88,6 +88,14 @@ class BriefingCommand extends Command
 
             return self::SUCCESS;
         }
+        // Doppelversand verhindern: GitHub startet geplante Läufe manchmal sehr spät oder mehrfach – pro Kalenderwoche geht es nur einmal an alle.
+        $week = now('Europe/Vienna')->isoWeekYear().'-'.str_pad((string) now('Europe/Vienna')->isoWeek, 2, '0', STR_PAD_LEFT);
+        if (! $this->option('nochmal') && \App\Models\PlatformSetting::get('briefing_last_week') === $week) {
+            $this->warn("Für Kalenderwoche $week wurde das Briefing schon gesendet – nichts zu tun (--nochmal erzwingt es).");
+
+            return self::SUCCESS;
+        }
+        \App\Models\PlatformSetting::put('briefing_last_week', $week);
         $n = 0;
         foreach (User::where('active', true)->whereNotNull('briefing_radars')->get() as $u) {
             if ($u->briefingRadars() === []) {
