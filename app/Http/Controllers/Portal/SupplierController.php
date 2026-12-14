@@ -98,7 +98,7 @@ class SupplierController extends Controller
 
                     continue;
                 }
-                Supplier::create(['user_id' => $uid, 'name' => $r['name'], 'country' => $r['country'], 'place' => $r['place'], 'goods' => $r['goods'], 'category' => $r['category'] ?? null, 'importance' => $r['importance'], 'replacement' => $r['replacement'], 'share_pct' => $r['share_pct'] ?? null, 'stock_days' => $r['stock_days'] ?? null, 'note' => $r['note']]);
+                Supplier::create(['user_id' => $uid, 'name' => $r['name'], 'country' => $r['country'], 'place' => $r['place'], 'goods' => $r['goods'], 'category' => $r['category'] ?? null, 'importance' => $r['importance'], 'replacement' => $r['replacement'], 'share_pct' => $r['share_pct'] ?? null, 'stock_days' => $r['stock_days'], 'annual_spend' => $r['annual_spend'] ?? null, 'note' => $r['note']]);
                 $have->put($k, 0);
                 $room--;
                 $made++;
@@ -120,8 +120,8 @@ class SupplierController extends Controller
         $d = $request->validate([
             'name' => ['required', 'string', 'max:80'], 'country' => ['required', Rule::in(array_keys(config('supplier.countries')))],
             'place' => ['nullable', 'string', 'max:80'], 'goods' => ['nullable', 'string', 'max:120'], 'category' => ['nullable', Rule::in(array_keys(SupplierCategories::all()))], 'importance' => ['required', 'in:high,mid,low'], 'replacement' => ['nullable', 'boolean'],
-            'share_pct' => ['nullable', 'integer', 'between:0,100'], 'stock_days' => ['nullable', 'integer', 'between:0,3650'],
-        ], ['share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).', 'name.required' => 'Bitte einen Namen für den Lieferanten eingeben.', 'country.*' => 'Bitte ein Land wählen.', 'category.*' => 'Bitte eine Warengruppe aus der Liste wählen.']);
+            'share_pct' => ['nullable', 'integer', 'between:0,100'], 'stock_days' => ['nullable', 'integer', 'between:0,3650'], 'annual_spend' => ['nullable', 'integer', 'between:0,100000000000'],
+        ], ['annual_spend.*' => 'Der Jahreseinkauf muss eine ganze Zahl in Euro sein (z. B. 250000, ohne Punkte und Währungszeichen).', 'share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).', 'name.required' => 'Bitte einen Namen für den Lieferanten eingeben.', 'country.*' => 'Bitte ein Land wählen.', 'category.*' => 'Bitte eine Warengruppe aus der Liste wählen.']);
         Supplier::create($d + ['user_id' => $request->user()->id, 'replacement' => $request->boolean('replacement')]);   // leere Felder werden zu null (Middleware ConvertEmptyStringsToNull)
 
         return redirect()->route('supplier.list')->with('ok', 'Lieferant gespeichert.');
@@ -131,7 +131,7 @@ class SupplierController extends Controller
     {
         abort_unless($supplier->user_id === $request->user()->id, 403);
         $d = $request->validate(['name' => ['sometimes', 'required', 'string', 'max:80'], 'country' => ['sometimes', Rule::in(array_keys(config('supplier.countries')))], 'place' => ['sometimes', 'nullable', 'string', 'max:80'], 'goods' => ['sometimes', 'nullable', 'string', 'max:120'], 'category' => ['sometimes', 'nullable', Rule::in(array_keys(SupplierCategories::all()))], 'importance' => ['sometimes', 'in:high,mid,low'], 'replacement' => ['sometimes', 'in:0,1'], 'note' => ['sometimes', 'nullable', 'string', 'max:500'],
-            'share_pct' => ['sometimes', 'nullable', 'integer', 'between:0,100'], 'stock_days' => ['sometimes', 'nullable', 'integer', 'between:0,3650']], ['share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).', 'name.required' => 'Bitte einen Namen eingeben.', 'country.*' => 'Bitte ein Land wählen.', 'category.*' => 'Bitte eine Warengruppe aus der Liste wählen.']);
+            'share_pct' => ['sometimes', 'nullable', 'integer', 'between:0,100'], 'stock_days' => ['sometimes', 'nullable', 'integer', 'between:0,3650'], 'annual_spend' => ['sometimes', 'nullable', 'integer', 'between:0,100000000000']], ['annual_spend.*' => 'Der Jahreseinkauf muss eine ganze Zahl in Euro sein (z. B. 250000, ohne Punkte und Währungszeichen).', 'share_pct.*' => 'Der Einkaufsanteil muss eine ganze Zahl von 0 bis 100 sein (in Prozent).', 'stock_days.*' => 'Die Lagerreichweite muss eine ganze Zahl von 0 bis 3650 sein (in Tagen).', 'name.required' => 'Bitte einen Namen eingeben.', 'country.*' => 'Bitte ein Land wählen.', 'category.*' => 'Bitte eine Warengruppe aus der Liste wählen.']);
         $supplier->update($d);
 
         return back();

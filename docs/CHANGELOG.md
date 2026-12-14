@@ -2,6 +2,11 @@
 
 Format: SemVer. Methodikänderungen werden zusätzlich in `docs/METHODIK_V3.md` begründet.
 
+## Euro-Wirkung bei Lieferanten – 2026-12-14
+- Neues freiwilliges Feld **Jahreseinkauf in Euro** je Lieferant (Formular, Detailseite, Excel-Import/-Export, Vorlage mit Anleitung). Nur für den Eigentümer sichtbar.
+- „Heute“ der Lieferanten zeigt **Einkaufsvolumen nach Lage**: wie viel Jahreseinkauf bei „Kritisch“/„Erhöht“ liegt, Verteilung nach Lage, größte betroffene Lieferanten. Reine Rechnung aus Kundenangabe und Lage – **keine Schadensprognose**; Lieferanten ohne Angabe sind eine Lücke („nicht mitgerechnet“), nie 0 €.
+- Methodik (Lage/Handlung) unverändert; die Angabe beeinflusst die Lage nicht.
+
 ## Wochenbriefing je Markt – 2026-12-13
 - Kunden mit mehreren Märkten (AT/DE/CH) wählen unter „Alarme → Wochenbriefing“, für welche Märkte sie das Briefing bekommen. **Je gewähltem Markt eine eigene E-Mail** (Markt im Betreff). Ohne Auswahl wie bisher nur der erste Markt.
 - Briefing-Mail im Apple-Stil (große Überschrift, Karten je Bereich).

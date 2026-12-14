@@ -7,6 +7,7 @@
 <div class="panel" style="margin-bottom:22px"><strong>{{ __('So einfach geht es') }}</strong>
     <ol style="margin:8px 0 0;padding-left:20px;line-height:1.7"><li>{{ __('Sie tragen ein, wo Ihre Lieferanten sitzen.') }}</li><li>{{ __('Das Radar prüft für jeden Standort: Naturereignisse, Reisewarnungen, politische Lage, Sanktionen.') }}</li><li>{{ __('Sie sehen sofort, wo Sie hinschauen sollten – und bekommen auf Wunsch eine E-Mail.') }}</li></ol></div>
 
+@include('partials.supplier-exposure', ['rows' => $rows])
 <h2 class="sec">Meine Lieferanten</h2>
 <div class="panel">
 @if ($rows === [])

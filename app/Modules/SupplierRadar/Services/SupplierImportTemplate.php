@@ -11,12 +11,12 @@ use OpenSpout\Writer\XLSX\Writer;
 /** Vorlage zum Download: Blatt „Lieferanten“ (Kopfzeile + Beispielzeilen mit „BEISPIEL“), Blatt „Anleitung“, Blatt „Länder“. Beispielzeilen werden beim Import übersprungen. */
 class SupplierImportTemplate
 {
-    public const HEADER = ['Name', 'Land', 'Ort', 'Warengruppe', 'Produkt', 'Wichtigkeit', 'Ersatz', 'Einkaufsanteil', 'Lagerreichweite', 'Notiz'];
+    public const HEADER = ['Name', 'Land', 'Ort', 'Warengruppe', 'Produkt', 'Wichtigkeit', 'Ersatz', 'Einkaufsanteil', 'Lagerreichweite', 'Jahreseinkauf', 'Notiz'];
 
     public const EXAMPLES = [
-        ['BEISPIEL – Metallwerk Mustermann GmbH', 'Italien', 'Mailand', 'Metalle (Stahl, Nichteisen)', 'Stahlteile', 'hoch', 'ja', 40, 14, 'Rahmenvertrag bis 2027'],
-        ['BEISPIEL – Textil Beispiel Ltd.', 'Bangladesch', 'Dhaka', 'Textilien und Bekleidung', 'Stoffe', 'mittel', 'nein', 10, 60, ''],
-        ['BEISPIEL – Verpackung Muster AG', 'Österreich', 'Graz', 'Verpackung', 'Kartonagen', 'niedrig', '', '', '', ''],
+        ['BEISPIEL – Metallwerk Mustermann GmbH', 'Italien', 'Mailand', 'Metalle (Stahl, Nichteisen)', 'Stahlteile', 'hoch', 'ja', 40, 14, 480000, 'Rahmenvertrag bis 2027'],
+        ['BEISPIEL – Textil Beispiel Ltd.', 'Bangladesch', 'Dhaka', 'Textilien und Bekleidung', 'Stoffe', 'mittel', 'nein', 10, 60, 120000, ''],
+        ['BEISPIEL – Verpackung Muster AG', 'Österreich', 'Graz', 'Verpackung', 'Kartonagen', 'niedrig', '', '', '', '', ''],
     ];
 
     /** @return list<string> Zeilen der Anleitung */
@@ -36,6 +36,7 @@ class SupplierImportTemplate
             'Wichtigkeit: per Dropdown hoch, mittel oder niedrig (leer = mittel).',
             'Ersatz: per Dropdown ja oder nein – ist ein Ersatzlieferant vorhanden? (leer = nein)',
             'Einkaufsanteil (optional): Anteil dieses Lieferanten an Ihrem Einkauf in Prozent, 0 bis 100. Ab '.config('supplierradar_methodik.share_high').' % rechnen wir die Wichtigkeit eine Stufe höher (steht dann dabei).',
+            'Jahreseinkauf (optional): was Sie im Jahr bei diesem Lieferanten einkaufen, in Euro als ganze Zahl (z. B. 250000). Daraus zeigen wir, wie viel Einkaufsvolumen auf Lieferanten mit erhöhter Lage entfällt. Nur für Sie sichtbar.',
             'Lagerreichweite (optional): wie viele Tage Ihr Lager ohne diesen Lieferanten reicht. Ab '.config('supplierradar_methodik.stock_ok_days').' Tagen sinkt die Dringlichkeit eine Stufe, unter '.config('supplierradar_methodik.stock_low_days').' Tagen steigt sie (steht dann dabei).',
             'Notiz: Ihre eigene Anmerkung, nur für Sie sichtbar (optional, höchstens 500 Zeichen).',
             '3. Speichern Sie die Datei als Excel (.xlsx) und laden Sie sie unter „Meine Lieferanten“ hoch. Sie sehen zuerst eine Vorschau – erst nach Ihrer Bestätigung wird importiert.',

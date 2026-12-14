@@ -24,10 +24,11 @@ class SupplierImport
         'replacement' => ['ersatz', 'ersatzlieferant', 'ersatzvorhanden', 'alternative', 'backup', 'replacement', 'alternativlieferant'],
         'share' => ['einkaufsanteil', 'anteil', 'anteilameinkauf', 'anteilprozent', 'anteilinprozent', 'share', 'einkaufsvolumenanteil'],
         'stock' => ['lagerreichweite', 'reichweite', 'lagertage', 'lagerbestand', 'lager', 'stockdays', 'reichweitetage', 'lagerreichweitetage'],
+        'spend' => ['jahreseinkauf', 'einkaufsvolumen', 'jahresvolumen', 'umsatz', 'einkauf', 'volumen', 'jahreseinkaufeuro', 'jahreseinkaufin', 'spend', 'annualspend', 'einkaufvolumen'],
         'note' => ['notiz', 'bemerkung', 'anmerkung', 'kommentar', 'note', 'notes', 'comment'],
     ];
 
-    private const LABEL = ['name' => 'Name', 'country' => 'Land', 'place' => 'Ort', 'goods' => 'Produkt', 'category' => 'Warengruppe', 'importance' => 'Wichtigkeit', 'replacement' => 'Ersatz', 'share' => 'Einkaufsanteil', 'stock' => 'Lagerreichweite', 'note' => 'Notiz'];
+    private const LABEL = ['name' => 'Name', 'country' => 'Land', 'place' => 'Ort', 'goods' => 'Produkt', 'category' => 'Warengruppe', 'importance' => 'Wichtigkeit', 'replacement' => 'Ersatz', 'share' => 'Einkaufsanteil', 'stock' => 'Lagerreichweite', 'spend' => 'Jahreseinkauf', 'note' => 'Notiz'];
 
     private const MAX = ['name' => 80, 'place' => 80, 'goods' => 120, 'note' => 500];
 
@@ -228,7 +229,26 @@ class SupplierImport
             }
         }
 
-        return $bad ? null : ['name' => $name, 'country' => $country, 'place' => $val('place') ?: null, 'goods' => $val('goods') ?: null, 'category' => $category, 'importance' => $imp, 'replacement' => $rep, 'share_pct' => $share, 'stock_days' => $stock, 'note' => $val('note') ?: null];
+        $spend = null;
+        if ($val('spend') !== '') {
+            $t = preg_replace('/\s*(€|eur|euro)\s*$/iu', '', trim($val('spend'))) ?? '';
+            $t = preg_replace('/[\s\']/u', '', $t) ?? '';
+            // Tausenderpunkte (1.250.000) und Dezimalkomma (1250000,50) zulassen
+            if (preg_match('/^\d{1,3}(\.\d{3})+(,\d+)?$/', $t)) {
+                $t = str_replace(',', '.', str_replace('.', '', $t));
+            } else {
+                $t = str_replace(',', '.', $t);
+            }
+            if (! is_numeric($t) || (float) $t < 0) {
+                $err('spend', $val('spend'), '„'.$val('spend').'“ ist keine Zahl. Bitte den Jahreseinkauf in Euro eintragen (z. B. 250000) – oder die Zelle leer lassen.');
+            } elseif ((float) $t > 1e11) {
+                $err('spend', $val('spend'), '„'.$val('spend').'“ ist zu groß. Bitte in Euro (nicht in Cent) eintragen.');
+            } else {
+                $spend = (int) round((float) $t);
+            }
+        }
+
+        return $bad ? null : ['name' => $name, 'country' => $country, 'place' => $val('place') ?: null, 'goods' => $val('goods') ?: null, 'category' => $category, 'importance' => $imp, 'replacement' => $rep, 'share_pct' => $share, 'stock_days' => $stock, 'annual_spend' => $spend, 'note' => $val('note') ?: null];
     }
 
 

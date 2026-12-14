@@ -40,6 +40,7 @@
     <label style="display:flex;gap:8px;align-items:center;margin-top:24px"><input type="checkbox" name="replacement" value="1" style="width:auto"> Ersatzlieferant vorhanden</label>
     <label>Einkaufsanteil in % (optional)<input type="number" name="share_pct" min="0" max="100" step="1" value="{{ old('share_pct') }}" placeholder="z. B. 25"></label>
     <label>Lagerreichweite in Tagen (optional)<input type="number" name="stock_days" min="0" max="3650" step="1" value="{{ old('stock_days') }}" placeholder="z. B. 30"></label>
+    <label>Jahreseinkauf in Euro (optional)<input type="number" name="annual_spend" min="0" step="1" value="{{ old('annual_spend') }}" placeholder="z. B. 250000"></label>
     @if ($errors->any())<div class="err" style="grid-column:1/-1">{{ $errors->first() }}</div>@endif
     <div><button class="btn" type="submit">Lieferant speichern</button></div>
 </form>

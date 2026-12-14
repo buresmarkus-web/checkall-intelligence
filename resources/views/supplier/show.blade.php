@@ -13,6 +13,7 @@
 <div class="panel">
     <div class="en-scroll"><table class="en-table"><tbody>
         <tr><th>Lage am Standort</th><td>@if ($row)@include('partials.level-chip', ['level' => $row['level']]) <span class="note">· {{ Labels::URGENCY[$row['urgency']] }}</span><br><span class="note">@if ($row['level'] === 'unclear')Datenlücke: zu wenig Daten für eine Bewertung – das ist keine Entwarnung.@elseif ($row['reasons']){{ implode(' · ', array_slice($row['reasons'], 0, 3)) }}@else Keine Auffälligkeit.@endif</span>@endif</td></tr>
+        <tr><th>Jahreseinkauf</th><td>@if ($supplier->annual_spend !== null){{ \App\Modules\SupplierRadar\Services\SupplierExposure::eur($supplier->annual_spend) }}@if ($row && in_array($row['level'], ['critical', 'elevated'], true)) <span class="note">· liegt bei Lage „{{ Labels::LEVEL[$row['level']] }}“</span>@endif @else<span class="note">nicht angegeben (Datenlücke) – unten ergänzen</span>@endif</td></tr>
         <tr><th>Nachweise</th><td><span class="chip" style="background:{{ SupplierDocs::COLOR[$summary['key']] }}18;color:{{ SupplierDocs::COLOR[$summary['key']] }}">{{ SupplierDocs::LABEL[$summary['key']] }}</span> @if ($summary['total'])<span class="note">· {{ $summary['valid'] }} gültig, {{ $summary['soon'] }} bald ablaufend, {{ $summary['expired'] }} abgelaufen</span>@endif</td></tr>
         @if ($row && ! empty($row['adjustments']))<tr><th>Wirkung Ihrer Angaben</th><td>@foreach ($row['adjustments'] as $adj)<span class="note" style="color:var(--text)">· {{ $adj }}</span><br>@endforeach</td></tr>@endif
     </tbody></table></div>
@@ -35,6 +36,7 @@
         <label>Ersatzlieferant vorhanden<select name="replacement"><option value="0" @selected(! $supplier->replacement)>nein</option><option value="1" @selected($supplier->replacement)>ja</option></select></label>
         <label>Einkaufsanteil in % (optional)<input type="number" name="share_pct" min="0" max="100" step="1" value="{{ $supplier->share_pct }}" placeholder="z. B. 25"></label>
         <label>Lagerreichweite in Tagen (optional)<input type="number" name="stock_days" min="0" max="3650" step="1" value="{{ $supplier->stock_days }}" placeholder="z. B. 30"></label>
+        <label>Jahreseinkauf in Euro (optional)<input type="number" name="annual_spend" min="0" step="1" value="{{ $supplier->annual_spend }}" placeholder="z. B. 250000"></label>
         <label style="grid-column:1/-1">Meine Notiz (nur für mich sichtbar)<input name="note" maxlength="500" value="{{ $supplier->note }}" placeholder="z. B. Audit im März"></label>
         <div style="align-self:end"><button class="btn" type="submit">Speichern</button></div>
     </form>
