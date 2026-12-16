@@ -51,6 +51,7 @@ class MarketTest extends TestCase
 
     public function test_every_calculation_stays_complete_and_compressed_and_old_hourly_runs_thin_out_to_one_per_day(): void
     {
+        $this->travelTo(now('UTC')->setTime(12, 0));   // feste Tageszeit: der Test darf nicht von der Uhrzeit des Laufs abhängen (Tagesgrenze)
         $this->scores();
         $latest = Score::latest('calculated_at')->first();
         $this->assertNotEmpty($latest->result['dimensions']);
