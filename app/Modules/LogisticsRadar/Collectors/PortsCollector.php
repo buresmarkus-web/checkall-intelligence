@@ -21,17 +21,25 @@ class PortsCollector implements Collector
         $since = now()->subDays(75)->format('Y-m-d');
         $byPort = [];
         for ($offset = 0; $offset < 10000; $offset += 2000) {
-            $r = Http::timeout(60)->retry(2, 2000, throw: false)->get($cfg['url'], [
-                'where' => "portid IN ($ids) AND date >= timestamp '$since 00:00:00'",
-                'outFields' => 'portid,date,portcalls,portcalls_container', 'orderByFields' => 'date ASC,portid ASC',
-                'resultOffset' => $offset, 'resultRecordCount' => 2000, 'returnGeometry' => 'false', 'f' => 'json',
-            ]);
-            if (! $r->successful()) {
-                throw new RuntimeException('PortWatch Häfen: HTTP '.$r->status());
+            // ArcGIS antwortet bei Überlast manchmal mit HTTP 200 und einem Fehlerobjekt statt Daten: bis zu 3 Versuche, dann mit Meldung des Dienstes abbrechen.
+            $page = null;
+            for ($try = 1; $try <= 3 && ! is_array($page); $try++) {
+                $r = Http::timeout(60)->retry(2, 2000, throw: false)->get($cfg['url'], [
+                    'where' => "portid IN ($ids) AND date >= timestamp '$since 00:00:00'",
+                    'outFields' => 'portid,date,portcalls,portcalls_container', 'orderByFields' => 'date ASC,portid ASC',
+                    'resultOffset' => $offset, 'resultRecordCount' => 2000, 'returnGeometry' => 'false', 'f' => 'json',
+                ]);
+                if (! $r->successful()) {
+                    throw new RuntimeException('PortWatch Häfen: HTTP '.$r->status());
+                }
+                $page = $r->json('features');
+                if (! is_array($page) && $try < 3) {
+                    sleep(5 * $try);
+                }
             }
-            $page = $r->json('features');
             if (! is_array($page)) {
-                throw new RuntimeException('PortWatch Häfen: unerwartetes Format');
+                $msg = $r->json('error.message') ?? $r->json('error.code');
+                throw new RuntimeException('PortWatch Häfen: unerwartetes Format'.($msg ? ' (Dienst meldet: '.\Illuminate\Support\Str::limit((string) $msg, 120).')' : ''));
             }
             foreach ($page as $f) {
                 $a = $f['attributes'] ?? [];
