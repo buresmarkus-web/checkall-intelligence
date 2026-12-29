@@ -265,8 +265,8 @@ class CommodityMethodikTest extends TestCase
     private function origin(string $market, string $code, array $partners, int $months = 12, string $period = null): void
     {
         Observation::create(['source_key' => 'comext_commodities', 'market' => $market, 'subject_type' => 'hs_commodity', 'subject_key' => $code, 'metric' => 'import_origin',
-            'period' => $period ?? now()->subMonths(2)->format('Y-m'), 'value' => array_sum($partners), 'status' => 'ok', 'fetched_at' => now(),
-            'payload' => ['partners' => $partners, 'months' => $months, 'from' => now()->subMonths(13)->format('Y-m')]]);
+            'period' => $period ?? now()->startOfMonth()->subMonths(2)->format('Y-m'), 'value' => array_sum($partners), 'status' => 'ok', 'fetched_at' => now(),
+            'payload' => ['partners' => $partners, 'months' => $months, 'from' => now()->startOfMonth()->subMonths(13)->format('Y-m')]]);
     }
 
     public function test_origin_is_read_per_market_sums_codes_and_ch_is_a_stated_gap(): void

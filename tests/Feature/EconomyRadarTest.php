@@ -27,7 +27,7 @@ class EconomyRadarTest extends TestCase
         $out = [];
         $v = $start;
         for ($i = $n - 1; $i >= 0; $i--) {
-            $out[] = [now()->subMonths($i + 1)->format('Y-m'), round($v, 3)];
+            $out[] = [now()->startOfMonth()->subMonths($i + 1)->format('Y-m'), round($v, 3)];
             $v *= 1 + $perMonth / 100;
         }
 
@@ -65,7 +65,7 @@ class EconomyRadarTest extends TestCase
         $up = $this->e()->activity($this->pts(20, 1.2), 'index');
         $this->assertSame('stable', $up['level']);
         $this->assertNotNull($up['chance']);
-        $bal = array_map(fn ($i) => [now()->subMonths(20 - $i)->format('Y-m'), -5.0 - $i * 1.0], range(0, 19));
+        $bal = array_map(fn ($i) => [now()->startOfMonth()->subMonths(20 - $i)->format('Y-m'), -5.0 - $i * 1.0], range(0, 19));
         $this->assertContains($this->e()->activity($bal, 'balance')['level'], ['elevated', 'critical']);
         $this->assertSame('unclear', $this->e()->activity($this->pts(3, 1.0), 'index')['level']);
     }
@@ -88,7 +88,7 @@ class EconomyRadarTest extends TestCase
 
     public function test_economy_collector_stores_series_per_market_and_names_missing_countries_as_gaps(): void
     {
-        $months = array_map(fn ($i) => now()->subMonths(20 - $i)->format('Y-m'), range(0, 19));
+        $months = array_map(fn ($i) => now()->startOfMonth()->subMonths(20 - $i)->format('Y-m'), range(0, 19));
         $vals = array_combine($months, array_map(fn ($i) => 100 + $i, range(0, 19)));
         Http::fake(['*eurostat*' => Http::response($this->jsonStat([], ['AT' => $vals, 'DE' => $vals]))]);   // keine Schweiz
         $rows = collect((new EconomyCollector)->collect())->groupBy('market');

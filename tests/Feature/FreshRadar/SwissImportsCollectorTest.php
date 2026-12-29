@@ -44,9 +44,9 @@ class SwissImportsCollectorTest extends TestCase
 
     public function test_reads_fruit_and_vegetables_sums_per_month_and_stops_after_chapter_08(): void
     {
-        $m1 = now()->subMonths(2)->format('Y-m');
-        $m2 = now()->subMonths(1)->format('Y-m');
-        $old = now()->subMonths(40)->format('Y-m');
+        $m1 = now()->startOfMonth()->subMonths(2)->format('Y-m');
+        $m2 = now()->startOfMonth()->subMonths(1)->format('Y-m');
+        $old = now()->startOfMonth()->subMonths(40)->format('Y-m');
         $zip = $this->zip([
             $this->line('0601.1000', 'NL', $m1, 999),                                                   // Kapitel 06: nicht relevant
             $this->line('0702.0000', 'ES', $m1, 600, 3000),
@@ -131,7 +131,7 @@ class SwissImportsCollectorTest extends TestCase
         app(StammdatenImporter::class)->import();
         $lines = [];
         foreach ([3, 2, 1] as $back) {
-            $m = now()->subMonths($back)->format('Y-m');
+            $m = now()->startOfMonth()->subMonths($back)->format('Y-m');
             foreach (['IT' => 500, 'FR' => 300, 'DE' => 100, 'ES' => 50, 'PL' => 50] as $iso => $v) {
                 $lines[] = $this->line('0808.1010', $iso, $m, $v);
             }

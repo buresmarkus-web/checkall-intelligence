@@ -28,7 +28,7 @@ class MarketWeatherTest extends TestCase
         app(StammdatenImporter::class)->import();
         $p = Product::where('key', 'apfel')->first();
         for ($i = 1; $i <= 12; $i++) {
-            $period = now()->subMonths($i)->format('Y-m');
+            $period = now()->startOfMonth()->subMonths($i)->format('Y-m');
             $this->obs(['source_key' => 'comext_imports', 'subject_type' => 'hs', 'subject_key' => $p->hs_code, 'metric' => 'import_value_eur', 'period' => $period, 'value' => 1_000_000,
                 'payload' => ['partners' => ['IT' => 600_000, 'PL' => 300_000, 'DE' => 100_000, 'ES' => 10, 'FR' => 10, 'NL' => 10, 'BE' => 10], 'partner_count' => 7]]);
             if ($quantities) {
